@@ -324,3 +324,47 @@ def test_vectores_legales_dicen_donde_esta_el_dato():
     # Un solo cotizante que es el adjudicatario es «cotizaciones insuficientes», no «recurrencia».
     e = otros.split("e) RECURRENCIA DEL PROVEEDOR")[1].split("f) COTIZACIONES")[0]
     assert "cotizante" not in e
+
+
+# ─── directas de bienes sin cotizaciones de terceros: precio por ítem (2026-11-26) ────────────────────────────
+def _directa_de_bienes():
+    st = _directa([{"proveedor": "SERVICIOS ANDINOS S.A.C.", "ruc": GANADOR, "monto": 100000}], 100000.0)
+    st["ocds"]["tender"]["mainProcurementCategory"] = "goods"
+    return st
+
+
+def test_directa_de_bienes_sin_terceros_se_compara_por_item(monkeypatch):
+    """1246558: sólo cotizó el ganador; en vez de «sin veredicto», el precio de cada producto contra el mercado, con lo
+    del expediente (cotizante ganador, causal) encima."""
+    _sin_comparables(monkeypatch)
+    por_item = {"estado": "hallado", "findings": [{"item_numero": "1", "veredicto": "elevado"}], "veredicto_global": "elevado",
+                "sobreprecio_pct": 18.0, "n_con_mediana": 1, "observaciones_clave": ["1 ítem con mediana."],
+                "grounding_urls": ["https://conosce.osce.gob.pe/buscador/"], "_modo": "sharded_fanout_grounded"}
+    import tools.market.goods_retail as gr
+    monkeypatch.setattr(gr, "_mercado_goods_retail", lambda state: por_item)
+    r = _mercado_cotizaciones(_directa_de_bienes())
+    assert r["veredicto_global"] == "elevado" and r["sobreprecio_pct"] == 18.0 and r["_modo"] == "cotizaciones_por_item"
+    assert r["cotizante_ganador"]["match"] == "ruc" and r["findings"] == por_item["findings"]
+    assert any("producto por producto" in o for o in r["observaciones_clave"])
+    assert not any(o.startswith("Sin veredicto:") for o in r["observaciones_clave"])
+
+
+def test_directa_de_bienes_sin_precio_por_item_queda_como_estaba(monkeypatch):
+    _sin_comparables(monkeypatch)
+    import tools.market.goods_retail as gr
+    monkeypatch.setattr(gr, "_mercado_goods_retail",
+                        lambda state: {"findings": [], "veredicto_global": "sin_dato", "n_con_mediana": 0})
+    r = _mercado_cotizaciones(_directa_de_bienes())
+    assert r["_modo"] == "cotizaciones" and r["veredicto_global"] == "sin_dato"
+
+
+def test_directa_de_servicios_no_pasa_por_item(monkeypatch):
+    _sin_comparables(monkeypatch)
+    import tools.market.goods_retail as gr
+
+    def _no(state):
+        raise AssertionError("una directa de servicios no se precia por ítem")
+
+    monkeypatch.setattr(gr, "_mercado_goods_retail", _no)
+    r = _mercado_cotizaciones(_directa([{"proveedor": "SERVICIOS ANDINOS S.A.C.", "ruc": GANADOR, "monto": 100000}], 100000.0))
+    assert r["_modo"] == "cotizaciones"

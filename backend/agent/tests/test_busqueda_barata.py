@@ -236,7 +236,8 @@ def test_candidatos_compras_estado_filtra_lotes_unidad_y_moneda(monkeypatch):
     from tools.market import compras_estado as ce
     consultas = []
 
-    def _buscar(palabras, hasta, anios, departamento, solo=False):
+    def _buscar(palabras, hasta, anios, departamento, solo=False, raices=False):
+        assert raices      # por raíz: «puzolánica» encuentra «puzolánico»
         consultas.append((palabras, hasta, departamento))
         if len(palabras) == 3:        # tres palabras no encuentran nada → reintenta con dos
             return []
@@ -277,3 +278,103 @@ def test_precios_de_catalogo_suma_compras_del_estado(monkeypatch):
     assert [(p["origen"], p["precio"]) for p in precios] == [("catalogo_tienda", 31.0), ("conosce", 27.0)]
     assert precios[1]["fuentes"][0]["dominio"] == "conosce.osce.gob.pe"
     assert info["precios_compras_estado"] == 1
+
+
+# ─── el juez por tandas (2026-11-26): una respuesta sin envoltorio ya no deja a todos los ítems sin precio ───────
+def _cliente_juez(monkeypatch, respuestas):
+    """Cliente falso del juez: `respuestas(prompt)` devuelve el texto o lanza; guarda los prompts."""
+    prompts = []
+
+    class _Cli:
+        class models:
+            @staticmethod
+            def generate_content(model, contents, config):
+                prompts.append(contents)
+                texto = respuestas(contents)
+
+                class _R:
+                    text = texto
+                return _R()
+
+    import tools._core as core
+    monkeypatch.setattr(core, "_gemini_client", lambda: _Cli())
+    return prompts
+
+
+def _compra(desc, precio):
+    return {"producto": f"{desc} · compra de MUNI X (LIMA, 2026-08-01, 3000 Kilogramo, AS-1)", "precio": precio,
+            "tienda": "Compras del Estado (OECE)", "url": "https://conosce.osce.gob.pe/buscador/", "origen": "conosce"}
+
+
+def test_juez_acepta_un_item_sin_envoltorio(monkeypatch):
+    """1246558: el modelo devolvió {"numero": "1", "elegidos": […]} sin {"items": …} y se leía como «nada elegido»."""
+    from tools.market import catalogos
+    _cliente_juez(monkeypatch, lambda p: '{"numero": "1", "elegidos": [{"id": "1-1", "unidades_item": 1}]}')
+    cands = {"1": [{"producto": "Arroz Extra Costeño 5 kg", "precio": 24.9}, _compra("ARROZ PILADO SUPERIOR", 4.0)]}
+    out = catalogos._juzgar([{"numero": "1", "descripcion_corta": "ARROZ PILADO SUPERIOR", "unidad": "KG"}], cands)
+    assert [(c["precio"], n) for c, n in out["1"]] == [(4.0, 1.0)]
+
+
+def test_juez_por_tandas_y_reglas_si_una_falla(monkeypatch):
+    """Una llamada por cada 2 ítems; la tanda que falla no borra a las demás: sus compras del Estado que nombran el bien
+    entran por reglas (sin tiendas)."""
+    from tools.market import catalogos
+
+    def _resp(prompt):
+        if '"numero": "3"' in prompt:
+            raise RuntimeError("429 rate limit")
+        return ('{"items": [{"numero": "1", "elegidos": []}, '
+                '{"numero": "2", "elegidos": [{"id": "2-0", "unidades_item": 1}]}]}')
+
+    prompts = _cliente_juez(monkeypatch, _resp)
+    items = [{"numero": str(i), "descripcion_corta": d, "unidad": "KG"} for i, d in
+             ((1, "Azúcar rubia"), (2, "Avena hojuela"), (3, "Arroz pilado superior"))]
+    cands = {"1": [_compra("AZUCAR RUBIA", 3.1), _compra("AZUCAR RUBIA DOMESTICA", 3.3)],
+             "2": [_compra("AVENA HOJUELA", 6.0)],
+             "3": [{"producto": "Arroz Extra Costeño 5 kg", "precio": 24.9},
+                   _compra("ARROZ PILADO SUPERIOR", 4.0), _compra("ARROZ PILADO SUPERIOR GRADO 2", 4.5),
+                   _compra("ARROZ PILADO SUPERIOR", 40.0), _compra("ARROZ INTEGRAL", 6.0)]}
+    out = catalogos._juzgar(items, cands)
+    assert len(prompts) == 2                                   # [1, 2] y [3]
+    assert "1" not in out                                      # el juez respondió: ninguno es el mismo bien
+    assert [c["precio"] for c, _ in out["2"]] == [6.0]
+    # Sin juez: las dos compras que nombran «arroz pilado superior» (la de S/ 40 está a más de 3 veces de la mediana;
+    # «arroz integral» no nombra el bien; la tienda no entra sin juez).
+    assert sorted(c["precio"] for c, _ in out["3"]) == [4.0, 4.5]
+    assert all(c["elegido_por"] == "reglas" for c, _ in out["3"])
+
+
+def test_juez_no_ve_lo_que_no_nombra_el_bien(monkeypatch):
+    from tools.market import catalogos
+    prompts = _cliente_juez(monkeypatch, lambda p: '{"items": []}')
+    cands = {"1": [{"producto": "Olla Arrocera Holstein 2.5 litros", "precio": 89.9},
+                   {"producto": "Arroz Superior Costeño 5 kg", "precio": 21.9}, _compra("ARROZ PILADO SUPERIOR", 4.0)]}
+    catalogos._juzgar([{"numero": "1", "descripcion_corta": "Arroz pilado superior", "unidad": "KG"}], cands)
+    assert "Olla Arrocera" not in prompts[0] and "Costeño" in prompts[0] and "ARROZ PILADO" in prompts[0]
+
+
+def test_compras_estado_por_raiz_y_unidad_lata(monkeypatch):
+    """«LAT» es una unidad y «entera» encuentra «entero»; sin la 3.ª palabra, la primera con cada una de las demás."""
+    from tools.market import compras_estado as ce
+    consultas = []
+
+    def _buscar(palabras, hasta, anios, departamento, solo=False, raices=False):
+        consultas.append(palabras)
+        if palabras != ["conserva", "jurel"]:
+            return []
+        return [{"fecha": "2026-05-01", "tipo_proceso": "AS", "departamento": "ANCASH", "entidad": "MUNI",
+                 "descripcion": "CONSERVA DE JUREL ENTERO EN ACEITE 425 G", "proceso": "AS-1", "proveedor": "X",
+                 "moneda": "PEN", "cantidad": 9000, "unidad": "UNIDAD", "precio_unitario": 6.5, "posible_lote": False}]
+
+    monkeypatch.setattr(ce, "_buscar", _buscar)
+    c = ce.candidatos_compras_estado({"descripcion_corta": "CONSERVA ENTERA DE JUREL EN ACEITE VEGETAL", "unidad": "LAT"})
+    assert [x["precio"] for x in c] == [6.5]
+    assert consultas == [["conserva", "entera", "jurel"], ["conserva", "entera"], ["conserva", "jurel"]]
+    assert ce.raiz("entera") == "enter" and ce.raiz("latas") == "lata" and ce.raiz("arroz") == "arroz"
+
+
+def test_numeros_de_item_repetidos_se_separan():
+    from tools.market.goods_retail import _numeros_unicos
+    items = [{"numero": "1.1"}, {"numero": "1.2"}, {"numero": "1.1"}, {"numero": "1.2"}, {"numero": "1.3"}]
+    _numeros_unicos(items)
+    assert [it["numero"] for it in items] == ["1.1", "1.2", "1.1-2", "1.2-2", "1.3"]

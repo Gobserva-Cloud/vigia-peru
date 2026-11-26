@@ -10,6 +10,7 @@ herramienta devuelve las filas y el MODELO elige las comparables; el resumen en 
 """
 from __future__ import annotations
 
+import os
 import re
 import statistics
 import unicodedata
@@ -27,13 +28,21 @@ def _palabras(texto: str) -> list[str]:
     return [p for p in t.split() if len(p) > 1 and p not in vacias][:6]
 
 
+def raiz(palabra: str) -> str:
+    """La palabra sin su final de número y género («entera» → «enter», «latas» → «lata» → «lat»), para que «conserva de
+    jurel entero» coincida con «conserva entera de jurel». Sólo palabras de 5 letras o más: «arroz» y «jurel» quedan."""
+    p = palabra[:-1] if len(palabra) > 4 and palabra.endswith("s") else palabra
+    return p[:-1] if len(p) >= 5 and p[-1] in "aeo" else p
+
+
 def _buscar(palabras: list[str], hasta: str = "", anios: int = 3, departamento: str = "",
-            solo_subasta_inversa: bool = False) -> list[dict]:
-    """Filas de conosce_adjudicaciones con todas las `palabras`, de los `anios` previos a `hasta` (la región primero)."""
+            solo_subasta_inversa: bool = False, raices: bool = False) -> list[dict]:
+    """Filas de conosce_adjudicaciones con todas las `palabras`, de los `anios` previos a `hasta` (la región primero).
+    Con `raices`, cada palabra se busca por su raíz (`raiz`)."""
     from tools._core import _pg
     anios = max(1, min(int(anios or 3), 8))
     conds = ["unaccent(lower(descripcion_item)) LIKE %s" for _ in palabras]
-    params: list = [f"%{p}%" for p in palabras]
+    params: list = [f"%{raiz(p) if raices else p}%" for p in palabras]
     fin = hasta if re.match(r"^\d{4}-\d{2}-\d{2}$", hasta or "") else None
     conds.append("COALESCE(fecha_buenapro, fecha_convocatoria) <= COALESCE(%s::date, CURRENT_DATE)")
     params.append(fin)
@@ -105,10 +114,16 @@ def consultar_compras_estado(producto: str, hasta: str = "", anios: int = 3, dep
 
 
 # ─── nivel del mercado del pipeline: candidatos para el juez de catálogos ───────
-_UNIDADES = {"unidad": "unidad", "und": "unidad", "unid": "unidad", "u": "unidad", "pieza": "unidad", "bolsa": "unidad",
+# Las abreviaturas que usan las bases y el CONOSCE («LAT», «PZA», «BOT»): sin ellas el ítem no buscaba ninguna compra
+# (1246558: la conserva de jurel por «LAT» quedó sin precio con 58 compras del Estado comparables; 2026-11-26).
+_UNIDADES = {"unidad": "unidad", "unidades": "unidad", "und": "unidad", "unid": "unidad", "u": "unidad", "pieza": "unidad",
+             "piezas": "unidad", "pza": "unidad", "pzas": "unidad", "pz": "unidad", "bolsa": "unidad",
              "caja": "unidad", "frasco": "unidad", "rollo": "unidad", "paquete": "unidad", "par": "unidad",
-             "kilogramo": "kilogramo", "kg": "kilogramo", "kilo": "kilogramo", "galon": "galon", "gal": "galon",
-             "litro": "litro", "lt": "litro", "metro": "metro", "metro lineal": "metro",
+             "lata": "unidad", "latas": "unidad", "lat": "unidad", "botella": "unidad", "botellas": "unidad", "bot": "unidad",
+             "sobre": "unidad", "tubo": "unidad",
+             "kilogramo": "kilogramo", "kilogramos": "kilogramo", "kg": "kilogramo", "kgs": "kilogramo", "kilo": "kilogramo",
+             "galon": "galon", "galones": "galon", "gal": "galon",
+             "litro": "litro", "litros": "litro", "lt": "litro", "lts": "litro", "l": "litro", "metro": "metro", "metro lineal": "metro",
              "m2": "m2", "metro cuadrado": "m2", "m3": "m3", "metro cubico": "m3", "millar": "millar",
              "tonelada": "tonelada", "t": "tonelada", "ciento": "centena", "centena": "centena", "docena": "docena"}
 
@@ -118,7 +133,12 @@ def unidad_canonica(u: str | None) -> str | None:
     return _UNIDADES.get(t) or _UNIDADES.get(t.split()[0] if t else "")
 
 
-def candidatos_compras_estado(it: dict, hasta: str | None = None, departamento: str = "", maximo: int = 8) -> list[dict]:
+# 15 y no 8: con 8 la mediana del aceite vegetal de 1246558 salía de las 8 compras más recientes (S/ 11.00 el litro)
+# cuando 58 compras de 32 entidades daban S/ 8.36 (2026-11-26).
+COMPRAS_ESTADO_MAXIMO = int(os.getenv("COMPRAS_ESTADO_MAXIMO", "15"))
+
+
+def candidatos_compras_estado(it: dict, hasta: str | None = None, departamento: str = "", maximo: int | None = None) -> list[dict]:
     """Compras de otras entidades del mismo bien, en el formato de candidatos de catálogo (producto, precio, tienda,
     url) más `origen: conosce`. Solo filas en soles, en la MISMA unidad que el ítem y que no son lotes (cantidad > 1):
     el juez de catálogos decide luego cuáles son el mismo bien."""
@@ -127,26 +147,32 @@ def candidatos_compras_estado(it: dict, hasta: str | None = None, departamento: 
     if not unidad:
         return []
     desc = it.get("descripcion_corta") or ""
-    compras: list[dict] = []
-    for n in (3, 2):      # tres palabras; si no hay nada, dos ("tornillo autorroscante 8x1" → "tornillo autorroscante")
-        palabras = _palabras(termino_busqueda(desc, max_palabras=n))
-        if not palabras:
-            return []
-        compras = _buscar(palabras, hasta or "", 3, departamento)
-        if compras:
+    base = _palabras(termino_busqueda(desc, max_palabras=5))
+    if not base:
+        return []
+    # Tres palabras; si no hay compras en la misma unidad, dos ("tornillo autorroscante 8x1" → "tornillo autorroscante");
+    # y luego la primera con cada una de las siguientes («conserva entera de jurel en aceite» → «conserva jurel»). Cada
+    # palabra por su raíz: «entera» encuentra «entero».
+    variantes: list[list[str]] = []
+    for v in [base[:3], base[:2]] + [[base[0], w] for w in base[2:5]]:
+        if len(v) >= (2 if len(base) >= 2 else 1) and v not in variantes:
+            variantes.append(v)
+    validas: list[dict] = []
+    for palabras in variantes:
+        compras = _buscar(palabras, hasta or "", 3, departamento, raices=True)
+        validas = [c for c in compras
+                   if not c["posible_lote"] and unidad_canonica(c["unidad"]) == unidad
+                   and (c["moneda"] or "PEN").upper().startswith(("PEN", "SOL", "S/"))]
+        if validas:
             break
     out = []
-    for c in compras:
-        if c["posible_lote"] or unidad_canonica(c["unidad"]) != unidad:
-            continue
-        if not (c["moneda"] or "PEN").upper().startswith(("PEN", "SOL", "S/")):
-            continue
+    for c in validas:
         out.append({
             "producto": (f"{c['descripcion'][:160]} · compra de {c['entidad'] or 'entidad pública'} ({c['departamento'] or 's/d'}, "
                          f"{c['fecha']}, {c['cantidad']:g} {c['unidad']}, {c['proceso'] or ''})")[:300],
             "marca": None, "precio": c["precio_unitario"], "unidad_medida": c["unidad"], "multiplicador": None,
             "tienda": "Compras del Estado (OECE)", "url": c.get("url") or FUENTE_URL, "origen": "conosce",
         })
-        if len(out) >= maximo:
+        if len(out) >= (maximo or COMPRAS_ESTADO_MAXIMO):
             break
     return out

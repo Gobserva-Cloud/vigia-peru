@@ -409,11 +409,26 @@ def _mediana_de_lote(f: dict) -> float | None:
     return None
 
 
+def _numeros_unicos(items: list[dict]) -> None:
+    """Un número por ítem: los precios se agrupan por número, y un requerimiento por remesas repite la numeración («1.1
+    aceite» en la 4.ª remesa y «1.1 arroz» en la 5.ª, 1246558): el aceite se habría comparado con precios de arroz. El
+    segundo «1.1» pasa a «1.1-2»."""
+    vistos: dict[str, int] = {}
+    for it in items:
+        num = _norm_num(it.get("numero"))
+        if num in vistos:
+            vistos[num] += 1
+            it["numero"] = f"{it.get('numero')}-{vistos[num]}"
+        else:
+            vistos[num] = 1
+
+
 def _mercado_goods_retail(state: dict) -> dict:
     mi = state.get("market_input")
     if not (isinstance(mi, dict) and mi.get("items")):
         mi = read_market_input(tool_context=_StateCtx(state))
     items = [it for it in ((mi or {}).get("items") or []) if isinstance(it, dict)]
+    _numeros_unicos(items)
     excluidos = [x for x in ((mi or {}).get("items_no_adjudicados") or []) if isinstance(x, dict)]
     contrato_parcial = bool((mi or {}).get("contrato_final_parcial"))
     if not items:

@@ -163,45 +163,128 @@ producto es un bidón de 5 galones → 5; si es la misma unidad → 1. Si dudas,
 Responde SOLO JSON: {"items": [{"numero": "<n>", "elegidos": [{"id": "<id>", "unidades_item": <número>}]}]}"""
 
 
-def _juzgar(items: list[dict], cands: dict[str, list[dict]]) -> dict[str, list[tuple[dict, float]]]:
+# El juez va por tandas chicas (2026-11-26). Antes era UNA llamada con todos los ítems: con 10 ítems y 360 productos
+# (21 mil tokens) el modelo agotaba la salida y devolvía un solo ítem sin el envoltorio {"items": …}; el código lo leía
+# como «nada elegido» y TODOS los ítems quedaban sin precio, también los que tenían compras del Estado limpias (el arroz
+# de 1246558: 8 compras a S/ 4.00–4.50). En los 2 001 dictámenes de bienes sin veredicto, el 68 % de los ítems no tenía
+# ningún precio de mercado.
+CATALOGO_JUEZ_LOTE = int(os.getenv("CATALOGO_JUEZ_LOTE", "2"))                    # ítems por llamada
+CATALOGO_JUEZ_CANDIDATOS = int(os.getenv("CATALOGO_JUEZ_CANDIDATOS", "30"))      # productos por ítem que ve el juez
+CATALOGO_JUEZ_PARALELO = int(os.getenv("CATALOGO_JUEZ_PARALELO", "3"))
+_PUBLICAS = ("conosce", "perucompras")
+
+
+def _raices(texto: str, n: int = 3) -> list[str]:
+    """Las raíces de las primeras `n` palabras que nombran el bien («Arroz pilado superior» → arroz, pilad, superior)."""
+    from .compras_estado import _palabras, raiz
+    return [raiz(p) for p in _palabras(termino_busqueda(texto or "", max_palabras=n))]
+
+
+def _preseleccion(it: dict, lista: list[dict]) -> list[int]:
+    """Los candidatos que ve el juez (sus índices en `lista`): las compras públicas siempre; de las tiendas, sólo los que
+    comparten alguna raíz con el bien («olla arrocera» no es arroz, «desengrasante» no es aceite vegetal)."""
+    raices = _raices(it.get("descripcion_corta") or "")
+    publicas = [i for i, c in enumerate(lista) if c.get("origen") in _PUBLICAS]
+    tiendas = [i for i, c in enumerate(lista) if c.get("origen") not in _PUBLICAS
+               and (not raices or any(r in _llano(c.get("producto") or "") for r in raices))]
+    return (publicas + tiendas)[:CATALOGO_JUEZ_CANDIDATOS]
+
+
+def _por_reglas(it: dict, lista: list[dict]) -> list[tuple[dict, float]]:
+    """Sin juez (la llamada falló o no respondió por el ítem): sólo compras de otras entidades que nombran el bien con
+    todas sus raíces, ya en la misma unidad y sin lotes (`candidatos_compras_estado`), sin las que están a más de 3 veces
+    de la mediana. Con menos de dos, nada: mejor sin precio que con el de otro bien. Las tiendas no entran sin juez."""
+    raices = _raices(it.get("descripcion_corta") or "")
+    if not raices:
+        return []
+    elegidos = [c for c in lista if c.get("origen") == "conosce"
+                and all(r in _llano(str(c.get("producto") or "").split(" · ")[0]) for r in raices)]
+    if len(elegidos) < 2:
+        return []
+    precios = sorted(c["precio"] for c in elegidos)
+    med = precios[len(precios) // 2]
+    elegidos = [c for c in elegidos if med / 3 <= c["precio"] <= med * 3]
+    return [({**c, "elegido_por": "reglas"}, 1.0) for c in elegidos] if len(elegidos) >= 2 else []
+
+
+def _leer_juicio(texto: str) -> list[dict] | None:
+    """La respuesta del juez como lista de {numero, elegidos}. Acepta {"items": […]}, un solo ítem suelto o una lista;
+    None si no se puede leer (la tanda se resuelve por reglas)."""
+    t = (texto or "").strip()
+    if t.startswith("```"):
+        t = re.sub(r"^```\w*\s*|\s*```$", "", t)
+    try:
+        datos = json.loads(t)
+    except ValueError:
+        return None
+    if isinstance(datos, dict) and isinstance(datos.get("items"), list):
+        datos = datos["items"]
+    elif isinstance(datos, dict) and "numero" in datos:
+        datos = [datos]
+    return [r for r in datos if isinstance(r, dict)] if isinstance(datos, list) else None
+
+
+def _juzgar_tanda(entrada: list[dict]) -> list[dict] | None:
     from google.genai import types
     from tools._core import _gemini_client
-    entrada = []
-    for it in items:
-        num = str(it.get("numero"))
-        lista = cands.get(num) or []
-        if not lista:
-            continue
-        entrada.append({"numero": num, "descripcion": (it.get("descripcion_corta") or "")[:300],
-                        "unidad": it.get("unidad"), "marca_exigida": it.get("marca_o_modelo_exigido"),
-                        "certificaciones": (it.get("certificaciones_exigidas") or [])[:6],
-                        "especificaciones": str(it.get("requerimiento_tecnico_detallado") or it.get("valores_tecnicos_clave") or "")[:600],
-                        "productos": [{"id": f"{num}-{i}", "producto": c["producto"], "marca": c.get("marca"),
-                                       "precio": c["precio"]} for i, c in enumerate(lista)]})
-    if not entrada:
-        return {}
-    # 15 tiendas × CATALOGO_POR_TIENDA candidatos por ítem: con 4000 la respuesta podía cortarse (JSON roto = ningún precio).
     cfg = types.GenerateContentConfig(temperature=0, max_output_tokens=8000, response_mime_type="application/json",
                                       labels={"etapa": "mercado_catalogo"})
     resp = _gemini_client().models.generate_content(
         model=os.getenv("CATALOGO_MODELO_JUEZ", os.getenv("MARKET_JUDGE_MODEL", "gemini-3.5-flash-lite")),
         contents=_JUEZ + "\n\n" + json.dumps(entrada, ensure_ascii=False), config=cfg)
-    try:
-        datos = json.loads(getattr(resp, "text", "") or "{}")
-    except ValueError:
-        return {}
-    out: dict[str, list[tuple[dict, float]]] = {}
-    for r in (datos.get("items") or []) if isinstance(datos, dict) else []:
-        num = str(r.get("numero"))
+    return _leer_juicio(getattr(resp, "text", "") or "")
+
+
+def _juzgar(items: list[dict], cands: dict[str, list[dict]]) -> dict[str, list[tuple[dict, float]]]:
+    entrada = []
+    por_num = {}
+    for it in items:
+        num = str(it.get("numero"))
         lista = cands.get(num) or []
-        for e in r.get("elegidos") or []:
-            try:
-                idx = int(str(e.get("id")).rsplit("-", 1)[1])
-                n = float(e.get("unidades_item") or 1) or 1.0
-            except (ValueError, IndexError, TypeError):
+        if not lista:
+            continue
+        por_num[num] = it
+        entrada.append({"numero": num, "descripcion": (it.get("descripcion_corta") or "")[:300],
+                        "unidad": it.get("unidad"), "marca_exigida": it.get("marca_o_modelo_exigido"),
+                        "certificaciones": (it.get("certificaciones_exigidas") or [])[:6],
+                        "especificaciones": str(it.get("requerimiento_tecnico_detallado") or it.get("valores_tecnicos_clave") or "")[:600],
+                        "productos": [{"id": f"{num}-{i}", "producto": lista[i]["producto"], "marca": lista[i].get("marca"),
+                                       "precio": lista[i]["precio"]} for i in _preseleccion(it, lista)]})
+    entrada = [e for e in entrada if e["productos"]]
+    if not entrada:
+        return {}
+    tandas = [entrada[i:i + CATALOGO_JUEZ_LOTE] for i in range(0, len(entrada), CATALOGO_JUEZ_LOTE)]
+
+    def _una(tanda):
+        try:
+            return tanda, _juzgar_tanda(tanda)
+        except Exception:  # noqa: BLE001  (una tanda caída se resuelve por reglas; las demás siguen)
+            return tanda, None
+
+    with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, min(CATALOGO_JUEZ_PARALELO, len(tandas)))) as ex:
+        resultados = list(ex.map(_una, tandas))
+    out: dict[str, list[tuple[dict, float]]] = {}
+    for tanda, juicio in resultados:
+        juzgados = set()
+        for r in juicio or []:
+            num = str(r.get("numero"))
+            if num not in por_num:
                 continue
-            if 0 <= idx < len(lista):
-                out.setdefault(num, []).append((lista[idx], n))
+            juzgados.add(num)
+            lista = cands.get(num) or []
+            for e in r.get("elegidos") or []:
+                try:
+                    idx = int(str(e.get("id")).rsplit("-", 1)[1])
+                    n = float(e.get("unidades_item") or 1) or 1.0
+                except (ValueError, IndexError, TypeError, AttributeError):
+                    continue
+                if 0 <= idx < len(lista):
+                    out.setdefault(num, []).append((lista[idx], n))
+        for e in tanda:
+            if e["numero"] not in juzgados:
+                reglas = _por_reglas(por_num[e["numero"]], cands.get(e["numero"]) or [])
+                if reglas:
+                    out[e["numero"]] = reglas
     return out
 
 
@@ -264,6 +347,8 @@ def precios_de_catalogo(items: list[dict], hasta: str | None = None, departament
                 "fuentes": [{"uri": c["url"], "titulo": c["producto"],
                              "dominio": c["url"].split("//")[-1].split("/")[0] if c.get("origen") in ("conosce", "perucompras") else c["tienda"]}],
                 "origen": c.get("origen") or "catalogo_tienda", "precio_publicado": c["precio"], "unidades_por_producto": n,
+                # «reglas»: el juez no respondió por el ítem y la compra entró por nombrar el bien con todas sus raíces.
+                **({"elegido_por": c["elegido_por"]} if c.get("elegido_por") else {}),
                 # Perú Compras: cuántas entidades sostienen la mediana y su cuartil 3 (por unidad del ítem).
                 **({"respaldo": c["respaldo"], "tope_referencia": round(c["tope_referencia"] / n, 4)} if c.get("respaldo") else {}),
             })
@@ -274,6 +359,7 @@ def precios_de_catalogo(items: list[dict], hasta: str | None = None, departament
                      "precios_perucompras": sum(1 for p in precios if p["origen"] == "perucompras"),
                      **({"error_compras_estado": error_estado} if error_estado else {}),
                      "precios_elegidos": len(precios),
+                     "precios_por_reglas": sum(1 for p in precios if p.get("elegido_por") == "reglas"),
                      "precios_compras_estado": sum(1 for p in precios if p["origen"] == "conosce")}
 
 

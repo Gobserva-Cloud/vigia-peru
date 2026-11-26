@@ -216,6 +216,9 @@ def persist_analysis_outputs(alerta_codigo: str, tool_context: ToolContext) -> d
         "lecturas_documentos":  state.get("lecturas_documentos"),
         "tribunal_del_proceso": state.get("tribunal_del_proceso"),
         "precios_internos":     state.get("precios_internos"),
+        # Lo que trajo el 1.er nivel del mercado (tiendas, compras del Estado, Perú Compras) y cuántos eligió el juez: sin
+        # esto no se veía que el juez descartaba todo (2026-11-26, 2 001 dictámenes de bienes sin veredicto).
+        "market_catalogo":      state.get("market_catalogo"),
         "supervision_obra":     state.get("supervision_obra"),
         "obra_ejecucion":       state.get("obra_ejecucion"),
     }

@@ -258,7 +258,7 @@ def _mercado_cotizaciones(state: dict) -> dict:
         # El nombre en claro queda sólo acá, para tapar el dictamen (igual que tools/lecturas.py).
         state["_nombres_tapar"] = sorted({*(state.get("_nombres_tapar") or []), *nombres_tapar})
     cot_ganador_pub = ({**publicas[idx_ganador], "match": cot_ganador["match"]} if cot_ganador else None)
-    return {
+    resultado = {
         "estado": finding["estado"],
         "findings": [finding, hist],
         "monto_base": monto, "monto_base_tipo": base,
@@ -283,3 +283,46 @@ def _mercado_cotizaciones(state: dict) -> dict:
         "grounding_urls": [c["url"] for c in comparables],
         "_modo": "cotizaciones",
     }
+    # Una directa de BIENES sin cotizaciones de terceros no se queda sin veredicto: se compara producto por producto, como
+    # una compra de bienes (tiendas, compras de otras entidades, Perú Compras). 1246558 (arroz, aceite y conserva de jurel
+    # del PCA): sólo cotizó el ganador y el dictamen decía «sin precio de mercado» con 75 compras de arroz del Estado en la
+    # base. De las 152 directas y convenios analizados hasta el 2026-11-26, ninguno tenía veredicto (49 de bienes).
+    if veredicto == "sin_dato" and _es_de_bienes(ocds) and os.getenv("MARKET_DIRECTA_POR_ITEM", "1") != "0":
+        por_item = _precio_por_item(state)
+        if por_item:
+            return _con_precio_por_item(resultado, por_item)
+    return resultado
+
+
+def _es_de_bienes(ocds: dict) -> bool:
+    return str(((ocds or {}).get("tender") or {}).get("mainProcurementCategory") or "").lower() == "goods"
+
+
+def _precio_por_item(state: dict) -> dict | None:
+    """El mercado de bienes sobre los ítems de la directa; None si falla o si ningún ítem consiguió precio de mercado."""
+    from .goods_retail import _mercado_goods_retail
+    from .normalizar import _registrar_descarte
+    try:
+        out = _mercado_goods_retail(state)
+    except Exception as e:  # noqa: BLE001  (sin esto queda el análisis por cotizaciones, como antes)
+        _registrar_descarte(state, "market.cotizaciones.por_item", "error", f"{type(e).__name__}: {str(e)[:200]}")
+        return None
+    if not out.get("n_con_mediana") and out.get("veredicto_global") in (None, "sin_dato"):
+        return None
+    return out
+
+
+def _con_precio_por_item(cot: dict, por_item: dict) -> dict:
+    """El resultado por ítem, con lo del expediente encima: quién cotizó, si el ganador fue el más barato, la causal y el
+    sustento. Las observaciones de las cotizaciones van primero (sin el «Sin veredicto» que ya no aplica)."""
+    obs_cot = [o for o in cot.get("observaciones_clave") or [] if not o.startswith("Sin veredicto:")]
+    out = dict(por_item)
+    for k in ("ganador", "cotizaciones", "cotizante_ganador", "ganador_es_el_mas_barato", "cotizantes_vinculados",
+              "causal", "sustento"):
+        out[k] = cot.get(k)
+    out["observaciones_clave"] = obs_cot + [
+        "Sin cotizaciones de terceros en el expediente: el precio se comparó producto por producto contra tiendas y "
+        "compras de otras entidades."] + list(por_item.get("observaciones_clave") or [])
+    out["grounding_urls"] = list(dict.fromkeys(list(por_item.get("grounding_urls") or []) + list(cot.get("grounding_urls") or [])))
+    out["_modo"] = "cotizaciones_por_item"
+    return out
