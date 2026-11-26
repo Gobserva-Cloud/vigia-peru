@@ -274,7 +274,8 @@ def test_extraer_documento_parte_por_chars(monkeypatch):
 
     monkeypatch.setattr(D.extractor, "_llamar_extractor", _fake_llm)
     ext = D._extraer_documento({"paginas": paginas, "chars": 120}, "doc", None, {}, None)
-    assert rangos == [(1, 1), (2, 2), (3, 3), (4, 4)]
+    # Los tramos se extraen en paralelo: llegan en cualquier orden (en el CI salió 1, 3, 2, 4). Importa que estén todos.
+    assert sorted(rangos) == [(1, 1), (2, 2), (3, 3), (4, 4)]
     assert len(ext["items"]) == 4 and ext["_truncado"] is False and len(ext["_usos"]) == 4
 
 
