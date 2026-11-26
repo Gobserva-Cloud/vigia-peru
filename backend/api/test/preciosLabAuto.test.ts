@@ -1,7 +1,7 @@
 import test, { mock } from "node:test";
 import assert from "node:assert/strict";
 import { poolAdmin as pool } from "../src/lib/db.js";   // la que usa routes/admin_precios.ts
-import { encolarSinPrecio } from "../src/routes/admin_precios.js";
+import { encolarSinPrecio, itemsDeHallazgos } from "../src/routes/admin_precios.js";
 
 /**
  * Lo que el agente dejó sin precio de mercado va solo al laboratorio de precios (2026-11-26): como mucho 10 contratos
@@ -31,4 +31,17 @@ test("encola hasta el cupo de la vuelta y respeta el del día", async () => {
   } finally {
     m.mock.restore();
   }
+});
+
+test("el laboratorio investiga los productos que desglosó el agente, no el paquete", () => {
+  // 1217017: el registro trae «Víveres secos» y «Víveres frescos»; el agente comparó los productos del contrato.
+  const items = itemsDeHallazgos([
+    { item_numero: "1.1", item_descripcion: "JAMONADA DE POLLO", cantidad: 2677, unidad: "KG", precio_unitario_ofertado: 18 },
+    { item_numero: "1.6", item_descripcion: "BETERRAGA", cantidad: "2,028", unidad: "KG", precio_unitario_ofertado: 4 },
+    { item_numero: "1.h", item_descripcion: "Histórico SEACE: …", cantidad: 1 },
+    { item_numero: "2", item_descripcion: "" },
+  ]);
+  assert.deepEqual(items.map((i) => [i.numero_item, i.descripcion_corta, i.cantidad, i.unit_adj]),
+    [[1, "JAMONADA DE POLLO", 2677, 18], [2, "BETERRAGA", 2028, 4]]);
+  assert.deepEqual(itemsDeHallazgos(null), []);
 });

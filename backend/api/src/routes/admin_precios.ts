@@ -197,13 +197,50 @@ async function renglonesDelContrato(ocid: string): Promise<ItemContrato[]> {
   });
 }
 
+const numero = (x: unknown): number | null => {
+  const n = typeof x === "number" ? x : Number(String(x ?? "").replace(/,/g, ""));
+  return Number.isFinite(n) && n > 0 ? n : null;
+};
+
+/**
+ * Los productos que comparó el análisis de mercado del agente (`market_analysis.findings`), como ítems del laboratorio.
+ * El agente desglosa un paquete con los productos del contrato (1217017, 2026-11-26: «Víveres frescos» = jamonada,
+ * cebolla, tomate…) y el laboratorio investigaba el paquete entero. Sin el renglón del histórico (`1.h`).
+ */
+export function itemsDeHallazgos(findings: unknown): ItemContrato[] {
+  if (!Array.isArray(findings)) return [];
+  return findings
+    .filter((f) => f && typeof f === "object" && (f as any).item_descripcion && !String((f as any).item_numero ?? "").endsWith(".h"))
+    .map((f: any, i) => ({
+      numero_item: i + 1,
+      descripcion: String(f.item_descripcion),
+      descripcion_corta: String(f.item_descripcion).slice(0, 300),
+      cantidad: numero(f.cantidad),
+      unidad: f.unidad ? String(f.unidad) : null,
+      precio_unit_ref: numero(f.precio_unitario_referencial),
+      cubso: null,
+      unit_adj: numero(f.precio_unitario_ofertado),
+    }));
+}
+
+async function itemsDelAnalisis(ocid: string): Promise<ItemContrato[]> {
+  const r = await pool.query<{ f: unknown }>(
+    `SELECT a.analisis_full->'market_analysis'->'findings' AS f FROM alertas a
+      WHERE a.ocid = ANY(${OCID_CANDIDATOS("$1")}) AND ocid_corto(a.ocid) = ocid_corto($1) AND a.codigo NOT LIKE 'ALT-%'
+      ORDER BY a.analizado_en DESC NULLS LAST LIMIT 1`, [ocid]).catch(() => ({ rows: [] as { f: unknown }[] }));
+  return itemsDeHallazgos(r.rows[0]?.f);
+}
+
 /** Los ítems distintos del contrato: algunos vienen repetidos en convocatoria_items (2026-988-2: 12 filas, 6 ítems). Si
- * los documentos leídos traen más renglones que el registro (un paquete registrado como un ítem), mandan los renglones. */
+ * los documentos leídos o el análisis del agente traen más renglones que el registro (un paquete registrado como un
+ * ítem), mandan los que más traen. */
 async function itemsDelContrato(ocid: string): Promise<ItemContrato[]> {
-  const [r, renglones] = await Promise.all([
+  const [r, renglonesLeidos, delAnalisis] = await Promise.all([
     pool.query<ItemContrato>(`${ITEMS_SQL} ORDER BY ci.numero_item LIMIT 300`, [ocidCorto(ocid)]),
     renglonesDelContrato(ocidCorto(ocid)),
+    itemsDelAnalisis(ocidCorto(ocid)),
   ]);
+  const renglones = delAnalisis.length > renglonesLeidos.length ? delAnalisis : renglonesLeidos;
   const vistos = new Set<string>();
   const items = r.rows.filter((f) => {
     const k = [f.descripcion_corta ?? f.descripcion, f.unidad, f.cantidad, f.precio_unit_ref].join("|").toUpperCase();
