@@ -903,8 +903,21 @@ def _mercado_goods_retail(state: dict) -> dict:
         obs.append("Un solo ítem: no se emite bandera de lote (misma evidencia que la bandera por ítem).")
     elif lote.get("motivo"):
         obs.append(f"Lote: {lote['motivo']}.")
+    # Lo que se quedó sin precio de mercado recibe un RANGO ESTIMADO (tools/market/estimacion.py): referencia razonada
+    # con historia, mayorista y tiendas en otra presentación; nunca veredicto ni bandera (2026-11-26).
+    n_rangos = 0
+    try:
+        from .catalogos import departamento_de, fecha_convocatoria
+        from .estimacion import estimar_rangos
+        n_rangos = estimar_rangos(findings, items, objeto, state, fecha_convocatoria(ocds), departamento_de(ocds))
+    except Exception as e:  # noqa: BLE001  (sin estimación queda como antes)
+        _registrar_descarte(state, "market.estimacion_rango", "error", f"{type(e).__name__}: {str(e)[:200]}")
+    if n_rangos:
+        obs.append(f"{n_rangos} ítem(s) sin precio de mercado llevan un RANGO ESTIMADO (compras de otros años, mercado "
+                   f"mayorista, tiendas en otra presentación o el conocimiento del modelo): es una referencia, no un veredicto.")
     obs.append("Mediana, rango, Δ% y veredicto calculados en código; URLs tomadas exclusivamente de grounding_metadata y de la BD propia.")
     return {
+        "n_rangos_estimados": n_rangos,
         "estado": "hallado" if con_mediana else "sin_dato",
         "findings": findings,
         "total_ofertado": total_ofertado,

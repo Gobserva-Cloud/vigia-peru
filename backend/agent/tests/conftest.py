@@ -25,6 +25,7 @@ if not RUN_LIVE:
     os.environ.setdefault("PRENSA_PRECARGA", "0")
     os.environ.setdefault("CATALOGO_TIENDAS_ACTIVO", "0")
     os.environ.setdefault("COMPRAS_ESTADO_ACTIVO", "0")
+    os.environ.setdefault("MARKET_ESTIMACION_RANGO", "0")   # el rango estimado sale a tiendas, base y modelo
 
 
 def pytest_configure(config):

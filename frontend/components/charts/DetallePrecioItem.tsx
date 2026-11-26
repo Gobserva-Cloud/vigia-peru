@@ -137,7 +137,8 @@ export function DetallePrecioItem({ fila, fmtMoney }: { fila: FilaPrecio; fmtMon
         </Dato>
         {!descartada && (
         <Dato
-          etiqueta={fila.tipoReferencia === "mediana" ? "Mediana de mercado por unidad" : "Estimación del modelo por unidad"}
+          etiqueta={fila.tipoReferencia === "mediana" ? "Mediana de mercado por unidad"
+            : fila.estimacion ? "Precio estimado por unidad (lo más probable)" : "Estimación del modelo por unidad"}
         >
           {fila.referenciaUnit !== null
             ? `${fila.tipoReferencia === "mediana" ? "" : "≈ "}${fmtMoney(fila.referenciaUnit)}`
@@ -145,7 +146,7 @@ export function DetallePrecioItem({ fila, fmtMoney }: { fila: FilaPrecio; fmtMon
         </Dato>
         )}
         {!descartada && fila.rangoMinUnit !== null && fila.rangoMaxUnit !== null && (
-          <Dato etiqueta={`Rango observado (${fila.nPrecios} precio(s) con fuente)`}>
+          <Dato etiqueta={fila.estimacion ? `Rango estimado (confianza ${fila.estimacion.confianza})` : `Rango observado (${fila.nPrecios} precio(s) con fuente)`}>
             {fmtMoney(fila.rangoMinUnit)} – {fmtMoney(fila.rangoMaxUnit)}
           </Dato>
         )}
@@ -184,7 +185,7 @@ export function DetallePrecioItem({ fila, fmtMoney }: { fila: FilaPrecio; fmtMon
             : fila.motivo
               ? `Sin veredicto de precio porque ${fila.motivo}.`
               : "Este ítem no tiene una medición de mercado, así que no entra en el sobreprecio del lote."}
-          {fila.tipoReferencia === "estimacion_ia" && (
+          {fila.tipoReferencia === "estimacion_ia" && !fila.estimacion && (
             <>
               {" "}
               La cifra de mercado que se muestra es una estimación del modelo desde su conocimiento previo
@@ -192,7 +193,42 @@ export function DetallePrecioItem({ fila, fmtMoney }: { fila: FilaPrecio; fmtMon
               con fuentes y, por regla del proyecto, nunca mueve el sobreprecio.
             </>
           )}
+          {fila.estimacion && (
+            <>
+              {" "}
+              Sin tres precios del mismo producto en la misma unidad, el análisis estimó un rango de{" "}
+              {fmtMoney(fila.estimacion.minimo)} a {fmtMoney(fila.estimacion.maximo)} por {fila.unidad.toLowerCase()}
+              {fila.estimacion.frente === "sobre_el_rango"
+                ? ", y lo pagado queda por encima."
+                : fila.estimacion.frente === "bajo_el_rango"
+                  ? ", y lo pagado queda por debajo."
+                  : fila.estimacion.frente === "dentro_del_rango"
+                    ? ", y lo pagado queda dentro."
+                    : "."}{" "}
+              Es una referencia razonada, no una medición: no cuenta para el sobreprecio.
+            </>
+          )}
         </p>
+      )}
+
+      {fila.estimacion && (fila.estimacion.razonamiento || fila.estimacion.base.length > 0) && (
+        <div className="mt-3 text-rotulo text-inkSoft">
+          {fila.estimacion.razonamiento && <p>Cómo se estimó: {fila.estimacion.razonamiento}</p>}
+          {fila.estimacion.base.length > 0 ? (
+            <ul className="mt-1 list-disc pl-5">
+              {fila.estimacion.base.slice(0, 6).map((b, i) => (
+                <li key={i}>
+                  {b.producto}
+                  {typeof b.precio === "number" ? `: ${fmtMoney(b.precio)}` : ""}
+                  {b.presentacion ? ` por ${String(b.presentacion).toLowerCase()}` : ""}
+                  {b.fuente ? <span className="text-mute"> ({b.fuente})</span> : null}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="mt-1 text-mute">Sin evidencia a la mano: sale del conocimiento previo del modelo.</p>
+          )}
+        </div>
       )}
 
       {f.nota_base && <p className="mt-3 text-rotulo text-mute">{f.nota_base}</p>}
@@ -439,7 +475,7 @@ export function TablaPrecios({ filas, fmtMoney }: { filas: FilaPrecio[]; fmtMone
                     ? `${fila.tipoReferencia === "mediana" ? "" : "≈ "}${fmtMoney(fila.referenciaUnit)}`
                     : sinDato}
                   {fila.tipoReferencia === "estimacion_ia" && fila.referenciaUnit !== null && (
-                    <div className="text-micro text-mute">estimado, sin medir</div>
+                    <div className="text-micro text-mute">{fila.estimacion ? "rango estimado" : "estimado, sin medir"}</div>
                   )}
                 </td>
                 <td className="px-2 py-1.5 text-right font-mono tabular-nums text-inkSoft">

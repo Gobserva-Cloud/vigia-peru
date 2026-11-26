@@ -439,8 +439,47 @@ const RENGLONES_POR_VUELTA = 14;
  * continúa en la vuelta siguiente; sin renglones queda «sin_items» (se vuelve a pedir cuando sus documentos estén leídos).
  * Sin la migración (42P01) o sin el laboratorio conectado, nada.
  */
+/** Contratos que el agente encola solo, por día y por vuelta (cada producto investigado cuesta ~US$ 0,004). */
+const AUTO_POR_DIA = 60;
+const AUTO_POR_VUELTA = 10;
+
+/**
+ * Lo que el agente dejó sin precio de mercado va solo al laboratorio (2026-11-26, el usuario: «que haga un query en
+ * internet para buscar precio»): contratos de bienes analizados en los últimos 2 días con algún producto sin mediana
+ * (aunque lleve un rango estimado), los de más monto primero, hasta AUTO_POR_VUELTA por vuelta y AUTO_POR_DIA por día.
+ * El laboratorio busca en las tiendas del directorio con software abierto (sin buscadores comerciales) y su resultado
+ * se ve en la ficha del contrato. Devuelve cuántos encoló.
+ */
+export async function encolarSinPrecio(): Promise<number> {
+  const hoy = await pool.query<{ n: number }>(
+    `SELECT count(*)::int AS n FROM precios_lab_cola WHERE autor = 'agente' AND pedido_at > now() - interval '1 day'`);
+  const cupo = Math.min(AUTO_POR_VUELTA, AUTO_POR_DIA - (hoy.rows[0]?.n ?? 0));
+  if (cupo <= 0) return 0;
+  const r = await pool.query(
+    `INSERT INTO precios_lab_cola (ocid, prioridad, web, repetir, autor, motivo)
+     SELECT a.ocid, 0, true, false, 'agente', 'el análisis dejó productos sin precio de mercado'
+       FROM alertas a
+      WHERE a.analizado_en > now() - interval '2 days' AND a.codigo NOT LIKE 'ALT-%' AND a.ocid IS NOT NULL
+        AND a.analisis_full->'market_analysis'->>'_modo' IN ('sharded_fanout_grounded', 'cotizaciones_por_item')
+        AND EXISTS (SELECT 1 FROM jsonb_array_elements(
+                      CASE WHEN jsonb_typeof(a.analisis_full->'market_analysis'->'findings') = 'array'
+                           THEN a.analisis_full->'market_analysis'->'findings' ELSE '[]'::jsonb END) f
+                     WHERE f->>'precio_mediana_mercado' IS NULL AND f->>'precio_mediana_comparacion' IS NULL)
+        AND NOT EXISTS (SELECT 1 FROM precios_lab_cola q WHERE q.ocid = a.ocid)
+      ORDER BY a.monto_adjudicado DESC NULLS LAST
+      LIMIT $1
+     ON CONFLICT (ocid) DO NOTHING`,
+    [cupo]);
+  return r.rowCount ?? 0;
+}
+
 export async function procesarColaPreciosLab(c: Context): Promise<Record<string, unknown> | null> {
   if (!lab(c)) return null;
+  const encolados = await encolarSinPrecio().catch((e) => {
+    if (esErrorPg(e, "42P01")) return 0;
+    console.error(JSON.stringify({ precios_lab: "encolar_sin_precio", error: String((e as Error)?.message ?? e).slice(0, 200) }));
+    return 0;
+  });
   const cola = await pool.query<{ ocid: string; web: boolean; repetir: boolean; autor: string | null; vueltas: number }>(
     `SELECT ocid, web, repetir, autor, vueltas FROM precios_lab_cola
       WHERE estado IN ('pendiente', 'en_curso') AND (ultimo_at IS NULL OR ultimo_at < now() - interval '8 minutes')
@@ -449,7 +488,7 @@ export async function procesarColaPreciosLab(c: Context): Promise<Record<string,
     if (!esErrorPg(e, "42P01")) throw e;
     return null;
   });
-  if (!cola?.rows.length) return cola ? { contratos: 0 } : null;
+  if (!cola?.rows.length) return cola ? { contratos: 0, encolados } : null;
   let usados = 0;
   const hechos: Record<string, unknown>[] = [];
   for (const fila of cola.rows) {
@@ -482,7 +521,7 @@ export async function procesarColaPreciosLab(c: Context): Promise<Record<string,
     );
     hechos.push({ ocid: r.ocid, lanzados: nuevos, quedan: r.quedan });
   }
-  return { contratos: hechos.length, renglones: usados, hechos };
+  return { contratos: hechos.length, renglones: usados, hechos, encolados };
 }
 
 const PedidoCola = z.object({

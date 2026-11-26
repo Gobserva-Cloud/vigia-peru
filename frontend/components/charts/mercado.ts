@@ -71,6 +71,9 @@ const VOCABULARIO: Record<string, { etiqueta: string; nivel: NivelSeveridad | "p
   estimado_ia:            { etiqueta: "Estimación del modelo",  nivel: "sin_analizar", medido: false },
   sin_ofertado:           { etiqueta: "Sin precio ofertado",    nivel: "sin_analizar", medido: false },
   estimacion:             { etiqueta: "Estimación",             nivel: "sin_analizar", medido: false },
+  // Sin precio de mercado, el agente razona un rango con historia, mayorista y tiendas en otra presentación
+  // (backend/agent/tools/market/estimacion.py, 2026-11-26): una referencia, nunca un veredicto.
+  rango_estimado:         { etiqueta: "Rango estimado",         nivel: "sin_analizar", medido: false },
 };
 
 export function veredictoMercado(clave?: string | null): VeredictoMercado {
@@ -138,6 +141,31 @@ export function motivoLoteLegible(motivo?: string | null): string | null {
 
 // ── Una fila de la comparación ───────────────────────────────────────────
 
+export type RangoEstimado = {
+  minimo: number;
+  maximo: number;
+  probable: number;
+  confianza: string;
+  razonamiento: string;
+  metodo: string;
+  base: { fuente?: string; producto?: string; precio?: number; presentacion?: string }[];
+  /** dentro_del_rango | sobre_el_rango | bajo_el_rango (lo pagado frente al rango). */
+  frente: string | null;
+};
+
+function rangoEstimado(f: any): RangoEstimado | null {
+  const r = f?.rango_estimado;
+  const minimo = positivo(r?.minimo);
+  const maximo = positivo(r?.maximo);
+  if (!r || minimo === null || maximo === null) return null;
+  return {
+    minimo, maximo, probable: positivo(r.probable) ?? (minimo + maximo) / 2,
+    confianza: String(r.confianza || "baja"), razonamiento: String(r.razonamiento || ""), metodo: String(r.metodo || ""),
+    base: Array.isArray(r.base) ? r.base : [],
+    frente: typeof f?.estimacion_frente_a_pagado === "string" ? f.estimacion_frente_a_pagado : null,
+  };
+}
+
 export type FilaPrecio = {
   key: string;
   numero: string;
@@ -150,6 +178,8 @@ export type FilaPrecio = {
   /** Referencia de mercado: mediana medida, o estimación del modelo cuando no hubo búsqueda. */
   referenciaUnit: number | null;
   tipoReferencia: "mediana" | "estimacion_ia";
+  /** El rango que razonó el agente cuando no hubo precio de mercado: con qué evidencia y dónde cae lo pagado. */
+  estimacion: RangoEstimado | null;
   rangoMinUnit: number | null;
   rangoMaxUnit: number | null;
   /** Los mismos valores llevados a la línea: unitario × cantidad. Es la escala del gráfico. */
@@ -201,12 +231,13 @@ function construirFila(ocdsItem: any, f: any, key: string): FilaPrecio {
   // Con las tiendas descartadas (`retail_descartado`), la mediana que vale es la de las compras del Estado, no la de tiendas.
   const tiendasFuera = f?.retail_descartado === true;
   const mediana = positivo(tiendasFuera ? f?.precio_mediana_comparacion : f?.precio_mediana_mercado ?? f?.precio_mediana_comparacion);
-  const estimacionIA = positivo(f?.precio_estimado_ia);
+  const estimacion = mediana === null ? rangoEstimado(f) : null;
+  const estimacionIA = positivo(f?.precio_estimado_ia) ?? estimacion?.probable ?? null;
   const referenciaUnit = mediana ?? estimacionIA;
   const tipoReferencia: FilaPrecio["tipoReferencia"] = mediana !== null ? "mediana" : "estimacion_ia";
 
-  const rangoMinUnit = mediana !== null ? positivo(tiendasFuera ? f?.ancla_regional?.rango_min : f?.rango_min) : null;
-  const rangoMaxUnit = mediana !== null ? positivo(tiendasFuera ? f?.ancla_regional?.rango_max : f?.rango_max) : null;
+  const rangoMinUnit = mediana !== null ? positivo(tiendasFuera ? f?.ancla_regional?.rango_min : f?.rango_min) : estimacion?.minimo ?? null;
+  const rangoMaxUnit = mediana !== null ? positivo(tiendasFuera ? f?.ancla_regional?.rango_max : f?.rango_max) : estimacion?.maximo ?? null;
 
   const esEstimacionIA = f?.estado === "estimado_ia" || (mediana === null && estimacionIA !== null);
   // Una mediana con menos de 3 precios detrás no mide nada: el valsartán de 2026-2543-197 salía «Bajo el mercado» por
@@ -217,7 +248,9 @@ function construirFila(ocdsItem: any, f: any, key: string): FilaPrecio {
     f?.fuente_mediana === "ancla_regional" ? num(f?.ancla_regional?.n) ?? 0 : 0,
   );
   const pocoRespaldo = !esEstimacionIA && mediana !== null && respaldo < 3;
-  const veredicto = veredictoMercado(esEstimacionIA ? "estimado_ia" : pocoRespaldo ? "sin_dato" : enRangoDelJuez(f) ? "en_rango" : f?.veredicto);
+  const veredicto = veredictoMercado(
+    estimacion ? "rango_estimado" : esEstimacionIA ? "estimado_ia" : pocoRespaldo ? "sin_dato" : enRangoDelJuez(f) ? "en_rango" : f?.veredicto,
+  );
   const medido = veredicto.medido && mediana !== null;
 
   const linea = (v: number | null) => (v !== null && cantidad !== null ? v * cantidad : null);
@@ -253,6 +286,7 @@ function construirFila(ocdsItem: any, f: any, key: string): FilaPrecio {
     baseOfertado,
     referenciaUnit,
     tipoReferencia,
+    estimacion,
     rangoMinUnit,
     rangoMaxUnit,
     ofertado,
