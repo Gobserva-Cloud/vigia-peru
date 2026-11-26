@@ -31,6 +31,8 @@ default:
 # que esto pase antes de lanzarlo.
 test:agente:
   stage: test
+  # Sin esperar a la etapa deploy: sus trabajos manuales la dejan bloqueada y las pruebas no corrían hasta desplegar.
+  needs: []
   image: python:3.13-slim
   interruptible: true
   timeout: 30m
