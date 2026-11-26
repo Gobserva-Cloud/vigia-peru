@@ -348,6 +348,9 @@ def parse_documentos_lote(state: dict, docs: list[dict], *, parser_bloque: str |
     raw["postores"] = postores                       # alias: contrato de salida para R1/R3
     # ── Cruce items_consolidados × items_contratados: precio OFERTADO/CONTRATADO real por ítem ──
     _cruzar_items_contratados(raw["items_consolidados"], raw["items_contratados"])
+    # Un paquete de las bases que el contrato detalla en productos con precio se compara por esos productos.
+    for nota in _desglosar_paquetes(raw["items_consolidados"], raw["items_contratados"]):
+        state["recortes"].append({"donde": "consolidacion_items", "limite": "paquete_desglosado_con_contrato", "omitido": nota})
     # Sin requerimiento legible (bases escaneadas/plantilla) pero con OC/contrato/acta: los ítems
     # contratados son la mejor descripción disponible del objeto → entran como origen='contrato'
     # (el mercado los usa con el precio contratado; compliance no marca "extracción fallida").
@@ -532,6 +535,69 @@ def _cruzar_items_contratados(consolidados: list[dict], contratados: list[dict])
         it["precio_ofertado_documento_sha256"] = c.get("documento_sha256")
         it["precio_ofertado_pagina"] = c.get("pagina")
         it["cruce_contratado"] = {"descripcion": c.get("descripcion"), "score": round(mejor_score, 2), "documento": c.get("documento")}
+
+
+def _cantidad(x) -> float | None:
+    try:
+        v = float(x)
+        return v if v > 0 else None
+    except (TypeError, ValueError):
+        return None
+
+
+def _desglosar_paquetes(consolidados: list[dict], contratados: list[dict]) -> list[str]:
+    """Un PAQUETE de las bases («Víveres frescos», 37 836 kg) que el contrato detalla en productos con precio unitario
+    (jamonada S/ 18, cebolla S/ 3…) se compara por esos productos: el paquete no tiene con qué compararse en el mercado
+    y los productos sí (1217017, 2026-11-26: el contrato traía 9 productos con precio y el mercado veía un solo «ítem»).
+
+    Paquete: ítem de las bases que el cruce no pudo emparejar con ningún renglón del contrato. Sus productos: los renglones
+    del contrato con precio que nadie usó, agrupados por el número antes del punto («1.3» → grupo «1»), o todos juntos si
+    no traen numeración de subítem. Un grupo va al paquete cuya cantidad es la suma del grupo (±1 %); si ninguno calza,
+    al del mismo número; con un solo paquete sin precio, a ése. Se necesitan al menos 2 productos. Devuelve una nota por
+    paquete desglosado (para los recortes)."""
+    if not consolidados or not contratados:
+        return []
+    usados = {str((it.get("cruce_contratado") or {}).get("descripcion")) for it in consolidados if isinstance(it, dict)}
+    libres = [c for c in contratados if isinstance(c, dict) and c.get("precio_unitario_contratado") is not None
+              and _cantidad(c.get("cantidad")) and str(c.get("descripcion")) not in usados]
+    paquetes = [it for it in consolidados if isinstance(it, dict) and it.get("precio_unitario_ofertado") is None]
+    if len(libres) < 2 or not paquetes:
+        return []
+    grupos: dict[str, list[dict]] = {}
+    for c in libres:
+        n = str(c.get("numero") or "").strip()
+        grupos.setdefault(n.split(".")[0] if re.fullmatch(r"\d+\.\d+", n) else "", []).append(c)
+    notas: list[str] = []
+    for clave, filas in grupos.items():
+        if len(filas) < 2:
+            continue
+        suma = sum(_cantidad(f.get("cantidad")) or 0 for f in filas)
+        libres_paq = [p for p in paquetes if p in consolidados]
+        destino = next((p for p in libres_paq if _cantidad(p.get("cantidad"))
+                        and abs(_cantidad(p.get("cantidad")) - suma) <= 0.01 * suma), None)
+        if destino is None and clave:
+            destino = next((p for p in libres_paq if _numero_item(p.get("numero")) == clave), None)
+        if destino is None and len(libres_paq) == 1:
+            destino = libres_paq[0]
+        if destino is None:
+            continue
+        num = _numero_item(destino.get("numero")) or str(consolidados.index(destino) + 1)
+        nombre = destino.get("descripcion_corta") or destino.get("descripcion") or f"ítem {num}"
+        hijos = [{
+            "numero": f"{num}.{k}", "descripcion_corta": f.get("descripcion"), "descripcion": f.get("descripcion"),
+            "cantidad": f.get("cantidad"), "unidad": f.get("unidad"),
+            "precio_unitario_ofertado": f.get("precio_unitario_contratado"),
+            "precio_unitario_contratado": f.get("precio_unitario_contratado"),
+            "marca_ofertada": f.get("marca_ofertada"), "origen": "contrato", "origen_precio": f.get("origen") or "contrato",
+            "padre_ocds_item": destino.get("padre_ocds_item") or num, "paquete": nombre,
+            "documento_sha256": f.get("documento_sha256"), "precio_ofertado_documento_sha256": f.get("documento_sha256"),
+            "precio_ofertado_pagina": f.get("pagina"), "evidencia": f.get("evidencia") or [],
+        } for k, f in enumerate(filas, 1)]
+        i = consolidados.index(destino)
+        consolidados[i:i + 1] = hijos
+        notas.append(f"«{nombre}» ({destino.get('cantidad')} {destino.get('unidad') or ''}) se compara por sus {len(hijos)} "
+                     f"productos del contrato" + (f" (suman {suma:g})" if suma else ""))
+    return notas
 
 
 def _mas_completo_lote(nuevo, actual):

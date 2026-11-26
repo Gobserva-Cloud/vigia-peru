@@ -414,3 +414,53 @@ def test_la_extraccion_convierte_solo_los_campos_numericos():
     assert data["postores"][0]["monto_oferta"] == 125000.0 and data["postores"][0]["ruc"] == "20600000001"
     assert data["sustento_directa"]["cotizaciones"][0]["monto"] == 98500.0
     assert len(D._ofertas_desde_postores(data["postores"])) == 1
+
+
+# ─── paquetes de las bases desglosados con los productos del contrato (2026-11-26) ───────────────────────────
+_VERDURAS = [("JAMONADA DE POLLO", 2677, 18.0), ("ACEITUNA", 2028, 15.0), ("CEBOLLA ROJA", 7100, 3.0), ("TOMATE", 7100, 3.5),
+             ("LECHUGA ESCAROLA", 2704, 4.0), ("BETERRAGA", 2028, 4.0), ("ZANAHORIA", 4733, 3.0), ("PORO", 4733, 4.0),
+             ("APIO", 4733, 4.0)]
+
+
+def _contratados(filas, numerar=True):
+    return [{"numero": f"1.{k}" if numerar else str(k), "descripcion": d, "cantidad": q, "unidad": "KG",
+             "precio_unitario_contratado": p, "origen": "contrato", "documento_sha256": "c" * 64, "pagina": 2}
+            for k, (d, q, p) in enumerate(filas, 1)]
+
+
+def test_paquete_se_compara_por_los_productos_del_contrato():
+    """1217017: las bases dicen «Víveres secos» (42 103 kg) y «Víveres frescos» (37 836 kg); el contrato detalla 9
+    productos con precio que suman 37 836 kg. Van al paquete cuya cantidad calza, no al del mismo número («1.x»)."""
+    from tools.documentos.lote import _cruzar_items_contratados, _desglosar_paquetes
+    cons = [{"numero": "1", "descripcion_corta": "ÍTEM PAQUETE N° 01: VÍVERES SECOS", "cantidad": 42103, "unidad": "KLS"},
+            {"numero": "2", "descripcion_corta": "VIVERES FRESCOS", "cantidad": 37836, "unidad": "KLS"}]
+    contr = _contratados(_VERDURAS)
+    _cruzar_items_contratados(cons, contr)
+    notas = _desglosar_paquetes(cons, contr)
+    assert [c["numero"] for c in cons] == ["1"] + [f"2.{k}" for k in range(1, 10)]
+    assert cons[1]["descripcion_corta"] == "JAMONADA DE POLLO" and cons[1]["precio_unitario_ofertado"] == 18.0
+    assert all(c["padre_ocds_item"] == "2" and c["paquete"] == "VIVERES FRESCOS" for c in cons[1:])
+    assert cons[0].get("precio_unitario_ofertado") is None      # el paquete de secos queda como estaba
+    assert len(notas) == 1 and "9 productos" in notas[0]
+
+
+def test_paquete_sin_cantidad_que_calce_va_al_unico_sin_precio():
+    from tools.documentos.lote import _desglosar_paquetes
+    cons = [{"numero": "1", "descripcion_corta": "CANASTA DE VÍVERES", "cantidad": 1, "unidad": "GLB"}]
+    contr = _contratados(_VERDURAS[:3], numerar=False)
+    assert _desglosar_paquetes(cons, contr) and [c["descripcion_corta"] for c in cons] == ["JAMONADA DE POLLO", "ACEITUNA", "CEBOLLA ROJA"]
+
+
+def test_items_que_ya_cruzaron_no_se_tocan():
+    """Bases y contrato con los mismos productos: el cruce les pone precio y no hay paquete que desglosar."""
+    from tools.documentos.lote import _cruzar_items_contratados, _desglosar_paquetes
+    cons = [{"numero": str(k), "descripcion_corta": d, "cantidad": q, "unidad": "KG"} for k, (d, q, _) in enumerate(_VERDURAS[:3], 1)]
+    contr = _contratados(_VERDURAS[:3], numerar=False)
+    _cruzar_items_contratados(cons, contr)
+    assert _desglosar_paquetes(cons, contr) == [] and [c["precio_unitario_ofertado"] for c in cons] == [18.0, 15.0, 3.0]
+
+
+def test_un_solo_renglon_libre_no_desglosa():
+    from tools.documentos.lote import _desglosar_paquetes
+    cons = [{"numero": "1", "descripcion_corta": "VÍVERES", "cantidad": 2677, "unidad": "KG"}]
+    assert _desglosar_paquetes(cons, _contratados(_VERDURAS[:1])) == [] and cons[0]["descripcion_corta"] == "VÍVERES"
