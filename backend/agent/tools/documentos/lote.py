@@ -349,7 +349,9 @@ def parse_documentos_lote(state: dict, docs: list[dict], *, parser_bloque: str |
     # ── Cruce items_consolidados × items_contratados: precio OFERTADO/CONTRATADO real por ítem ──
     _cruzar_items_contratados(raw["items_consolidados"], raw["items_contratados"])
     # Un paquete de las bases que el contrato detalla en productos con precio se compara por esos productos.
-    for nota in _desglosar_paquetes(raw["items_consolidados"], raw["items_contratados"]):
+    _tender = (((state.get("ocds") or state.get("ocds_preloaded") or {}).get("tender") or {}).get("items")) or []
+    for nota in _desglosar_paquetes(raw["items_consolidados"], raw["items_contratados"],
+                                    [t if isinstance(t, dict) else {} for t in _tender] if isinstance(_tender, list) else []):
         state["recortes"].append({"donde": "consolidacion_items", "limite": "paquete_desglosado_con_contrato", "omitido": nota})
     # Sin requerimiento legible (bases escaneadas/plantilla) pero con OC/contrato/acta: los ítems
     # contratados son la mejor descripción disponible del objeto → entran como origen='contrato'
@@ -545,7 +547,27 @@ def _cantidad(x) -> float | None:
         return None
 
 
-def _desglosar_paquetes(consolidados: list[dict], contratados: list[dict]) -> list[str]:
+def _item_ocds_del_paquete(paquete: dict, tender_items: list[dict]) -> str | None:
+    """El número del registro (índice 1..N en tender.items[], como `convocatoria_items.numero_item`) del paquete, por su
+    descripción: las bases y el OCDS pueden numerar distinto (1217017: en las bases «frescos» es el 2 y en el OCDS el 1,
+    y el 2 del OCDS —«secos»— quedó desierto: con el número de las bases el mercado descartaba los productos)."""
+    tp = _tokens_raiz(paquete.get("descripcion_corta") or paquete.get("descripcion") or "")
+    if not tp or not tender_items:
+        return None
+    puntos = []
+    for i, ti in enumerate(tender_items, start=1):
+        tt = _tokens_raiz(str((ti or {}).get("description") or ""))
+        inter = tp & tt
+        if inter:
+            puntos.append((len(inter) / max(1, min(len(tp), len(tt))), i))
+    if not puntos:
+        return None
+    tope = max(p for p, _ in puntos)
+    mejores = [i for p, i in puntos if p == tope]
+    return str(mejores[0]) if tope >= 0.5 and len(mejores) == 1 else None
+
+
+def _desglosar_paquetes(consolidados: list[dict], contratados: list[dict], tender_items: list[dict] | None = None) -> list[str]:
     """Un PAQUETE de las bases («Víveres frescos», 37 836 kg) que el contrato detalla en productos con precio unitario
     (jamonada S/ 18, cebolla S/ 3…) se compara por esos productos: el paquete no tiene con qué compararse en el mercado
     y los productos sí (1217017, 2026-11-26: el contrato traía 9 productos con precio y el mercado veía un solo «ítem»).
@@ -581,7 +603,9 @@ def _desglosar_paquetes(consolidados: list[dict], contratados: list[dict]) -> li
             destino = libres_paq[0]
         if destino is None:
             continue
-        num = _numero_item(destino.get("numero")) or str(consolidados.index(destino) + 1)
+        # Bajo el ítem del REGISTRO que es este paquete (por descripción); sin registro, el número de las bases.
+        num = (_item_ocds_del_paquete(destino, tender_items or []) or destino.get("padre_ocds_item")
+               or _numero_item(destino.get("numero")) or str(consolidados.index(destino) + 1))
         nombre = destino.get("descripcion_corta") or destino.get("descripcion") or f"ítem {num}"
         hijos = [{
             "numero": f"{num}.{k}", "descripcion_corta": f.get("descripcion"), "descripcion": f.get("descripcion"),
@@ -589,7 +613,7 @@ def _desglosar_paquetes(consolidados: list[dict], contratados: list[dict]) -> li
             "precio_unitario_ofertado": f.get("precio_unitario_contratado"),
             "precio_unitario_contratado": f.get("precio_unitario_contratado"),
             "marca_ofertada": f.get("marca_ofertada"), "origen": "contrato", "origen_precio": f.get("origen") or "contrato",
-            "padre_ocds_item": destino.get("padre_ocds_item") or num, "paquete": nombre,
+            "padre_ocds_item": num, "paquete": nombre,
             "documento_sha256": f.get("documento_sha256"), "precio_ofertado_documento_sha256": f.get("documento_sha256"),
             "precio_ofertado_pagina": f.get("pagina"), "evidencia": f.get("evidencia") or [],
         } for k, f in enumerate(filas, 1)]

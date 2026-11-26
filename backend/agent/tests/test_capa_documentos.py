@@ -436,10 +436,14 @@ def test_paquete_se_compara_por_los_productos_del_contrato():
             {"numero": "2", "descripcion_corta": "VIVERES FRESCOS", "cantidad": 37836, "unidad": "KLS"}]
     contr = _contratados(_VERDURAS)
     _cruzar_items_contratados(cons, contr)
-    notas = _desglosar_paquetes(cons, contr)
-    assert [c["numero"] for c in cons] == ["1"] + [f"2.{k}" for k in range(1, 10)]
+    # En el registro (OCDS) el orden es otro: «frescos» es el ítem 1 y «secos» el 2 (desierto). Los productos van bajo el
+    # ítem del registro, no bajo el número de las bases (con el 2, el mercado los descartaba por desiertos).
+    tender = [{"id": "21282239", "description": "VÍVERES FRESCOS", "quantity": 50364},
+              {"id": "21282074", "description": "VÍVERES SECOS", "quantity": 42103}]
+    notas = _desglosar_paquetes(cons, contr, tender)
+    assert [c["numero"] for c in cons] == ["1"] + [f"1.{k}" for k in range(1, 10)]
     assert cons[1]["descripcion_corta"] == "JAMONADA DE POLLO" and cons[1]["precio_unitario_ofertado"] == 18.0
-    assert all(c["padre_ocds_item"] == "2" and c["paquete"] == "VIVERES FRESCOS" for c in cons[1:])
+    assert all(c["padre_ocds_item"] == "1" and c["paquete"] == "VIVERES FRESCOS" for c in cons[1:])
     assert cons[0].get("precio_unitario_ofertado") is None      # el paquete de secos queda como estaba
     assert len(notas) == 1 and "9 productos" in notas[0]
 
@@ -464,3 +468,10 @@ def test_un_solo_renglon_libre_no_desglosa():
     from tools.documentos.lote import _desglosar_paquetes
     cons = [{"numero": "1", "descripcion_corta": "VÍVERES", "cantidad": 2677, "unidad": "KG"}]
     assert _desglosar_paquetes(cons, _contratados(_VERDURAS[:1])) == [] and cons[0]["descripcion_corta"] == "VÍVERES"
+
+
+def test_sin_registro_el_paquete_conserva_el_numero_de_las_bases():
+    from tools.documentos.lote import _desglosar_paquetes
+    cons = [{"numero": "2", "descripcion_corta": "VIVERES FRESCOS", "cantidad": 37836, "unidad": "KLS"}]
+    _desglosar_paquetes(cons, _contratados(_VERDURAS))
+    assert cons[0]["numero"] == "2.1" and cons[0]["padre_ocds_item"] == "2"
