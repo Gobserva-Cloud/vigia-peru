@@ -409,6 +409,15 @@ def _mediana_de_lote(f: dict) -> float | None:
     return None
 
 
+def _hay_buscador_web() -> bool:
+    """Con el backend `compatible` (modelos abiertos) sólo hay búsqueda web si se eligió un proveedor externo; con
+    Gemini, la búsqueda de Google va con el modelo."""
+    if os.getenv("LLM_BACKEND", "").strip().lower() != "compatible":
+        return True
+    from tools.llm_compatible import hay_buscador_web
+    return hay_buscador_web()
+
+
 def _numeros_unicos(items: list[dict]) -> None:
     """Un número por ítem: los precios se agrupan por número, y un requerimiento por remesas repite la numeración («1.1
     aceite» en la 4.ª remesa y «1.1 arroz» en la 5.ª, 1246558): el aceite se habría comparado con precios de arroz. El
@@ -491,6 +500,11 @@ def _mercado_goods_retail(state: dict) -> dict:
         except Exception as e:  # noqa: BLE001
             _registrar_descarte(state, "market.goods_retail.catalogo", "error_catalogo", str(e)[:200])
 
+    # Sin buscador web (los modelos abiertos no traen uno y Vigía no usa buscadores comerciales), la búsqueda web de
+    # precios no encuentra fuentes: sus llamadas al modelo se gastaban para nada (4 precios en 21 días) y sumaban 429.
+    if items_web and not _hay_buscador_web():
+        _registrar_recorte(state, "market.goods_retail.sin_buscador_web", "BUSQUEDA_PROVEEDOR", len(items_web))
+        items_web = []
     precios, comentarios, sin_precios, chunks, n_chunks = (
         _fanout_goods_retail(items_web, objeto, state, contexto) if items_web else ([], {}, set(), [], 0))
     precios = precios_cat + precios

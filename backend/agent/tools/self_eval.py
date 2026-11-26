@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import concurrent.futures
 import json
+import re
 import os
 
 from tools._core import (  # noqa: F401
@@ -110,6 +111,45 @@ def debe_bloquear(resultado_eval: dict) -> tuple[bool, str]:
     return False, ""
 
 
+def _leer_json(texto) -> object:
+    """La respuesta de un juez como JSON, con tolerancia: sin cercas ```json, y si trae texto alrededor, el primer
+    objeto o lista que se pueda leer. None si no hay nada legible. Antes `json.loads(...).get(...)` sobre una lista sin
+    envoltorio daba «no evaluado» en todo, y con cero juzgados `debe_bloquear` no bloqueaba (auditoría 2026-11-26; el
+    mismo patrón dejó sin precio a los ítems de bienes durante semanas)."""
+    t = str(texto or "").strip()
+    if t.startswith("```"):
+        t = re.sub(r"^```\w*\s*|\s*```$", "", t)
+    try:
+        return json.loads(t)
+    except ValueError:
+        pass
+    dec = json.JSONDecoder()
+    for i, ch in enumerate(t):
+        if ch in "{[":
+            try:
+                return dec.raw_decode(t[i:])[0]
+            except ValueError:
+                continue
+    return None
+
+
+def _lista_de(datos, clave: str) -> list:
+    """La lista `clave` de {clave: [...]}, o la lista suelta si el modelo la devolvió sin envoltorio."""
+    if isinstance(datos, dict):
+        v = datos.get(clave)
+        return v if isinstance(v, list) else []
+    return datos if isinstance(datos, list) else []
+
+
+def _objeto_de(datos) -> dict:
+    """Un objeto: el mismo, o el primero de una lista de un elemento."""
+    if isinstance(datos, dict):
+        return datos
+    if isinstance(datos, list) and datos and isinstance(datos[0], dict):
+        return datos[0]
+    return {}
+
+
 def _judge_array(prompt: str, n_expected: int, labels: list[str]) -> list[str]:
     """Un solo call: devuelve una lista de `n_expected` labels (∈ labels),
     alineada por índice. Si falla, None por elemento (no evaluado)."""
@@ -128,7 +168,7 @@ def _judge_array(prompt: str, n_expected: int, labels: list[str]) -> list[str]:
         with _throttle_gemini():
             resp = _gemini_call_with_retry(lambda: client.models.generate_content(
                 model=_judge_model(), contents=[prompt], config=cfg))
-        arr = (json.loads(resp.text or "{}") or {}).get("veredictos") or []
+        arr = _lista_de(_leer_json(resp.text), "veredictos")
     except Exception:
         arr = []
     out = [str(x).strip() for x in arr][:n_expected]
@@ -163,7 +203,7 @@ def _judge_array_reason(prompt: str, n_expected: int, labels: list[str], etapa: 
         with _throttle_gemini():
             resp = _gemini_call_with_retry(lambda: client.models.generate_content(
                 model=_judge_model(), contents=[prompt], config=cfg))
-        arr = (json.loads(resp.text or "{}") or {}).get("veredictos") or []
+        arr = _lista_de(_leer_json(resp.text), "veredictos")
     except Exception as e:
         arr, error = [], str(e)[:120]
     res: list[dict] = []
@@ -191,7 +231,7 @@ def _judge_one(prompt: str, labels: list[str]) -> str:
         with _throttle_gemini():
             resp = _gemini_call_with_retry(lambda: client.models.generate_content(
                 model=_judge_model(), contents=[prompt], config=cfg))
-        lab = str((json.loads(resp.text or "{}") or {}).get("label", "")).strip()
+        lab = str(_objeto_de(_leer_json(resp.text)).get("label", "")).strip()
         return lab if lab in labels else None
     except Exception:
         return None
@@ -214,7 +254,7 @@ def _judge_one_reason(prompt: str, labels: list[str]) -> tuple[str, str]:
         with _throttle_gemini():
             resp = _gemini_call_with_retry(lambda: client.models.generate_content(
                 model=_judge_model(), contents=[prompt], config=cfg))
-        d = json.loads(resp.text or "{}") or {}
+        d = _objeto_de(_leer_json(resp.text))
         lab = str(d.get("label", "")).strip()
         if lab not in labels:
             return (None, f"{NO_EVALUADO}: etiqueta inválida {lab[:40]!r}")
@@ -253,13 +293,24 @@ def _verificada_en_codigo(b: dict, state: dict | None) -> bool:
     if any(k in origen for k in _ORIGEN_INVESTIGACION):
         return False
     ver = b.get("verificacion")
-    if not isinstance(ver, dict) and state:
+    if not (isinstance(ver, dict) and "ok" in ver) and state:
         try:
             from tools import verify as _v
             ver = _v.verificar_bandera(dict(b), state)
         except Exception:  # noqa: BLE001
             ver = None
-    return isinstance(ver, dict) and ver.get("ok") is True
+    if not (isinstance(ver, dict) and ver.get("ok") is True):
+        return False
+    # Una bandera que escribió el modelo razonando (add_contextual_flag), o cuya verificación falló, la mira el juez
+    # aunque se guarde como de compliance (auditoría 2026-11-26).
+    if ver.get("juicio_modelo") or ver.get("error_verificacion"):
+        return False
+    # Reglas en código, mercado (calculado en código) y lectura de documentos (citas literales del acta o las bases; el
+    # juez sólo ve el OCDS y las rechazaba: 2 088 análisis retenidos el 2026-11-14) no pasan por el juez. Un origen
+    # desconocido, sólo si su verificación cotejó algo: «ok» sin ningún RUC, DNI, monto o fecha no es «verificada».
+    if origen.startswith(("compliance_agent", "market", "document_legal")):
+        return True
+    return int(ver.get("n_checks") or 0) > 0
 
 
 def _contexto_bandera(b: dict, state: dict | None) -> dict:
@@ -650,6 +701,8 @@ def run_inline_evals(banderas: list, market_findings: list, dictamen: str,
             nr = json.loads(nr) if nr.strip() else {}
         except Exception:
             nr = {}
+    if isinstance(nr, dict) and nr.get("agente_fallo"):
+        nr = {}   # la búsqueda no respondió: no es cobertura (antes contaba como «sin menciones»)
     if isinstance(nr, dict) and (nr.get("noticias")
                                  or nr.get("sin_menciones_relevantes") is True
                                  or (nr.get("resumen_ejecutivo") or nr.get("sintesis") or "").strip()):

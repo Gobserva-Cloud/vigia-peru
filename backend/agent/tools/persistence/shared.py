@@ -303,7 +303,8 @@ def _verificar_o_descartar(flag: dict, state: dict, donde: str, agente: str) -> 
     try:
         res = _verify.verificar_bandera(flag, state)
     except Exception as e:  # la verificación nunca debe tumbar el persist
-        res = {"ok": True, "motivos": [f"verificacion_error:{str(e)[:80]}"], "n_checks": 0}
+        # Se guarda, pero marcada: el juez de respaldo la mira (antes quedaba como «verificada» sin haberse cotejado).
+        res = {"ok": True, "motivos": [f"verificacion_error:{str(e)[:80]}"], "n_checks": 0, "error_verificacion": True}
         flag["verificacion"] = res
     if res.get("ok"):
         return True

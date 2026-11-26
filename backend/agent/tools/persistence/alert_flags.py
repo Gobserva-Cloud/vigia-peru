@@ -63,6 +63,24 @@ def add_contextual_flag(regla: str, severidad: str, evidencia: str,
         "hint": "La bandera quedará persistida cuando llames `persist_alert_from_flags(ocid)`.",
     }
 
+def acotar_juicio(b: dict) -> dict:
+    """Una bandera que el modelo escribió razonando (`add_contextual_flag`) no es una regla en código aunque se guarde
+    con las de compliance: llega como mucho a «media» y, si su verificación no cotejó ningún RUC, DNI, monto o fecha, se
+    muestra como contexto, sin puntaje. Antes una sola podía salir «alta» y sumar 35 puntos (auditoría 2026-11-26).
+    Queda marcada (`verificacion.juicio_modelo`) para que el juez de respaldo la mire."""
+    if not str(b.get("_source") or "").startswith("orchestrator"):
+        return b
+    ver = dict(b.get("verificacion") or {})
+    ver["juicio_modelo"] = True
+    out = {**b, "verificacion": ver}
+    if out.get("severidad") == "alta":
+        out["severidad"] = "media"
+        ver["severidad_pedida"] = "alta"
+    if not int(ver.get("n_checks") or 0):
+        out["puntua"] = False
+    return out
+
+
 def persist_alert_from_flags(ocid: str, tool_context: ToolContext) -> dict:
     """Persiste en BD una alerta con las banderas detectadas que estén
     acumuladas en state['pending_flags']. Si no hay banderas, no crea alerta.
@@ -96,6 +114,7 @@ def persist_alert_from_flags(ocid: str, tool_context: ToolContext) -> dict:
     # De qué ganador trata cada bandera de proveedor, y el RUC nuevo del ganador contado una sola vez: sin la web ni la
     # capacidad operativa que solo repiten la fecha de inicio y el monto (2026-2543-197).
     banderas = sin_mismo_hecho(con_ganador_principal(banderas, state), state, "persist_alert_from_flags")
+    banderas = [acotar_juicio(b) for b in banderas]
     n_descartadas = len(_vistas) - len(banderas)
     if not banderas:
         lim = _limpiar_banderas_agente(f"OECE-{_short_ocid(ocid)}", "compliance_agent", state)
@@ -147,10 +166,12 @@ def persist_alert_from_flags(ocid: str, tool_context: ToolContext) -> dict:
         # El ganador principal (mayor monto adjudicado, empate por RUC): el mismo de get_ganador y de las reglas.
         prov_ruc, prov_decidido = proveedor_ruc_alerta(ocid, state, cur)
         cur.execute(
+            # Nace oculta (`en_revision`): se publica cuando la autoevaluación la aprueba (main_stream.py,
+            # _publicar_tras_evaluar). Un re-análisis no cambia el estado de una alerta que ya existe.
             """INSERT INTO alertas (codigo, ocid, entidad_ruc, proveedor_ruc, monto_adjudicado,
                                    monto_referencial, fecha_buena_pro, region, score, reglas_disparadas,
                                    estado, objeto, codigo_convocatoria, fuente_url, analizado_en)
-               VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, 'activa', %s, %s, %s, NOW())
+               VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, 'en_revision', %s, %s, %s, NOW())
                ON CONFLICT (codigo) DO UPDATE SET score=EXCLUDED.score,
                  reglas_disparadas=EXCLUDED.reglas_disparadas,
                  monto_adjudicado=COALESCE(EXCLUDED.monto_adjudicado, alertas.monto_adjudicado),

@@ -81,6 +81,44 @@ def _normalizar_clasificacion(clasificacion) -> dict | None:
     }
 
 
+def _codigo_de_alerta(codigo) -> str:
+    """OECE-<código corto> desde lo que traiga el state (OCID largo, código suelto o ya OECE-…)."""
+    c = (codigo or "").strip()
+    if c.startswith("ocds-"):
+        return "OECE-" + c.split("-")[-1]
+    if c and not c.startswith("OECE-") and c.isdigit():
+        return f"OECE-{c}"
+    return c
+
+
+def _publicar_tras_evaluar(pg, codigo: str, bloquear: bool, solo_nueva: bool = False) -> str | None:
+    """Lo que decide la autoevaluación sobre la publicación (auditoría 2026-11-26: antes la alerta nueva era pública desde
+    que se guardaba, minutos antes de evaluarse, y el borde la cacheaba una hora).
+      · bloquear: una alerta nueva (`en_revision`) o publicada sin decisión humana pasa a `revision`, la cola del panel;
+        una que una persona ya decidió (confirmada, descartada o publicada desde el panel) no se toca.
+      · no bloquear: la nueva se publica (`activa`); las demás quedan como estaban.
+      · solo_nueva: sólo mueve la que sigue `en_revision` (la autoevaluación no llegó a decidir).
+    Devuelve el estado nuevo, o None si no cambió nada."""
+    conn = pg()
+    try:
+        cur = conn.cursor()
+        if bloquear and not solo_nueva:
+            cur.execute("""UPDATE alertas SET estado = 'revision', updated_at = now()
+                            WHERE codigo = %s AND (estado = 'en_revision' OR (estado = 'activa' AND moderacion IS NULL))
+                        RETURNING estado""", (codigo,))
+        elif bloquear:
+            cur.execute("""UPDATE alertas SET estado = 'revision', updated_at = now()
+                            WHERE codigo = %s AND estado = 'en_revision' RETURNING estado""", (codigo,))
+        else:
+            cur.execute("""UPDATE alertas SET estado = 'activa', updated_at = now()
+                            WHERE codigo = %s AND estado = 'en_revision' RETURNING estado""", (codigo,))
+        fila = cur.fetchone()
+        conn.commit()
+        return fila[0] if fila else None
+    finally:
+        conn.close()
+
+
 async def _run_streaming(
     input_str: str,
     ocds: dict | None,
@@ -417,6 +455,7 @@ async def _run_streaming(
     #     quedan en el agent_trace, se anotan en el span raíz (Phoenix) y van al
     #     resultado. Unifica lo que antes corría offline en backend/scripts/evals_vigia.py.
     _evals = None
+    _publicacion_resuelta = False
     try:
         yield {"kind": "phase", "name": "self_eval",
                "msg": "auto-evaluando el análisis (8 evaluadores · LLM-as-judge + código)…"}
@@ -433,12 +472,18 @@ async def _run_streaming(
                 _conn = _pg_eval()
                 try:
                     _cur = _conn.cursor()
+                    # Con su origen y su verificación: sin ellos el juez de respaldo daba casi todas por «verificadas en
+                    # código» (volvía a verificarlas y, sin RUC ni monto en el texto, salían ok) y no juzgaba ninguna
+                    # de prensa, web, red de personas ni de juicio del modelo (auditoría 2026-11-26).
                     _cur.execute(
-                        "SELECT b.regla, b.severidad, b.evidencia, b.norma, b.fuente_url "
+                        "SELECT b.regla, b.severidad, b.evidencia, b.norma, b.fuente_url, b.agente_origen, "
+                        "b.verificacion, b.puntua "
                         "FROM banderas b JOIN alertas a ON a.id = b.alerta_id WHERE a.codigo = %s",
                         (_cod,))
-                    _band = [{"regla": r[0], "severidad": r[1], "evidencia": r[2],
-                              "norma": r[3], "fuente_url": r[4]} for r in _cur.fetchall()]
+                    _band = [{"regla": r[0], "severidad": r[1], "evidencia": r[2], "norma": r[3], "fuente_url": r[4],
+                              "agente_origen": r[5],
+                              "verificacion": (json.loads(r[6]) if isinstance(r[6], str) else r[6]) or {},
+                              "puntua": r[7] is not False} for r in _cur.fetchall()]
                 finally:
                     _conn.close()
             except Exception as _e:
@@ -576,33 +621,42 @@ async def _run_streaming(
             from tools.self_eval import debe_bloquear as _debe_bloquear  # WS V
         except (ImportError, AttributeError):
             _debe_bloquear = None
+        _bloq, _motivo = False, ""
         if _debe_bloquear is not None and _cod:
             try:
                 _bloq, _motivo = _debe_bloquear(_evals)
             except Exception as _e:
-                _bloq, _motivo = False, f"debe_bloquear falló: {str(_e)[:120]}"
+                # Sin decisión no se publica: queda para una persona (antes se publicaba igual).
+                _bloq, _motivo = True, f"debe_bloquear falló: {str(_e)[:120]}"
                 print(f"[self-eval] {_motivo}")
-            if _bloq:
-                try:
-                    _conn_b = _pg_eval()
-                    try:
-                        _cur_b = _conn_b.cursor()
-                        _cur_b.execute("UPDATE alertas SET estado = 'revision' WHERE codigo = %s", (_cod,))
-                        _conn_b.commit()
-                    finally:
-                        _conn_b.close()
+        if _cod:
+            try:
+                _nuevo = _publicar_tras_evaluar(_pg_eval, _cod, _bloq)
+                _publicacion_resuelta = True
+                if _bloq:
                     raw_state["revision"] = {"motivo": _motivo, "alerta_codigo": _cod}
                     _wev = {"kind": "warn", "name": "self_eval",
                             "msg": f"alerta {_cod} en REVISIÓN (no publicada): {_motivo}"}
                     events_trace.append(_wev)
                     yield _wev
                     safety_actions.append(f"revision:{str(_motivo)[:80]}")
-                except Exception as _e:
-                    print(f"[self-eval] no se pudo marcar revision: {_e}")
-                    safety_actions.append(f"revision_exception:{str(_e)[:80]}")
+                elif _nuevo:
+                    safety_actions.append(f"publicada:{_nuevo}")
+            except Exception as _e:
+                print(f"[self-eval] no se pudo resolver la publicación: {_e}")
+                safety_actions.append(f"publicacion_exception:{str(_e)[:80]}")
     except Exception as _e:
         print(f"[self-eval] falló: {_e}")
         safety_actions.append(f"self_eval_exception:{str(_e)[:80]}")
+    # Una alerta nueva nace oculta (`en_revision`, persistence/alert_flags.py) y sólo se publica cuando la autoevaluación
+    # no encuentra motivo para bloquearla. Si la autoevaluación no llegó a decidir (falló), queda para una persona.
+    if alerta_codigo and not _publicacion_resuelta:
+        try:
+            from tools import _pg as _pg_pub
+            if _publicar_tras_evaluar(_pg_pub, _codigo_de_alerta(alerta_codigo), True, solo_nueva=True):
+                safety_actions.append("revision:autoevaluacion_sin_decidir")
+        except Exception as _e:
+            safety_actions.append(f"publicacion_exception:{str(_e)[:80]}")
 
     # Guardar el agent_trace (events) dentro de analisis_full.agent_trace
     # para que /history pueda renderizar el Trace ADK también en cargas cacheadas.

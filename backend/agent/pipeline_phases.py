@@ -137,6 +137,9 @@ async def retry_if_empty(pc: PipelineCtx, agent, msg, state_key, default_stub):
             yield e
         if _is_empty_output(pc.state.get(state_key)):
             pc.state[state_key] = default_stub
+            # Queda a la vista: un agente que no respondió no es un agente que no halló nada.
+            _registrar_descarte(pc.state, state_key, "agente_sin_respuesta",
+                                "vacío tras el reintento: queda como no verificable")
             yield {"kind": "warn", "name": state_key,
                    "msg": f"{state_key} vacío tras reintento — default tipado"}
 
@@ -539,10 +542,13 @@ async def fase_research(pc: PipelineCtx):
     _entity_msg = (f"Investiga la estructura administrativa de '{entidad.get('nombre','')}' "
                    f"(RUC {entidad.get('ruc','')}) en la región {entidad.get('region','')}. Devuelve los "
                    f"funcionarios designados (gerentes, procurador, jefe OCI, etc.) con su acto resolutivo.")
+    # Si el agente no respondió ni al reintento, NO es «sin hallazgos»: no se pudo verificar (auditoría 2026-11-26: el
+    # relleno decía «sin hallazgos relevantes» y el juez de cobertura lo contaba como bueno).
     _web_stub = {"empresa": {"ruc": None if _ganador_natural else ruc, "razon_social": razon}, "hallazgos": [],
-                 "sin_hallazgos_relevantes": True, "_note": "web_research sin hallazgos tras reintento"}
-    _entity_stub = {"funcionarios_designados": [], "sin_data_publica": True,
-                    "_note": "entity_personnel sin directorio público tras reintento"}
+                 "estado": "no_verificable", "agente_fallo": True,
+                 "_note": "web_research no respondió tras el reintento: no se pudo verificar"}
+    _entity_stub = {"funcionarios_designados": [], "estado": "no_verificable", "agente_fallo": True,
+                    "_note": "entity_personnel no respondió tras el reintento: no se pudo verificar"}
 
     async def _news_guardrail():
         """Reintento+default del quirk de salida vacía de news_research (esquema propio,
@@ -559,13 +565,15 @@ async def fase_research(pc: PipelineCtx):
                 yield e
             if news_vacio(pc):
                 pc.state["news_research"] = {
-                    "noticias": [], "sin_menciones_relevantes": True, "queries_realizadas": [],
-                    "resumen_ejecutivo": "No se hallaron menciones de prensa materiales sobre el "
-                    "proveedor, la entidad o el objeto de la contratación.",
-                    "_note": "default por salida vacía del news_research_agent tras reintento",
+                    "noticias": [], "estado": "no_verificable", "agente_fallo": True, "queries_realizadas": [],
+                    "resumen_ejecutivo": "No se pudo revisar la prensa: la búsqueda no respondió. Esto no significa "
+                    "que no haya menciones.",
+                    "_note": "news_research no respondió tras el reintento: no se pudo verificar",
                 }
+                _registrar_descarte(pc.state, "news_research", "agente_sin_respuesta",
+                                    "vacío tras el reintento: queda como no verificable")
                 yield {"kind": "warn", "name": "news_research",
-                       "msg": "prensa vacía tras reintento — default sin_menciones"}
+                       "msg": "prensa vacía tras reintento — no verificable"}
 
     _specs_todas = [
         (pc.A.web_research_agent, _web_msg, "web_research"),

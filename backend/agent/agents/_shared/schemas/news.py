@@ -63,5 +63,6 @@ class NewsOutput(_Raiz, Hallazgo):
             setattr(c, n.severidad, getattr(c, n.severidad) + 1)
         self.noticias_por_severidad = c
         self.n_noticias_totales = len(self.noticias)
-        self.sin_menciones_relevantes = not self.noticias
+        # «Sin menciones» sólo si se revisó: una búsqueda que no respondió queda no_verificable, no «sin menciones».
+        self.sin_menciones_relevantes = not self.noticias and self.estado != "no_verificable"
         return self

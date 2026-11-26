@@ -101,7 +101,9 @@ const WARN_SQL = `SELECT DISTINCT ON (x) x AS ocid, e->>'msg' AS msg
 const limpiarWarn = (msg: string | null | undefined) => msg ? msg.replace(/^.*?\(no publicada\):\s*/i, "").trim() : null;
 
 const HEAD_SQL = `
-  SELECT a.id, a.codigo, a.ocid, a.objeto, a.score, a.estado, a.region, a.provincia, a.distrito,
+  SELECT a.id, a.codigo, a.ocid, a.objeto, a.score,
+         CASE WHEN a.estado = 'en_revision' THEN 'revision' ELSE a.estado END AS estado,   -- la trabada evaluándose
+         a.region, a.provincia, a.distrito,
          a.analizado_en AS "analizadoEn", a.created_at AS "createdAt", a.monto_adjudicado::float AS "montoAdjudicado",
          a.entidad_ruc AS "entidadRuc", e.nombre AS entidad, a.proveedor_ruc AS "proveedorRuc",
          COALESCE(cv.tipo_contratacion, 'sin_clasificar') AS tipo, cv.etapa,
@@ -140,7 +142,9 @@ async function conMotivo<T extends { ocid: string; selfEvals: SelfEvals | null }
 adminRevisionRouter.get("/revision", async (c) => {
   const estado = new URL(c.req.url).searchParams.get("estado") ?? "revision";
   const vals: unknown[] = [];
-  let where = "WHERE a.estado = 'revision'";
+  // También las que se quedaron evaluándose (`en_revision`) más de una hora: el análisis murió antes de la autoevaluación
+  // y nadie las publicaría ni las vería (2026-11-26: una alerta nueva nace oculta hasta que se evalúa).
+  let where = "WHERE (a.estado = 'revision' OR (a.estado = 'en_revision' AND a.analizado_en < now() - interval '1 hour'))";
   if (estado === "resueltas") where = "WHERE a.moderacion IS NOT NULL";
   const r = await pool.query(`${HEAD_SQL} ${where} ORDER BY a.analizado_en DESC NULLS LAST, a.created_at DESC LIMIT 200`, vals);
   const data = await conMotivo(r.rows);
@@ -255,7 +259,7 @@ adminRevisionRouter.put("/alertas/:id/estado", async (c) => {
   const moderacion = { accion, actor: who, motivo: body.data.motivo, at: new Date().toISOString() };
   const r = await pool.query(
     `UPDATE alertas SET estado = $2, moderacion = $3::jsonb, updated_at = now()
-     WHERE id = $1 AND estado = 'revision' RETURNING codigo, ocid, estado`,
+     WHERE id = $1 AND estado IN ('revision', 'en_revision') RETURNING codigo, ocid, estado`,
     [id, body.data.estado, JSON.stringify(moderacion)]);
   if (!r.rows.length) {
     const actual = await pool.query(`SELECT estado, moderacion IS NOT NULL AS decidida FROM alertas WHERE id = $1`, [id]);

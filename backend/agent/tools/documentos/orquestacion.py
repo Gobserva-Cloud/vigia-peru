@@ -7,7 +7,8 @@ from ._base import (_sha256_hex, PARSE_OVERALL_TIMEOUT_S, PARSE_SKIP_TEXTO_CACHE
                     PARSER_SCHEMA_VERSION, PARSE_REUSE_EXTRACCION)
 from .fetch import _fetch_doc_bytes, _download_from_gcs
 from .contenedores import _expandir_contenedor
-from .ocr_texto import _texto_de_unidades, _texto_cache_get, _texto_cache_put, _extraccion_cache_put, _ocr_fallido
+from .ocr_texto import (_texto_de_unidades, _texto_cache_get, _texto_cache_put, _extraccion_cache_put, _ocr_fallido,
+                        _texto_cortado_por_tope)
 from .extractor import _extraer_documento
 from .evidencia import _post_procesar
 
@@ -158,6 +159,9 @@ def _procesar_doc(doc: dict, state: dict, bloque: str, prioridad: tuple[str, ...
             reclamado = sha
     try:
         tx = _texto_cache_get(sha) if (sha and not PARSE_SKIP_TEXTO_CACHE) else None
+        if _texto_cortado_por_tope(tx):   # la lectura previa lo vuelve a leer entero: hay que bajar el archivo
+            print(f"[lote] texto en caché cortado por tope · {label[:60]} · se vuelve a leer entero", flush=True)
+            tx = None
         blob = None
         if tx is None:
             blob, fuente, err = _bytes_de_doc(doc, state)
@@ -178,6 +182,8 @@ def _procesar_doc(doc: dict, state: dict, bloque: str, prioridad: tuple[str, ...
                 else:
                     reclamado = sha
                 tx = None if PARSE_SKIP_TEXTO_CACHE else _texto_cache_get(sha)
+                if _texto_cortado_por_tope(tx):
+                    tx = None
             out["fuente"] = fuente
         return _procesar_doc_texto(doc, state, bloque, ocds_ctx, out, label, sha, tx, blob, t0, prioridad)
     finally:
@@ -254,7 +260,10 @@ def _procesar_doc_texto(doc, state, bloque, ocds_ctx, out, label, sha, tx, blob,
         out["recortes"].extend(ext.get("_recortes") or [])
         ext = _post_procesar(ext, tx, sha, doc)
         ext["_politica_thinking"] = politica
-        if not ext.get("_bloques_pendientes"):   # con la 2.ª pasada fallida no se cachea: se reintenta
+        # Con la 2.ª pasada fallida o un tramo caído por el límite de uso (error_llamada) no se cachea: se reintenta. Antes
+        # el tramo caído quedaba en caché para siempre y el contrato no se completaba nunca (auditoría 2026-11-26).
+        _caido = any(isinstance(r, dict) and r.get("limite") == "error_llamada" for r in ext.get("_recortes") or [])
+        if not ext.get("_bloques_pendientes") and not _caido:
             _extraccion_cache_put(sha, clave, ext)   # incluye _recortes/_usos: en caché también se reportan
     else:
         out["recortes"].extend(ext.get("_recortes") or [])

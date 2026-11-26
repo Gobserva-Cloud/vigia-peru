@@ -306,6 +306,42 @@ def test_segunda_pasada_fallida_deja_recorte_y_no_cachea(monkeypatch):
     assert len(cacheadas) == 1
 
 
+def test_tramo_caido_por_limite_de_uso_no_se_cachea(monkeypatch):
+    """Auditoría 2026-11-26: un tramo de la extracción caído por 429 (error_llamada) quedaba en caché para siempre."""
+    tx = {"paginas": [{"n": 1, "texto": "CONTRATO", "chars": 8}], "chars": 8, "n_paginas": 1, "motor": "pymupdf",
+          "truncado": False, "recortes": [], "extraccion": {}}
+    cacheadas = []
+    monkeypatch.setattr(D.orquestacion, "_texto_cache_get", lambda sha: dict(tx))
+    monkeypatch.setattr(D.orquestacion, "_extraccion_cache_put", lambda sha, clave, e: cacheadas.append(clave))
+    monkeypatch.setattr(D.orquestacion, "_sha_por_url_put", lambda *a: None)
+    caido = {"items": [], "_usos": [], "_recortes": [{"donde": "extraccion:Contrato", "limite": "error_llamada", "omitido": "p. 1-8"}]}
+    monkeypatch.setattr(D.orquestacion, "_extraer_documento", lambda *a: dict(caido))
+    doc = {"id": "d1", "titulo": "Contrato", "formato": "pdf", "seccion": "contract", "sha256": SHA, "url": None, "gs": None}
+    out = D._procesar_doc(doc, {"ocid": "1230001"}, "servicio", (), {})
+    assert cacheadas == [] and any(r["limite"] == "error_llamada" for r in out["recortes"])
+    monkeypatch.setattr(D.orquestacion, "_extraer_documento", lambda *a: {"items": [], "_usos": [], "_recortes": []})
+    D._procesar_doc(dict(doc), {"ocid": "1230001"}, "servicio", (), {})
+    assert len(cacheadas) == 1
+
+
+def test_lectura_previa_relee_el_texto_cortado_por_tope(monkeypatch):
+    """La Lambda reutiliza el texto cortado por su tope de OCR (no paga el OCR cada vez); la lectura previa
+    (OCR_RELEER_TOPES=1) lo descarta y vuelve a bajar el archivo para leerlo entero."""
+    cortado = {"paginas": [{"n": 1, "texto": "x", "chars": 1}], "chars": 1, "n_paginas": 1, "motor": "pymupdf",
+               "truncado": True, "recortes": [{"donde": "ocr_tope_paginas", "limite": "40"}], "extraccion": {}}
+    assert D.ocr_texto._texto_cortado_por_tope(cortado) is False          # en la Lambda: se reutiliza
+    monkeypatch.setenv("OCR_RELEER_TOPES", "1")
+    assert D.ocr_texto._texto_cortado_por_tope(cortado) is True
+    assert D.ocr_texto._texto_cortado_por_tope({**cortado, "recortes": []}) is False
+    bajadas = []
+    monkeypatch.setattr(D.orquestacion, "_texto_cache_get", lambda sha: dict(cortado))
+    monkeypatch.setattr(D.orquestacion, "_bytes_de_doc", lambda doc, state: (bajadas.append(1), (None, None, "sin red"))[1])
+    monkeypatch.setattr(D.orquestacion, "_sha_por_url_put", lambda *a: None)
+    doc = {"id": "d1", "titulo": "Bases", "formato": "pdf", "seccion": "tender", "sha256": SHA, "url": None, "gs": "gs://b/x.pdf"}
+    out = D._procesar_doc(doc, {"ocid": "1230001"}, None, (), {})
+    assert bajadas == [1] and out["error"].startswith("download_failed")   # intentó bajarlo en vez de usar la caché
+
+
 # ─── 4 · bloques del contrato por sección ────────────────────────────────────
 
 def test_seccion_y_paquetes_piden_los_bloques_del_contrato():

@@ -53,6 +53,8 @@ for k, v in {
     "PARSE_GLOBAL_BUDGET_S": "7200", "PARSE_OVERALL_TIMEOUT_S": "7200", "OCR_BUDGET_S": "3600",
     "OCR_DOC_BUDGET_S": "3600", "OCR_MAX_PAGINAS": "400", "OCR_PARALELO": "1", "OCR_DPI": "200",
     "PARSE_UNIT_WORKERS": "1", "PARSE_LOTE_WORKERS": "2",
+    # Un texto en caché cortado por los topes de OCR de la Lambda se vuelve a leer entero (tools/documentos/ocr_texto.py).
+    "OCR_RELEER_TOPES": "1",
 }.items():
     os.environ.setdefault(k, v)
 os.environ.setdefault("LLM_COMPAT_TOKEN", ssm("/vigia/llm/token"))
@@ -81,7 +83,24 @@ TIPOS = {"bienes": ["bienes"], "servicios": ["servicios"], "obras": ["obras"], "
          "otros": ["convenio", "directa", "otro"]}   # como masivo_agentes.py: la red decide el perfil
 # Lo que deja un documento sin leer entero: el contrato no queda COMPLETO.
 _INCOMPLETO = {"ocr_gemini_vision", "ocr_tope_paginas", "ocr_tope_tiempo"}
-_INCOMPLETO_LIMITE = {"error_documento", "fuera_de_plazo", "segunda_pasada_fallida", "descarga_fallida"}
+# Lo que se arregla volviendo a leer (límite de uso, plazo, respuesta cortada, otro hilo): el contrato queda «falta» y se
+# relee. Antes no contaban la extracción cortada ni la llamada caída y el masivo analizaba contratos a medio leer
+# (auditoría 2026-11-26).
+_INCOMPLETO_LIMITE = {"error_documento", "fuera_de_plazo", "segunda_pasada_fallida", "descarga_fallida",
+                      "error_llamada", "otro_hilo_sin_terminar"}
+_INCOMPLETO_PREFIJO: tuple[str, ...] = ()
+# Lo que no cambia al releer (cifrado, formato que no se lee, archivo dañado): queda anotado en `faltas` para el
+# dictamen, pero no bloquea el análisis (si bloqueara, ese contrato no se analizaría nunca).
+# La extracción cortada por el tope de salida del modelo también: releer da lo mismo (falta pedir los ítems por tramos).
+_PERMANENTE_LIMITE = {"formato_no_soportado", "pdf_cifrado", "pdf_ilegible", "rar_no_extraible", "zip_corrupto",
+                      "zip_entrada_ilegible", "xlsx_ilegible", "xls_ilegible", "imagenes_ilegibles", "sin_texto"}
+_PERMANENTE_PREFIJO = ("max_output_tokens",)
+
+
+def _es_falta(r: dict) -> bool:
+    lim = str(r.get("limite") or "")
+    return (str(r.get("donde", "")).split(":")[0] in _INCOMPLETO or lim in _INCOMPLETO_LIMITE
+            or lim.startswith(_INCOMPLETO_PREFIJO))
 
 
 def log(m: str) -> None:
@@ -266,12 +285,16 @@ def leer_contrato(ocid: str, rehacer: bool, rehacer_texto: bool = False) -> dict
     # el 2026-11-24): no se puede leer; queda como falta y se pide su descarga.
     sin_copia = [d for d in elegidos if not d.get("gs")]
     res = parse_documentos_lote(state, elegidos, parser_bloque=bloque, prioridad=prio)
-    faltas = [f"{r.get('donde')}: {r.get('limite')}" for r in state["recortes"] if isinstance(r, dict)
-              and (str(r.get("donde", "")).split(":")[0] in _INCOMPLETO or r.get("limite") in _INCOMPLETO_LIMITE)]
+    faltas = [f"{r.get('donde')}: {r.get('limite')}" for r in state["recortes"] if isinstance(r, dict) and _es_falta(r)]
     faltas += [f"sin copia en el almacén: {d.get('titulo')} [{d.get('formato')}]" for d in sin_copia
                if not any(str(d.get("titulo")) in f for f in faltas)]
+    permanentes = [f"{r.get('donde')}: {r.get('limite')}" for r in state["recortes"]
+                   if isinstance(r, dict) and (r.get("limite") in _PERMANENTE_LIMITE
+                                               or str(r.get("limite") or "").startswith(_PERMANENTE_PREFIJO))]
     items = (state.get("parser_raw_consolidated") or {}).get("items_consolidados") or []
-    r = {"estado": "completo" if not faltas else "falta", "red": red, "docs": len(elegidos), "omitidos": len(omitidos),
+    completo = not faltas
+    faltas = faltas + [f"no se puede leer: {p}" for p in permanentes]
+    r = {"estado": "completo" if completo else "falta", "red": red, "docs": len(elegidos), "omitidos": len(omitidos),
          "ok": res.get("n_ok"), "items": len(items), "segundos": round(time.monotonic() - t0),
          "usd": round(costo_llm.resumen()["costo_usd"] - usd0, 4), "faltas": faltas[:8]}
     cn = _pg()
@@ -282,7 +305,7 @@ def leer_contrato(ocid: str, rehacer: bool, rehacer_texto: bool = False) -> dict
                        ON CONFLICT (ocid) DO UPDATE SET completo = EXCLUDED.completo, documentos = EXCLUDED.documentos,
                          omitidos = EXCLUDED.omitidos, items = EXCLUDED.items, faltas = EXCLUDED.faltas,
                          costo_usd = EXCLUDED.costo_usd, segundos = EXCLUDED.segundos, actualizado_at = now()""",
-                    (ocid, not faltas, len(elegidos), len(omitidos), len(items), json.dumps(faltas, ensure_ascii=False), r["usd"], r["segundos"]))
+                    (ocid, completo, len(elegidos), len(omitidos), len(items), json.dumps(faltas, ensure_ascii=False), r["usd"], r["segundos"]))
         if sin_copia:
             cur.execute("""INSERT INTO pedidos_descarga (ocid, motivo) SELECT %s, 'lectura'
                             WHERE NOT EXISTS (SELECT 1 FROM pedidos_descarga WHERE ocid_corto(ocid) = ocid_corto(%s)

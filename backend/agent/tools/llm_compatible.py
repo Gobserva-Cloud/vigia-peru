@@ -188,11 +188,19 @@ def _json_de(texto: str) -> str:
 
 
 # ── búsqueda (Tavily) → grounding sintético ───────────────────────────────────────────────────────
+def hay_buscador_web() -> bool:
+    """¿Hay un buscador web que este cliente pueda usar? Sólo si se eligió a propósito un proveedor externo con su clave.
+    Desde el 2026-11-12 Vigía no usa buscadores comerciales (el laboratorio de precios explora con software abierto),
+    pero este cliente llamaba a Tavily sólo por tener la clave, aunque la Lambda dijera BUSQUEDA_PROVEEDOR=libre: en 21
+    días aportó 4 precios de ~19 700 (auditoría 2026-11-26)."""
+    return os.getenv("BUSQUEDA_PROVEEDOR", "libre").strip().lower() == "tavily" and bool(os.getenv("TAVILY_API_KEY"))
+
+
 def _tavily(consulta: str, n: int) -> list[dict]:
     import requests
     from tools.busqueda import _resultados_externos
     clave = os.getenv("TAVILY_API_KEY")
-    if not clave:
+    if not (clave and hay_buscador_web()):
         return []
     r = requests.post("https://api.tavily.com/search", headers={"Authorization": f"Bearer {clave}"},
                       json={"query": consulta, "max_results": n, "country": "peru"},
@@ -229,7 +237,11 @@ class _Modelos:
                                 "(en español, foco Perú) para responder la tarea del usuario."},
                                {"role": "user", "content": pedido}], 400, config)
             try:
-                consultas = [str(q) for q in json.loads(_json_de(plan)) if str(q).strip()][:3]
+                datos = json.loads(_json_de(plan))
+                # {"consultas": [...]} (o cualquier envoltorio con una lista) también: antes se buscaba la palabra «consultas».
+                if isinstance(datos, dict):
+                    datos = next((v for v in datos.values() if isinstance(v, list)), [])
+                consultas = [str(q) for q in datos if isinstance(q, (str, int, float)) and str(q).strip()][:3] or [pedido[:300]]
             except (ValueError, TypeError):
                 consultas = [pedido[:300]]
             vistos = set()

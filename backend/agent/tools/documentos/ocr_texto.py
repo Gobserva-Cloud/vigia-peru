@@ -351,6 +351,14 @@ def _tx_mem_put(sha256: str, tx: dict) -> None:
             _TX_MEM.popitem(last=False)
 
 
+def _texto_cortado_por_tope(tx: dict | None) -> bool:
+    """¿El texto en caché quedó cortado por un tope de OCR (páginas o tiempo de la Lambda)? La Lambda lo reutiliza igual
+    (no paga el OCR en cada corrida); la lectura previa, sin topes (OCR_RELEER_TOPES=1), lo vuelve a leer entero: antes lo
+    tomaba de la caché y el contrato no se completaba nunca (auditoría 2026-11-26)."""
+    return bool(tx) and os.getenv("OCR_RELEER_TOPES", "0") == "1" and any(
+        isinstance(r, dict) and str(r.get("donde") or "").startswith("ocr_tope") for r in tx.get("recortes") or [])
+
+
 def _texto_cache_get(sha256: str) -> dict | None:
     """Fila de documentos_texto con la versión actual del extractor de texto, o None
     (antes, la copia en memoria del proceso)."""

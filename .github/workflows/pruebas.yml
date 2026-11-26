@@ -1,5 +1,5 @@
 # Las pruebas de cada PR en el GitHub público (el CI y el despliegue viven en el repositorio de trabajo: ver
-# CONTRIBUTING.md). API: tipos y pruebas; sitio: tipos, pruebas y la guardia de estilo. Sin secretos: un PR desde un fork
+# CONTRIBUTING.md). API: tipos y pruebas; sitio: tipos, pruebas y la guardia de estilo; agente: pytest. Sin secretos: un PR desde un fork
 # corre con permisos de sólo lectura.
 name: Pruebas
 
@@ -54,3 +54,20 @@ jobs:
       - run: npm test
       - name: Guardia de estilo
         run: node scripts/auditar-estilo.mjs
+
+  agente:
+    name: Agente
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: backend/agent
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: backend/agent/requirements.txt
+      - run: pip install --disable-pip-version-check -r requirements.txt pytest
+      - run: python -m pytest -q -p no:cacheprovider tests

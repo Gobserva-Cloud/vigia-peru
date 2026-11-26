@@ -312,7 +312,7 @@ def persist_analysis_outputs(alerta_codigo: str, tool_context: ToolContext) -> d
                      (codigo, ocid, entidad_ruc, proveedor_ruc, monto_adjudicado, monto_referencial,
                       fecha_buena_pro, region, score, reglas_disparadas, estado,
                       objeto, codigo_convocatoria, fuente_url, analizado_en)
-                   VALUES (%s, %s, %s, %s, %s, %s, %s, %s, 0, '{}', 'activa',
+                   VALUES (%s, %s, %s, %s, %s, %s, %s, %s, 0, '{}', 'en_revision',
                            %s, %s, %s, NOW())
                    ON CONFLICT (codigo) DO UPDATE SET analizado_en=NOW(),
                      monto_adjudicado=COALESCE(EXCLUDED.monto_adjudicado, alertas.monto_adjudicado),

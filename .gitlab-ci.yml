@@ -25,6 +25,29 @@ default:
   image: node:22-bookworm
   interruptible: true
 
+# ─── Pruebas del agente (backend/agent, pytest; sin base de datos ni red) ──────────────────────────
+# Antes no corrían en ningún CI: el juez de precios devolvió vacío durante semanas sin que nada avisara (auditoría
+# 2026-11-26). Corre en cada push a main que toque el agente o la lectura previa; deploy:agentes:prod es manual: mirar
+# que esto pase antes de lanzarlo.
+test:agente:
+  stage: test
+  image: python:3.13-slim
+  interruptible: true
+  timeout: 30m
+  script:
+    - cd backend/agent
+    - pip install --quiet --no-cache-dir --disable-pip-version-check -r requirements.txt pytest
+    - python -m pytest -q -p no:cacheprovider tests
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "schedule"'
+      when: never
+    - if: '$CI_COMMIT_BRANCH == "main"'
+      changes:
+        - backend/agent/**/*
+        - backend/scripts/lectura_previa.py
+        - backend/scripts/masivo_agentes.py
+        - backend/scripts/reanalizar_contratos.py
+
 # ─── Prueba: ¿la IP del runner de GitLab pasa el WAF de prod6 del SEACE? ───────────────────────────
 # Para decidir si usamos runners de CI como "IPs extra" del backfill de contratos menores (el WAF de prod6
 # bloquea el egress de Cloudflare y penaliza ráfagas desde una sola IP). Manual.

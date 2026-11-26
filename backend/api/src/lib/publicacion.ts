@@ -74,9 +74,12 @@ export const esPublicada = (estado: unknown) => estado === "activa" || estado ==
  */
 export function redactarResultado<T extends Record<string, unknown>>(r: T | null | undefined): (T & { enRevision: boolean }) | null {
   if (!r) return null;
-  const enRevision = r.estado === "revision";
-  if (esPublicada(r.estado)) return { ...r, enRevision };
-  return { ...r, enRevision, score: null, banderas: null, mercado: null, reglasDisparadas: null };
+  // `en_revision`: la alerta nueva que se está autoevaluando (agente, 2026-11-26). Hacia afuera es «en revisión»: oculta
+  // como la de `revision` y con las mismas pantallas (todas comparan contra "revision").
+  const estado = r.estado === "en_revision" ? "revision" : r.estado;
+  const enRevision = estado === "revision";
+  if (esPublicada(estado)) return { ...r, estado, enRevision };
+  return { ...r, estado, enRevision, score: null, banderas: null, mercado: null, reglasDisparadas: null };
 }
 
 /**
