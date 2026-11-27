@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { Migas } from "@/components/patrones/Migas";
+import { Pixel } from "@/components/pixel/Pixel";
+import type { NombreSprite } from "@/components/pixel/sprites";
 import { Paginacion } from "@/components/gobserva/ui/Paginacion";
 import { EstadoEspecie, TarjetaEspecie } from "@/components/naturaleza/Especie";
 import { FuenteDato, Pestanas } from "@/components/naturaleza/comun";
@@ -80,6 +82,11 @@ export default function FloraYFauna({ searchParams }: { searchParams?: Params })
 
       <section aria-labelledby="ff-t" className="mt-4 grid gap-8 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] lg:items-center">
         <div className="min-w-0">
+          <div aria-hidden className="mb-4 flex items-end gap-3">
+            {(["guacamayo", "mono", "rana", "orquidea"] as NombreSprite[]).map((n, k) => (
+              <Pixel key={n} nombre={n} escala={4} acento="accion" retardo={k * 600} />
+            ))}
+          </div>
           <h1 id="ff-t" className="text-balance font-display text-portada font-bold leading-[1.02] tracking-[-0.025em] text-ink sm:text-vitrina">
             La vida que el bosque sostiene
           </h1>

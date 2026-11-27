@@ -135,6 +135,133 @@ BALANZA = [
 ]
 
 
+# La draga: la minería en los ríos (Madre de Dios, el Nanay). Echa humo.
+DRAGA = [
+    "..................",
+    "..................",
+    "..........#.......",
+    ".........###......",
+    "....#########.....",
+    "....#CCCCCCC#.....",
+    "....#CwwCwwC#.....",
+    "....#CCCCCCC#..#..",
+    "..###########.##..",
+    ".#HHHHHHHHHHHH#...",
+    "..#HHHHHHHHHH#....",
+    "...##########.....",
+    "=.=.=.=.=.=.=.=.=.",
+    ".=.=.=.=.=.=.=.=.=",
+    "..................",
+    "..................",
+]
+HUMO_A = [".........+........", "..........+.......", *["." * 18] * 14]
+HUMO_B = ["...........+......", ".........+........", *["." * 18] * 14]
+OLA_A = ["." * 18] * 12 + ["=.=.=.=.=.=.=.=.=.", "." * 18, "." * 18, "." * 18]
+OLA_B = ["." * 18] * 12 + [".=.=.=.=.=.=.=.=.=", "." * 18, "." * 18, "." * 18]
+
+# La pepita de oro.
+PEPITA = [
+    "..................",
+    "..................",
+    "..................",
+    "......#####.......",
+    "....##SSSSS##.....",
+    "...#SSCCSSSSS#....",
+    "..#SSCCSSSSSSS#...",
+    "..#SSSSSSSHSSSS#..",
+    ".#SSSSHSSSSSSSS#..",
+    ".#SSSSSSSSSSHSS#..",
+    "..#SSSSSSSSSSS#...",
+    "...##SSSSSSS##....",
+    ".....#######......",
+    "..................",
+    "..................",
+    "..................",
+]
+BRILLO = ["." * 18] * 4 + ["..............C...", ".............CCC..", "..............C...", *["." * 18] * 9]
+
+# El guacamayo verde (Ara militaris): verde, la cara clara, el pico oscuro.
+GUACAMAYO = [
+    "..................",
+    ".......####.......",
+    "......#LLLL#......",
+    ".....#LCCkLL#.....",
+    ".....#LCCLLkk#....",
+    ".....#LLLLLLkk#...",
+    "......#LLLLLL#....",
+    ".....#LLLLLLL#....",
+    "....#LLlLLLLL#....",
+    "....#LllLLLLL#....",
+    "....#LLlLLLL#.....",
+    ".....#LLLLLL#.....",
+    "......##HH##......",
+    ".....#HHHHHHHH#...",
+    "........#S#.......",
+    "........#S#.......",
+]
+PARPADEO_GUACAMAYO = ["." * 18] * 3 + [".......CCk........", *["." * 18] * 12]
+
+# La rana (dendrobates): verde con puntos oscuros, ojos grandes.
+RANA = [
+    "..................",
+    "..................",
+    "..................",
+    "....###....###....",
+    "...#kCk#..#kCk#...",
+    "...#LLL####LLL#...",
+    "..#LLkLLLLLLkLL#..",
+    "..#LLLLLkLLLLLL#..",
+    "..#LkLLLLLLLkLL#..",
+    "...#LLLLkLLLLL#...",
+    "..##LL######LL##..",
+    ".#LL#........#LL#.",
+    ".####........####.",
+    "..................",
+    "..................",
+    "..................",
+]
+OJOS_RANA = ["." * 18] * 4 + ["...#kkk#..#kkk#...", *["." * 18] * 11]
+
+# El mono (machín): café, la cara clara, la cola enroscada.
+MONO = [
+    "......####........",
+    ".....#HHHH#.......",
+    "....#HSSSSH#......",
+    "....#SkSSkS#......",
+    "....#SSSSSS#......",
+    ".....#SkkS#.......",
+    "......####........",
+    ".....#HHHH#.......",
+    "....#HHHHHH#..##..",
+    "...#H#HHHH#H##HH#.",
+    "...#S#HHHH#S#..#H#",
+    ".....#HHHH#....#H#",
+    ".....#H##H#...#H#.",
+    ".....#H##H#.##H#..",
+    "....##S##S###H#...",
+    "..................",
+]
+
+# La orquídea: flores claras y hojas verdes.
+ORQUIDEA = [
+    "..................",
+    "....###...........",
+    "...#CCC#..###.....",
+    "..#CCSCC##CCC#....",
+    "...#CCC#.#CCSCC#..",
+    "....#H#...#CCC#...",
+    "....#H#....#H#....",
+    ".....#H#..#H#.....",
+    "......#H##H#......",
+    ".......#HH#.......",
+    "...###..#H#..###..",
+    "..#LLL#.#H#.#LLL#.",
+    "...#LLL##H##LLL#..",
+    "....#LLLLHLLLL#...",
+    ".....##########...",
+    "..................",
+]
+
 def _valida(nombre, filas):
     assert len(filas) == 16 and all(len(f) == 18 for f in filas), f"{nombre} no mide 18 x 16: {[len(f) for f in filas]}"
 
@@ -147,6 +274,12 @@ def agregar(S):
         "fuego": (FUEGO, [("llamaA", "alternaA", LLAMA_A), ("llamaB", "alternaB", LLAMA_B)]),
         "letrero": (LETRERO, []),
         "balanza": (BALANZA, []),
+        "draga": (DRAGA, [("humoA", "alternaA", HUMO_A), ("humoB", "alternaB", HUMO_B), ("olaA", "alternaA", OLA_A), ("olaB", "alternaB", OLA_B)]),
+        "pepita": (PEPITA, [("brillo", "parpadeo", BRILLO)]),
+        "guacamayo": (GUACAMAYO, [("ojo", "parpadeo", PARPADEO_GUACAMAYO)]),
+        "rana": (RANA, [("ojos", "parpadeo", OJOS_RANA)]),
+        "mono": (MONO, []),
+        "orquidea": (ORQUIDEA, []),
     }
     for nombre, (base, capas) in sprites.items():
         _valida(nombre, base)

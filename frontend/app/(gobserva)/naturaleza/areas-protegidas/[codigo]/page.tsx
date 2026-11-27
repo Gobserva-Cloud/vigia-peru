@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Flame, Pickaxe, Satellite } from "lucide-react";
+import { Flame, Pickaxe } from "lucide-react";
 import { Migas } from "@/components/patrones/Migas";
 import { Pixel } from "@/components/pixel/Pixel";
 import { BarrasAnios, FuenteDato, hectareas } from "@/components/naturaleza/comun";
+import { AntesAhoraLugar } from "@/components/naturaleza/AntesAhoraLugar";
 import { rutaEn, urlCanonica } from "@/lib/gobserva";
 import { baseProducto } from "@/lib/gobserva-servidor";
 import { numero } from "@/lib/formato";
@@ -75,14 +76,15 @@ export default function FichaArea({ params }: { params: { codigo: string } }) {
         </p>
       ) : null}
 
-      <div className="mt-5">
-        <Link
-          href={rutaEn(base, `/satelite?anp=${a.codigo}`)}
-          className="inline-flex min-h-12 items-center gap-2 rounded-full bg-granate px-5 text-cuerpo font-bold text-paper transition-colors duration-rapido hover:bg-granate-700"
-        >
-          <Satellite size={18} aria-hidden /> Verla desde el satélite
-        </Link>
-      </div>
+      <section aria-label="Desde el satélite" className="mt-6">
+        <AntesAhoraLugar
+          lon={a.centro[0]}
+          lat={a.centro[1]}
+          ayer={new Date(Date.now() - 5 * 3600_000 - 86_400_000).toISOString().slice(0, 10)}
+          nombre={a.nombre}
+          enlaceVisor={rutaEn(base, `/satelite?anp=${a.codigo}`)}
+        />
+      </section>
 
       <div className="mt-10 grid gap-10 lg:grid-cols-2">
         <section aria-labelledby="def-t">

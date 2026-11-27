@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, Leaf, Satellite } from "lucide-react";
 import { ComparadorPortada } from "@/components/naturaleza/ComparadorPortada";
+import { EscenaMineria } from "@/components/naturaleza/EscenaMineria";
 import { TarjetaEspecie } from "@/components/naturaleza/Especie";
 import { MapaPixeles } from "@/components/naturaleza/MapaPixeles";
 import { GIBS, mesCorto as mesDeImagen, tesela } from "@/components/naturaleza/fechasSatelite";
@@ -14,6 +15,7 @@ import { numero } from "@/lib/formato";
 import { alertas, diaMes, mapa, mesCorto, nombreMes, rangoFechas } from "@/lib/naturaleza-datos";
 import { especies, especiesDestacadas } from "@/lib/naturaleza-especies";
 import { anp, incendios, metas, sanciones } from "@/lib/naturaleza-resumen";
+import { mineria } from "@/lib/naturaleza-mineria";
 
 export const metadata: Metadata = {
   title: { absolute: "Gobserva Naturaleza: el bosque que se pierde hoy en el Perú" },
@@ -158,7 +160,12 @@ export default function PortadaNaturaleza() {
 
       {/* 2. Lo que está en juego. */}
       <section aria-labelledby="vida-t" className="container-page mt-16 lg:mt-24">
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-end">
+        <div aria-hidden className="flex flex-wrap items-end gap-2 sm:gap-3">
+          {(["guacamayo", "mono", "rana", "orquidea", "arbol"] as NombreSprite[]).map((n, k) => (
+            <Pixel key={n} nombre={n} escala={3} acento="accion" retardo={k * 700} className="sm:h-16 sm:w-auto" />
+          ))}
+        </div>
+        <div className="mt-4 grid gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-end">
           <h2 id="vida-t" className="text-balance font-display text-titulo font-bold leading-[1.05] tracking-[-0.02em] text-ink sm:text-vitrina">
             Uno de los países con más vida del planeta
           </h2>
@@ -261,6 +268,26 @@ export default function PortadaNaturaleza() {
             </li>
           ))}
         </ul>
+      </section>
+
+      {/* La minería: el río en pixel art, que se mueve con las hectáreas de Amazon Mining Watch. */}
+      <section aria-labelledby="oro-t" className="container-page mt-16 lg:mt-24">
+        <div className="grid gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-center">
+          <div className="min-w-0">
+            <h2 id="oro-t" className="text-balance font-display text-titulo font-bold leading-[1.05] tracking-[-0.02em] text-ink sm:text-vitrina">
+              El oro que se come la selva
+            </h2>
+            <p className="mt-3 max-w-[54ch] text-destacado leading-relaxed text-inkSoft">
+              Los satélites ven <b className="font-semibold text-ink">{hectareas(mineria.amw.ha)}</b> de minería de oro en la Amazonía peruana, y cada año se suman unas{" "}
+              {numero(Math.round(mineria.amw.anios.slice(1).reduce((s, x) => s + x.ha_nuevas, 0) / Math.max(1, mineria.amw.anios.length - 1)))}. Hay{" "}
+              {numero(mineria.sernanp.dentro)} sitios de minería ilegal dentro de áreas protegidas.
+            </p>
+            <Link href={rutaEn(base, "/mineria-ilegal")} className="mt-4 inline-flex min-h-11 items-center gap-1.5 text-cuerpo font-semibold text-granate hover:underline">
+              Dónde está y cómo avanza <ArrowRight size={16} aria-hidden />
+            </Link>
+          </div>
+          <EscenaMineria anios={mineria.amw.anios.map((x) => ({ anio: x.anio, ha_acumuladas: x.ha_acumuladas }))} />
+        </div>
       </section>
 
       {/* 5. Quién lo cuida y quién lo daña. */}

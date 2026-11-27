@@ -47,6 +47,11 @@ colors:
   nat-perdida-dia: "#844016"
   nat-alerta-dia: "#D6400C"
   nat-fuego-dia: "#C83614"
+  nat-oro: "#F4C448"
+  nat-oro-dia: "#966808"
+  nat-agua: "#2C6270"
+  nat-poza: "#46B0A0"
+  nat-lodo: "#967040"
   nat-alerta-geobosques: "#FF8C28"
   nat-alerta-geobosques-ultima: "#FFE23C"
 typography:
@@ -296,6 +301,9 @@ Diez cuadros de 10 px con 1 px de hueco: los llenos en tierra (o fuego), los vac
 
 ### Comparador de la portada (Naturaleza)
 La portada abre a todo lo ancho con el mismo pedazo de selva en dos fechas (mosaico Landsat de 2000 y 30 m de este mes), en teselas de NASA GIBS que cubren la caja y se ven en píxeles nítidos. Una línea blanca y un asa de 48 px (negro al 60 %, borde blanco, a un 28 % del alto para no chocar con el texto) hacen de cortina; con teclado, flechas sobre el asa. En la computadora el titular va en un panel del color del papel al 95 %, con filete y una sombra con desplazamiento; en el celular, debajo de la imagen.
+
+### Escena del río (Naturaleza, minería)
+Pixel art en un `<canvas>` de 160 × 54 cuadros: cielo, cerros, árboles de copa redonda en tres verdes, la orilla y el río, con dragas (el sprite `draga`) que navegan de a un cuadro y echan humo, y ondas que se prenden a pasos. Un control de año (2018 a hoy) con botón de reproducir convierte hasta la mitad de los árboles en montículos de tierra con pozas turquesa (`--nat-poza`) y enturbia el río aguas abajo (`--nat-lodo`), en proporción a las hectáreas de minería acumuladas de Amazon Mining Watch. Es una ilustración y lo dice en su pie. Con movimiento reducido no se mueve sola. La minería en el mapa de cuadros usa el tono «oro» (`--nat-oro`) y una vista recortada del sureste, con cuadros más grandes.
 
 ### Tarjeta de especie (Naturaleza)
 Foto real de iNaturalist (sólo CC0, CC BY o CC BY-SA) en 4:5, con el crédito del autor en una franja negra al pie de la foto y, si la especie está amenazada, su estado en una etiqueta negra al 75 % con un cuadrado de color (rojo para en peligro y en peligro crítico, ámbar para vulnerable). Debajo, el nombre común en `display` y el científico en cursiva; en la ficha larga, el resumen de Wikipedia en cuatro líneas y los enlaces. En la portada van de lado, deslizables en el celular; en la página de flora y fauna, en grilla de dos a cuatro.

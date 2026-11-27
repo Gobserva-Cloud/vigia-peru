@@ -1279,6 +1279,12 @@ html[data-modo="dia"] [data-producto="vigia"] [data-intencion="participar"] {
   --nat-alerta: 255 204 112;
   --nat-fuego: 255 110 64;
   --nat-borde: 231 240 238;
+  /* La escena de la minería (EscenaMineria): cielo, río, río con lodo, pozas de la minería y oro. */
+  --nat-cielo: 16 30 28;
+  --nat-agua: 44 98 112;
+  --nat-lodo: 150 112 64;
+  --nat-poza: 70 176 160;
+  --nat-oro: 244 196 72;
 }
 html[data-modo="dia"][data-producto="naturaleza"],
 html[data-modo="dia"] [data-producto="naturaleza"] {
@@ -1292,6 +1298,11 @@ html[data-modo="dia"] [data-producto="naturaleza"] {
   --nat-alerta: 214 64 12;
   --nat-fuego: 200 54 20;
   --nat-borde: 30 33 33;
+  --nat-cielo: 214 232 234;
+  --nat-agua: 96 150 172;
+  --nat-lodo: 168 128 76;
+  --nat-poza: 60 150 138;
+  --nat-oro: 150 104 8;
 }
 
 /* El visor satelital de Naturaleza (VisorSateliteCliente): los controles de Leaflet con los colores del producto, de 44 px. */

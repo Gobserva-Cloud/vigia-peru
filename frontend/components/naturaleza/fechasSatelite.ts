@@ -253,3 +253,25 @@ export function leerImagen(t: string | null): Imagen | null {
   if (m && m[1] >= PRIMER_DIA) return { tipo: "diaria", fecha: m[1] };
   return null;
 }
+
+/**
+ * La imagen de 30 m más reciente en que el lugar se ve bien (de los últimos seis meses): para el «antes y ahora» de una
+ * ficha. Prueba primero las escenas con menos nube, de la más nueva a la más vieja, hasta doce; si ninguna se ve bien,
+ * devuelve la que mejor se vio (o null si no hubo ninguna).
+ */
+export async function ultimaClara(lon: number, lat: number, hasta: string, senal: AbortSignal): Promise<{ fecha: string; sensor: Sensor; nitidez: number } | null> {
+  const desde = restarMeses(hasta, 6);
+  const todas = (await Promise.all((["S30", "L30"] as Sensor[]).map((s) => escenas(s, lon, lat, desde, hasta, senal)))).flat();
+  const candidatas = todas
+    .filter((e) => e.nube < 70)
+    .sort((a, b) => b.fecha.localeCompare(a.fecha) || a.nube - b.nube)
+    .slice(0, 12);
+  let mejor: { fecha: string; sensor: Sensor; nitidez: number } | null = null;
+  for (const e of candidatas) {
+    const nitidez = await medirNitidez(miniatura(lon, lat, e.fecha, e.sensor), senal);
+    if (senal.aborted) return null;
+    if (!mejor || nitidez > mejor.nitidez) mejor = { fecha: e.fecha, sensor: e.sensor, nitidez };
+    if (nitidez >= 0.8) return mejor;
+  }
+  return mejor && mejor.nitidez >= 0.4 ? mejor : null;
+}

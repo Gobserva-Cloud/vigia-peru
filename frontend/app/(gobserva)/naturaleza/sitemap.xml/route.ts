@@ -8,6 +8,7 @@ export function GET() {
     { ruta: "/", prioridad: 1 },
     { ruta: "/satelite", prioridad: 0.9 },
     { ruta: "/flora-y-fauna", prioridad: 0.9 },
+    { ruta: "/mineria-ilegal", prioridad: 0.9 },
     { ruta: "/deforestacion", prioridad: 0.9 },
     { ruta: "/areas-protegidas", prioridad: 0.8 },
     { ruta: "/incendios", prioridad: 0.8 },

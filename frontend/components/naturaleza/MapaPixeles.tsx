@@ -40,7 +40,7 @@ export interface DepartamentoMapa {
   ultima?: number;
 }
 
-type Colores = Record<"suelo" | "b1" | "b2" | "b3" | "p2" | "alerta" | "fuego" | "borde", string>;
+type Colores = Record<"suelo" | "b1" | "b2" | "b3" | "p2" | "alerta" | "fuego" | "oro" | "borde", string>;
 
 /** Los colores del mapa, leídos del propio lienzo: las variables --nat-* viven en el marco del producto (data-producto). */
 function leerColores(el: Element): Colores {
@@ -53,6 +53,7 @@ function leerColores(el: Element): Colores {
     b3: v("--nat-bosque-3"),
     p2: v("--nat-perdida-2"),
     fuego: v("--nat-fuego"),
+    oro: v("--nat-oro"),
     alerta: v("--nat-alerta"),
     borde: v("--nat-borde"),
   };
@@ -82,6 +83,7 @@ export function MapaPixeles({
   enlaceDepartamento,
   cifrasDepartamento = true,
   tono = "perdida",
+  vista,
   ranking,
   rankingTitulo,
   children,
@@ -102,8 +104,10 @@ export function MapaPixeles({
   enlaceDepartamento?: string;
   /** Si el panel dice la cifra del departamento elegido (en la pérdida de 25 años no hay cifra por departamento). */
   cifrasDepartamento?: boolean;
-  /** «perdida»: lo acumulado en tierra (alertas, pérdida); «fuego»: en el rojo del fuego (focos de calor). */
-  tono?: "perdida" | "fuego";
+  /** «perdida»: lo acumulado en tierra (alertas, pérdida); «fuego»: en el rojo del fuego (focos de calor); «oro»: la minería. */
+  tono?: "perdida" | "fuego" | "oro";
+  /** Mirar sólo un rectángulo (en grados), con cuadros más grandes: el sureste para la minería. */
+  vista?: { oeste: number; norte: number; este: number; sur: number };
   /** Los departamentos que van como botones bajo la cifra (también eligen en el mapa, con teclado). */
   ranking?: { codigo: number; nombre: string; valor: number }[];
   rankingTitulo?: string;
@@ -125,10 +129,10 @@ export function MapaPixeles({
   // Los datos, decodificados una vez: la lista de cuadros de tierra, su departamento, su bosque y lo acumulado.
   const datos = useMemo(() => {
     const crudo = bytes(celdas);
-    const vista = new DataView(crudo.buffer);
+    const lector = new DataView(crudo.buffer);
     const n = crudo.length / 2;
     const indice = new Uint16Array(n);
-    for (let k = 0; k < n; k++) indice[k] = vista.getUint16(k * 2, true);
+    for (let k = 0; k < n; k++) indice[k] = lector.getUint16(k * 2, true);
     const deps = bytes(departamento);
     const verde = bytes(bosque);
     const capas = cuadros.map((c) => bytes(c.capa));
@@ -141,9 +145,18 @@ export function MapaPixeles({
     const nueva = ultima ? bytes(ultima.capa) : null;
     let c0 = Infinity, c1 = -Infinity, f0 = Infinity, f1 = -Infinity;
     const porPosicion = new Int32Array(grilla.columnas * grilla.filas).fill(-1);
+    const dentro = vista
+      ? {
+          c0: Math.floor((vista.oeste - grilla.oeste) / grilla.paso),
+          c1: Math.floor((vista.este - grilla.oeste) / grilla.paso),
+          f0: Math.floor((grilla.norte - vista.norte) / grilla.paso),
+          f1: Math.floor((grilla.norte - vista.sur) / grilla.paso),
+        }
+      : null;
     indice.forEach((idx, k) => {
       const f = Math.floor(idx / grilla.columnas);
       const c = idx % grilla.columnas;
+      if (dentro && (c < dentro.c0 || c > dentro.c1 || f < dentro.f0 || f > dentro.f1)) return;
       c0 = Math.min(c0, c);
       c1 = Math.max(c1, c);
       f0 = Math.min(f0, f);
@@ -151,7 +164,7 @@ export function MapaPixeles({
       porPosicion[idx] = k;
     });
     return { n, indice, deps, verde, capas, acumulado, nueva, c0, f0, cols: c1 - c0 + 1, filas: f1 - f0 + 1, porPosicion };
-  }, [celdas, departamento, bosque, cuadros, ultima, grilla.columnas, grilla.filas]);
+  }, [celdas, departamento, bosque, cuadros, ultima, grilla.columnas, grilla.filas, grilla.oeste, grilla.norte, grilla.paso, vista]);
 
   // El tamaño del cuadro: entero, en píxeles del dispositivo; que el mapa quepa a lo ancho y no pase de 78 % del alto.
   const medida = useMemo(() => {
@@ -202,6 +215,7 @@ export function MapaPixeles({
     };
     for (let k = 0; k < datos.n; k++) {
       const idx = datos.indice[k];
+      if (datos.porPosicion[idx] !== k) continue; // fuera de la vista recortada
       const x = ((idx % grilla.columnas) - datos.c0) * lado;
       const y = (Math.floor(idx / grilla.columnas) - datos.f0) * lado;
       const b = datos.verde[k];
@@ -209,7 +223,7 @@ export function MapaPixeles({
       ctx.fillStyle = b >= 150 ? col.b3 : b >= 60 ? col.b2 : b > 6 ? col.b1 : col.suelo;
       ctx.fillRect(x, y, lleno, lleno);
       if (acum[k] > 0) {
-        ctx.fillStyle = tono === "fuego" ? col.fuego : col.p2;
+        ctx.fillStyle = tono === "fuego" ? col.fuego : tono === "oro" ? col.oro : col.p2;
         cuadrado(x, y, acum[k]);
       }
       const recien = parpadea ? datos.nueva![k] : nuevo[k];
@@ -226,6 +240,7 @@ export function MapaPixeles({
       for (let k = 0; k < datos.n; k++) {
         if (datos.deps[k] !== elegido) continue;
         const idx = datos.indice[k];
+        if (datos.porPosicion[idx] !== k) continue;
         const cc = idx % grilla.columnas;
         const ff = Math.floor(idx / grilla.columnas);
         const x = (cc - datos.c0) * lado;
@@ -358,7 +373,7 @@ export function MapaPixeles({
           <div role="group" aria-label="Elegir el momento" className="flex min-w-0 flex-1 items-end gap-px">
             {cuadros.map((c, i) => {
               const pasos = hayValores ? Math.max(1, Math.round(((c.valor ?? 0) / maximo) * 6)) : 1;
-              const color = i === cuadro ? "--nat-alerta" : i < cuadro ? (tono === "fuego" ? "--nat-fuego" : "--nat-perdida-2") : "--line";
+              const color = i === cuadro ? "--nat-alerta" : i < cuadro ? (tono === "fuego" ? "--nat-fuego" : tono === "oro" ? "--nat-oro" : "--nat-perdida-2") : "--line";
               return (
                 <button
                   key={c.largo}
@@ -453,7 +468,7 @@ export function MapaPixeles({
                           <span
                             key={k}
                             className="h-2.5 w-2.5"
-                            style={{ background: k < llenos ? `rgb(var(${tono === "fuego" ? "--nat-fuego" : "--nat-perdida-2"}))` : "rgb(var(--line))" }}
+                            style={{ background: k < llenos ? `rgb(var(${tono === "fuego" ? "--nat-fuego" : tono === "oro" ? "--nat-oro" : "--nat-perdida-2"}))` : "rgb(var(--line))" }}
                           />
                         ))}
                       </span>
@@ -473,7 +488,11 @@ export function MapaPixeles({
           {[
             ["--nat-bosque-3", "Bosque", 1],
             ["--nat-suelo", "Sin bosque", 1],
-            [tono === "fuego" ? "--nat-fuego" : "--nat-perdida-2", unidad === "pérdida" ? "Perdido hasta ese año" : tono === "fuego" ? "Con focos" : "Con alertas", 0.6],
+            [
+              tono === "fuego" ? "--nat-fuego" : tono === "oro" ? "--nat-oro" : "--nat-perdida-2",
+              unidad === "pérdida" ? "Perdido hasta ese año" : tono === "fuego" ? "Con focos" : tono === "oro" ? "Con minería" : "Con alertas",
+              0.6,
+            ],
             ["--nat-alerta", ultima ? "Lo más reciente" : "En ese momento", 0.6],
           ].map(([v, t, tam]) => (
             <li key={v as string} className="flex items-center gap-2">
