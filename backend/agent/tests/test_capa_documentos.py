@@ -475,3 +475,47 @@ def test_sin_registro_el_paquete_conserva_el_numero_de_las_bases():
     cons = [{"numero": "2", "descripcion_corta": "VIVERES FRESCOS", "cantidad": 37836, "unidad": "KLS"}]
     _desglosar_paquetes(cons, _contratados(_VERDURAS))
     assert cons[0]["numero"] == "2.1" and cons[0]["padre_ocds_item"] == "2"
+
+
+# ─── el mismo producto leído dos veces y números repetidos por remesas (2026-11-27) ──────────────────────────
+def _items_1246558():
+    return [
+        {"numero": "1.2", "descripcion_corta": "CONSERVA ENTERO DE JUREL EN ACEITE VEGETAL LATA X 425 GR", "cantidad": 35408, "unidad": "lata", "precio_unitario_ofertado": 7.5},
+        {"numero": "1.1", "descripcion_corta": "ARROZ PILADO SUPERIOR GRADO 2 - Saco x 50 kg", "cantidad": 81898, "unidad": "KG", "precio_unitario_ofertado": 4.7},
+        {"numero": "1.2", "descripcion_corta": "ARROZ PILADO SUPERIOR - Saco x 7.5 kg", "cantidad": 7500, "unidad": "KG", "precio_unitario_ofertado": 4.7},
+        {"numero": "1.3", "descripcion_corta": "ACEITE VEGETAL COMESTIBLE - Botellas de 1 litro", "cantidad": 6000, "unidad": "LITRO", "precio_unitario_ofertado": 10.5},
+        {"numero": "1.4", "descripcion_corta": "ACEITE VEGETAL COMESTIBLE - Botellas de ½ litro", "cantidad": 2000, "unidad": "½LITRO", "precio_unitario_ofertado": 7.5,
+         "evidencia": [{"pagina": 55}]},
+        {"numero": "1.1", "descripcion_corta": "ACEITE VEGETAL COMESTIBLE 1½ LITRO", "cantidad": 2000, "unidad": "Botella", "precio_unitario_ofertado": None,
+         "evidencia": [{"pagina": 12}]},
+    ]
+
+
+def test_mismo_producto_en_dos_remesas_queda_una_vez():
+    """1246558: el aceite de 2 000 botellas se leyó en dos documentos («1½ litro» y, mal leído, «½ litro»). Queda el que
+    tiene precio, con las citas de los dos; el arroz de 50 kg y el de 7,5 kg (otra cantidad) no se juntan."""
+    from tools.documentos.lote import _fusionar_repetidos
+    cons = _items_1246558()
+    notas = _fusionar_repetidos(cons)
+    assert len(cons) == 5 and len(notas) == 1
+    aceite = [c for c in cons if c["cantidad"] == 2000][0]
+    assert aceite["precio_unitario_ofertado"] == 7.5 and [e["pagina"] for e in aceite["evidencia"]] == [55, 12]
+    assert aceite["descripciones_alternativas"] == ["ACEITE VEGETAL COMESTIBLE 1½ LITRO"]
+    assert sorted(c["cantidad"] for c in cons) == [2000, 6000, 7500, 35408, 81898]
+
+
+def test_numeros_repetidos_por_remesa_se_separan():
+    from tools.documentos.lote import _fusionar_repetidos, _numeros_unicos_consolidados
+    cons = _items_1246558()
+    _fusionar_repetidos(cons)
+    notas = _numeros_unicos_consolidados(cons)
+    assert [c["numero"] for c in cons] == ["1.2", "1.1", "1.2-2", "1.3", "1.4"]
+    assert cons[2]["numero_documento"] == "1.2" and len(notas) == 1
+
+
+def test_productos_distintos_con_la_misma_cantidad_no_se_juntan():
+    from tools.documentos.lote import _fusionar_repetidos
+    cons = [{"numero": "1", "descripcion_corta": "AZUCAR RUBIA", "cantidad": 100, "precio_unitario_ofertado": 3.0},
+            {"numero": "2", "descripcion_corta": "AVENA EN HOJUELAS", "cantidad": 100, "precio_unitario_ofertado": 6.0},
+            {"numero": "3", "descripcion_corta": "AZUCAR RUBIA DOMESTICA", "cantidad": 100, "precio_unitario_ofertado": 3.5}]
+    assert _fusionar_repetidos(cons) == [] and len(cons) == 3     # el 3 tiene otro precio: no es el mismo renglón

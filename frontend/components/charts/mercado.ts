@@ -368,10 +368,26 @@ export function construirFilas({
 
   const filas: FilaPrecio[] = [];
   if (allItems.length > 0) {
+    // Un requerimiento por remesas repite la numeración (1246558: dos «1.1» y dos «1.2»): con el número repetido, el
+    // número no dice qué ítem es y se cruza por descripción; y un hallazgo no se dibuja en dos filas, ni la misma fila
+    // dos veces (la tabla mostraba el jurel y el arroz repetidos y el arroz de 7,5 kg con los datos del jurel).
+    const veces = new Map<string, number>();
+    for (const ai of allItems) {
+      const k = normalizarNumero(ai?.numero);
+      veces.set(k, (veces.get(k) ?? 0) + 1);
+    }
+    const usados = new Set<any>();
+    const filasVistas = new Set<string>();
     for (const ai of allItems) {
       const k = normalizarNumero(ai?.numero);
       if (padreNum && k === padreNum) continue; // el lote padre no es un sub-ítem
-      const f = porNumero.get(k) || porDesc.get(normalizarDesc(ai?.descripcion_corta || ai?.descripcion)) || null;
+      const desc = normalizarDesc(ai?.descripcion_corta || ai?.descripcion);
+      const firma = `${k}|${desc}|${ai?.cantidad ?? ""}`;
+      if (filasVistas.has(firma)) continue;
+      filasVistas.add(firma);
+      let f = ((veces.get(k) ?? 0) > 1 ? porDesc.get(desc) : porNumero.get(k) || porDesc.get(desc)) || null;
+      if (f && usados.has(f)) f = null;
+      if (f) usados.add(f);
       filas.push(
         construirFila(
           {

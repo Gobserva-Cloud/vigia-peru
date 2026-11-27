@@ -353,6 +353,11 @@ def parse_documentos_lote(state: dict, docs: list[dict], *, parser_bloque: str |
     for nota in _desglosar_paquetes(raw["items_consolidados"], raw["items_contratados"],
                                     [t if isinstance(t, dict) else {} for t in _tender] if isinstance(_tender, list) else []):
         state["recortes"].append({"donde": "consolidacion_items", "limite": "paquete_desglosado_con_contrato", "omitido": nota})
+    # El mismo producto leído dos veces, y un número por ítem (requerimientos por remesas).
+    for nota in _fusionar_repetidos(raw["items_consolidados"]):
+        state["recortes"].append({"donde": "consolidacion_items", "limite": "item_repetido_fusionado", "omitido": nota})
+    for nota in _numeros_unicos_consolidados(raw["items_consolidados"]):
+        state["recortes"].append({"donde": "consolidacion_items", "limite": "numero_repetido", "omitido": nota})
     # Sin requerimiento legible (bases escaneadas/plantilla) pero con OC/contrato/acta: los ítems
     # contratados son la mejor descripción disponible del objeto → entran como origen='contrato'
     # (el mercado los usa con el precio contratado; compliance no marca "extracción fallida").
@@ -621,6 +626,70 @@ def _desglosar_paquetes(consolidados: list[dict], contratados: list[dict], tende
         consolidados[i:i + 1] = hijos
         notas.append(f"«{nombre}» ({destino.get('cantidad')} {destino.get('unidad') or ''}) se compara por sus {len(hijos)} "
                      f"productos del contrato" + (f" (suman {suma:g})" if suma else ""))
+    return notas
+
+
+def _fusionar_repetidos(consolidados: list[dict]) -> list[str]:
+    """El MISMO producto leído en dos documentos con otra numeración y alguna letra distinta (1246558: «ACEITE VEGETAL
+    COMESTIBLE 1½ LITRO», 2 000 botellas, en la 4.ª remesa, y «ACEITE VEGETAL COMESTIBLE - Botellas de ½ litro», 2 000,
+    en la 5.ª): misma cantidad, la descripción de uno contenida en la del otro (raíces ≥ 0,75) y precios que no se
+    contradicen. Queda el que tiene precio (o el primero) y se le suman las citas del otro. Devuelve notas."""
+    notas: list[str] = []
+    i = 0
+    while i < len(consolidados):
+        a = consolidados[i]
+        j = i + 1
+        while j < len(consolidados):
+            b = consolidados[j]
+            if not (isinstance(a, dict) and isinstance(b, dict)):
+                j += 1
+                continue
+            qa, qb = _cantidad(a.get("cantidad")), _cantidad(b.get("cantidad"))
+            ta = _tokens_raiz(a.get("descripcion_corta") or a.get("descripcion") or "")
+            tb = _tokens_raiz(b.get("descripcion_corta") or b.get("descripcion") or "")
+            pa, pb = a.get("precio_unitario_ofertado"), b.get("precio_unitario_ofertado")
+            mismo = (qa and qb and abs(qa - qb) <= 1e-6 and ta and tb
+                     and len(ta & tb) / min(len(ta), len(tb)) >= 0.75
+                     and (pa is None or pb is None or abs(float(pa) - float(pb)) < 1e-6))
+            if not mismo:
+                j += 1
+                continue
+            queda, sale = (b, a) if (pa is None and pb is not None) else (a, b)
+            ev = list(queda.get("evidencia") or [])
+            queda["evidencia"] = ev + [e for e in (sale.get("evidencia") or []) if e not in ev]
+            queda.setdefault("descripciones_alternativas", []).append(sale.get("descripcion_corta") or sale.get("descripcion"))
+            for k, v in sale.items():
+                if not k.startswith("_") and queda.get(k) in (None, "", [], {}) and v not in (None, "", [], {}):
+                    queda[k] = v
+            notas.append(f"«{sale.get('descripcion_corta')}» ({sale.get('numero')}) es el mismo producto que "
+                         f"«{queda.get('descripcion_corta')}» ({queda.get('numero')}): {qa:g} en los dos")
+            consolidados[i] = queda
+            del consolidados[j]
+            a = queda
+        i += 1
+    return notas
+
+
+def _numeros_unicos_consolidados(consolidados: list[dict]) -> list[str]:
+    """Un número por ítem: un requerimiento por remesas repite la numeración (1246558: dos «1.1» y dos «1.2») y el
+    mercado, que arma sus ítems por número, se quedaba con uno de cada par (el arroz de 7,5 kg desaparecía) y la tabla
+    del dictamen repetía filas. El segundo «1.2» pasa a «1.2-2»."""
+    vistos: dict[str, int] = {}
+    notas = []
+    for it in consolidados:
+        if not isinstance(it, dict):
+            continue
+        n = _numero_item(it.get("numero"))
+        if not n:
+            continue
+        if n in vistos:
+            vistos[n] += 1
+            nuevo = f"{it.get('numero')}-{vistos[n]}"
+            notas.append(f"{it.get('numero')} repetido: «{str(it.get('descripcion_corta'))[:60]}» pasa a {nuevo}")
+            it["numero_documento"] = it.get("numero")
+            it["numero"] = nuevo
+        else:
+            vistos[n] = 1
     return notas
 
 
