@@ -11,6 +11,7 @@ export const COLOR_PRODUCTO: Record<Producto, { noche: string; dia: string; band
   licitaciones: { noche: "#6DB4FF", dia: "#1D5DB8", banda: "#0B2748", bandaAcento: "#A8D1FF" },
   obras: { noche: "#FF9A55", dia: "#A9480C", banda: "#3B1C09", bandaAcento: "#FFC08F" },
   car: { noche: "#FFD23F", dia: "#7A5A00", banda: "#2B2200", bandaAcento: "#FFE27A" },
+  naturaleza: { noche: "#5BCB78", dia: "#1E6B3B", banda: "#0C2716", bandaAcento: "#94E5A8" },
 };
 
 /** Vigía: añil (las imágenes, el favicon y lo que pinta en un canvas). */

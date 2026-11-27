@@ -69,6 +69,21 @@ const GANAS: Record<Producto, { titulo: string; puntos: Promesa[]; ejemplo: { as
       pie: "Ejemplo de cómo se marca lo nuevo en lo que guardaste.",
     },
   },
+  // Gobserva Naturaleza (2026-11-27): abierto y sin cuenta, como Car.
+  naturaleza: {
+    titulo: "Los lugares que cuidas, a mano",
+    puntos: [
+      { Icono: Bookmark, titulo: "Tus lugares", texto: "Un área protegida, un distrito o una región, para volver en un toque." },
+      { Icono: BellRing, titulo: "Lo nuevo, marcado", texto: "Cuando lleguen alertas de pérdida de bosque o focos de calor donde guardaste." },
+      { Icono: ShieldCheck, titulo: "Gratis, sin planes", texto: "Todo Gobserva Naturaleza se ve sin cuenta." },
+    ],
+    ejemplo: {
+      asunto: "Nuevas alertas en tu lugar",
+      lineas: ["Ver el lugar desde el satélite", "Comparar antes y ahora"],
+      de: "En «Mis guardados»",
+      pie: "Ejemplo de cómo se marca lo nuevo en lo que guardaste.",
+    },
+  },
   // Gobserva Car (2026-11-22): abierto y sin cuenta, como Salud.
   car: {
     titulo: "Lo que verificas, a mano",

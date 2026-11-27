@@ -35,6 +35,7 @@ export const ESTADOS: Record<Producto, { valor: EstadoGuardado; etiqueta: string
   ],
   salud: [],
   car: [],
+  naturaleza: [],
 };
 
 const ruta = (g: Guardado) =>

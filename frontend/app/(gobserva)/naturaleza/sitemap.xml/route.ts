@@ -1,0 +1,17 @@
+import { sitemapDe } from "@/lib/gobserva-seo";
+
+/** El sitemap de naturaleza.gobserva.cloud: sus páginas fijas. */
+export const dynamic = "force-static";
+
+export function GET() {
+  return sitemapDe("naturaleza", [
+    { ruta: "/", prioridad: 1 },
+    { ruta: "/satelite", prioridad: 0.9 },
+    { ruta: "/deforestacion", prioridad: 0.9 },
+    { ruta: "/areas-protegidas", prioridad: 0.8 },
+    { ruta: "/incendios", prioridad: 0.8 },
+    { ruta: "/quien-incumple", prioridad: 0.8 },
+    { ruta: "/normas", prioridad: 0.7 },
+    { ruta: "/fuentes", prioridad: 0.5 },
+  ]);
+}

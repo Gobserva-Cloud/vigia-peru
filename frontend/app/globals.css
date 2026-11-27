@@ -1130,6 +1130,62 @@ html[data-modo="dia"] [data-producto="car"] :is(.bg-ink, .bg-granate-deep, .sobr
   --sobre-maiz: 43 34 0;
   --px-fondo: 43 34 0;
 }
+[data-producto="naturaleza"] {
+  --granate: 91 203 120;
+  --granate-50: 16 26 21;
+  --granate-soft: 21 38 28;
+  --granate-200: 40 83 53;
+  --granate-300: 62 135 82;
+  --granate-400: 77 169 101;
+  --granate-500: 157 224 174;
+  --granate-700: 64 142 84;
+  --granate-deep: 78 175 103;
+  --granate-900: 14 23 19;
+  --maiz: 91 203 120;
+  --maiz-soft: 21 38 28;
+  --marca-acento: 91 203 120;
+  --acento: 91 203 120;
+  --acento-soft: 17 30 23;
+  --acento-borde: 40 83 53;
+}
+[data-producto="naturaleza"] .sobre-oscuro {
+  --granate: 30 107 59;
+  --granate-soft: 219 231 224;
+  --granate-50: 239 245 241;
+  --granate-deep: 8 17 13;
+}
+html[data-modo="dia"][data-producto="naturaleza"],
+html[data-modo="dia"] [data-producto="naturaleza"] {
+  --granate: 30 107 59;
+  --granate-50: 242 246 243;
+  --granate-soft: 221 233 226;
+  --granate-200: 165 196 177;
+  --granate-300: 116 163 133;
+  --granate-400: 71 134 94;
+  --granate-500: 22 80 44;
+  --granate-700: 25 88 48;
+  --granate-deep: 23 83 46;
+  --granate-900: 12 39 22;
+  --maiz: 30 107 59;
+  --maiz-soft: 221 233 226;
+  --marca-acento: 30 107 59;
+  --marca-pupila: 12 39 22;
+  --acento: 30 107 59;
+  --acento-soft: 237 243 239;
+  --acento-borde: 154 188 167;
+}
+html[data-modo="dia"][data-producto="naturaleza"] :is(.bg-ink, .bg-granate-deep, .sobre-oscuro),
+html[data-modo="dia"] [data-producto="naturaleza"] :is(.bg-ink, .bg-granate-deep, .sobre-oscuro) {
+  --ink: 12 39 22;
+  --granate-deep: 12 39 22;
+  --granate-900: 12 39 22;
+  --maiz: 148 229 168;
+  --maiz-soft: 207 243 216;
+  --marca-acento: 148 229 168;
+  --marca-nota: 194 201 197;
+  --sobre-maiz: 12 39 22;
+  --px-fondo: 12 39 22;
+}
 [data-producto="vigia"] {
   --granate: 57 255 20;
   --granate-50: 14 29 15;
@@ -1207,6 +1263,44 @@ html[data-modo="dia"] [data-producto="vigia"] [data-intencion="participar"] {
   --acento-cifra: 12 98 20;
 }
 /* ── Color por producto: fin ── */
+
+/* Gobserva Naturaleza (2026-11-27): los colores del mapa en cuadros (components/naturaleza/MapaPixeles.tsx). El bosque en
+   tres verdes según cuánto del cuadro es bosque; lo perdido en tierra; la alerta nueva, encendida. Bosque y pérdida se
+   separan también por luz, no sólo por tono (al menos 2,5:1, para quien no distingue el rojo del verde): de noche el bosque
+   es oscuro y la tierra clara; de día, el bosque pálido y la tierra honda. */
+[data-producto="naturaleza"] {
+  --nat-suelo: 36 42 35;
+  --nat-bosque-1: 26 58 36;
+  --nat-bosque-2: 30 84 44;
+  --nat-bosque-3: 40 110 56;
+  --nat-perdida-1: 150 104 62;
+  --nat-perdida-2: 214 150 86;
+  --nat-perdida-3: 226 142 70;
+  --nat-alerta: 255 204 112;
+  --nat-fuego: 255 110 64;
+  --nat-borde: 231 240 238;
+}
+html[data-modo="dia"][data-producto="naturaleza"],
+html[data-modo="dia"] [data-producto="naturaleza"] {
+  --nat-suelo: 228 226 216;
+  --nat-bosque-1: 196 222 186;
+  --nat-bosque-2: 150 198 140;
+  --nat-bosque-3: 104 168 100;
+  --nat-perdida-1: 186 120 70;
+  --nat-perdida-2: 132 64 22;
+  --nat-perdida-3: 150 72 28;
+  --nat-alerta: 214 64 12;
+  --nat-fuego: 200 54 20;
+  --nat-borde: 30 33 33;
+}
+
+/* El visor satelital de Naturaleza (VisorSateliteCliente): los controles de Leaflet con los colores del producto, de 44 px. */
+.nat-visor .leaflet-container { background: rgb(var(--paper-deep)); font: inherit; }
+.nat-visor .leaflet-bar { border: 1px solid rgb(var(--line)); box-shadow: none; border-radius: 8px; overflow: hidden; }
+.nat-visor .leaflet-bar a { width: 44px; height: 44px; line-height: 44px; font-size: 20px; background: rgb(var(--paper)); color: rgb(var(--ink)); border-bottom-color: rgb(var(--line)); }
+.nat-visor .leaflet-bar a:hover { background: rgb(var(--paper-soft)); color: rgb(var(--ink)); }
+.nat-visor .leaflet-control-attribution { background: rgb(var(--paper) / 0.85); color: rgb(var(--ink-soft)); font-size: 11px; line-height: 1.4; }
+.nat-visor .leaflet-control-attribution a { color: rgb(var(--granate)); }
 
 /* ── Gobserva Salud: respuesta visual de los filtros y las acciones (2026-11-22) ──
    El momento con autor es aplicar un filtro: la pastilla abre su lista desde donde está (en el celular, una hoja que sube),

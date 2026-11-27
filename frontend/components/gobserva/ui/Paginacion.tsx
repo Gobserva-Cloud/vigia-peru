@@ -69,7 +69,7 @@ export function Paginacion({
 }
 
 function Paso({ href, etiqueta, children }: { href: string | null; etiqueta: string; children: React.ReactNode }) {
-  const clase = "grid h-9 w-9 place-items-center rounded-lg border border-line transition-colors duration-rapido";
+  const clase = "grid h-11 w-11 place-items-center rounded-lg border border-line transition-colors duration-rapido";
   if (!href) {
     return (
       <span aria-disabled="true" className={cn(clase, "text-mute opacity-50")}>

@@ -12,13 +12,13 @@
  * Sin JSX ni imports de servidor: lo usan el middleware, las páginas y los componentes de cliente.
  */
 
-export type Producto = "empleo" | "licitaciones" | "obras" | "salud" | "car";
+export type Producto = "empleo" | "licitaciones" | "obras" | "salud" | "car" | "naturaleza";
 /**
  * Los productos sin cuenta. Gobserva Salud (2026-11-20) era abierto y sin cuenta; desde el 2026-11-21 tiene una cuenta
  * gratis (sin planes) para guardar lo que verifica. Hoy ninguno.
  */
-// Gobserva Car (2026-11-22) es abierto y sin cuenta: su cabecera no muestra «Entrar».
-export const PRODUCTOS_SIN_CUENTA: readonly Producto[] = ["car"];
+// Gobserva Car (2026-11-22) y Gobserva Naturaleza (2026-11-27) son abiertos y sin cuenta: su cabecera no muestra «Entrar».
+export const PRODUCTOS_SIN_CUENTA: readonly Producto[] = ["car", "naturaleza"];
 
 export interface InfoProducto {
   clave: Producto;
@@ -75,6 +75,17 @@ export const PRODUCTOS: Record<Producto, InfoProducto> = {
     lema: "Antes de comprar un auto o de subirte a uno: dónde verificar su placa, su SOAT, su revisión técnica y sus papeletas. Y los locales que autoriza el MTC para la revisión técnica, la licencia y el auto a gas.",
     host: "car.gobserva.cloud",
     hostDev: "car-dev.gobserva.cloud",
+  },
+  // Gobserva Naturaleza (2026-11-27, el usuario: «monitoreo, leyes, avances, incumplimiento, deforestación, logros, vista
+  // satelital… de la naturaleza del Perú»): el bosque que se pierde, las áreas protegidas, los incendios, quién incumple y
+  // las normas, con datos abiertos del Estado y de satélite.
+  naturaleza: {
+    clave: "naturaleza",
+    nombre: "naturaleza",
+    titulo: "Gobserva Naturaleza",
+    lema: "El bosque que se pierde hoy en el Perú, visto en el mapa y desde el satélite: alertas de deforestación, áreas protegidas, incendios, quién fue sancionado y lo que dicen las normas.",
+    host: "naturaleza.gobserva.cloud",
+    hostDev: "naturaleza-dev.gobserva.cloud",
   },
 };
 

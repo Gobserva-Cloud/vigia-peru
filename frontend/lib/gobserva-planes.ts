@@ -55,6 +55,7 @@ const RESPALDO: Record<Producto, PlanCatalogo[]> = {
   // Gobserva Salud es abierto: sin planes.
   salud: [],
   car: [],
+  naturaleza: [],
 };
 
 export interface PlanesServidor {

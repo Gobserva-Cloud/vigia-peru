@@ -34,6 +34,9 @@ PRODUCTOS = {
     "obras": dict(nombre="naranja", noche="#FF9A55", dia="#A9480C", banda="#3B1C09", banda_acento="#FFC08F"),
     # Gobserva Car (2026-11-22): el amarillo de las señales de tránsito y de los taxis; lejos del naranja de Obras.
     "car": dict(nombre="amarillo", noche="#FFD23F", dia="#7A5A00", banda="#2B2200", banda_acento="#FFE27A"),
+    # Gobserva Naturaleza (2026-11-27, el dueño eligió «verde bosque»): el verde de la copa de los árboles, a 27° del neón
+    # de Vigía y a 20° del menta de «verificado», más apagado que los dos; de día, el verde hondo del monte.
+    "naturaleza": dict(nombre="verde bosque", noche="#5BCB78", dia="#1E6B3B", banda="#0C2716", banda_acento="#94E5A8"),
 }
 
 # Vigía: verde neón, el de una pantalla de vigilancia (el cursor de «vigía_»). Se probaron el fucsia (de noche se
