@@ -232,3 +232,24 @@ export async function buscarFechasClaras(
   );
   return resultados;
 }
+
+/**
+ * Una imagen en la URL del visor, para compartir la vista: «hls-2026-11-19-S30», «landsat-1990», «diaria-2026-11-26».
+ * `leerImagen` devuelve null si el texto no es una imagen válida.
+ */
+export function textoImagen(i: Imagen): string {
+  if (i.tipo === "hls") return `hls-${i.fecha}-${i.sensor}`;
+  if (i.tipo === "landsat") return `landsat-${i.anio}`;
+  return `diaria-${i.fecha}`;
+}
+
+export function leerImagen(t: string | null): Imagen | null {
+  if (!t) return null;
+  let m = /^hls-(\d{4}-\d{2}-\d{2})-(S30|L30)$/.exec(t);
+  if (m) return { tipo: "hls", fecha: m[1], sensor: m[2] as Sensor };
+  m = /^landsat-(\d{4})$/.exec(t);
+  if (m && ANIOS_LANDSAT.includes(Number(m[1]))) return { tipo: "landsat", anio: Number(m[1]) };
+  m = /^diaria-(\d{4}-\d{2}-\d{2})$/.exec(t);
+  if (m && m[1] >= PRIMER_DIA) return { tipo: "diaria", fecha: m[1] };
+  return null;
+}

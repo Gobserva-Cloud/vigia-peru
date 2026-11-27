@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, Satellite } from "lucide-react";
 import { MapaPixeles } from "@/components/naturaleza/MapaPixeles";
-import { BarraCuadros, FuenteDato, Puerta } from "@/components/naturaleza/comun";
+import { GIBS, mesCorto as mesDeImagen, tesela } from "@/components/naturaleza/fechasSatelite";
+import { FuenteDato, Puerta } from "@/components/naturaleza/comun";
 import { rutaEn } from "@/lib/gobserva";
 import { baseProducto } from "@/lib/gobserva-servidor";
 import { numero } from "@/lib/formato";
@@ -33,8 +34,22 @@ export default function PortadaNaturaleza() {
   const ultimaPorDep = new Map(u.por_departamento.map((d) => [d.ubigeo, d.alertas]));
   const departamentos = a.por_departamento.map((d) => ({ codigo: Number(d.ubigeo), nombre: d.nombre, total: d.alertas, ultima: ultimaPorDep.get(d.ubigeo) ?? 0 }));
   const top = u.por_departamento.slice(0, 3).map((d) => d.nombre);
-  const lugares = u.distritos.slice(0, 6);
-  const maxLugar = Math.max(...lugares.map((l) => l.alertas));
+  // Antes y ahora: la tesela de 30 m del lugar (zoom 11, unos 20 km) en el mosaico Landsat de 2000 y en el día más claro de
+  // este mes (scripts/naturaleza/geobosques.py), con el enlace a esa misma comparación en el visor.
+  const pares = u.distritos
+    .filter((d) => d.imagenes?.ahora)
+    .slice(0, 3)
+    .map((d) => {
+      const ahora = d.imagenes!.ahora!;
+      const [x, y] = tesela(d.centro[0], d.centro[1], 11);
+      return {
+        ...d,
+        antes: `${GIBS}/Landsat_WELD_CorrectedReflectance_TrueColor_Global_Annual/default/2000-12-01/GoogleMapsCompatible_Level12/11/${y}/${x}.jpg`,
+        ahora: `${GIBS}/HLS_${ahora.sensor}_Nadir_BRDF_Adjusted_Reflectance/default/${ahora.fecha}/GoogleMapsCompatible_Level12/11/${y}/${x}.png`,
+        rotuloAhora: mesDeImagen(ahora.fecha),
+        enlace: rutaEn(base, `/satelite?c=${d.centro[0]},${d.centro[1]},12&v=hls-${ahora.fecha}-${ahora.sensor}&a=landsat-2000`),
+      };
+    });
 
   return (
     <div className="container-page pb-12 pt-5 sm:pt-8">
@@ -78,33 +93,47 @@ export default function PortadaNaturaleza() {
         <h2 id="ahora-t" className="font-display text-seccion font-bold leading-tight text-ink sm:text-cifra">
           Dónde se pierde ahora
         </h2>
-        <p className="mt-1 max-w-[62ch] text-dato text-inkSoft">Los distritos con más alertas en la última entrega. Cada uno se puede ver con imagen de satélite de 30 m, antes y ahora.</p>
-        <ol className="mt-4 divide-y divide-line border-y border-line">
-          {lugares.map((l, i) => (
+        <p className="mt-1 max-w-[62ch] text-dato text-inkSoft">
+          Los tres distritos con más alertas en la última entrega, vistos desde el satélite en el año 2000 y este mes.
+        </p>
+        <ul className="mt-4 grid gap-4 md:grid-cols-3">
+          {pares.map((l) => (
             <li key={l.ubigeo}>
-              <Link
-                href={rutaEn(base, `/satelite?lugar=${l.ubigeo}`)}
-                className="group grid min-h-16 grid-cols-[1.5rem_minmax(0,1fr)_auto_2.75rem] items-center gap-3 py-2.5 sm:grid-cols-[1.5rem_minmax(0,1fr)_8rem_auto_2.75rem]"
-              >
-                <span aria-hidden className="text-right font-display text-bloque font-bold tabular-nums text-mute">{i + 1}</span>
-                <span className="min-w-0">
-                  <span className="block truncate text-cuerpo font-semibold text-ink group-hover:text-granate">{l.distrito}</span>
-                  <span className="block truncate text-meta text-inkSoft">
-                    {l.provincia}, {l.departamento}
+              <Link href={l.enlace} className="group block">
+                <span className="grid grid-cols-2 gap-1 overflow-hidden rounded-xl border border-line">
+                  {[
+                    { src: l.antes, rotulo: "2000", alt: `${l.distrito} desde el satélite en el año 2000` },
+                    { src: l.ahora, rotulo: l.rotuloAhora, alt: `${l.distrito} desde el satélite en ${l.rotuloAhora}` },
+                  ].map((f) => (
+                    <span key={f.rotulo} className="relative block">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={f.src} alt={f.alt} loading="lazy" width={256} height={256} className="block aspect-square w-full bg-paperDeep object-cover [image-rendering:pixelated]" />
+                      <span className="absolute left-1.5 top-1.5 rounded bg-black/70 px-1.5 py-0.5 text-rotulo font-semibold text-white">{f.rotulo}</span>
+                    </span>
+                  ))}
+                </span>
+                <span className="mt-2 flex items-start justify-between gap-3">
+                  <span className="min-w-0">
+                    <span className="block truncate text-cuerpo font-semibold text-ink group-hover:text-granate">{l.distrito}</span>
+                    <span className="block truncate text-meta text-inkSoft">
+                      {l.provincia}, {l.departamento}
+                    </span>
+                  </span>
+                  <span className="shrink-0 text-right text-dato font-semibold tabular-nums text-ink">
+                    {numero(l.alertas)}
+                    <span className="block text-micro font-normal text-inkSoft">alertas</span>
                   </span>
                 </span>
-                <BarraCuadros valor={l.alertas} maximo={maxLugar} className="hidden sm:inline-flex" />
-                <span className="text-right text-dato font-semibold tabular-nums text-ink">
-                  {numero(l.alertas)}
-                  <span className="block text-micro font-normal text-inkSoft">alertas</span>
-                </span>
-                <span aria-hidden className="grid h-11 w-11 place-items-center rounded-lg border border-line text-granate transition-colors duration-rapido group-hover:border-granate">
-                  <Satellite size={16} />
+                <span className="mt-1 inline-flex min-h-11 items-center gap-1.5 text-dato font-semibold text-granate group-hover:underline">
+                  <Satellite size={15} aria-hidden /> Comparar en el satélite
                 </span>
               </Link>
             </li>
           ))}
-        </ol>
+        </ul>
+        <Link href={rutaEn(base, "/satelite")} className="mt-2 inline-flex min-h-11 items-center gap-1.5 text-dato font-semibold text-granate hover:underline">
+          Los {u.distritos.length} lugares de la última entrega, y cualquier otro <ArrowRight size={15} aria-hidden />
+        </Link>
       </section>
 
       <section aria-label="Más de la naturaleza del Perú" className="mt-12 grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-3">

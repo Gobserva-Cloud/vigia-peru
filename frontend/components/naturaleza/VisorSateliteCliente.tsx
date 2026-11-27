@@ -3,9 +3,9 @@
 import "leaflet/dist/leaflet.css";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type * as Leaflet from "leaflet";
-import { CalendarDays, Columns2, Crosshair, Layers, MapPin, Pause, Play } from "lucide-react";
+import { CalendarDays, Check, Columns2, Crosshair, Layers, Link2, MapPin, Pause, Play } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { GIBS, etiquetaCorta, etiquetaImagen, nativo, urlImagen, type Imagen } from "./fechasSatelite";
+import { GIBS, etiquetaCorta, etiquetaImagen, leerImagen, nativo, textoImagen, urlImagen, type Imagen } from "./fechasSatelite";
 import { PanelFechas } from "./PanelFechas";
 
 /**
@@ -206,13 +206,27 @@ export default function VisorSateliteCliente({
   const estadoPintura = useRef({ ventana: 30, anio: ULTIMO_ANIO, hoyDia: 0 });
 
   const elegidoInicial = lugares.find((l) => l.ubigeo === inicial) ?? null;
+  // Una vista compartida (?c=lon,lat,zoom&v=…&a=…) manda sobre el lugar: se abre tal cual se copió.
+  const [compartida] = useState(() => {
+    const q = new URLSearchParams(window.location.search);
+    const c = (q.get("c") ?? "").split(",").map(Number);
+    return {
+      centro: c.length === 3 && c.every(Number.isFinite) ? (c as [number, number, number]) : null,
+      vista: leerImagen(q.get("v")),
+      antes: leerImagen(q.get("a")),
+    };
+  });
   const [listo, setListo] = useState(false);
   const [pestana, setPestana] = useState<"lugares" | "fechas" | "capas">("lugares");
   // Lo que se ve (vista) y lo que queda del otro lado de la cortina (antes): un día de 30 m, un mosaico Landsat o un día
   // de 250 a 375 m (fechasSatelite.ts).
-  const [vista, setVista] = useState<Imagen>(elegidoInicial?.ahora ? { tipo: "hls", ...elegidoInicial.ahora } : { tipo: "diaria", fecha: ayer });
-  const [antes, setAntes] = useState<Imagen | null>(elegidoInicial?.antes ? { tipo: "hls", ...elegidoInicial.antes } : null);
-  const [comparar, setComparar] = useState(!!(elegidoInicial?.ahora && elegidoInicial.antes));
+  const [vista, setVista] = useState<Imagen>(
+    compartida.vista ?? (elegidoInicial?.ahora ? { tipo: "hls", ...elegidoInicial.ahora } : { tipo: "diaria", fecha: ayer }),
+  );
+  const [antes, setAntes] = useState<Imagen | null>(compartida.antes ?? (elegidoInicial?.antes ? { tipo: "hls", ...elegidoInicial.antes } : null));
+  const [comparar, setComparar] = useState(!!compartida.antes || !!(elegidoInicial?.ahora && elegidoInicial.antes));
+  const [encuadre, setEncuadre] = useState<[number, number, number] | null>(null);
+  const [copiado, setCopiado] = useState(false);
   const [cortina, setCortina] = useState(50);
   const [centro, setCentro] = useState<[number, number] | null>(null);
   const [cargandoImagen, setCargandoImagen] = useState(false);
@@ -249,13 +263,15 @@ export default function VisorSateliteCliente({
       m.getPane("antes")!.style.zIndex = "250";
       m.createPane("capas");
       m.getPane("capas")!.style.zIndex = "300";
-      if (elegidoInicial) m.setView([elegidoInicial.centro[1], elegidoInicial.centro[0]], 12);
+      if (compartida.centro) m.setView([compartida.centro[1], compartida.centro[0]], Math.min(15, Math.max(4, compartida.centro[2])));
+      else if (elegidoInicial) m.setView([elegidoInicial.centro[1], elegidoInicial.centro[0]], 12);
       else if (zona) m.fitBounds([[zona[1], zona[0]], [zona[3], zona[2]]], { padding: [24, 24], maxZoom: 12 });
       else m.fitBounds(PERU);
       // El centro, para buscar las fechas de ese lugar (sólo de cerca: a escala de región no hay «un lugar»).
       const alMover = () => {
         const c = m.getCenter();
         setCentro(m.getZoom() >= 8 ? [Number(c.lng.toFixed(4)), Number(c.lat.toFixed(4))] : null);
+        setEncuadre([Number(c.lng.toFixed(4)), Number(c.lat.toFixed(4)), m.getZoom()]);
       };
       m.on("moveend", alMover);
       alMover();
@@ -326,6 +342,35 @@ export default function VisorSateliteCliente({
       m.off("move", recortar);
     };
   }, [listo, recortar, viendoCortina, antes]);
+
+  // ── La vista en la URL (sin recargar): copiar el enlace la abre igual, con sus fechas y su cortina ──
+  useEffect(() => {
+    if (!encuadre || tl.corriendo) return;
+    const q = new URLSearchParams(window.location.search);
+    q.delete("lugar");
+    q.delete("anp");
+    q.set("c", encuadre.join(","));
+    q.set("v", textoImagen(vista));
+    if (comparar && antes) q.set("a", textoImagen(antes));
+    else q.delete("a");
+    window.history.replaceState(window.history.state, "", `${window.location.pathname}?${q}`);
+  }, [encuadre, vista, antes, comparar, tl.corriendo]);
+
+  const compartir = async () => {
+    const enlace = window.location.href;
+    const titulo = `${comparar && antes ? `${etiquetaCorta(antes)} y ${etiquetaCorta(vista)}` : etiquetaCorta(vista)}, desde el satélite`;
+    try {
+      if (navigator.share && window.matchMedia("(pointer: coarse)").matches) {
+        await navigator.share({ title: titulo, url: enlace });
+        return;
+      }
+      await navigator.clipboard.writeText(enlace);
+      setCopiado(true);
+      window.setTimeout(() => setCopiado(false), 2500);
+    } catch {
+      /* cancelado o sin permiso: no pasa nada */
+    }
+  };
 
   // ── El paso del tiempo: una imagen cada 1,8 s, de la más vieja a la más nueva ──
   useEffect(() => {
@@ -561,6 +606,26 @@ export default function VisorSateliteCliente({
             <input type="range" min={0} max={100} value={cortina} onChange={(e) => setCortina(Number(e.target.value))} className="h-11 w-full accent-[rgb(var(--granate))]" />
           </label>
         ) : null}
+        <div className="mt-1 flex flex-wrap justify-end gap-2">
+          {/* Las alertas tapan la imagen al comparar: se apagan y prenden aquí mismo, sin ir a «Capas». */}
+          <button
+            type="button"
+            onClick={() => alternar("geobosques")}
+            aria-pressed={capas.geobosques}
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-line px-4 text-dato font-semibold text-ink transition-colors duration-rapido hover:border-granate"
+          >
+            <span aria-hidden className="h-3 w-3" style={{ background: capas.geobosques ? "rgb(255,140,40)" : "transparent", boxShadow: "inset 0 0 0 1.5px rgb(255,140,40)" }} />
+            {capas.geobosques ? "Ocultar las alertas" : "Mostrar las alertas"}
+          </button>
+          <button
+            type="button"
+            onClick={compartir}
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-line px-4 text-dato font-semibold text-ink transition-colors duration-rapido hover:border-granate"
+          >
+            {copiado ? <Check size={15} aria-hidden className="text-granate" /> : <Link2 size={15} aria-hidden />}
+            <span aria-live="polite">{copiado ? "Enlace copiado" : "Compartir esta vista"}</span>
+          </button>
+        </div>
       </div>
 
       {/* En la computadora el panel se desplaza por dentro, a la altura del mapa: elegir una fecha no saca el mapa de la vista. */}
