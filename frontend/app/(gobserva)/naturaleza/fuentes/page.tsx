@@ -5,6 +5,7 @@ import { rutaEn, urlCanonica } from "@/lib/gobserva";
 import { baseProducto } from "@/lib/gobserva-servidor";
 import { alertas, diaMes, perdida } from "@/lib/naturaleza-datos";
 import { anp, incendios, metas, normas, sanciones } from "@/lib/naturaleza-resumen";
+import { especies } from "@/lib/naturaleza-especies";
 
 export const metadata: Metadata = {
   title: "Fuentes",
@@ -55,6 +56,25 @@ export default function FuentesNaturaleza() {
           que: "Los focos de calor VIIRS de los últimos 7 días en el Perú.",
           fecha: `Hasta el ${fecha(incendios.ultimo_foco.slice(0, 10))}, ${incendios.ultimo_foco.slice(11)}.`,
           licencia: "Datos abiertos de la NASA.",
+        },
+      ],
+    },
+    {
+      titulo: "Flora y fauna",
+      fuentes: [
+        {
+          nombre: especies.oficiales.fuente.nombre,
+          url: especies.oficiales.fuente.url,
+          que: "Cuántas especies de aves, anfibios, mamíferos y plantas se conocen en el país.",
+          fecha: "Publicado en diciembre de 2019.",
+          licencia: "Publicación oficial del Estado.",
+        },
+        {
+          nombre: "iNaturalist",
+          url: especies.fuente.url,
+          que: "Las especies que la gente registró en el Perú con observaciones confirmadas: las más vistas, las amenazadas y las endémicas, con su estado de conservación (del Perú o de la UICN), un resumen de Wikipedia y una foto.",
+          fecha: `Consultado el ${fecha(especies.consultado)}.`,
+          licencia: "Fotos con licencia CC0, CC BY o CC BY-SA, con el nombre de su autor; resúmenes de Wikipedia, CC BY-SA.",
         },
       ],
     },

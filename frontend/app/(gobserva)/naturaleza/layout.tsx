@@ -35,6 +35,7 @@ export default function LayoutNaturaleza({ children }: { children: ReactNode }) 
       producto="naturaleza"
       base={base}
       menu={[
+        { ruta: "/flora-y-fauna", etiqueta: "Flora y fauna" },
         { ruta: "/deforestacion", etiqueta: "Deforestación" },
         { ruta: "/areas-protegidas", etiqueta: "Áreas protegidas" },
         { ruta: "/incendios", etiqueta: "Incendios" },

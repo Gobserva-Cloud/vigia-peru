@@ -47,6 +47,8 @@ colors:
   nat-perdida-dia: "#844016"
   nat-alerta-dia: "#D6400C"
   nat-fuego-dia: "#C83614"
+  nat-alerta-geobosques: "#FF8C28"
+  nat-alerta-geobosques-ultima: "#FFE23C"
 typography:
   vitrina:
     fontFamily: "Space Grotesk, system-ui, sans-serif"
@@ -292,8 +294,14 @@ El Perú en un `<canvas>`: cada cuadro es bosque en tres verdes o suelo; adentro
 ### Barra de cuadros
 Diez cuadros de 10 px con 1 px de hueco: los llenos en tierra (o fuego), los vacíos en filete. Por año, columnas de cuadros de 7 px apilados con 2 px de aire; el año en curso en ámbar. Siempre con la cifra escrita al lado o en una tabla para lectores de pantalla.
 
+### Comparador de la portada (Naturaleza)
+La portada abre a todo lo ancho con el mismo pedazo de selva en dos fechas (mosaico Landsat de 2000 y 30 m de este mes), en teselas de NASA GIBS que cubren la caja y se ven en píxeles nítidos. Una línea blanca y un asa de 48 px (negro al 60 %, borde blanco, a un 28 % del alto para no chocar con el texto) hacen de cortina; con teclado, flechas sobre el asa. En la computadora el titular va en un panel del color del papel al 95 %, con filete y una sombra con desplazamiento; en el celular, debajo de la imagen.
+
+### Tarjeta de especie (Naturaleza)
+Foto real de iNaturalist (sólo CC0, CC BY o CC BY-SA) en 4:5, con el crédito del autor en una franja negra al pie de la foto y, si la especie está amenazada, su estado en una etiqueta negra al 75 % con un cuadrado de color (rojo para en peligro y en peligro crítico, ámbar para vulnerable). Debajo, el nombre común en `display` y el científico en cursiva; en la ficha larga, el resumen de Wikipedia en cuatro líneas y los enlaces. En la portada van de lado, deslizables en el celular; en la página de flora y fauna, en grilla de dos a cuatro.
+
 ### Visor satelital (Naturaleza)
-Mapa en caja de 10 px con filete, 62 % del alto en el celular y la pantalla menos la cabecera en escritorio. Los controles de zoom son cuadrados de 44 px con los colores del modo; la atribución, en 11 px sobre papel al 85 %. La cortina de «antes y ahora» es una línea blanca con un asa de 44 px (negro al 60 %, borde blanco) que se arrastra; con teclado, una barra debajo del mapa. Las fechas van en etiquetas negras al 70 % con texto blanco, porque están sobre imagen; en el paso del tiempo la fecha sube a `bloque`. El panel tiene tres pestañas (Dónde, Fechas, Capas) y en escritorio se desplaza por dentro a la altura del mapa; en el celular, elegir una imagen sube la página al mapa. En «Fechas», las miniaturas son la tesela real de 30 m del lugar, de tres en fila, cuadradas, nítidas (`pixelated`), con el mes o el año en una franja negra al pie; la que se ve lleva borde del acento y la del «antes», borde ámbar y la marca «Antes». Una imagen nueva entra encima de la anterior y la anterior se va cuando la nueva terminó de cargar: no hay parpadeo. Las áreas protegidas van sólo con su contorno: un relleno tapa la imagen.
+Mapa en caja de 10 px con filete, 62 % del alto en el celular y la pantalla menos la cabecera en escritorio. Los controles de zoom son cuadrados de 44 px con los colores del modo; la atribución, en 11 px sobre papel al 85 %. La cortina de «antes y ahora» es una línea blanca con un asa de 44 px (negro al 60 %, borde blanco) que se arrastra; con teclado, una barra debajo del mapa. Las fechas van en etiquetas negras al 70 % con texto blanco, porque están sobre imagen; en el paso del tiempo la fecha sube a `bloque`. El panel tiene tres pestañas (Dónde, Fechas, Capas) y en escritorio se desplaza por dentro a la altura del mapa; en el celular, elegir una imagen sube la página al mapa. En «Fechas», las miniaturas son la tesela real de 30 m del lugar, de tres en fila, cuadradas, nítidas (`pixelated`), con el mes o el año en una franja negra al pie; la que se ve lleva borde del acento y la del «antes», borde ámbar y la marca «Antes». Una imagen nueva entra encima de la anterior y la anterior se va cuando la nueva terminó de cargar: no hay parpadeo. Las áreas protegidas van sólo con su contorno: un relleno tapa la imagen. Las alertas de Geobosques las dibuja su servidor en naranja fijo (`#FF8C28`, la última entrega en `#FFE23C`), porque van sobre imagen y no cambian con el modo; el botón que las oculta repite ese naranja.
 
 ## Do's and Don'ts
 
