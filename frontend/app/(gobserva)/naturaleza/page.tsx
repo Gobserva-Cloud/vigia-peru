@@ -112,7 +112,7 @@ export default function PortadaNaturaleza() {
           href={rutaEn(base, "/satelite")}
           sprite="satelite"
           titulo="El satélite"
-          cifra="Imagen de 30 m y alertas de ayer"
+          cifra="De 1985 a hoy, en 30 m"
         />
         <Puerta
           href={rutaEn(base, "/deforestacion")}

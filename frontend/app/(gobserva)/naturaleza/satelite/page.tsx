@@ -9,7 +9,7 @@ import { anp, incendios } from "@/lib/naturaleza-resumen";
 export const metadata: Metadata = {
   title: "El Perú desde el satélite",
   description:
-    "Imagen de satélite de ayer y de 30 m (Sentinel-2 y Landsat), con las alertas de pérdida de bosque, la deforestación de 25 años, las áreas protegidas y los focos de calor. Compara un lugar antes y ahora.",
+    "Cualquier lugar del Perú desde el satélite: mes a mes y año a año en 30 m (Sentinel-2 y Landsat), mosaicos de 1985, 1990 y 2000, y un día cualquiera desde 2000. Compara antes y ahora, y enciende las alertas de pérdida de bosque, las áreas protegidas y los focos de calor.",
   alternates: { canonical: urlCanonica("naturaleza", "/satelite") },
 };
 
@@ -42,8 +42,8 @@ export default function Satelite({ searchParams }: { searchParams?: { lugar?: st
       <Migas items={[{ etiqueta: "Inicio", href: rutaEn(base, "/") }, { etiqueta: "Satélite" }]} />
       <h1 className="mt-3 font-display text-cifra font-bold leading-tight text-ink sm:text-titulo">El Perú desde el satélite</h1>
       <p className="mt-1 max-w-[70ch] text-dato leading-relaxed text-inkSoft">
-        Elige un lugar para verlo con imagen de 30 m de este mes y de hace un año, o enciende las capas: alertas de pérdida de bosque, 25 años de
-        deforestación, áreas protegidas y focos de calor.
+        Elige un lugar y, en «Fechas», míralo mes a mes, año a año desde 2016 o como era en 1985, 1990 y 2000; ponlo junto a hoy con la cortina. En
+        «Capas», las alertas de pérdida de bosque, 25 años de deforestación, las áreas protegidas y los focos de calor.
       </p>
       <div className="mt-4">
         <VisorSatelite lugares={lugares} focos={focos} ayer={ayerEnLima()} inicial={lugar} capaInicial={capa} zona={area?.bbox} />

@@ -3,16 +3,18 @@
 import "leaflet/dist/leaflet.css";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type * as Leaflet from "leaflet";
-import { ChevronLeft, ChevronRight, Columns2, Crosshair, Layers, MapPin, Pause, Play } from "lucide-react";
+import { CalendarDays, Columns2, Crosshair, Layers, MapPin, Pause, Play } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { GIBS, etiquetaCorta, etiquetaImagen, nativo, urlImagen, type Imagen } from "./fechasSatelite";
+import { PanelFechas } from "./PanelFechas";
 
 /**
  * El visor satelital de Gobserva Naturaleza (2026-11-27): Leaflet con capas abiertas y sin clave.
  *
- *   Fondo   Siempre debajo, el mosaico Blue Marble de NASA GIBS (sin huecos).
- *           «Ayer»: NASA GIBS, VIIRS de color real del día anterior (375 m; trae franjas negras donde no pasó).
- *           «30 m»: NASA GIBS, HLS (Sentinel-2 y Landsat armonizados) de un día elegido; donde ese día no pasó el
- *           satélite queda el de 375 m debajo.
+ *   Fondo   Siempre debajo, el mosaico Blue Marble de NASA GIBS (sin huecos). Encima, la imagen elegida
+ *           (fechasSatelite.ts): un día de 30 m (HLS, Sentinel-2 y Landsat), un mosaico Landsat de 1985, 1990 o 2000,
+ *           o un día cualquiera desde 2000 en 250 a 375 m (MODIS, VIIRS). La pestaña «Fechas» (PanelFechas) busca los
+ *           días despejados del lugar, mes a mes o año a año, y los recorre en «el paso del tiempo».
  *   Capas   Alertas de Geobosques 2026 (MINAM, su servidor ArcGIS dibuja cada tesela).
  *           Alertas integradas de GFW de los últimos días (GLAD y RADD, diarias, CC BY 4.0): la tesela trae codificada
  *           la fecha de cada alerta (rojo × 255 + verde = días desde el 31-12-2014; azul: confianza e intensidad), se
@@ -39,9 +41,6 @@ export interface LugarVisor {
 
 type Capas = { geobosques: boolean; integradas: boolean; perdida: boolean; anp: boolean; focos: boolean; nombres: boolean };
 
-const GIBS = "https://gibs.earthdata.nasa.gov/wmts/epsg3857/best";
-const VIIRS = (fecha: string) => `${GIBS}/VIIRS_NOAA20_CorrectedReflectance_TrueColor/default/${fecha}/GoogleMapsCompatible_Level9/{z}/{y}/{x}.jpg`;
-const HLS = (fecha: string, sensor: string) => `${GIBS}/HLS_${sensor}_Nadir_BRDF_Adjusted_Reflectance/default/${fecha}/GoogleMapsCompatible_Level12/{z}/{y}/{x}.png`;
 const MOSAICO = `${GIBS}/BlueMarble_ShadedRelief_Bathymetry/default/GoogleMapsCompatible_Level8/{z}/{y}/{x}.jpg`;
 const GEOBOSQUES = "https://gis.bosques.gob.pe/server/rest/services/Interoperabilidad/alertas_tempranas_pt_2026/MapServer";
 /**
@@ -69,6 +68,29 @@ function capasGeobosques(z: number): string {
   );
 }
 const SERNANP = "https://geoservicios.sernanp.gob.pe/arcgis/rest/services/servicios_ogc/peru_sernanp_0102/MapServer";
+/**
+ * Las áreas protegidas sólo con su borde (el servidor de SERNANP las rellena con el color de cada categoría, y ese relleno
+ * tapaba la imagen del satélite: parecía una mancha amarilla en todas las fechas). Nacionales en verde, transitorias,
+ * regionales y privadas en verde claro, con línea punteada las privadas.
+ */
+const SERNANP_BORDES =
+  "&dynamicLayers=" +
+  encodeURIComponent(
+    JSON.stringify(
+      [
+        [0, [120, 230, 150, 255], "esriSLSSolid", 1.5],
+        [1, [190, 240, 160, 255], "esriSLSDash", 1.2],
+        [2, [190, 240, 160, 255], "esriSLSSolid", 1.2],
+        [3, [190, 240, 160, 255], "esriSLSDot", 1],
+      ].map(([id, color, estilo, ancho]) => ({
+        id,
+        source: { type: "mapLayer", mapLayerId: id },
+        drawingInfo: {
+          renderer: { type: "simple", symbol: { type: "esriSFS", style: "esriSFSNull", color: [0, 0, 0, 0], outline: { type: "esriSLS", style: estilo, color, width: ancho } } },
+        },
+      })),
+    ),
+  );
 const GFW_ALERTAS = "https://tiles.globalforestwatch.org/gfw_integrated_alerts/latest/default/{z}/{x}/{y}.png";
 const GFW_PERDIDA = "https://tiles.globalforestwatch.org/umd_tree_cover_loss/latest/dynamic/{z}/{x}/{y}.png";
 const PERU: Leaflet.LatLngBoundsExpression = [[-18.4, -81.4], [0.1, -68.6]];
@@ -89,18 +111,6 @@ function rgbVar(nombre: string): [number, number, number] {
   const v = getComputedStyle(el).getPropertyValue(nombre).trim().split(/\s+/).map(Number);
   return [v[0] || 0, v[1] || 0, v[2] || 0];
 }
-
-function sumarDias(iso: string, n: number): string {
-  const d = new Date(`${iso}T12:00:00Z`);
-  d.setUTCDate(d.getUTCDate() + n);
-  return d.toISOString().slice(0, 10);
-}
-
-function fechaLarga(iso: string): string {
-  return new Date(`${iso}T12:00:00Z`).toLocaleDateString("es-PE", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
-}
-
-const SENSOR: Record<string, string> = { S30: "Sentinel-2", L30: "Landsat" };
 
 /** Una capa de teselas que pide cada tesela al `export` de un MapServer de ArcGIS (Geobosques, SERNANP). */
 function capaArcgis(L: typeof Leaflet, base: string, extra: string | ((z: number) => string), opciones: Leaflet.TileLayerOptions): Leaflet.TileLayer {
@@ -189,7 +199,7 @@ export default function VisorSateliteCliente({
   const arrastrando = useRef(false);
   const mapa = useRef<Leaflet.Map | null>(null);
   const Lr = useRef<typeof Leaflet | null>(null);
-  const fondo30 = useRef<Leaflet.TileLayer | null>(null);
+  const fondo = useRef<Leaflet.TileLayer | null>(null);
   const antesCapa = useRef<Leaflet.TileLayer | null>(null);
   const superpuestas = useRef<Partial<Record<keyof Capas, Leaflet.Layer>>>({});
   const repintes = useRef<{ integradas?: () => void; perdida?: () => void }>({});
@@ -197,10 +207,16 @@ export default function VisorSateliteCliente({
 
   const elegidoInicial = lugares.find((l) => l.ubigeo === inicial) ?? null;
   const [listo, setListo] = useState(false);
-  const [pestana, setPestana] = useState<"lugares" | "capas">("lugares");
-  const [base, setBase] = useState<"hoy" | "30m">(elegidoInicial?.ahora ? "30m" : "hoy");
-  const [dia30, setDia30] = useState<string>(elegidoInicial?.ahora?.fecha ?? lugares.find((l) => l.ahora)?.ahora?.fecha ?? ayer);
-  const [sensor30, setSensor30] = useState<"S30" | "L30">(elegidoInicial?.ahora?.sensor ?? "S30");
+  const [pestana, setPestana] = useState<"lugares" | "fechas" | "capas">("lugares");
+  // Lo que se ve (vista) y lo que queda del otro lado de la cortina (antes): un día de 30 m, un mosaico Landsat o un día
+  // de 250 a 375 m (fechasSatelite.ts).
+  const [vista, setVista] = useState<Imagen>(elegidoInicial?.ahora ? { tipo: "hls", ...elegidoInicial.ahora } : { tipo: "diaria", fecha: ayer });
+  const [antes, setAntes] = useState<Imagen | null>(elegidoInicial?.antes ? { tipo: "hls", ...elegidoInicial.antes } : null);
+  const [comparar, setComparar] = useState(!!(elegidoInicial?.ahora && elegidoInicial.antes));
+  const [cortina, setCortina] = useState(50);
+  const [centro, setCentro] = useState<[number, number] | null>(null);
+  const [cargandoImagen, setCargandoImagen] = useState(false);
+  const [tl, setTl] = useState<{ corriendo: boolean; cuadros: Imagen[]; i: number }>({ corriendo: false, cuadros: [], i: 0 });
   const [capas, setCapas] = useState<Capas>(() => ({
     geobosques: true,
     integradas: false,
@@ -214,8 +230,7 @@ export default function VisorSateliteCliente({
   const [anio, setAnio] = useState(ULTIMO_ANIO);
   const [corriendo, setCorriendo] = useState(false);
   const [lugar, setLugar] = useState<LugarVisor | null>(elegidoInicial);
-  const [comparar, setComparar] = useState(!!(elegidoInicial?.ahora && elegidoInicial.antes));
-  const [cortina, setCortina] = useState(50);
+  const viendoCortina = comparar && !!antes && !tl.corriendo;
 
   // ── El mapa, una vez ──
   useEffect(() => {
@@ -227,9 +242,8 @@ export default function VisorSateliteCliente({
       const m = L.map(div.current, { zoomControl: false, minZoom: 4, maxZoom: 15, maxBounds: [[-24, -88], [5, -62]], preferCanvas: true, attributionControl: true });
       m.attributionControl.setPrefix(false);
       L.control.zoom({ position: "topright", zoomInTitle: "Acercar", zoomOutTitle: "Alejar" }).addTo(m);
-      // Debajo de todo, el mosaico Blue Marble (sin huecos); encima, la imagen de ayer, que trae franjas negras donde ese
-      // día no pasó el satélite.
-      L.tileLayer(MOSAICO, { maxNativeZoom: 8, maxZoom: 15, zIndex: 1, attribution: "Imagen: NASA GIBS (Blue Marble, VIIRS, HLS)" }).addTo(m);
+      // Debajo de todo, el mosaico Blue Marble (sin huecos): donde la imagen elegida no tiene dato, se ve éste.
+      L.tileLayer(MOSAICO, { maxNativeZoom: 8, maxZoom: 15, zIndex: 1, attribution: "Imagen: NASA GIBS (Blue Marble, MODIS, VIIRS, HLS, Landsat WELD)" }).addTo(m);
       // «antes» va sobre el fondo y bajo las capas (alertas, pérdida, áreas protegidas), que van en «capas».
       m.createPane("antes");
       m.getPane("antes")!.style.zIndex = "250";
@@ -238,6 +252,13 @@ export default function VisorSateliteCliente({
       if (elegidoInicial) m.setView([elegidoInicial.centro[1], elegidoInicial.centro[0]], 12);
       else if (zona) m.fitBounds([[zona[1], zona[0]], [zona[3], zona[2]]], { padding: [24, 24], maxZoom: 12 });
       else m.fitBounds(PERU);
+      // El centro, para buscar las fechas de ese lugar (sólo de cerca: a escala de región no hay «un lugar»).
+      const alMover = () => {
+        const c = m.getCenter();
+        setCentro(m.getZoom() >= 8 ? [Number(c.lng.toFixed(4)), Number(c.lat.toFixed(4))] : null);
+      };
+      m.on("moveend", alMover);
+      alMover();
       mapa.current = m;
       setListo(true);
     })();
@@ -249,34 +270,41 @@ export default function VisorSateliteCliente({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // ── El fondo de 30 m ──
+  // ── La imagen que se ve: la nueva entra encima y la anterior se va cuando la nueva terminó de cargar (sin parpadeo) ──
   useEffect(() => {
     const L = Lr.current;
     const m = mapa.current;
     if (!L || !m) return;
-    fondo30.current?.remove();
-    fondo30.current = null;
-    if (base === "hoy") {
-      fondo30.current = L.tileLayer(VIIRS(ayer), { maxNativeZoom: 9, maxZoom: 15, zIndex: 2 }).addTo(m);
-    }
-    if (base === "30m") {
-      fondo30.current = L.tileLayer(HLS(dia30, sensor30), { maxNativeZoom: 12, maxZoom: 15, zIndex: 3, attribution: "HLS: NASA, USGS y ESA (Copernicus Sentinel-2)" }).addTo(m);
-    }
-  }, [listo, base, dia30, sensor30, ayer]);
+    const anterior = fondo.current;
+    const capa = L.tileLayer(urlImagen(vista), { maxNativeZoom: nativo(vista), maxZoom: 15, zIndex: 3, attribution: vista.tipo === "hls" ? "HLS: NASA, USGS y ESA (Copernicus Sentinel-2)" : undefined });
+    fondo.current = capa;
+    setCargandoImagen(true);
+    let quitado = false;
+    const quitarAnterior = () => {
+      if (quitado) return;
+      quitado = true;
+      anterior?.remove();
+      if (fondo.current === capa) setCargandoImagen(false);
+    };
+    capa.on("load", quitarAnterior);
+    const respaldo = window.setTimeout(quitarAnterior, 6000);
+    capa.addTo(m);
+    return () => window.clearTimeout(respaldo);
+  }, [listo, vista]);
 
-  // ── Antes y ahora: la imagen de hace un año en su panel, recortada por la cortina ──
+  // ── Antes y ahora: la otra imagen en su panel, recortada por la cortina ──
   useEffect(() => {
     const L = Lr.current;
     const m = mapa.current;
     if (!L || !m) return;
     antesCapa.current?.remove();
     antesCapa.current = null;
-    if (comparar && lugar?.antes && base === "30m") {
-      antesCapa.current = L.tileLayer(HLS(lugar.antes.fecha, lugar.antes.sensor), { pane: "antes", maxNativeZoom: 12, maxZoom: 15 }).addTo(m);
+    if (viendoCortina && antes) {
+      antesCapa.current = L.tileLayer(urlImagen(antes), { pane: "antes", maxNativeZoom: nativo(antes), maxZoom: 15 }).addTo(m);
     }
     const pane = m.getPane("antes")!;
     if (!antesCapa.current) pane.style.clip = "";
-  }, [listo, comparar, lugar, base]);
+  }, [listo, viendoCortina, antes]);
 
   const recortar = useCallback(() => {
     const m = mapa.current;
@@ -297,7 +325,46 @@ export default function VisorSateliteCliente({
     return () => {
       m.off("move", recortar);
     };
-  }, [listo, recortar, comparar, lugar]);
+  }, [listo, recortar, viendoCortina, antes]);
+
+  // ── El paso del tiempo: una imagen cada 1,8 s, de la más vieja a la más nueva ──
+  useEffect(() => {
+    if (!tl.corriendo) return;
+    const t = window.setTimeout(() => {
+      if (tl.i >= tl.cuadros.length) {
+        setTl((x) => ({ ...x, corriendo: false }));
+        return;
+      }
+      setVista(tl.cuadros[tl.i]);
+      setTl((x) => ({ ...x, i: x.i + 1 }));
+    }, tl.i === 0 ? 0 : 1800);
+    return () => window.clearTimeout(t);
+  }, [tl]);
+
+  /** En el celular el panel queda debajo del mapa: al elegir una imagen, la página sube al mapa para verla. */
+  const mostrarMapa = () => {
+    const el = marco.current;
+    if (!el || window.innerWidth >= 1024) return;
+    const r = el.getBoundingClientRect();
+    if (r.top < 0 || r.top > window.innerHeight * 0.4) el.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+  };
+
+  const alternarTimelapse = (cuadros: Imagen[]) => {
+    if (!tl.corriendo) mostrarMapa();
+    setTl((x) => (x.corriendo ? { ...x, corriendo: false } : { corriendo: true, cuadros, i: 0 }));
+  };
+
+  const elegir = (i: Imagen, como: "ver" | "antes") => {
+    setTl((x) => ({ ...x, corriendo: false }));
+    mostrarMapa();
+    if (como === "antes") {
+      setAntes(i);
+      setComparar(true);
+      setCortina(50);
+    } else {
+      setVista(i);
+    }
+  };
 
   // ── Las capas de arriba ──
   useEffect(() => {
@@ -363,7 +430,7 @@ export default function VisorSateliteCliente({
       return capa;
     });
     poner("geobosques", () => capaArcgis(L, GEOBOSQUES, capasGeobosques, { pane: "capas", minZoom: 8, maxZoom: 15, zIndex: 8, attribution: "Alertas: Geobosques (MINAM)" }));
-    poner("anp", () => capaArcgis(L, SERNANP, "", { pane: "capas", maxZoom: 15, zIndex: 5, opacity: 0.55, attribution: "Áreas protegidas: SERNANP" }));
+    poner("anp", () => capaArcgis(L, SERNANP, SERNANP_BORDES, { pane: "capas", maxZoom: 15, zIndex: 5, opacity: 0.9, attribution: "Áreas protegidas: SERNANP" }));
     poner("nombres", () => {
       // Los límites de los departamentos (la misma geometría del resto de Gobserva), en una línea fina.
       const [r, g, b] = rgbVar("--nat-borde");
@@ -418,12 +485,10 @@ export default function VisorSateliteCliente({
   }, [corriendo]);
 
   const ir = (l: LugarVisor) => {
+    setTl((x) => ({ ...x, corriendo: false }));
     setLugar(l);
-    if (l.ahora) {
-      setBase("30m");
-      setDia30(l.ahora.fecha);
-      setSensor30(l.ahora.sensor);
-    }
+    if (l.ahora) setVista({ tipo: "hls", ...l.ahora });
+    setAntes(l.antes ? { tipo: "hls", ...l.antes } : null);
     setComparar(!!(l.ahora && l.antes));
     setCortina(50);
     mapa.current?.flyTo([l.centro[1], l.centro[0]], 12, { duration: 1.2 });
@@ -442,7 +507,7 @@ export default function VisorSateliteCliente({
       { k: "geobosques", titulo: "Alertas de Geobosques 2026", texto: "Oficiales, del Ministerio del Ambiente: en naranja el año, en amarillo la última entrega. Se ven al acercarte a una región; llegan con unas semanas de retraso.", color: "--nat-perdida-3" },
       { k: "integradas", titulo: "Alertas de los últimos días", texto: "Global Forest Watch, diarias: lo más reciente que vio el satélite.", color: "--nat-fuego" },
       { k: "perdida", titulo: "Pérdida de bosque, año por año", texto: "2001 a 2025, Universidad de Maryland.", color: "--nat-perdida-2" },
-      { k: "anp", titulo: "Áreas naturales protegidas", texto: "Sus límites, de SERNANP.", color: "--nat-bosque-3" },
+      { k: "anp", titulo: "Áreas naturales protegidas", texto: "Sus límites, de SERNANP: línea continua las nacionales y regionales, punteada las privadas.", color: "--nat-bosque-3" },
       { k: "focos", titulo: "Focos de calor (7 días)", texto: `${focos.length.toLocaleString("es-PE")} en el Perú, NASA FIRMS.`, color: "--nat-fuego" },
       { k: "nombres", titulo: "Límites de los departamentos", texto: "Para ubicarte en el mapa.", color: "--nat-borde" },
     ],
@@ -452,51 +517,59 @@ export default function VisorSateliteCliente({
   return (
     <div className="nat-visor grid gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
       <div className="min-w-0">
-      <div ref={marco} className="relative min-w-0 overflow-hidden rounded-xl border border-line">
-        <div ref={div} className="h-[62vh] min-h-[22rem] w-full bg-paperDeep lg:h-[calc(100vh-11rem)]" />
-        {comparar && lugar?.antes && lugar.ahora && base === "30m" ? (
-          <>
-            <div aria-hidden className="pointer-events-none absolute inset-y-0 z-[450] w-0.5 bg-white/90" style={{ left: `${cortina}%` }} />
-            {/* El asa de la cortina: 44 px, se arrastra con el dedo o el mouse (con teclado, la barra de abajo). */}
-            <div
-              aria-hidden
-              onPointerDown={(e) => {
-                arrastrando.current = true;
-                e.currentTarget.setPointerCapture(e.pointerId);
-              }}
-              onPointerMove={(e) => {
-                if (!arrastrando.current || !marco.current) return;
-                const r = marco.current.getBoundingClientRect();
-                setCortina(Math.max(0, Math.min(100, ((e.clientX - r.left) / r.width) * 100)));
-              }}
-              onPointerUp={() => (arrastrando.current = false)}
-              onPointerCancel={() => (arrastrando.current = false)}
-              className="absolute top-1/2 z-[455] grid h-11 w-11 -translate-x-1/2 -translate-y-1/2 cursor-ew-resize touch-none place-items-center rounded-md border-2 border-white bg-black/60 text-white"
-              style={{ left: `${cortina}%` }}
-            >
-              <Columns2 size={18} />
+        <div ref={marco} className="relative min-w-0 overflow-hidden rounded-xl border border-line">
+          <div ref={div} className="h-[62vh] min-h-[22rem] w-full bg-paperDeep lg:h-[calc(100vh-11rem)]" />
+          {viendoCortina && antes ? (
+            <>
+              <div aria-hidden className="pointer-events-none absolute inset-y-0 z-[450] w-0.5 bg-white/90" style={{ left: `${cortina}%` }} />
+              {/* El asa de la cortina: 44 px, se arrastra con el dedo o el mouse (con teclado, la barra de abajo). */}
+              <div
+                aria-hidden
+                onPointerDown={(e) => {
+                  arrastrando.current = true;
+                  e.currentTarget.setPointerCapture(e.pointerId);
+                }}
+                onPointerMove={(e) => {
+                  if (!arrastrando.current || !marco.current) return;
+                  const r = marco.current.getBoundingClientRect();
+                  setCortina(Math.max(0, Math.min(100, ((e.clientX - r.left) / r.width) * 100)));
+                }}
+                onPointerUp={() => (arrastrando.current = false)}
+                onPointerCancel={() => (arrastrando.current = false)}
+                className="absolute top-1/2 z-[455] grid h-11 w-11 -translate-x-1/2 -translate-y-1/2 cursor-ew-resize touch-none place-items-center rounded-md border-2 border-white bg-black/60 text-white"
+                style={{ left: `${cortina}%` }}
+              >
+                <Columns2 size={18} />
+              </div>
+              <div className="pointer-events-none absolute left-0 right-16 top-2 z-[460] flex justify-between gap-2 px-2 text-rotulo font-semibold">
+                <span className="rounded bg-black/70 px-2 py-1 text-white">Antes: {etiquetaCorta(antes)}</span>
+                <span className="rounded bg-black/70 px-2 py-1 text-right text-white">Ahora: {etiquetaCorta(vista)}</span>
+              </div>
+            </>
+          ) : (
+            // Qué imagen se ve: en el paso del tiempo, la fecha grande.
+            <div className="pointer-events-none absolute left-2 top-2 z-[460] flex max-w-[calc(100%-4.5rem)] items-center gap-2 rounded bg-black/70 px-2 py-1 text-white" aria-live="polite">
+              <span className={cn("font-semibold", tl.corriendo ? "font-display text-bloque tabular-nums" : "text-rotulo")}>{etiquetaImagen(vista)}</span>
+              {cargandoImagen ? <span aria-hidden className="inline-block h-2 w-2 animate-pulse bg-white" /> : null}
             </div>
-            <div className="pointer-events-none absolute left-0 right-16 top-2 z-[460] flex justify-between gap-2 px-2 text-rotulo font-semibold">
-              <span className="rounded bg-black/70 px-2 py-1 text-white">Antes: {fechaLarga(lugar.antes.fecha)}</span>
-              <span className="rounded bg-black/70 px-2 py-1 text-white">Ahora: {fechaLarga(lugar.ahora.fecha)}</span>
-            </div>
-          </>
+          )}
+        </div>
+        {viendoCortina ? (
+          // La cortina también con teclado (y para quien no arrastra el asa): fuera del mapa, para no tapar los créditos.
+          <label className="mt-1 block">
+            <span className="sr-only">Mover la cortina: a la izquierda, antes; a la derecha, ahora</span>
+            <input type="range" min={0} max={100} value={cortina} onChange={(e) => setCortina(Number(e.target.value))} className="h-11 w-full accent-[rgb(var(--granate))]" />
+          </label>
         ) : null}
       </div>
-      {comparar && lugar?.antes && lugar.ahora && base === "30m" ? (
-        // La cortina también con teclado (y para quien no arrastra el asa): fuera del mapa, para no tapar los créditos.
-        <label className="mt-1 block">
-          <span className="sr-only">Mover la cortina: a la izquierda, antes; a la derecha, ahora</span>
-          <input type="range" min={0} max={100} value={cortina} onChange={(e) => setCortina(Number(e.target.value))} className="h-11 w-full accent-[rgb(var(--granate))]" />
-        </label>
-      ) : null}
-      </div>
 
-      <div className="min-w-0">
-        <div role="tablist" aria-label="Panel del visor" className="grid grid-cols-2 gap-1 rounded-lg border border-line p-1">
+      {/* En la computadora el panel se desplaza por dentro, a la altura del mapa: elegir una fecha no saca el mapa de la vista. */}
+      <div className="min-w-0 lg:max-h-[calc(100vh-11rem)] lg:overflow-y-auto lg:pr-1">
+        <div role="tablist" aria-label="Panel del visor" className="grid grid-cols-3 gap-1 rounded-lg border border-line p-1">
           {(
             [
-              ["lugares", "Dónde mirar", MapPin],
+              ["lugares", "Dónde", MapPin],
+              ["fechas", "Fechas", CalendarDays],
               ["capas", "Capas", Layers],
             ] as const
           ).map(([k, t, Icono]) => (
@@ -544,13 +617,10 @@ export default function VisorSateliteCliente({
             <button type="button" onClick={verPais} className="mt-2 inline-flex min-h-11 items-center gap-1.5 text-dato font-semibold text-granate hover:underline">
               <Crosshair size={15} aria-hidden /> Ver todo el Perú
             </button>
-            {lugar?.ahora && lugar.antes ? (
+            {antes ? (
               <button
                 type="button"
-                onClick={() => {
-                  setBase("30m");
-                  setComparar((c) => !c);
-                }}
+                onClick={() => setComparar((c) => !c)}
                 aria-pressed={comparar}
                 className={cn(
                   "mt-1 flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border text-dato font-semibold transition-colors duration-rapido",
@@ -560,54 +630,38 @@ export default function VisorSateliteCliente({
                 <Columns2 size={16} aria-hidden /> {comparar ? "Antes y ahora: arrastra la cortina" : "Comparar antes y ahora"}
               </button>
             ) : null}
+            <button type="button" onClick={() => setPestana("fechas")} className="mt-1 flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-line text-dato font-semibold text-ink hover:border-granate">
+              <CalendarDays size={16} aria-hidden /> Más fechas de este lugar
+            </button>
+          </div>
+        ) : pestana === "fechas" ? (
+          <div role="tabpanel">
+            <PanelFechas
+              centro={centro}
+              ayer={ayer}
+              vista={vista}
+              antes={antes}
+              elegir={elegir}
+              timelapse={{ corriendo: tl.corriendo, alternar: alternarTimelapse }}
+              irALugares={() => setPestana("lugares")}
+            />
+            {antes ? (
+              <button
+                type="button"
+                onClick={() => setComparar((c) => !c)}
+                aria-pressed={comparar}
+                className={cn(
+                  "mt-3 flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border text-dato font-semibold transition-colors duration-rapido",
+                  comparar ? "border-granate bg-granate text-paper" : "border-line text-ink hover:border-granate",
+                )}
+              >
+                <Columns2 size={16} aria-hidden /> {comparar ? "Quitar la cortina" : "Comparar con el «antes»"}
+              </button>
+            ) : null}
           </div>
         ) : (
           <div role="tabpanel" className="mt-3">
-            <fieldset>
-              <legend className="text-meta font-semibold text-inkSoft">Imagen de fondo</legend>
-              <div className="mt-1 grid grid-cols-2 gap-1">
-                {(
-                  [
-                    ["hoy", "Ayer, 375 m"],
-                    ["30m", "Un día, 30 m"],
-                  ] as const
-                ).map(([k, t]) => (
-                  <button
-                    key={k}
-                    type="button"
-                    aria-pressed={base === k}
-                    onClick={() => setBase(k)}
-                    className={cn(
-                      "min-h-11 rounded-md border text-dato font-semibold transition-colors duration-rapido",
-                      base === k ? "border-granate bg-granate/10 text-ink" : "border-line text-inkSoft hover:border-granate/60",
-                    )}
-                  >
-                    {t}
-                  </button>
-                ))}
-              </div>
-              {base === "30m" ? (
-                <div className="mt-2 flex items-center gap-1">
-                  <button type="button" aria-label="Día anterior" onClick={() => setDia30((d) => sumarDias(d, -1))} className="grid h-11 w-11 place-items-center rounded-md border border-line text-ink hover:border-granate">
-                    <ChevronLeft size={16} aria-hidden />
-                  </button>
-                  <label className="min-w-0 flex-1">
-                    <span className="sr-only">Día de la imagen de 30 m</span>
-                    <input type="date" value={dia30} max={ayer} min="2016-01-01" onChange={(e) => e.target.value && setDia30(e.target.value)} className="h-11 w-full rounded-md border border-line bg-paper px-2 text-destacado text-ink" />
-                  </label>
-                  <button type="button" aria-label="Día siguiente" onClick={() => setDia30((d) => (d < ayer ? sumarDias(d, 1) : d))} className="grid h-11 w-11 place-items-center rounded-md border border-line text-ink hover:border-granate">
-                    <ChevronRight size={16} aria-hidden />
-                  </button>
-                  <select value={sensor30} onChange={(e) => setSensor30(e.target.value as "S30" | "L30")} aria-label="Satélite" className="h-11 rounded-md border border-line bg-paper px-1 text-dato text-ink">
-                    <option value="S30">Sentinel-2</option>
-                    <option value="L30">Landsat</option>
-                  </select>
-                </div>
-              ) : null}
-              {base === "30m" ? <p className="mt-1 text-meta text-inkSoft">El satélite pasa cada 2 a 5 días y las nubes tapan mucho: si no ves nada, prueba otro día o el otro satélite.</p> : null}
-            </fieldset>
-
-            <ul className="mt-4 divide-y divide-line border-y border-line">
+            <ul className="divide-y divide-line border-y border-line">
               {filasCapas.map((f) => (
                 <li key={f.k}>
                   <label className="flex min-h-14 cursor-pointer items-start gap-3 py-2">

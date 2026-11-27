@@ -45,8 +45,8 @@ export default function FuentesNaturaleza() {
         {
           nombre: "NASA GIBS (Worldview)",
           url: "https://www.earthdata.nasa.gov/data/tools/worldview",
-          que: "El mosaico Blue Marble, la imagen VIIRS de ayer (375 m) y HLS, Sentinel-2 y Landsat armonizados (30 m), para cada día.",
-          fecha: "Diaria.",
+          que: "El mosaico Blue Marble; la imagen de cada día desde 2000 (MODIS, 250 m, y VIIRS, 375 m); HLS, Sentinel-2 y Landsat armonizados (30 m), desde 2015; y los mosaicos anuales de Landsat (WELD, 30 m) de 1985, 1990 y 2000. Qué días pasó cada satélite sobre un lugar, y con cuánta nube, lo dice el catálogo CMR de la NASA.",
+          fecha: "Diaria; los mosaicos Landsat, de 1985 a 2000.",
           licencia: "Datos abiertos de la NASA; Sentinel-2 es del programa Copernicus de la Unión Europea.",
         },
         {
