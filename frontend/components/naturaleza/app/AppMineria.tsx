@@ -7,6 +7,7 @@ import { rutaEn } from "@/lib/gobserva";
 import { RESPONSABLES } from "@/lib/naturaleza-responsables";
 import { cn } from "@/lib/utils";
 import { Responsables } from "./Responsables";
+import { ultimaClara, type Sensor } from "../fechasSatelite";
 import { IconoPixel } from "../IconoPixel";
 import { SERNANP, SERNANP_BORDES, capaArcgis, capaDecodificada, esc } from "../mapa/capas";
 import { Espacio, FilaLugar, InterruptorCapa, PanelApp } from "./Espacio";
@@ -86,6 +87,10 @@ export default function AppMineria({ datos, base }: { datos: DatosMineria; base:
   const [depto, setDepto] = useState<string | null>(null);
   const [imagen, setImagen] = useState(datos.lugares.find((l) => l.imagen)?.imagen ?? null);
   const anioRef = useRef(anio);
+  // La imagen de 30 m del año elegido (cuando no es el último): se busca la más clara de ese año donde está el mapa.
+  const [imagenAnio, setImagenAnio] = useState<{ fecha: string; sensor: Sensor } | null>(null);
+  const [buscaImagen, setBuscaImagen] = useState<"" | "buscando" | "sin">("");
+  const imagenesAnio = useRef(new Map<string, { fecha: string; sensor: Sensor } | null>());
   const leido = useRef(false);
   const cicatrices = useRef<ReturnType<typeof capaDecodificada> | null>(null);
   const capasRef = useRef<Partial<Record<"sitios" | "anp" | "imagen", Leaflet.Layer>>>({});
@@ -186,6 +191,8 @@ export default function AppMineria({ datos, base }: { datos: DatosMineria; base:
   }, [mb, capas.cicatrices, listoIndice]);
 
   // Los sitios del SERNANP, los límites de las áreas protegidas y la imagen de 30 m.
+  // Lo que se ve de fondo: la imagen del lugar en el último año; la del año elegido en los anteriores.
+  const mostrada = anio === ultimo ? imagen : imagenAnio;
   useEffect(() => {
     if (!mb) return;
     const { L, mapa } = mb;
@@ -224,16 +231,55 @@ export default function AppMineria({ datos, base }: { datos: DatosMineria; base:
       ya.remove();
       delete capasRef.current.imagen;
     }
-    if (imagen)
+    if (mostrada)
       poner("imagen", capas.imagen, () =>
-        L.tileLayer(`${GIBS}/HLS_${imagen.sensor}_Nadir_BRDF_Adjusted_Reflectance/default/${imagen.fecha}/GoogleMapsCompatible_Level12/{z}/{y}/{x}.png`, {
+        L.tileLayer(`${GIBS}/HLS_${mostrada.sensor}_Nadir_BRDF_Adjusted_Reflectance/default/${mostrada.fecha}/GoogleMapsCompatible_Level12/{z}/{y}/{x}.png`, {
           pane: "imagen",
           maxNativeZoom: 12,
           maxZoom: 16,
           attribution: "Imagen de 30 m: NASA HLS (Landsat y Sentinel-2)",
         }),
       );
-  }, [mb, capas, datos.sitios, imagen]);
+  }, [mb, capas, datos.sitios, mostrada]);
+
+  // Al elegir un año anterior (y con el paso del tiempo en pausa), el fondo pasa a ser la imagen de ese año: así la
+  // evolución se ve aquí mismo, sin ir al visor. Se busca de nuevo si el mapa se mueve lejos.
+  useEffect(() => {
+    if (!mb || anio === ultimo || corriendo || !capas.imagen) {
+      setBuscaImagen("");
+      return;
+    }
+    let control: AbortController | null = null;
+    const buscar = () => {
+      const c = mb.mapa.getCenter();
+      const clave = `${anio}|${(Math.round(c.lng * 5) / 5).toFixed(1)},${(Math.round(c.lat * 5) / 5).toFixed(1)}`;
+      if (imagenesAnio.current.has(clave)) {
+        const x = imagenesAnio.current.get(clave) ?? null;
+        setImagenAnio(x);
+        setBuscaImagen(x ? "" : "sin");
+        return;
+      }
+      control?.abort();
+      control = new AbortController();
+      const senal = control.signal;
+      setBuscaImagen("buscando");
+      ultimaClara(c.lng, c.lat, `${anio}-12-31`, senal)
+        .then((x) => {
+          if (senal.aborted) return;
+          const img = x ? { fecha: x.fecha, sensor: x.sensor } : null;
+          imagenesAnio.current.set(clave, img);
+          setImagenAnio(img);
+          setBuscaImagen(img ? "" : "sin");
+        })
+        .catch(() => !senal.aborted && setBuscaImagen("sin"));
+    };
+    buscar();
+    mb.mapa.on("moveend", buscar);
+    return () => {
+      mb.mapa.off("moveend", buscar);
+      control?.abort();
+    };
+  }, [mb, anio, ultimo, corriendo, capas.imagen]);
 
   // El paso del tiempo: un año cada 1,2 s.
   useEffect(() => {
@@ -318,7 +364,11 @@ export default function AppMineria({ datos, base }: { datos: DatosMineria; base:
             <span aria-hidden className="h-3 w-3 rounded-full border border-ink/60 bg-white" /> Otro sitio registrado
           </li>
         </ul>
-        {imagen && capas.imagen ? <p className="mt-2 border-t border-line pt-2 font-mono text-micro text-inkSoft">Imagen: {fechaCorta(imagen.fecha)}</p> : null}
+        {capas.imagen && (mostrada || buscaImagen) ? (
+          <p className="mt-2 border-t border-line pt-2 font-mono text-micro text-inkSoft" aria-live="polite">
+            {buscaImagen === "buscando" ? `Buscando la imagen de ${anio}…` : buscaImagen === "sin" ? `Sin imagen clara de ${anio} aquí` : mostrada ? `Imagen: ${fechaCorta(mostrada.fecha)}` : null}
+          </p>
+        ) : null}
         </div>
       </div>
       {/* La línea de los años, abajo. */}
@@ -600,7 +650,7 @@ export default function AppMineria({ datos, base }: { datos: DatosMineria; base:
         alCambiar={(v) => setCapas((c) => ({ ...c, imagen: v }))}
         color="rgb(70 110 60)"
         nombre="Imagen de 30 m"
-        texto={imagen ? `NASA HLS del ${fechaCorta(imagen.fecha)}. Fuera de su franja se ve el mosaico de fondo.` : "NASA HLS."}
+        texto={mostrada ? `NASA HLS del ${fechaCorta(mostrada.fecha)}. Al elegir un año, cambia a la imagen más clara de ese año. Fuera de su franja se ve el mosaico de fondo.` : "NASA HLS. Al elegir un año, cambia a la imagen más clara de ese año."}
       />
     </div>
   );
