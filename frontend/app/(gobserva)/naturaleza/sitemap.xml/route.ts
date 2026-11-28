@@ -14,6 +14,8 @@ export function GET() {
     { ruta: "/incendios", prioridad: 0.8 },
     { ruta: "/quien-incumple", prioridad: 0.8 },
     { ruta: "/normas", prioridad: 0.7 },
+    { ruta: "/quien-responde", prioridad: 0.7 },
+    { ruta: "/aportes", prioridad: 0.6 },
     { ruta: "/regiones", prioridad: 0.9 },
     { ruta: "/regiones/comparar", prioridad: 0.7 },
     { ruta: "/distritos", prioridad: 0.8 },

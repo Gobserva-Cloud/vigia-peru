@@ -33,6 +33,8 @@ const SECCIONES: [string, string, string][] = [
   ["Flora y fauna", "Las especies del Perú, con fotos", "/flora-y-fauna"],
   ["Quién incumple", "Las empresas sancionadas", "/quien-incumple"],
   ["Normas y metas", "Lo que el país prometió y publica", "/normas"],
+  ["Quién responde", "Qué le toca a cada entidad del Estado", "/quien-responde"],
+  ["Aportes políticos", "Mineros en formalización que aportan a partidos", "/aportes"],
   ["Cómo votó el Congreso", "Las leyes forestal y mineras, voto por voto", "/normas?ver=votos"],
   ["Lo último", "Lo más reciente de cada fuente, para copiar", "/hoy"],
   ["Regiones", "Todo de cada región, en una ficha", "/regiones"],

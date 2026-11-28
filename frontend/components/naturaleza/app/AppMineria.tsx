@@ -541,6 +541,9 @@ export default function AppMineria({ datos, base }: { datos: DatosMineria; base:
           </ul>
         </section>
       ) : null}
+      <a href={rutaEn(base, "/aportes?desde=mineria")} className="nat-boton flex min-h-11 items-center justify-center gap-2 rounded-xl border border-line bg-paper px-4 text-dato font-semibold text-ink hover:border-granate">
+        La página completa de aportes <IconoPixel nombre="flecha" tamano={11} className="text-granate" />
+      </a>
       <div className="rounded-xl bg-paperSoft p-3 text-micro leading-relaxed text-inkSoft">
         <p>
           <b className="font-semibold text-ink">Cómo leerlo.</b> Estar en el REINFO es estar en formalización: no prueba minería ilegal, y aportar a un partido es legal. El cruce sólo ve lo que

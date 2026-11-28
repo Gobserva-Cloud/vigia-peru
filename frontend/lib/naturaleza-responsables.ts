@@ -20,7 +20,7 @@ const R = {
     nombre: "Servicio Nacional Forestal y de Fauna Silvestre",
     rol: "Autoridad nacional de bosques y fauna silvestre: da las reglas, lleva el registro de infractores y monitorea los incendios forestales.",
     url: "https://www.gob.pe/serfor",
-    denuncia: { texto: "Denunciar tala o tráfico de fauna", url: "https://www.gob.pe/serfor" },
+    denuncia: { texto: "Denunciar tala o tráfico de fauna", url: "https://www.gob.pe/10305-denunciar-un-delito-o-infraccion-en-materia-forestal-o-de-fauna-silvestre" },
   },
   osinfor: { sigla: "OSINFOR", nombre: "Organismo de Supervisión de los Recursos Forestales y de Fauna Silvestre", rol: "Supervisa las concesiones y permisos forestales y sanciona a quien no cumple su plan de manejo.", url: "https://www.gob.pe/osinfor" },
   gore: { sigla: "GORE", nombre: "Gobiernos regionales", rol: "Dan los permisos y concesiones forestales en su región y controlan la tala fuera de ellos.", url: "https://www.gob.pe/estado/gobiernos-regionales" },
@@ -30,9 +30,9 @@ const R = {
     nombre: "Organismo de Evaluación y Fiscalización Ambiental",
     rol: "Fiscaliza y sanciona a las empresas que contaminan o incumplen sus obligaciones ambientales.",
     url: "https://www.gob.pe/oefa",
-    denuncia: { texto: "Presentar una denuncia ambiental", url: "https://www.gob.pe/oefa" },
+    denuncia: { texto: "Presentar una denuncia ambiental (SINADA)", url: "https://www.gob.pe/913-servicio-de-informacion-nacional-y-denuncias-ambientales-sinada" },
   },
-  fema: { sigla: "FEMA", nombre: "Fiscalías Especializadas en Materia Ambiental (Ministerio Público)", rol: "Investigan los delitos ambientales: minería ilegal, tala ilegal, tráfico de fauna.", url: "https://www.gob.pe/mpfn" },
+  fema: { sigla: "FEMA", nombre: "Fiscalías Especializadas en Materia Ambiental (Ministerio Público)", rol: "Investigan los delitos ambientales: minería ilegal, tala ilegal, tráfico de fauna.", url: "https://www.gob.pe/mpfn", denuncia: { texto: "Denunciar un delito ante el Ministerio Público", url: "https://www.gob.pe/11324-presentar-denuncia-ante-el-ministerio-publico" } },
   minem: { sigla: "MINEM", nombre: "Ministerio de Energía y Minas", rol: "Conduce la formalización de la pequeña minería y la minería artesanal, y administra el REINFO.", url: "https://www.gob.pe/minem" },
   ingemmet: { sigla: "INGEMMET", nombre: "Instituto Geológico, Minero y Metalúrgico", rol: "Otorga las concesiones mineras y publica el catastro minero.", url: "https://www.gob.pe/ingemmet" },
   indeci: { sigla: "INDECI", nombre: "Instituto Nacional de Defensa Civil", rol: "Coordina la respuesta a las emergencias, entre ellas los incendios forestales.", url: "https://www.gob.pe/indeci" },
@@ -47,3 +47,7 @@ export const RESPONSABLES: Record<"deforestacion" | "mineria" | "areas" | "incen
   sanciones: [R.osinfor, R.serfor, R.oefa, R.fema],
   normas: [R.congreso, R.minam, R.serfor, R.minem],
 };
+
+/** Las entidades que fiscalizan, sancionan o investigan (la página «Quién responde»), y las demás que deciden o registran. */
+export const ENTIDADES_QUE_RESPONDEN: Responsable[] = [R.oefa, R.osinfor, R.serfor, R.sernanp, R.fema, R.gore];
+export const OTRAS_ENTIDADES: Responsable[] = [R.minam, R.minem, R.ingemmet, R.indeci, R.congreso];
