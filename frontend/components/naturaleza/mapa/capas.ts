@@ -172,3 +172,12 @@ export function pintarTesela(t: TeselaCruda, pintar: Pintor) {
   pintar(t._crudo, salida, t._z ?? 10);
   ctx.putImageData(salida, 0, 0);
 }
+
+/**
+ * Escapa un texto para meterlo en el HTML de un globo o una etiqueta de Leaflet (que se arman como cadena). Todo dato que
+ * venga de una fuente (un nombre del SERNANP, un satélite de la NASA) pasa por aquí: si la fuente publicara una etiqueta,
+ * se vería como texto y no se ejecutaría.
+ */
+export function esc(v: unknown): string {
+  return String(v ?? "").replace(/[&<>"'`]/g, (c) => `&#${c.charCodeAt(0)};`);
+}

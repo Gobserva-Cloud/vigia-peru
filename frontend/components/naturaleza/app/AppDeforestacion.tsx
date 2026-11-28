@@ -8,7 +8,7 @@ import { RESPONSABLES } from "@/lib/naturaleza-responsables";
 import { cn } from "@/lib/utils";
 import { Responsables } from "./Responsables";
 import { IconoPixel } from "../IconoPixel";
-import { CAMINOS, CAMINOS_LINEAS, GEOBOSQUES, GFW_ALERTAS, GFW_PERDIDA, SERNANP, SERNANP_BORDES, capaArcgis, capaDecodificada, capasGeobosques, rgbVar } from "../mapa/capas";
+import { CAMINOS, CAMINOS_LINEAS, GEOBOSQUES, GFW_ALERTAS, GFW_PERDIDA, SERNANP, SERNANP_BORDES, capaArcgis, capaDecodificada, capasGeobosques, rgbVar, esc } from "../mapa/capas";
 import { Espacio, FilaLugar, InterruptorCapa, PanelApp } from "./Espacio";
 import { useMapaBase, volar } from "./useMapaBase";
 
@@ -188,7 +188,7 @@ export default function AppDeforestacion({
           },
           onEachFeature: (f, capaF) => {
             const d = porCodigo.get(f.properties?.code);
-            capaF.bindTooltip(`<b>${d?.nombre ?? f.properties?.name}</b><br/>${d ? `${n(d.alertas)} alertas en ${datos.anio}` : "Sin alertas"}`, { sticky: true, className: "nat-popup" });
+            capaF.bindTooltip(`<b>${esc(d?.nombre ?? f.properties?.name)}</b><br/>${d ? `${n(d.alertas)} alertas en ${datos.anio}` : "Sin alertas"}`, { sticky: true, className: "nat-popup" });
             capaF.on("click", () => {
               if (d) {
                 elegirDepto(d.ubigeo);

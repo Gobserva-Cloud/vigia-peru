@@ -1,0 +1,74 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync, readdirSync } from "node:fs";
+import { join } from "node:path";
+
+/**
+ * La guardia de los datos de Gobserva Naturaleza (data/naturaleza/*.json): corre en cada despliegue. Los datos vienen de
+ * fuentes ajenas (SERNANP, NASA, iNaturalist, Wikimedia, el Congreso) y se muestran tal cual, así que aquí se comprueba
+ * que no traigan nada que rompa la privacidad ni la página.
+ */
+const DIR = join(import.meta.dirname, "..", "data", "naturaleza");
+const archivos = readdirSync(DIR).filter((f) => f.endsWith(".json"));
+const leer = (f: string) => JSON.parse(readFileSync(join(DIR, f), "utf8"));
+
+/** Recorre un JSON: llama a `ver` con cada cadena y la clave bajo la que está. */
+function recorrer(x: unknown, ver: (clave: string, valor: string, ruta: string) => void, clave = "", ruta = ""): void {
+  if (typeof x === "string") ver(clave, x, ruta);
+  else if (Array.isArray(x)) x.forEach((v, i) => recorrer(v, ver, clave, `${ruta}[${i}]`));
+  else if (x && typeof x === "object") for (const [k, v] of Object.entries(x)) recorrer(v, ver, k, `${ruta}.${k}`);
+}
+
+test("hay datos que revisar", () => {
+  assert.ok(archivos.length >= 15, `sólo ${archivos.length} archivos en data/naturaleza`);
+});
+
+test("ningún enlace de los datos es otra cosa que http(s)", () => {
+  const CLAVES_URL = /^(url|pagina|foto|medio|grande|json|csv|url_ley|texto_oficial)$/;
+  for (const f of archivos) {
+    recorrer(leer(f), (clave, valor, ruta) => {
+      if (CLAVES_URL.test(clave) && valor) assert.match(valor, /^https?:\/\//, `${f}${ruta}: «${valor.slice(0, 60)}» no es un enlace http(s)`);
+    });
+  }
+});
+
+test("ningún texto de los datos trae etiquetas o guiones de página", () => {
+  for (const f of archivos) {
+    recorrer(leer(f), (clave, valor, ruta) => {
+      // Las capas del mapa en cuadros van en base64 (sólo letras, cifras, + / =): no son texto.
+      if (/^(capa|celdas|bosque|departamento)$/.test(clave) && valor.length > 500) return;
+      assert.doesNotMatch(valor, /<\s*(script|iframe|img|svg|object|embed|a)\b|javascript:|on(error|load|click)\s*=/i, `${f}${ruta}: «${valor.slice(0, 80)}»`);
+    });
+  }
+});
+
+test("privacidad: ningún RUC de persona natural ni documento de identidad", () => {
+  for (const f of archivos) {
+    recorrer(leer(f), (clave, valor, ruta) => {
+      if (/^ruc$/i.test(clave)) assert.doesNotMatch(valor, /^10\d{9}$/, `${f}${ruta}: RUC 10`);
+      assert.doesNotMatch(clave, /^(dni|documento|doc_identidad)$/i, `${f}${ruta}: campo de documento de identidad`);
+    });
+  }
+});
+
+test("las votaciones cuadran con su resultado", () => {
+  const v = leer("votaciones.json") as { leyes: { ley: string; votaciones: { id: string; resultado: Record<"si" | "no" | "abstencion", number>; votos?: { voto: string }[] }[] }[] };
+  for (const l of v.leyes) {
+    for (const x of l.votaciones) {
+      if (!x.votos?.length) continue;
+      for (const k of ["si", "no", "abstencion"] as const) {
+        assert.equal(x.votos.filter((y) => y.voto === k).length, x.resultado[k], `${x.id}: ${k}`);
+      }
+    }
+  }
+});
+
+test("las áreas protegidas tienen caja, centro y código únicos", () => {
+  const a = leer("anp.json") as { areas: { codigo: string; nombre: string; centro: number[]; bbox: number[]; hectareas: number }[] };
+  assert.equal(new Set(a.areas.map((x) => x.codigo)).size, a.areas.length, "códigos repetidos");
+  for (const x of a.areas) {
+    assert.ok(x.bbox.length === 4 && x.bbox[0] < x.bbox[2] && x.bbox[1] < x.bbox[3], `${x.codigo}: caja`);
+    assert.ok(x.centro[0] > -90 && x.centro[0] < -60 && x.centro[1] > -25 && x.centro[1] < 5, `${x.codigo}: centro fuera del Perú`);
+    assert.ok(x.hectareas > 0, `${x.codigo}: hectáreas`);
+  }
+});

@@ -8,7 +8,7 @@ import { RESPONSABLES } from "@/lib/naturaleza-responsables";
 import { cn } from "@/lib/utils";
 import { Responsables } from "./Responsables";
 import { IconoPixel } from "../IconoPixel";
-import { SERNANP, SERNANP_BORDES, capaArcgis, capaDecodificada } from "../mapa/capas";
+import { SERNANP, SERNANP_BORDES, capaArcgis, capaDecodificada, esc } from "../mapa/capas";
 import { Espacio, FilaLugar, InterruptorCapa, PanelApp } from "./Espacio";
 import { useMapaBase, volar } from "./useMapaBase";
 import { guardarUrl, leerUrl } from "./Volver";
@@ -187,7 +187,7 @@ export default function AppMineria({ datos, base }: { datos: DatosMineria; base:
           fillOpacity: 0.95,
         })
           .bindPopup(
-            `<p class="nat-popup-t">${s.tipo || "Minería ilegal"}</p><p class="nat-popup-d">${s.estado || "Sin estado"}${s.nombreArea ? ` en ${s.nombreArea}` : ""}</p>${s.lugar ? `<p class="nat-popup-d">${s.lugar}</p>` : ""}<p class="nat-popup-d nat-popup-m">SERNANP</p>`,
+            `<p class="nat-popup-t">${esc(s.tipo || "Minería ilegal")}</p><p class="nat-popup-d">${esc(s.estado || "Sin estado")}${s.nombreArea ? ` en ${esc(s.nombreArea)}` : ""}</p>${s.lugar ? `<p class="nat-popup-d">${esc(s.lugar)}</p>` : ""}<p class="nat-popup-d nat-popup-m">SERNANP</p>`,
             { className: "nat-popup" },
           )
           .addTo(grupo);

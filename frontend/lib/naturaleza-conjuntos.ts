@@ -206,7 +206,9 @@ export const CONJUNTOS: Conjunto[] = [
 export function aCsv(c: Conjunto): string {
   const celda = (v: Celda) => {
     if (v == null) return "";
-    const t = String(v);
+    // Un número se deja tal cual; un texto que empieza con = + - @ (o tabulador) lleva un apóstrofo delante: Excel no lo
+    // toma como fórmula.
+    const t = typeof v === "string" && /^[=+\-@\t\r]/.test(v) ? `'${v}` : String(v);
     return /[",\n\r;]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t;
   };
   return "﻿" + [c.columnas, ...c.filas()].map((f) => f.map(celda).join(",")).join("\r\n") + "\r\n";

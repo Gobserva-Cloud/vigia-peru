@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 import { Responsables } from "./Responsables";
 import { IconoPixel } from "../IconoPixel";
 import { BarrasAnios } from "../comun";
-import { GEOBOSQUES, SERNANP, SERNANP_BORDES, capaArcgis, capasGeobosques } from "../mapa/capas";
+import { GEOBOSQUES, SERNANP, SERNANP_BORDES, capaArcgis, capasGeobosques, esc } from "../mapa/capas";
 import { Espacio, FilaLugar, InterruptorCapa, PanelApp } from "./Espacio";
 import { useMapaBase, volar } from "./useMapaBase";
 
@@ -172,7 +172,7 @@ export default function AppAreas({ datos, base, inicial }: { datos: DatosAreas; 
           fillColor: colorDe(a),
           fillOpacity: 0.92,
         });
-        m.bindTooltip(a.nombre, { direction: "top", offset: [0, -6] });
+        m.bindTooltip(esc(a.nombre), { direction: "top", offset: [0, -6] });
         m.on("click", () => elegirRef.current(a.codigo));
         m.addTo(grupo);
         puntos.current.set(a.codigo, m);
@@ -221,7 +221,7 @@ export default function AppAreas({ datos, base, inicial }: { datos: DatosAreas; 
       for (const s of datos.sitios) {
         const activo = s.estado === "Activo";
         L.circleMarker([s.lat, s.lon], { pane: "puntos", radius: 4, color: activo ? "#ffffff" : "#1b1b1b", weight: 1.2, fillColor: activo ? COLOR.activo : "#ffffff", fillOpacity: 0.95 })
-          .bindPopup(`<p class="nat-popup-t">${s.tipo || "Minería ilegal"}</p><p class="nat-popup-d">${s.estado}${s.lugar ? `, ${s.lugar}` : ""}</p><p class="nat-popup-d nat-popup-m">SERNANP</p>`, { className: "nat-popup" })
+          .bindPopup(`<p class="nat-popup-t">${esc(s.tipo || "Minería ilegal")}</p><p class="nat-popup-d">${esc(s.estado)}${s.lugar ? `, ${esc(s.lugar)}` : ""}</p><p class="nat-popup-d nat-popup-m">SERNANP</p>`, { className: "nat-popup" })
           .addTo(grupo);
       }
       return grupo;

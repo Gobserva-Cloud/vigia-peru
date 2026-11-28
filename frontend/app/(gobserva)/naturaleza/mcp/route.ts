@@ -27,7 +27,8 @@ const votaciones = votacionesJson as unknown as {
 };
 
 type Args = Record<string, unknown>;
-const texto = (a: Args, k: string) => (typeof a[k] === "string" ? (a[k] as string).trim() : "");
+// Lo que escribe quien llama se recorta a 120 caracteres: nadie busca con más, y así no se le hace trabajar de más al servidor.
+const texto = (a: Args, k: string) => (typeof a[k] === "string" ? (a[k] as string).trim().slice(0, 120) : "");
 
 const HERRAMIENTAS: { name: string; description: string; inputSchema: object; run: (a: Args) => unknown }[] = [
   {
@@ -153,6 +154,7 @@ interface Peticion {
 }
 
 function responder(p: Peticion): object | null {
+  if (!p || typeof p !== "object") return { jsonrpc: "2.0", id: null, error: { code: -32600, message: "Pedido inválido." } };
   const ok = (result: unknown) => ({ jsonrpc: "2.0", id: p.id ?? null, result });
   const mal = (code: number, message: string) => ({ jsonrpc: "2.0", id: p.id ?? null, error: { code, message } });
   switch (p.method) {
@@ -197,11 +199,15 @@ export function GET() {
 export async function POST(req: Request) {
   let cuerpo: unknown;
   try {
-    cuerpo = await req.json();
+    // Un pedido de MCP es chico: más de 32 KB no es un pedido.
+    const crudo = await req.text();
+    if (crudo.length > 32_768) return Response.json({ jsonrpc: "2.0", id: null, error: { code: -32600, message: "Pedido demasiado grande." } }, { status: 413, headers: CORS });
+    cuerpo = JSON.parse(crudo);
   } catch {
     return Response.json({ jsonrpc: "2.0", id: null, error: { code: -32700, message: "JSON inválido." } }, { status: 400, headers: CORS });
   }
   if (Array.isArray(cuerpo)) {
+    if (cuerpo.length > 10) return Response.json({ jsonrpc: "2.0", id: null, error: { code: -32600, message: "Hasta 10 pedidos por lote." } }, { status: 400, headers: CORS });
     const r = cuerpo.map((p) => responder(p as Peticion)).filter(Boolean);
     return r.length ? Response.json(r, { headers: CORS }) : new Response(null, { status: 202, headers: CORS });
   }
