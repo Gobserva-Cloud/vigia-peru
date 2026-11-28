@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import AppAreas, { type DatosAreas } from "@/components/naturaleza/app/AppAreas";
 import { urlCanonica } from "@/lib/gobserva";
 import { baseProducto } from "@/lib/gobserva-servidor";
-import { anp, incendios } from "@/lib/naturaleza-resumen";
+import { anp, incendios, anpExtra } from "@/lib/naturaleza-resumen";
 
 type Params = { ver?: string; ambito?: string; area?: string };
 
@@ -53,6 +53,8 @@ export default function AreasProtegidas({ searchParams }: { searchParams?: Param
         : null,
       mineria: a.mineria_ilegal ?? 0,
       focos: focos.get(a.codigo) ?? 0,
+      foto: anpExtra[a.codigo]?.imagen ?? null,
+      resumen: anpExtra[a.codigo]?.wikipedia?.resumen.slice(0, 260) ?? null,
     })),
     sitios: anp.mineria_ilegal.map((s) => ({ lon: s.lon, lat: s.lat, area: s.area, tipo: s.tipo, estado: s.estado, lugar: s.lugar })),
     totales: {

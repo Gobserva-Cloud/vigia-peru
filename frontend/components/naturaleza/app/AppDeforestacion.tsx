@@ -4,9 +4,11 @@ import "leaflet/dist/leaflet.css";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type * as Leaflet from "leaflet";
 import { rutaEn } from "@/lib/gobserva";
+import { RESPONSABLES } from "@/lib/naturaleza-responsables";
 import { cn } from "@/lib/utils";
+import { Responsables } from "./Responsables";
 import { IconoPixel } from "../IconoPixel";
-import { GEOBOSQUES, GFW_ALERTAS, GFW_PERDIDA, SERNANP, SERNANP_BORDES, capaArcgis, capaDecodificada, capasGeobosques, rgbVar } from "../mapa/capas";
+import { CAMINOS, CAMINOS_LINEAS, GEOBOSQUES, GFW_ALERTAS, GFW_PERDIDA, SERNANP, SERNANP_BORDES, capaArcgis, capaDecodificada, capasGeobosques, rgbVar } from "../mapa/capas";
 import { Espacio, FilaLugar, InterruptorCapa, PanelApp } from "./Espacio";
 import { useMapaBase, volar } from "./useMapaBase";
 
@@ -47,7 +49,11 @@ export interface ImagenDistrito {
   sensor: string;
 }
 
+const formatoKm = (n: number) => new Intl.NumberFormat("es-PE").format(Math.round(n));
+
 export interface DatosDeforestacion {
+  /** Los caminos abiertos en el bosque que detecta Geobosques, por año. */
+  caminos: { anio: number; km: number; tramos: number }[];
   anio: number;
   alertas: number;
   ultima: { desde: string; hasta: string; alertas: number; rango: string; hastaLargo: string };
@@ -94,7 +100,7 @@ export default function AppDeforestacion({
 }) {
   const div = useRef<HTMLDivElement>(null);
   const mb = useMapaBase(div, { maxZoom: 16 });
-  const [capas, setCapas] = useState({ regiones: !historia, geobosques: true, perdida: historia, integradas: false, anp: false, imagen: true });
+  const [capas, setCapas] = useState({ regiones: !historia, geobosques: true, perdida: historia, integradas: false, anp: false, imagen: true, caminos: false });
   const [pestana, setPestana] = useState(departamentoInicial ? "distritos" : "regiones");
   const [depto, setDepto] = useState<string | null>(departamentoInicial);
   const [distrito, setDistrito] = useState<string | null>(null);
@@ -107,7 +113,7 @@ export default function AppDeforestacion({
   const [zoom, setZoom] = useState(5);
   const [leyendaAbierta, setLeyendaAbierta] = useState(false);
   const pintura = useRef({ anio: ULTIMO_ANIO, ventana: 30, hoyDia: Math.floor((Date.now() - DIA0) / DIA_MS) });
-  const capasRef = useRef<Partial<Record<"geobosques" | "perdida" | "integradas" | "anp" | "imagen" | "regiones", Leaflet.Layer>>>({});
+  const capasRef = useRef<Partial<Record<"geobosques" | "perdida" | "integradas" | "anp" | "imagen" | "regiones" | "caminos", Leaflet.Layer>>>({});
   const repintes = useRef<{ perdida?: () => void; integradas?: () => void }>({});
   const regionesRef = useRef<Leaflet.GeoJSON | null>(null);
   const yaVolo = useRef(false);
@@ -223,7 +229,7 @@ export default function AppDeforestacion({
     if (!mb) return;
     const { L, mapa } = mb;
     const s = capasRef.current;
-    const poner = (clave: "geobosques" | "perdida" | "integradas" | "anp", crear: () => Leaflet.Layer) => {
+    const poner = (clave: "geobosques" | "perdida" | "integradas" | "anp" | "caminos", crear: () => Leaflet.Layer) => {
       if (capas[clave] && !s[clave]) s[clave] = crear().addTo(mapa);
       if (!capas[clave] && s[clave]) {
         s[clave]!.remove();
@@ -280,6 +286,7 @@ export default function AppDeforestacion({
       return capa;
     });
     poner("geobosques", () => capaArcgis(L, GEOBOSQUES, capasGeobosques, { pane: "capas", minZoom: ZOOM_PUNTOS, maxZoom: 16, zIndex: 8, attribution: "Alertas: Geobosques (MINAM)" }));
+    poner("caminos", () => capaArcgis(L, CAMINOS, CAMINOS_LINEAS, { pane: "capas", maxZoom: 16, zIndex: 9, attribution: "Caminos: Geobosques (MINAM)" }));
     poner("anp", () => capaArcgis(L, SERNANP, SERNANP_BORDES, { pane: "bordes", maxZoom: 16, opacity: 0.9, attribution: "Áreas protegidas: SERNANP" }));
   }, [mb, capas]);
 
@@ -576,6 +583,40 @@ export default function AppDeforestacion({
   );
 
   const mesElegido = mes != null ? datos.porMes.find((m) => m.mes === mes) ?? null : null;
+  const maxKm = Math.max(1, ...datos.caminos.map((x) => x.km));
+  const panelCaminos = (
+    <div className="space-y-4">
+      <div className="rounded-xl border border-line bg-paperSoft p-3">
+        <p className="font-display text-cifra font-bold leading-none tabular-nums text-ink">{formatoKm(datos.caminos.reduce((t, x) => t + x.km, 0))} km</p>
+        <p className="mt-1 text-meta leading-snug text-inkSoft">
+          de caminos abiertos dentro del bosque amazónico, detectados por satélite de {datos.caminos[0]?.anio} a {datos.caminos[datos.caminos.length - 1]?.anio}. Por un camino nuevo suelen entrar la tala y los cultivos.
+        </p>
+      </div>
+      <ul className="space-y-1.5">
+        {datos.caminos.map((x) => (
+          <li key={x.anio} className="flex items-center gap-3 rounded-xl px-1 py-1">
+            <span className="w-10 shrink-0 font-mono text-dato tabular-nums text-ink">{x.anio}</span>
+            <span aria-hidden className="h-2.5 min-w-0 flex-1 overflow-hidden rounded-sm bg-paperDeep">
+              <span className="block h-full bg-ink" style={{ width: `${Math.round((x.km / maxKm) * 100)}%` }} />
+            </span>
+            <span className="w-28 shrink-0 text-right text-dato font-semibold tabular-nums text-ink">
+              {formatoKm(x.km)} km
+              <span className="block text-micro font-normal text-inkSoft">{formatoKm(x.tramos)} tramos</span>
+            </span>
+          </li>
+        ))}
+      </ul>
+      <button
+        type="button"
+        aria-pressed={capas.caminos}
+        onClick={() => setCapas((c) => ({ ...c, caminos: !c.caminos }))}
+        className="nat-boton flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-granate px-4 text-dato font-bold text-paper"
+      >
+        {capas.caminos ? "Ocultar los caminos del mapa" : "Ver los caminos en el mapa"}
+      </button>
+      <p className="text-micro leading-relaxed text-mute">Fuente: Geobosques (MINAM), capa «caminos detectados». Acércate a una región: son líneas finas.</p>
+    </div>
+  );
   const porMes = (
     <div className="space-y-4">
       <div className="rounded-2xl border border-line bg-paperSoft p-4">
@@ -687,6 +728,13 @@ export default function AppDeforestacion({
         </div>
       ) : null}
       <div className="-mx-3 space-y-0.5">
+        <InterruptorCapa
+          activa={capas.caminos}
+          alCambiar={(v) => setCapas((c) => ({ ...c, caminos: v }))}
+          color="rgb(255 255 255)"
+          nombre="Caminos abiertos en el bosque"
+          texto={`Geobosques: ${formatoKm(datos.caminos.reduce((s2, x) => s2 + x.km, 0))} km detectados por satélite de ${datos.caminos[0]?.anio} a ${datos.caminos[datos.caminos.length - 1]?.anio}. Por un camino nuevo suele entrar la tala.`}
+        />
         <InterruptorCapa activa={capas.anp} alCambiar={(v) => setCapas((c) => ({ ...c, anp: v }))} color="rgb(120 230 150)" nombre="Áreas protegidas" texto="SERNANP, sólo el borde." />
         <InterruptorCapa
           activa={capas.imagen}
@@ -716,7 +764,9 @@ export default function AppDeforestacion({
         { clave: "regiones", texto: "Regiones", contenido: regiones },
         { clave: "distritos", texto: "Distritos", contenido: distritos },
         { clave: "mes", texto: "Por mes", contenido: porMes },
+        { clave: "caminos", texto: "Caminos", contenido: panelCaminos },
         { clave: "capas", texto: "Capas", contenido: panelCapas },
+        { clave: "quien", texto: "Quién responde", contenido: <Responsables lista={RESPONSABLES.deforestacion} /> },
       ]}
       pie={<>Geobosques (MINAM) y Global Forest Watch. Consultado el {fechaCorta(datos.consultado)}.</>}
     />

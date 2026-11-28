@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { Responsables } from "@/components/naturaleza/app/Responsables";
+import { RESPONSABLES } from "@/lib/naturaleza-responsables";
 import { Search } from "lucide-react";
 import { Paginacion } from "@/components/gobserva/ui/Paginacion";
 import { IconoPixel } from "@/components/naturaleza/IconoPixel";
@@ -381,6 +383,9 @@ export default function QuienIncumple({ searchParams }: { searchParams?: Params 
           </div>
         </Caja>
 
+        <Caja titulo="Quién sanciona y quién investiga" icono="quien" nivel={3} className="order-3 lg:order-none">
+          <Responsables lista={RESPONSABLES.sanciones} nota="Tres entidades sancionan por la vía administrativa; los delitos los investiga la fiscalía ambiental." />
+        </Caja>
         <Caja titulo="Sobre estos datos" icono="fuentes" tono="neutro" nivel={3} className="order-3 lg:order-none">
           <p className="max-w-[80ch] text-meta leading-relaxed text-inkSoft">
             {fuenteActiva ? `${fuenteActiva.nota} ` : ""}

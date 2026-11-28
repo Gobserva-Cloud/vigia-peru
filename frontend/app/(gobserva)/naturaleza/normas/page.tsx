@@ -1,4 +1,8 @@
 import type { Metadata } from "next";
+import votacionesJson from "@/data/naturaleza/votaciones.json";
+import { Responsables } from "@/components/naturaleza/app/Responsables";
+import { Votacion, type VotacionDatos, type Voto } from "@/components/naturaleza/app/Votacion";
+import { RESPONSABLES } from "@/lib/naturaleza-responsables";
 import Link from "next/link";
 import { Paginacion } from "@/components/gobserva/ui/Paginacion";
 import { IconoPixel } from "@/components/naturaleza/IconoPixel";
@@ -22,6 +26,38 @@ export const metadata: Metadata = {
 export const revalidate = 3600;
 const TAMANO = 10;
 const POR_CUADRO = 5; // millones de toneladas de CO2e por cuadro en el medidor
+
+interface LeyVotada {
+  ley: string;
+  titulo: string;
+  publicada: string;
+  proyecto: string;
+  resumen: string;
+  url_ley: string;
+  votaciones: (Omit<VotacionDatos, "votos"> & { id: string; organo: string; aprobado: boolean; nota?: string; votos?: (Omit<Voto, "bancada"> & { bancada: string | null })[] })[];
+}
+/** Los grupos parlamentarios del periodo 2021-2026, por la sigla de la hoja de votación. */
+const BANCADAS: Record<string, string> = {
+  FP: "Fuerza Popular",
+  PL: "Perú Libre",
+  APP: "Alianza para el Progreso",
+  AP: "Acción Popular",
+  RP: "Renovación Popular",
+  "AP-PIS": "Avanza País",
+  PP: "Podemos Perú",
+  BM: "Bloque Magisterial",
+  SP: "Somos Perú",
+  NA: "No agrupados",
+  "JPP-VP": "Juntos por el Perú, Voces del Pueblo",
+  "CD-JPP": "Cambio Democrático, Juntos por el Perú",
+  PB: "Perú Bicentenario",
+  BDP: "Bloque Democrático Popular",
+  BS: "Bancada Socialista",
+  HYD: "Honor y Democracia",
+  PD: "Perú Democrático",
+  JP: "Juntos por el Perú",
+};
+const votaciones = votacionesJson as unknown as { consultado: string; leyes: LeyVotada[] };
 
 const fecha = (iso: string) => `${diaMes(iso)} de ${iso.slice(0, 4)}`;
 
@@ -116,7 +152,7 @@ function Medidor({ emitido, tierra, meta }: { emitido: number; tierra: number; m
  */
 export default function NormasYMetas({ searchParams }: { searchParams?: Params }) {
   const base = baseProducto("naturaleza");
-  const ver = ["normas", "leyes"].includes(searchParams?.ver ?? "") ? searchParams!.ver! : "metas";
+  const ver = ["normas", "leyes", "votos"].includes(searchParams?.ver ?? "") ? searchParams!.ver! : "metas";
   const ruta = rutaEn(base, "/normas");
   const url = (p: Record<string, string | undefined>) => {
     const s = new URLSearchParams(Object.entries(p).filter((e): e is [string, string] => !!e[1]));
@@ -219,11 +255,60 @@ export default function NormasYMetas({ searchParams }: { searchParams?: Params }
         { href: ruta, texto: "Lo que el Perú prometió", icono: "explorar", cuenta: n.neutralidad_co2 ? 3 : 2, activa: ver === "metas" },
         { href: url({ ver: "normas" }), texto: "Normas recientes", icono: "normas", cuenta: numero(sinPersonales), activa: ver === "normas" },
         { href: url({ ver: "leyes" }), texto: "Leyes clave", icono: "quien", cuenta: metas.leyes.length, activa: ver === "leyes" },
+        { href: url({ ver: "votos" }), texto: "Cómo votó el Congreso", icono: "alerta", cuenta: votaciones.leyes.reduce((t, l) => t + l.votaciones.length, 0), activa: ver === "votos" },
       ]}
       lateral={filtroEntidades}
       pie={pie}
     >
-      {ver === "metas" ? (
+      {ver === "votos" ? (
+        <div className="space-y-5">
+          <div>
+            <h2 className="font-display text-titulo font-bold leading-tight tracking-[-0.02em] text-ink">Cómo votó el Congreso</h2>
+            <p className="mt-1 max-w-[70ch] text-meta leading-relaxed text-inkSoft">
+              La ley que cambió la Ley Forestal y las tres que alargaron el plazo de la formalización minera (REINFO), voto por voto, según las actas oficiales del Pleno.
+            </p>
+          </div>
+          {votaciones.leyes.map((l) => (
+            <Caja
+              key={l.ley}
+              icono={l.titulo.toLowerCase().includes("forestal") ? "deforestacion" : "mineria"}
+              tono={l.titulo.toLowerCase().includes("forestal") ? "perdida" : "oro"}
+              titulo={`Ley ${l.ley}`}
+              meta={`Publicada el ${fecha(l.publicada)}. ${l.proyecto}`}
+              accion={
+                <a href={l.url_ley} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-9 items-center gap-1.5 text-meta font-semibold text-granate hover:underline">
+                  Leer la ley <IconoPixel nombre="flecha" tamano={10} />
+                </a>
+              }
+            >
+              <p className="font-display text-cuerpo font-bold leading-snug text-ink">{l.titulo}</p>
+              <p className="mt-1 max-w-[80ch] text-meta leading-relaxed text-inkSoft">{l.resumen}</p>
+              <div className="mt-4 grid gap-3 xl:grid-cols-2">
+                {l.votaciones.map((v) => (
+                  <div key={v.id} className="min-w-0">
+                    <Votacion
+                      fechaTexto={`${fecha(v.fecha)}, ${v.organo}`}
+                      v={{ ...v, votos: v.votos?.map((x) => ({ ...x, bancada: x.bancada ? BANCADAS[x.bancada] ?? x.bancada : "Bancada sin confirmar" })) }}
+                    />
+                    <p className="mt-1.5 px-1 text-micro leading-relaxed text-mute">
+                      <b className={v.aprobado ? "font-semibold text-granate" : "font-semibold text-[rgb(var(--nat-fuego))]"}>{v.aprobado ? "Aprobada." : "No aprobada."}</b>
+                      {v.nota ? ` ${v.nota}` : ""}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </Caja>
+          ))}
+          <Caja icono="fuentes" tono="neutro" titulo="De dónde sale" nivel={3}>
+            <p className="max-w-[80ch] text-meta leading-relaxed text-inkSoft">
+              El voto de cada congresista sale del registro digital de votación de las actas del Pleno del Congreso; la bancada, de la hoja oficial de asistencia y votación de esa sesión (un escaneo, leído por reconocimiento de texto y cotejado nombre por nombre con el acta). Los nombres van como figuran en el acta. Consultado el {fecha(votaciones.consultado)}.
+            </p>
+            <div className="mt-4">
+              <Responsables lista={RESPONSABLES.normas} nota="Quién hace y quién aplica estas normas." />
+            </div>
+          </Caja>
+        </div>
+      ) : ver === "metas" ? (
         <div className="space-y-5">
           <Caja
             icono="explorar"

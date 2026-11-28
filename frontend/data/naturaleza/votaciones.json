@@ -1,0 +1,4896 @@
+{
+ "consultado": "2026-11-28",
+ "nota": "Votos nominales tomados de las actas oficiales del Pleno (texto), con los nombres tal como figuran en el acta. El grupo parlamentario no figura en las actas: cuando aparece, se leyó por OCR del PDF escaneado de «Asistencia y votación» de esa sesión; si no se pudo leer con seguridad queda en null.",
+ "leyes": [
+  {
+   "ley": "31973",
+   "titulo": "Ley que modifica la Ley 29763, Ley Forestal y de Fauna Silvestre, y aprueba disposiciones complementarias orientadas a promover la zonificación forestal",
+   "publicada": "2024-01-11",
+   "proyecto": "PL 649, 894 y 2315 (periodo parlamentario 2021-2026)",
+   "resumen": "Encarga al Ministerio de Desarrollo Agrario y Riego aprobar la zonificación forestal, suspende exigirla para dar títulos habilitantes y exime de las reglas de cambio de uso a los predios con título o constancia de posesión que ya tenían actividad agropecuaria.",
+   "url_ley": "https://leyes.congreso.gob.pe/Documentos/2021_2026/ADLP/Texto_Consolidado/31973-TXM.pdf",
+   "nota": "Promulgada por el presidente del Congreso por insistencia, tras la observación del Poder Ejecutivo. La ley dice que se insiste en el texto aprobado en la sesión del Pleno del 7 de julio de 2022.",
+   "votaciones": [
+    {
+     "id": "31973-1",
+     "fecha": "2022-07-07",
+     "etapa": "primera votación",
+     "organo": "Pleno",
+     "asunto": "Nuevo texto sustitutorio de los proyectos 649 y 894: Ley que modifica la Ley 29763, Ley Forestal y de Fauna Silvestre, y aprueba disposiciones complementarias orientadas a promover la zonificación forestal",
+     "aprobado": true,
+     "resultado": {
+      "si": 105,
+      "no": 5,
+      "abstencion": 1,
+      "otros": {}
+     },
+     "registro_digital": {
+      "si": 105,
+      "no": 5,
+      "abstencion": 1
+     },
+     "votos_orales": {},
+     "cuadra": true,
+     "fuente": {
+      "nombre": "Congreso de la República, acta de la sesión del Pleno (registro digital de votación)",
+      "url": "https://www2.congreso.gob.pe/sicr/RedacActas/Actas.nsf/ActasPlenoAct/05256D7B00750443052588A0006F37D1/$FILE/17-06%2C07.jul.2022.pdf"
+     },
+     "fuente_bancadas": {
+      "nombre": "Congreso de la República, asistencia y votación del Pleno (PDF escaneado; grupo parlamentario leído por OCR)",
+      "url": "https://www2.congreso.gob.pe/Sicr/RelatAgenda/PlenoComiPerm20112016.nsf/Apleno/F1F91630B34CC49C0525887D006EE3AA/$FILE/Asis_vot_OFICIAL_07-07-22.pdf"
+     },
+     "votos": [
+      {
+       "congresista": "Héctor Acuña Peralta",
+       "bancada": "APP",
+       "voto": "si"
+      },
+      {
+       "congresista": "María Acuña Peralta",
+       "bancada": "APP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Agüero Gutiérrez",
+       "bancada": "PL",
+       "voto": "si"
+      },
+      {
+       "congresista": "Aguinaga Recuenco",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Alegría García",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Alva Rojas",
+       "bancada": "AP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Amuruz Dulanto",
+       "bancada": "AP-PIS",
+       "voto": "si"
+      },
+      {
+       "congresista": "Aragón Carreño",
+       "bancada": "AP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Arriola Tueros",
+       "bancada": "AP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Balcázar Zelada",
+       "bancada": "PB",
+       "voto": "si"
+      },
+      {
+       "congresista": "Barbarán Reyes",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Bazán Calderón",
+       "bancada": "AP-PIS",
+       "voto": "si"
+      },
+      {
+       "congresista": "Bellido Ugarte",
+       "bancada": "PL",
+       "voto": "si"
+      },
+      {
+       "congresista": "Bermejo Rojas",
+       "bancada": "PD",
+       "voto": "si"
+      },
+      {
+       "congresista": "Burgos Oliveros",
+       "bancada": "AP-PIS",
+       "voto": "si"
+      },
+      {
+       "congresista": "Bustamante Donayre",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Calle Lobatón",
+       "bancada": "PP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Castillo Rivas",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Cavero Alva",
+       "bancada": "AP-PIS",
+       "voto": "si"
+      },
+      {
+       "congresista": "Cerrón Rojas",
+       "bancada": "PL",
+       "voto": "si"
+      },
+      {
+       "congresista": "Chacón Trujillo",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Chiabra León",
+       "bancada": "APP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Chirinos Venegas",
+       "bancada": "AP-PIS",
+       "voto": "si"
+      },
+      {
+       "congresista": "Ciccia Vásquez",
+       "bancada": "RP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Coayla Juárez",
+       "bancada": "PB",
+       "voto": "si"
+      },
+      {
+       "congresista": "Luis Cordero Jon Tay",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "María Cordero Jon Tay",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Córdova Lobatón",
+       "bancada": "AP-PIS",
+       "voto": "si"
+      },
+      {
+       "congresista": "Cortez Aguirre",
+       "bancada": "CD-JPP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Cruz Mamani",
+       "bancada": "PL",
+       "voto": "si"
+      },
+      {
+       "congresista": "Cutipa Ccama",
+       "bancada": "PB",
+       "voto": "si"
+      },
+      {
+       "congresista": "Dávila Atanacio",
+       "bancada": "BM",
+       "voto": "si"
+      },
+      {
+       "congresista": "Díaz Monago",
+       "bancada": "APP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Doroteo Carbajo",
+       "bancada": "AP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Echaiz de Núñez Izaga",
+       "bancada": "APP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Elera García",
+       "bancada": "SP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Elías Ávalos",
+       "bancada": "PP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Espinoza Vargas",
+       "bancada": "AP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Flores Ancachi",
+       "bancada": "AP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Flores Ramírez",
+       "bancada": "PL",
+       "voto": "si"
+      },
+      {
+       "congresista": "Flores Ruiz",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "García Correa",
+       "bancada": "APP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Gonza Castillo",
+       "bancada": "PL",
+       "voto": "si"
+      },
+      {
+       "congresista": "Gonzales Delgado",
+       "bancada": "AP-PIS",
+       "voto": "si"
+      },
+      {
+       "congresista": "Guerra-García Campos",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Gutiérrez Ticona",
+       "bancada": "BM",
+       "voto": "si"
+      },
+      {
+       "congresista": "Herrera Medina",
+       "bancada": "RP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Huamán Coronado",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Infantes Castañeda",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Jáuregui Martínez de Aguayo",
+       "bancada": "RP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Jeri Oré",
+       "bancada": "SP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Juárez Gallegos",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Julon Irigoin",
+       "bancada": "APP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Kamiche Morante",
+       "bancada": "PD",
+       "voto": "si"
+      },
+      {
+       "congresista": "Limachi Quispe",
+       "bancada": "PD",
+       "voto": "si"
+      },
+      {
+       "congresista": "Lizarzaburu Lizarzaburu",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "López Morales",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "López Ureña",
+       "bancada": "AP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Marticorena Mendoza",
+       "bancada": "PB",
+       "voto": "si"
+      },
+      {
+       "congresista": "Martínez Talavera",
+       "bancada": "AP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Medina Hermosilla",
+       "bancada": "BM",
+       "voto": "si"
+      },
+      {
+       "congresista": "Medina Minaya",
+       "bancada": "RP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Montalvo Cubas",
+       "bancada": "PL",
+       "voto": "si"
+      },
+      {
+       "congresista": "Monteza Facho",
+       "bancada": "AP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Montoya Manrique",
+       "bancada": "RP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Morante Figari",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Mori Celis",
+       "bancada": "AP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Moyano Delgado",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Muñante Barrios",
+       "bancada": "RP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Obando Morgan",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Olivos Martínez",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Padilla Romero",
+       "bancada": "RP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Paredes Castro",
+       "bancada": "BM",
+       "voto": "si"
+      },
+      {
+       "congresista": "Paredes Fonseca",
+       "bancada": "AP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Paredes Gonzales",
+       "bancada": "BM",
+       "voto": "si"
+      },
+      {
+       "congresista": "Pariona Sinche",
+       "bancada": "PL",
+       "voto": "si"
+      },
+      {
+       "congresista": "Picón Quedo",
+       "bancada": "NA",
+       "voto": "si"
+      },
+      {
+       "congresista": "Portalatino Ávalos",
+       "bancada": "PL",
+       "voto": "si"
+      },
+      {
+       "congresista": "Portero López",
+       "bancada": "AP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Quispe Mamani",
+       "bancada": "PL",
+       "voto": "si"
+      },
+      {
+       "congresista": "Quito Sarmiento",
+       "bancada": "PL",
+       "voto": "si"
+      },
+      {
+       "congresista": "Ramirez Garcia",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Revilla Villanueva",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Rivas Chacara",
+       "bancada": "PL",
+       "voto": "si"
+      },
+      {
+       "congresista": "Robles Araujo",
+       "bancada": "PL",
+       "voto": "si"
+      },
+      {
+       "congresista": "Ruiz Rodríguez",
+       "bancada": "APP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Saavedra Casternoque",
+       "bancada": "SP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Salhuana Cavides",
+       "bancada": "APP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Soto Palacios",
+       "bancada": "AP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Soto Reyes",
+       "bancada": "APP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Tacuri Valdivia",
+       "bancada": "BM",
+       "voto": "si"
+      },
+      {
+       "congresista": "Taipe Coronado",
+       "bancada": "PL",
+       "voto": "si"
+      },
+      {
+       "congresista": "Tello Montes",
+       "bancada": "BM",
+       "voto": "si"
+      },
+      {
+       "congresista": "Torres Salinas",
+       "bancada": "APP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Tudela Gutiérrez",
+       "bancada": "AP-PIS",
+       "voto": "si"
+      },
+      {
+       "congresista": "Ugarte Mamani",
+       "bancada": "BM",
+       "voto": "si"
+      },
+      {
+       "congresista": "Valer Pinto",
+       "bancada": "PD",
+       "voto": "si"
+      },
+      {
+       "congresista": "Varas Meléndez",
+       "bancada": "PB",
+       "voto": "si"
+      },
+      {
+       "congresista": "Vásquez Vela",
+       "bancada": "BM",
+       "voto": "si"
+      },
+      {
+       "congresista": "Vergara Mendoza",
+       "bancada": "AP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Yarrow Lumbreras",
+       "bancada": "AP-PIS",
+       "voto": "si"
+      },
+      {
+       "congresista": "Zea Choquechambi",
+       "bancada": "PP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Zeballos Aponte",
+       "bancada": "RP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Zeballos Madariaga",
+       "bancada": "PD",
+       "voto": "si"
+      },
+      {
+       "congresista": "Zeta Chunga",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Bazán Narro",
+       "bancada": "CD-JPP",
+       "voto": "no"
+      },
+      {
+       "congresista": "Luque Ibarra",
+       "bancada": "CD-JPP",
+       "voto": "no"
+      },
+      {
+       "congresista": "Pablo Medina",
+       "bancada": "NA",
+       "voto": "no"
+      },
+      {
+       "congresista": "Paredes Piqué",
+       "bancada": "NA",
+       "voto": "no"
+      },
+      {
+       "congresista": "Reymundo Mercado",
+       "bancada": "CD-JPP",
+       "voto": "no"
+      },
+      {
+       "congresista": "Juárez Calle",
+       "bancada": "APP",
+       "voto": "abstencion"
+      }
+     ]
+    },
+    {
+     "id": "31973-2",
+     "fecha": "2022-07-07",
+     "etapa": "exoneración de segunda votación",
+     "organo": "Pleno",
+     "asunto": "Exoneración de segunda votación del texto sustitutorio de los proyectos 649 y 894",
+     "aprobado": true,
+     "resultado": {
+      "si": 103,
+      "no": 5,
+      "abstencion": 0,
+      "otros": {}
+     },
+     "registro_digital": {
+      "si": 103,
+      "no": 5,
+      "abstencion": 0
+     },
+     "votos_orales": {},
+     "cuadra": true,
+     "fuente": {
+      "nombre": "Congreso de la República, acta de la sesión del Pleno (registro digital de votación)",
+      "url": "https://www2.congreso.gob.pe/sicr/RedacActas/Actas.nsf/ActasPlenoAct/05256D7B00750443052588A0006F37D1/$FILE/17-06%2C07.jul.2022.pdf"
+     },
+     "fuente_bancadas": {
+      "nombre": "Congreso de la República, asistencia y votación del Pleno (PDF escaneado; grupo parlamentario leído por OCR)",
+      "url": "https://www2.congreso.gob.pe/Sicr/RelatAgenda/PlenoComiPerm20112016.nsf/Apleno/F1F91630B34CC49C0525887D006EE3AA/$FILE/Asis_vot_OFICIAL_07-07-22.pdf"
+     },
+     "votos": [
+      {
+       "congresista": "Héctor Acuña Peralta",
+       "bancada": "APP",
+       "voto": "si"
+      },
+      {
+       "congresista": "María Acuña Peralta",
+       "bancada": "APP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Agüero Gutiérrez",
+       "bancada": "PL",
+       "voto": "si"
+      },
+      {
+       "congresista": "Aguinaga Recuenco",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Alegría García",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Alva Rojas",
+       "bancada": "AP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Amuruz Dulanto",
+       "bancada": "AP-PIS",
+       "voto": "si"
+      },
+      {
+       "congresista": "Aragón Carreño",
+       "bancada": "AP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Arriola Tueros",
+       "bancada": "AP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Balcázar Zelada",
+       "bancada": "PB",
+       "voto": "si"
+      },
+      {
+       "congresista": "Barbarán Reyes",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Bazán Calderón",
+       "bancada": "AP-PIS",
+       "voto": "si"
+      },
+      {
+       "congresista": "Bellido Ugarte",
+       "bancada": "PL",
+       "voto": "si"
+      },
+      {
+       "congresista": "Bermejo Rojas",
+       "bancada": "PD",
+       "voto": "si"
+      },
+      {
+       "congresista": "Burgos Oliveros",
+       "bancada": "AP-PIS",
+       "voto": "si"
+      },
+      {
+       "congresista": "Bustamante Donayre",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Calle Lobatón",
+       "bancada": "PP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Castillo Rivas",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Cavero Alva",
+       "bancada": "AP-PIS",
+       "voto": "si"
+      },
+      {
+       "congresista": "Cerrón Rojas",
+       "bancada": "PL",
+       "voto": "si"
+      },
+      {
+       "congresista": "Chacón Trujillo",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Chiabra León",
+       "bancada": "APP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Chirinos Venegas",
+       "bancada": "AP-PIS",
+       "voto": "si"
+      },
+      {
+       "congresista": "Ciccia Vásquez",
+       "bancada": "RP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Coayla Juárez",
+       "bancada": "PB",
+       "voto": "si"
+      },
+      {
+       "congresista": "Luis Cordero Jon Tay",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Córdova Lobatón",
+       "bancada": "AP-PIS",
+       "voto": "si"
+      },
+      {
+       "congresista": "Cruz Mamani",
+       "bancada": "PL",
+       "voto": "si"
+      },
+      {
+       "congresista": "Cutipa Ccama",
+       "bancada": "PB",
+       "voto": "si"
+      },
+      {
+       "congresista": "Dávila Atanacio",
+       "bancada": "BM",
+       "voto": "si"
+      },
+      {
+       "congresista": "Díaz Monago",
+       "bancada": "APP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Doroteo Carbajo",
+       "bancada": "AP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Echaiz de Núñez Izaga",
+       "bancada": "APP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Elera García",
+       "bancada": "SP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Elías Ávalos",
+       "bancada": "PP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Espinoza Vargas",
+       "bancada": "AP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Flores Ancachi",
+       "bancada": "AP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Flores Ramírez",
+       "bancada": "PL",
+       "voto": "si"
+      },
+      {
+       "congresista": "Flores Ruiz",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "García Correa",
+       "bancada": "APP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Gonza Castillo",
+       "bancada": "PL",
+       "voto": "si"
+      },
+      {
+       "congresista": "Gonzales Delgado",
+       "bancada": "AP-PIS",
+       "voto": "si"
+      },
+      {
+       "congresista": "Gutiérrez Ticona",
+       "bancada": "BM",
+       "voto": "si"
+      },
+      {
+       "congresista": "Herrera Medina",
+       "bancada": "RP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Huamán Coronado",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Infantes Castañeda",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Jáuregui Martínez de Aguayo",
+       "bancada": "RP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Jeri Oré",
+       "bancada": "SP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Jiménez Heredia",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Juárez Calle",
+       "bancada": "APP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Juárez Gallegos",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Julon Irigoin",
+       "bancada": "APP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Kamiche Morante",
+       "bancada": "PD",
+       "voto": "si"
+      },
+      {
+       "congresista": "Limachi Quispe",
+       "bancada": "PD",
+       "voto": "si"
+      },
+      {
+       "congresista": "Lizarzaburu Lizarzaburu",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "López Morales",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "López Ureña",
+       "bancada": "AP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Marticorena Mendoza",
+       "bancada": "PB",
+       "voto": "si"
+      },
+      {
+       "congresista": "Martínez Talavera",
+       "bancada": "AP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Medina Hermosilla",
+       "bancada": "BM",
+       "voto": "si"
+      },
+      {
+       "congresista": "Medina Minaya",
+       "bancada": "RP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Montalvo Cubas",
+       "bancada": "PL",
+       "voto": "si"
+      },
+      {
+       "congresista": "Monteza Facho",
+       "bancada": "AP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Montoya Manrique",
+       "bancada": "RP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Morante Figari",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Mori Celis",
+       "bancada": "AP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Moyano Delgado",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Muñante Barrios",
+       "bancada": "RP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Obando Morgan",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Olivos Martínez",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Padilla Romero",
+       "bancada": "RP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Paredes Castro",
+       "bancada": "BM",
+       "voto": "si"
+      },
+      {
+       "congresista": "Paredes Fonseca",
+       "bancada": "AP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Paredes Gonzales",
+       "bancada": "BM",
+       "voto": "si"
+      },
+      {
+       "congresista": "Pariona Sinche",
+       "bancada": "PL",
+       "voto": "si"
+      },
+      {
+       "congresista": "Portalatino Ávalos",
+       "bancada": "PL",
+       "voto": "si"
+      },
+      {
+       "congresista": "Portero López",
+       "bancada": "AP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Quispe Mamani",
+       "bancada": "PL",
+       "voto": "si"
+      },
+      {
+       "congresista": "Quito Sarmiento",
+       "bancada": "PL",
+       "voto": "si"
+      },
+      {
+       "congresista": "Ramirez Garcia",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Revilla Villanueva",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Reymundo Mercado",
+       "bancada": "CD-JPP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Rivas Chacara",
+       "bancada": "PL",
+       "voto": "si"
+      },
+      {
+       "congresista": "Robles Araujo",
+       "bancada": "PL",
+       "voto": "si"
+      },
+      {
+       "congresista": "Ruiz Rodríguez",
+       "bancada": "APP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Saavedra Casternoque",
+       "bancada": "SP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Salhuana Cavides",
+       "bancada": "APP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Soto Palacios",
+       "bancada": "AP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Soto Reyes",
+       "bancada": "APP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Tacuri Valdivia",
+       "bancada": "BM",
+       "voto": "si"
+      },
+      {
+       "congresista": "Taipe Coronado",
+       "bancada": "PL",
+       "voto": "si"
+      },
+      {
+       "congresista": "Tello Montes",
+       "bancada": "BM",
+       "voto": "si"
+      },
+      {
+       "congresista": "Torres Salinas",
+       "bancada": "APP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Tudela Gutiérrez",
+       "bancada": "AP-PIS",
+       "voto": "si"
+      },
+      {
+       "congresista": "Ugarte Mamani",
+       "bancada": "BM",
+       "voto": "si"
+      },
+      {
+       "congresista": "Valer Pinto",
+       "bancada": "PD",
+       "voto": "si"
+      },
+      {
+       "congresista": "Vásquez Vela",
+       "bancada": "BM",
+       "voto": "si"
+      },
+      {
+       "congresista": "Vergara Mendoza",
+       "bancada": "AP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Yarrow Lumbreras",
+       "bancada": "AP-PIS",
+       "voto": "si"
+      },
+      {
+       "congresista": "Zea Choquechambi",
+       "bancada": "PP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Zeballos Aponte",
+       "bancada": "RP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Zeballos Madariaga",
+       "bancada": "PD",
+       "voto": "si"
+      },
+      {
+       "congresista": "Zeta Chunga",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Bazán Narro",
+       "bancada": "CD-JPP",
+       "voto": "no"
+      },
+      {
+       "congresista": "Cortez Aguirre",
+       "bancada": "CD-JPP",
+       "voto": "no"
+      },
+      {
+       "congresista": "Luque Ibarra",
+       "bancada": "CD-JPP",
+       "voto": "no"
+      },
+      {
+       "congresista": "Pablo Medina",
+       "bancada": "NA",
+       "voto": "no"
+      },
+      {
+       "congresista": "Paredes Piqué",
+       "bancada": "NA",
+       "voto": "no"
+      }
+     ]
+    },
+    {
+     "id": "31973-3",
+     "fecha": "2023-03-23",
+     "etapa": "insistencia",
+     "organo": "Pleno",
+     "asunto": "Insistencia en la autógrafa observada por el Poder Ejecutivo, recaída en los proyectos 649, 894 y 2315 (no fue aprobada)",
+     "aprobado": false,
+     "resultado": {
+      "si": 50,
+      "no": 52,
+      "abstencion": 12,
+      "otros": {}
+     },
+     "registro_digital": {
+      "si": 49,
+      "no": 51,
+      "abstencion": 11
+     },
+     "votos_orales": {
+      "si": 1,
+      "no": 1,
+      "abstencion": 1
+     },
+     "cuadra": true,
+     "fuente": {
+      "nombre": "Congreso de la República, acta de la sesión del Pleno (registro digital de votación)",
+      "url": "https://www2.congreso.gob.pe/sicr/RedacActas/Actas.nsf/ActasPlenoAct/05256D7B00750443052589A300767D05/$FILE/05-23.mar.2023.pdf"
+     },
+     "fuente_bancadas": {
+      "nombre": "Congreso de la República, asistencia y votación del Pleno (PDF escaneado; grupo parlamentario leído por OCR)",
+      "url": "https://www2.congreso.gob.pe/Sicr/RelatAgenda/PlenoComiPerm20112016.nsf/Apleno/1D406D5B62E63C0505258983005F93EE/$FILE/Asis_vot_OFICIAL_23-03-23.pdf"
+     },
+     "nota": "No alcanzó los votos requeridos (más de la mitad del número legal de congresistas). El acta consigna 50 a favor, 52 en contra y 12 abstenciones, incluidos tres votos orales.",
+     "votos": [
+      {
+       "congresista": "Aguinaga Recuenco",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Alegría García",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Alva Prieto",
+       "bancada": "AP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Amuruz Dulanto",
+       "bancada": "AP-PIS",
+       "voto": "si"
+      },
+      {
+       "congresista": "Arriola Tueros",
+       "bancada": "AP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Azurín Loayza",
+       "bancada": "SP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Barbarán Reyes",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Burgos Oliveros",
+       "bancada": "NA",
+       "voto": "si"
+      },
+      {
+       "congresista": "Bustamante Donayre",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Camones Soriano",
+       "bancada": "APP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Castillo Rivas",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Cavero Alva",
+       "bancada": "AP-PIS",
+       "voto": "si"
+      },
+      {
+       "congresista": "Chacón Trujillo",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Chirinos Venegas",
+       "bancada": "AP-PIS",
+       "voto": "si"
+      },
+      {
+       "congresista": "Ciccia Vásquez",
+       "bancada": "RP",
+       "voto": "si"
+      },
+      {
+       "congresista": "María Cordero Jon Tay",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Córdova Lobatón",
+       "bancada": "AP-PIS",
+       "voto": "si"
+      },
+      {
+       "congresista": "Espinoza Vargas",
+       "bancada": "AP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Flores Ancachi",
+       "bancada": "AP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Flores Ruiz",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "García Correa",
+       "bancada": "APP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Gonzales Delgado",
+       "bancada": "AP-PIS",
+       "voto": "si"
+      },
+      {
+       "congresista": "Guerra- García Campos",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Huamán Coronado",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Jiménez Heredia",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Juárez Gallegos",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Julon Irigoin",
+       "bancada": "APP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Lizarzaburu Lizarzaburu",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "López Morales",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "López Ureña",
+       "bancada": "AP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Martínez Talavera",
+       "bancada": "AP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Medina Hermosilla",
+       "bancada": "BM",
+       "voto": "si"
+      },
+      {
+       "congresista": "Medina Minaya",
+       "bancada": "SP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Monteza Facho",
+       "bancada": "AP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Morante Figari",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Moyano Delgado",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Obando Morgan",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Olivos Martínez",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Paredes Gonzales",
+       "bancada": "BM",
+       "voto": "si"
+      },
+      {
+       "congresista": "Ramirez Garcia",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Revilla Villanueva",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Salhuana Cavides",
+       "bancada": "APP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Soto Palacios",
+       "bancada": "AP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Tello Montes",
+       "bancada": "BM",
+       "voto": "si"
+      },
+      {
+       "congresista": "Tudela Gutiérrez",
+       "bancada": "AP-PIS",
+       "voto": "si"
+      },
+      {
+       "congresista": "Valer Pinto",
+       "bancada": "SP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Vergara Mendoza",
+       "bancada": "AP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Zea Choquechambi",
+       "bancada": "NA",
+       "voto": "si"
+      },
+      {
+       "congresista": "Zeta Chunga",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Muñante Barrios",
+       "bancada": "RP",
+       "voto": "si",
+       "oral": true
+      },
+      {
+       "congresista": "Héctor Acuña Peralta",
+       "bancada": "NA",
+       "voto": "no"
+      },
+      {
+       "congresista": "Alcarraz Agüero",
+       "bancada": "PP",
+       "voto": "no"
+      },
+      {
+       "congresista": "Anderson Ramírez",
+       "bancada": "NA",
+       "voto": "no"
+      },
+      {
+       "congresista": "Aragón Carreño",
+       "bancada": "AP",
+       "voto": "no"
+      },
+      {
+       "congresista": "Bazán Calderón",
+       "bancada": "AP-PIS",
+       "voto": "no"
+      },
+      {
+       "congresista": "Bazán Narro",
+       "bancada": "CD-JPP",
+       "voto": "no"
+      },
+      {
+       "congresista": "Bellido Ugarte",
+       "bancada": "PB",
+       "voto": "no"
+      },
+      {
+       "congresista": "Bermejo Rojas",
+       "bancada": "CD-JPP",
+       "voto": "no"
+      },
+      {
+       "congresista": "Calle Lobatón",
+       "bancada": null,
+       "voto": "no"
+      },
+      {
+       "congresista": "Cerrón Rojas",
+       "bancada": "PL",
+       "voto": "no"
+      },
+      {
+       "congresista": "Chiabra León",
+       "bancada": "APP",
+       "voto": "no"
+      },
+      {
+       "congresista": "Cortez Aguirre",
+       "bancada": "CD-JPP",
+       "voto": "no"
+      },
+      {
+       "congresista": "Cruz Mamani",
+       "bancada": "PL",
+       "voto": "no"
+      },
+      {
+       "congresista": "Cueto Aservi",
+       "bancada": "RP",
+       "voto": "no"
+      },
+      {
+       "congresista": "Cutipa Ccama",
+       "bancada": "PB",
+       "voto": "no"
+      },
+      {
+       "congresista": "Echaiz de Núñez Izaga",
+       "bancada": "RP",
+       "voto": "no"
+      },
+      {
+       "congresista": "Echeverría Rodríguez",
+       "bancada": "CD-JPP",
+       "voto": "no"
+      },
+      {
+       "congresista": "Flores Ramírez",
+       "bancada": "PL",
+       "voto": "no"
+      },
+      {
+       "congresista": "Gonza Castillo",
+       "bancada": "PL",
+       "voto": "no"
+      },
+      {
+       "congresista": "Gutiérrez Ticona",
+       "bancada": "BM",
+       "voto": "no"
+      },
+      {
+       "congresista": "Herrera Medina",
+       "bancada": "RP",
+       "voto": "no"
+      },
+      {
+       "congresista": "Jeri Oré",
+       "bancada": "SP",
+       "voto": "no"
+      },
+      {
+       "congresista": "Juárez Calle",
+       "bancada": "PP",
+       "voto": "no"
+      },
+      {
+       "congresista": "Limachi Quispe",
+       "bancada": "CD-JPP",
+       "voto": "no"
+      },
+      {
+       "congresista": "Luque Ibarra",
+       "bancada": "CD-JPP",
+       "voto": "no"
+      },
+      {
+       "congresista": "Málaga Trillo",
+       "bancada": "NA",
+       "voto": "no"
+      },
+      {
+       "congresista": "Marticorena Mendoza",
+       "bancada": "PB",
+       "voto": "no"
+      },
+      {
+       "congresista": "Montalvo Cubas",
+       "bancada": "PL",
+       "voto": "no"
+      },
+      {
+       "congresista": "Montoya Manrique",
+       "bancada": "RP",
+       "voto": "no"
+      },
+      {
+       "congresista": "Mori Celis",
+       "bancada": "AP",
+       "voto": "no"
+      },
+      {
+       "congresista": "Pablo Medina",
+       "bancada": "NA",
+       "voto": "no"
+      },
+      {
+       "congresista": "Palacios Huamán",
+       "bancada": "PL",
+       "voto": "no"
+      },
+      {
+       "congresista": "Paredes Fonseca",
+       "bancada": "AP",
+       "voto": "no"
+      },
+      {
+       "congresista": "Paredes Piqué",
+       "bancada": "NA",
+       "voto": "no"
+      },
+      {
+       "congresista": "Pariona Sinche",
+       "bancada": "PL",
+       "voto": "no"
+      },
+      {
+       "congresista": "Portalatino Ávalos",
+       "bancada": "PL",
+       "voto": "no"
+      },
+      {
+       "congresista": "Portero López",
+       "bancada": "AP",
+       "voto": "no"
+      },
+      {
+       "congresista": "Quito Sarmiento",
+       "bancada": "PL",
+       "voto": "no"
+      },
+      {
+       "congresista": "Reymundo Mercado",
+       "bancada": "CD-JPP",
+       "voto": "no"
+      },
+      {
+       "congresista": "Rivas Chacara",
+       "bancada": "PL",
+       "voto": "no"
+      },
+      {
+       "congresista": "Robles Araujo",
+       "bancada": "PL",
+       "voto": "no"
+      },
+      {
+       "congresista": "Sánchez Palomino",
+       "bancada": "CD-JPP",
+       "voto": "no"
+      },
+      {
+       "congresista": "Soto Reyes",
+       "bancada": "APP",
+       "voto": "no"
+      },
+      {
+       "congresista": "Tacuri Valdivia",
+       "bancada": "BM",
+       "voto": "no"
+      },
+      {
+       "congresista": "Taipe Coronado",
+       "bancada": "PL",
+       "voto": "no"
+      },
+      {
+       "congresista": "Trigozo Reátegui",
+       "bancada": "APP",
+       "voto": "no"
+      },
+      {
+       "congresista": "Ugarte Mamani",
+       "bancada": "NA",
+       "voto": "no"
+      },
+      {
+       "congresista": "Varas Meléndez",
+       "bancada": "PB",
+       "voto": "no"
+      },
+      {
+       "congresista": "Vásquez Vela",
+       "bancada": "BM",
+       "voto": "no"
+      },
+      {
+       "congresista": "Wong Pujada",
+       "bancada": "NA",
+       "voto": "no"
+      },
+      {
+       "congresista": "Zeballos Aponte",
+       "bancada": "RP",
+       "voto": "no"
+      },
+      {
+       "congresista": "Quispe Mamani",
+       "bancada": "PL",
+       "voto": "no",
+       "oral": true
+      },
+      {
+       "congresista": "Acuña Peralta",
+       "bancada": "APP",
+       "voto": "abstencion"
+      },
+      {
+       "congresista": "Coayla Juárez",
+       "bancada": "PB",
+       "voto": "abstencion"
+      },
+      {
+       "congresista": "Elías Ávalos",
+       "bancada": "PP",
+       "voto": "abstencion"
+      },
+      {
+       "congresista": "Kamiche Morante",
+       "bancada": "CD-JPP",
+       "voto": "abstencion"
+      },
+      {
+       "congresista": "Padilla Romero",
+       "bancada": "RP",
+       "voto": "abstencion"
+      },
+      {
+       "congresista": "Paredes Castro",
+       "bancada": "BM",
+       "voto": "abstencion"
+      },
+      {
+       "congresista": "Pazo Nunura",
+       "bancada": "SP",
+       "voto": "abstencion"
+      },
+      {
+       "congresista": "Quiroz Barboza",
+       "bancada": "BM",
+       "voto": "abstencion"
+      },
+      {
+       "congresista": "Ruiz Rodríguez",
+       "bancada": "APP",
+       "voto": "abstencion"
+      },
+      {
+       "congresista": "Yarrow Lumbreras",
+       "bancada": "AP-PIS",
+       "voto": "abstencion"
+      },
+      {
+       "congresista": "Zeballos Madariaga",
+       "bancada": "PP",
+       "voto": "abstencion"
+      },
+      {
+       "congresista": "Balcázar Zelada",
+       "bancada": "PB",
+       "voto": "abstencion",
+       "oral": true
+      }
+     ]
+    },
+    {
+     "id": "31973-4",
+     "fecha": "2023-12-14",
+     "etapa": "insistencia",
+     "organo": "Pleno",
+     "asunto": "Insistencia de los proyectos de ley 649, 894 y 2315, que propone modificar la Ley 29763, Ley Forestal y de Fauna Silvestre, y aprueba disposiciones complementarias orientadas a promover la zonificación forestal",
+     "aprobado": true,
+     "resultado": {
+      "si": 70,
+      "no": 35,
+      "abstencion": 5,
+      "otros": {
+       "sin_respuesta": 4,
+       "ausentes": 13,
+       "licencia_oficial": 3,
+       "licencia_enfermedad": 3,
+       "suspendidos": 1
+      }
+     },
+     "registro_digital": {
+      "si": 66,
+      "no": 35,
+      "abstencion": 5
+     },
+     "votos_orales": {
+      "si": 4
+     },
+     "cuadra": null,
+     "fuente": {
+      "nombre": "Congreso de la República, asistencia y votación del Pleno (PDF escaneado, página 60, votación de las 09:24 pm)",
+      "url": "https://www2.congreso.gob.pe/Sicr/RelatAgenda/PlenoComiPerm20112016.nsf/Apleno/B4F7B160875C072805258A85005AFFF5/$FILE/Asis_y_vot_OFICIAL_de_la_sesi%C3%B3n_del-14-12-2023.pdf"
+     },
+     "nota": "Sólo totales: el único documento oficial hallado es la hoja escaneada (imagen) y el acta de esa sesión (13 a 15 de diciembre de 2023) no está publicada en el índice de actas del Pleno. La hoja registra 66 a favor, 35 en contra y 5 abstenciones, más el voto oral a favor de los congresistas Camones Soriano, López Ureña, Jáuregui Martínez de Aguayo y Muñante Barrios, del que dejó constancia la Presidencia. Minutos antes (09:16 pm, página 58) se aprobó la reconsideración de la votación del 23 de marzo de 2023 con 69 votos a favor (más uno oral), 36 en contra y 4 abstenciones.",
+     "votos": []
+    }
+   ]
+  },
+  {
+   "ley": "31388",
+   "titulo": "Ley que prorroga la vigencia del proceso de formalización minera integral",
+   "publicada": "2021-12-31",
+   "proyecto": "PL 688, 705 y 733 (periodo parlamentario 2021-2026)",
+   "resumen": "Amplía hasta el 31 de diciembre de 2024 el plazo del proceso de formalización minera integral (REINFO) de la pequeña minería y la minería artesanal.",
+   "url_ley": "https://leyes.congreso.gob.pe/Documentos/2021_2026/ADLP/Texto_Consolidado/31388-TXM.pdf",
+   "votaciones": [
+    {
+     "id": "31388-1",
+     "fecha": "2021-12-16",
+     "etapa": "primera votación",
+     "organo": "Pleno",
+     "asunto": "Texto sustitutorio de los proyectos 688, 705 y 733: Ley que prorroga la vigencia del proceso de formalización minera integral",
+     "aprobado": true,
+     "resultado": {
+      "si": 103,
+      "no": 5,
+      "abstencion": 1,
+      "otros": {}
+     },
+     "registro_digital": {
+      "si": 103,
+      "no": 5,
+      "abstencion": 1
+     },
+     "votos_orales": {},
+     "cuadra": true,
+     "fuente": {
+      "nombre": "Congreso de la República, acta de la sesión del Pleno (registro digital de votación)",
+      "url": "https://www2.congreso.gob.pe/sicr/RedacActas/Actas.nsf/ActasPlenoAct/05256D7B00750443052587E2006F09E4/$FILE/22-16.17.dic.2021.pdf"
+     },
+     "fuente_bancadas": {
+      "nombre": "Congreso de la República, asistencia y votación del Pleno (PDF escaneado; grupo parlamentario leído por OCR)",
+      "url": "https://www2.congreso.gob.pe/Sicr/RelatAgenda/PlenoComiPerm20112016.nsf/Apleno/0E8FA912FD5064D8052587B30062EA0C/$FILE/Asis_vot_OFICIAL_16-12-2021.pdf"
+     },
+     "votos": [
+      {
+       "congresista": "María Acuña Peralta",
+       "bancada": "APP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Héctor Acuña Peralta",
+       "bancada": "APP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Agüero Gutiérrez",
+       "bancada": "PL",
+       "voto": "si"
+      },
+      {
+       "congresista": "Aguinaga Recuenco",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Alegría García",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Alva Rojas",
+       "bancada": "AP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Amuruz Dulanto",
+       "bancada": "AP-PIS",
+       "voto": "si"
+      },
+      {
+       "congresista": "Aragón Carreño",
+       "bancada": "AP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Arriola Tueros",
+       "bancada": "AP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Azurín Loayza",
+       "bancada": "SP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Barbarán Reyes",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Bazán Calderón",
+       "bancada": "AP-PIS",
+       "voto": "si"
+      },
+      {
+       "congresista": "Bellido Ugarte",
+       "bancada": "PL",
+       "voto": "si"
+      },
+      {
+       "congresista": "Burgos Oliveros",
+       "bancada": "AP-PIS",
+       "voto": "si"
+      },
+      {
+       "congresista": "Bustamante Donayre",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Castillo Rivas",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Cavero Alva",
+       "bancada": "AP-PIS",
+       "voto": "si"
+      },
+      {
+       "congresista": "Cerrón Rojas",
+       "bancada": "PL",
+       "voto": "si"
+      },
+      {
+       "congresista": "Chacón Trujillo",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Chiabra León",
+       "bancada": "APP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Ciccia Vásquez",
+       "bancada": "RP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Coayla Juárez",
+       "bancada": "PL",
+       "voto": "si"
+      },
+      {
+       "congresista": "Luis Cordero Jon Tay",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "María Cordero Jon Tay",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Córdova Lobatón",
+       "bancada": "AP-PIS",
+       "voto": "si"
+      },
+      {
+       "congresista": "Cortez Aguirre",
+       "bancada": "JP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Cruz Mamani",
+       "bancada": "PL",
+       "voto": "si"
+      },
+      {
+       "congresista": "Cueto Aservi",
+       "bancada": "RP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Cutipa Ccama",
+       "bancada": "PL",
+       "voto": "si"
+      },
+      {
+       "congresista": "Dávila Atanacio",
+       "bancada": "PL",
+       "voto": "si"
+      },
+      {
+       "congresista": "Doroteo Carbajo",
+       "bancada": "AP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Echaiz de Núñez Izaga",
+       "bancada": "APP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Elías Ávalos",
+       "bancada": "PP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Espinoza Vargas",
+       "bancada": "AP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Flores Ancachi",
+       "bancada": "AP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Flores Ramírez",
+       "bancada": "PL",
+       "voto": "si"
+      },
+      {
+       "congresista": "Flores Ruiz",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "García Correa",
+       "bancada": "APP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Gonza Castillo",
+       "bancada": "PL",
+       "voto": "si"
+      },
+      {
+       "congresista": "Gonzales Delgado",
+       "bancada": "AP-PIS",
+       "voto": "si"
+      },
+      {
+       "congresista": "Guerra-García Campos",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Gutiérrez Ticona",
+       "bancada": "PL",
+       "voto": "si"
+      },
+      {
+       "congresista": "Herrera Medina",
+       "bancada": "RP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Huamán Coronado",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Infantes Castañeda",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Jáuregui Martínez de Aguayo",
+       "bancada": "RP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Jeri Oré",
+       "bancada": "SP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Jiménez Heredia",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Juárez Gallegos",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Julon Irigoin",
+       "bancada": "APP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Kamiche Morante",
+       "bancada": "PL",
+       "voto": "si"
+      },
+      {
+       "congresista": "López Morales",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "López Ureña",
+       "bancada": "AP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Málaga Trillo",
+       "bancada": "NA",
+       "voto": "si"
+      },
+      {
+       "congresista": "Marticorena Mendoza",
+       "bancada": "PL",
+       "voto": "si"
+      },
+      {
+       "congresista": "Martínez Talavera",
+       "bancada": "AP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Medina Hermosilla",
+       "bancada": "PL",
+       "voto": "si"
+      },
+      {
+       "congresista": "Medina Minaya",
+       "bancada": "RP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Montalvo Cubas",
+       "bancada": "PL",
+       "voto": "si"
+      },
+      {
+       "congresista": "Monteza Facho",
+       "bancada": "AP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Morante Figari",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Moyano Delgado",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Muñante Barrios",
+       "bancada": "RP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Obando Morgan",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Olivos Martínez",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Pablo Medina",
+       "bancada": "NA",
+       "voto": "si"
+      },
+      {
+       "congresista": "Padilla Romero",
+       "bancada": "RP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Palacios Huamán",
+       "bancada": "PL",
+       "voto": "si"
+      },
+      {
+       "congresista": "Paredes Castro",
+       "bancada": "PL",
+       "voto": "si"
+      },
+      {
+       "congresista": "Paredes Fonseca",
+       "bancada": "AP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Paredes Gonzales",
+       "bancada": "PL",
+       "voto": "si"
+      },
+      {
+       "congresista": "Paredes Piqué",
+       "bancada": "NA",
+       "voto": "si"
+      },
+      {
+       "congresista": "Pariona Sinche",
+       "bancada": "PL",
+       "voto": "si"
+      },
+      {
+       "congresista": "Picón Quedo",
+       "bancada": "APP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Portero López",
+       "bancada": "AP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Quiroz Barboza",
+       "bancada": "PL",
+       "voto": "si"
+      },
+      {
+       "congresista": "Quispe Mamani",
+       "bancada": "PL",
+       "voto": "si"
+      },
+      {
+       "congresista": "Quito Sarmiento",
+       "bancada": "PL",
+       "voto": "si"
+      },
+      {
+       "congresista": "Ramirez Garcia",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Revilla Villanueva",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Rivas Chacara",
+       "bancada": "PL",
+       "voto": "si"
+      },
+      {
+       "congresista": "Robles Araujo",
+       "bancada": "PL",
+       "voto": "si"
+      },
+      {
+       "congresista": "Ruiz Rodríguez",
+       "bancada": "APP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Salhuana Cavides",
+       "bancada": "APP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Soto Palacios",
+       "bancada": "AP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Soto Reyes",
+       "bancada": "APP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Tacuri Valdivia",
+       "bancada": "PL",
+       "voto": "si"
+      },
+      {
+       "congresista": "Taipe Coronado",
+       "bancada": "PL",
+       "voto": "si"
+      },
+      {
+       "congresista": "Tello Montes",
+       "bancada": "PL",
+       "voto": "si"
+      },
+      {
+       "congresista": "Torres Salinas",
+       "bancada": "APP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Trigozo Reátegui",
+       "bancada": "APP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Tudela Gutiérrez",
+       "bancada": "AP-PIS",
+       "voto": "si"
+      },
+      {
+       "congresista": "Ugarte Mamani",
+       "bancada": "PL",
+       "voto": "si"
+      },
+      {
+       "congresista": "Varas Meléndez",
+       "bancada": "PL",
+       "voto": "si"
+      },
+      {
+       "congresista": "Vásquez Vela",
+       "bancada": "PL",
+       "voto": "si"
+      },
+      {
+       "congresista": "Ventura Ángel",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Vergara Mendoza",
+       "bancada": "AP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Williams Zapata",
+       "bancada": "AP-PIS",
+       "voto": "si"
+      },
+      {
+       "congresista": "Yarrow Lumbreras",
+       "bancada": "AP-PIS",
+       "voto": "si"
+      },
+      {
+       "congresista": "Zea Choquechambi",
+       "bancada": "PL",
+       "voto": "si"
+      },
+      {
+       "congresista": "Zeballos Aponte",
+       "bancada": "RP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Zeballos Madariaga",
+       "bancada": "NA",
+       "voto": "si"
+      },
+      {
+       "congresista": "Zeta Chunga",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Alcarraz Agüero",
+       "bancada": "SP",
+       "voto": "no"
+      },
+      {
+       "congresista": "Bazán Narro",
+       "bancada": "JP",
+       "voto": "no"
+      },
+      {
+       "congresista": "Calle Lobatón",
+       "bancada": "PP",
+       "voto": "no"
+      },
+      {
+       "congresista": "Juárez Calle",
+       "bancada": "APP",
+       "voto": "no"
+      },
+      {
+       "congresista": "Reymundo Mercado",
+       "bancada": "JP",
+       "voto": "no"
+      },
+      {
+       "congresista": "Echeverría Rodríguez",
+       "bancada": "PL",
+       "voto": "abstencion"
+      }
+     ]
+    },
+    {
+     "id": "31388-2",
+     "fecha": "2021-12-16",
+     "etapa": "exoneración de segunda votación",
+     "organo": "Pleno",
+     "asunto": "Exoneración de segunda votación del texto sustitutorio de los proyectos 688, 705 y 733",
+     "aprobado": true,
+     "resultado": {
+      "si": 104,
+      "no": 3,
+      "abstencion": 1,
+      "otros": {}
+     },
+     "registro_digital": {
+      "si": 104,
+      "no": 3,
+      "abstencion": 1
+     },
+     "votos_orales": {},
+     "cuadra": true,
+     "fuente": {
+      "nombre": "Congreso de la República, acta de la sesión del Pleno (registro digital de votación)",
+      "url": "https://www2.congreso.gob.pe/sicr/RedacActas/Actas.nsf/ActasPlenoAct/05256D7B00750443052587E2006F09E4/$FILE/22-16.17.dic.2021.pdf"
+     },
+     "fuente_bancadas": {
+      "nombre": "Congreso de la República, asistencia y votación del Pleno (PDF escaneado; grupo parlamentario leído por OCR)",
+      "url": "https://www2.congreso.gob.pe/Sicr/RelatAgenda/PlenoComiPerm20112016.nsf/Apleno/0E8FA912FD5064D8052587B30062EA0C/$FILE/Asis_vot_OFICIAL_16-12-2021.pdf"
+     },
+     "votos": [
+      {
+       "congresista": "María Acuña Peralta",
+       "bancada": "APP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Héctor Acuña Peralta",
+       "bancada": "APP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Agüero Gutiérrez",
+       "bancada": "PL",
+       "voto": "si"
+      },
+      {
+       "congresista": "Aguinaga Recuenco",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Alegría García",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Alva Rojas",
+       "bancada": "AP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Amuruz Dulanto",
+       "bancada": "AP-PIS",
+       "voto": "si"
+      },
+      {
+       "congresista": "Aragón Carreño",
+       "bancada": "AP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Arriola Tueros",
+       "bancada": "AP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Azurín Loayza",
+       "bancada": "SP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Barbarán Reyes",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Bazán Calderón",
+       "bancada": "AP-PIS",
+       "voto": "si"
+      },
+      {
+       "congresista": "Bellido Ugarte",
+       "bancada": "PL",
+       "voto": "si"
+      },
+      {
+       "congresista": "Burgos Oliveros",
+       "bancada": "AP-PIS",
+       "voto": "si"
+      },
+      {
+       "congresista": "Bustamante Donayre",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Castillo Rivas",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Cavero Alva",
+       "bancada": "AP-PIS",
+       "voto": "si"
+      },
+      {
+       "congresista": "Cerrón Rojas",
+       "bancada": "PL",
+       "voto": "si"
+      },
+      {
+       "congresista": "Chacón Trujillo",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Chiabra León",
+       "bancada": "APP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Chirinos Venegas",
+       "bancada": "AP-PIS",
+       "voto": "si"
+      },
+      {
+       "congresista": "Ciccia Vásquez",
+       "bancada": "RP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Coayla Juárez",
+       "bancada": "PL",
+       "voto": "si"
+      },
+      {
+       "congresista": "Luis Cordero Jon Tay",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "María Cordero Jon Tay",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Córdova Lobatón",
+       "bancada": "AP-PIS",
+       "voto": "si"
+      },
+      {
+       "congresista": "Cortez Aguirre",
+       "bancada": "JP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Cruz Mamani",
+       "bancada": "PL",
+       "voto": "si"
+      },
+      {
+       "congresista": "Cueto Aservi",
+       "bancada": "RP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Cutipa Ccama",
+       "bancada": "PL",
+       "voto": "si"
+      },
+      {
+       "congresista": "Dávila Atanacio",
+       "bancada": "PL",
+       "voto": "si"
+      },
+      {
+       "congresista": "Doroteo Carbajo",
+       "bancada": "AP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Echaiz de Núñez Izaga",
+       "bancada": "APP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Elías Ávalos",
+       "bancada": "PP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Espinoza Vargas",
+       "bancada": "AP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Flores Ancachi",
+       "bancada": "AP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Flores Ramírez",
+       "bancada": "PL",
+       "voto": "si"
+      },
+      {
+       "congresista": "Flores Ruiz",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "García Correa",
+       "bancada": "APP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Gonza Castillo",
+       "bancada": "PL",
+       "voto": "si"
+      },
+      {
+       "congresista": "Gonzales Delgado",
+       "bancada": "AP-PIS",
+       "voto": "si"
+      },
+      {
+       "congresista": "Guerra-García Campos",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Gutiérrez Ticona",
+       "bancada": "PL",
+       "voto": "si"
+      },
+      {
+       "congresista": "Herrera Medina",
+       "bancada": "RP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Huamán Coronado",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Infantes Castañeda",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Jáuregui Martínez de Aguayo",
+       "bancada": "RP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Jeri Oré",
+       "bancada": "SP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Jiménez Heredia",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Juárez Calle",
+       "bancada": "APP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Juárez Gallegos",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Julon Irigoin",
+       "bancada": "APP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Kamiche Morante",
+       "bancada": "PL",
+       "voto": "si"
+      },
+      {
+       "congresista": "López Morales",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "López Ureña",
+       "bancada": "AP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Málaga Trillo",
+       "bancada": "NA",
+       "voto": "si"
+      },
+      {
+       "congresista": "Martínez Talavera",
+       "bancada": "AP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Medina Hermosilla",
+       "bancada": "PL",
+       "voto": "si"
+      },
+      {
+       "congresista": "Medina Minaya",
+       "bancada": "RP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Montalvo Cubas",
+       "bancada": "PL",
+       "voto": "si"
+      },
+      {
+       "congresista": "Monteza Facho",
+       "bancada": "AP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Morante Figari",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Moyano Delgado",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Muñante Barrios",
+       "bancada": "RP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Obando Morgan",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Olivos Martínez",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Pablo Medina",
+       "bancada": "NA",
+       "voto": "si"
+      },
+      {
+       "congresista": "Padilla Romero",
+       "bancada": "RP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Palacios Huamán",
+       "bancada": "PL",
+       "voto": "si"
+      },
+      {
+       "congresista": "Paredes Castro",
+       "bancada": "PL",
+       "voto": "si"
+      },
+      {
+       "congresista": "Paredes Fonseca",
+       "bancada": "AP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Paredes Gonzales",
+       "bancada": "PL",
+       "voto": "si"
+      },
+      {
+       "congresista": "Paredes Piqué",
+       "bancada": "NA",
+       "voto": "si"
+      },
+      {
+       "congresista": "Pariona Sinche",
+       "bancada": "PL",
+       "voto": "si"
+      },
+      {
+       "congresista": "Picón Quedo",
+       "bancada": "APP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Portero López",
+       "bancada": "AP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Quiroz Barboza",
+       "bancada": "PL",
+       "voto": "si"
+      },
+      {
+       "congresista": "Quispe Mamani",
+       "bancada": "PL",
+       "voto": "si"
+      },
+      {
+       "congresista": "Quito Sarmiento",
+       "bancada": "PL",
+       "voto": "si"
+      },
+      {
+       "congresista": "Ramirez Garcia",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Revilla Villanueva",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Rivas Chacara",
+       "bancada": "PL",
+       "voto": "si"
+      },
+      {
+       "congresista": "Robles Araujo",
+       "bancada": "PL",
+       "voto": "si"
+      },
+      {
+       "congresista": "Ruiz Rodríguez",
+       "bancada": "APP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Salhuana Cavides",
+       "bancada": "APP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Soto Palacios",
+       "bancada": "AP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Soto Reyes",
+       "bancada": "APP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Tacuri Valdivia",
+       "bancada": "PL",
+       "voto": "si"
+      },
+      {
+       "congresista": "Taipe Coronado",
+       "bancada": "PL",
+       "voto": "si"
+      },
+      {
+       "congresista": "Tello Montes",
+       "bancada": "PL",
+       "voto": "si"
+      },
+      {
+       "congresista": "Torres Salinas",
+       "bancada": "APP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Trigozo Reátegui",
+       "bancada": "APP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Tudela Gutiérrez",
+       "bancada": "AP-PIS",
+       "voto": "si"
+      },
+      {
+       "congresista": "Ugarte Mamani",
+       "bancada": "PL",
+       "voto": "si"
+      },
+      {
+       "congresista": "Varas Meléndez",
+       "bancada": "PL",
+       "voto": "si"
+      },
+      {
+       "congresista": "Vásquez Vela",
+       "bancada": "PL",
+       "voto": "si"
+      },
+      {
+       "congresista": "Ventura Ángel",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Vergara Mendoza",
+       "bancada": "AP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Williams Zapata",
+       "bancada": "AP-PIS",
+       "voto": "si"
+      },
+      {
+       "congresista": "Yarrow Lumbreras",
+       "bancada": "AP-PIS",
+       "voto": "si"
+      },
+      {
+       "congresista": "Zea Choquechambi",
+       "bancada": "PL",
+       "voto": "si"
+      },
+      {
+       "congresista": "Zeballos Aponte",
+       "bancada": "RP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Zeballos Madariaga",
+       "bancada": "NA",
+       "voto": "si"
+      },
+      {
+       "congresista": "Zeta Chunga",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Bazán Narro",
+       "bancada": "JP",
+       "voto": "no"
+      },
+      {
+       "congresista": "Echeverría Rodríguez",
+       "bancada": "PL",
+       "voto": "no"
+      },
+      {
+       "congresista": "Reymundo Mercado",
+       "bancada": "JP",
+       "voto": "no"
+      },
+      {
+       "congresista": "Alcarraz Agüero",
+       "bancada": "SP",
+       "voto": "abstencion"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ley": "32213",
+   "titulo": "Ley que establece la rectoría y la ampliación del plazo del proceso de formalización minera integral de la actividad en la pequeña minería y minería artesanal",
+   "publicada": "2024-12-27",
+   "proyecto": "PL 7462 y otros (8899, 9259, 9294, 9393, 9554, 9579 y 9597; periodo parlamentario 2021-2026)",
+   "resumen": "Amplía el REINFO hasta el 30 de junio de 2025, prorrogable por única vez seis meses más por decreto supremo, y da la rectoría del proceso al Ministerio de Energía y Minas.",
+   "url_ley": "https://leyes.congreso.gob.pe/Documentos/2021_2026/ADLP/Texto_Consolidado/32213-TXM.pdf",
+   "votaciones": [
+    {
+     "id": "32213-1",
+     "fecha": "2024-11-29",
+     "etapa": "primera votación",
+     "organo": "Pleno",
+     "asunto": "Texto sustitutorio del proyecto 7462 y otros: Ley que establece la rectoría y la ampliación del plazo del proceso de formalización minera integral de la actividad en la pequeña minería y minería artesanal",
+     "aprobado": true,
+     "resultado": {
+      "si": 87,
+      "no": 19,
+      "abstencion": 12,
+      "otros": {}
+     },
+     "registro_digital": {
+      "si": 84,
+      "no": 18,
+      "abstencion": 12
+     },
+     "votos_orales": {
+      "si": 3,
+      "no": 1
+     },
+     "cuadra": true,
+     "fuente": {
+      "nombre": "Congreso de la República, acta de la sesión del Pleno (registro digital de votación)",
+      "url": "https://www2.congreso.gob.pe/sicr/RedacActas/Actas.nsf/ActasPlenoAct/05256D7B0075044305258C0700581668/$FILE/28-27282930.nov.2024.pdf"
+     },
+     "fuente_bancadas": {
+      "nombre": "Congreso de la República, asistencia y votación del Pleno (PDF escaneado; grupo parlamentario leído por OCR)",
+      "url": "https://www2.congreso.gob.pe/Sicr/RelatAgenda/PlenoComiPerm20112016.nsf/Apleno/D2E30E340676DC3D05258BE500043900/$FILE/Asis_y_vot_del_29_11_2024.pdf"
+     },
+     "nota": "El acta consigna 84 a favor, 18 en contra y 12 abstenciones en el registro digital, más tres votos orales a favor y uno en contra de los que dejó constancia la Presidencia.",
+     "votos": [
+      {
+       "congresista": "Héctor Acuña Peralta",
+       "bancada": "HYD",
+       "voto": "si"
+      },
+      {
+       "congresista": "Agüero Gutiérrez",
+       "bancada": "PL",
+       "voto": "si"
+      },
+      {
+       "congresista": "Alcarraz Agüero",
+       "bancada": "PP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Alegría García",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Alva Prieto",
+       "bancada": "NA",
+       "voto": "si"
+      },
+      {
+       "congresista": "Alva Rojas",
+       "bancada": "AP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Amuruz Dulanto",
+       "bancada": "AP-PIS",
+       "voto": "si"
+      },
+      {
+       "congresista": "Aragón Carreño",
+       "bancada": "AP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Arriola Tueros",
+       "bancada": "PP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Azurín Loayza",
+       "bancada": "SP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Bazán Calderón",
+       "bancada": "RP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Bellido Ugarte",
+       "bancada": "PP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Burgos Oliveros",
+       "bancada": "PP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Bustamante Donayre",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Calle Lobatón",
+       "bancada": "PP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Castillo Rivas",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Chacón Trujillo",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Chirinos Venegas",
+       "bancada": "AP-PIS",
+       "voto": "si"
+      },
+      {
+       "congresista": "Ciccia Vásquez",
+       "bancada": "RP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Coayla Juárez",
+       "bancada": "JPP-VP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Córdova Lobatón",
+       "bancada": "RP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Cortez Aguirre",
+       "bancada": "BDP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Cruz Mamani",
+       "bancada": "PL",
+       "voto": "si"
+      },
+      {
+       "congresista": "Cutipa Ccama",
+       "bancada": "JPP-VP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Dávila Atanacio",
+       "bancada": "BS",
+       "voto": "si"
+      },
+      {
+       "congresista": "Doroteo Carbajo",
+       "bancada": "AP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Elías Ávalos",
+       "bancada": "APP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Espinoza Vargas",
+       "bancada": "PP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Flores Ancachi",
+       "bancada": "PP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Flores Ruiz",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Gonzales Delgado",
+       "bancada": "AP-PIS",
+       "voto": "si"
+      },
+      {
+       "congresista": "Gutiérrez Ticona",
+       "bancada": "BM",
+       "voto": "si"
+      },
+      {
+       "congresista": "Herrera Medina",
+       "bancada": "RP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Huamán Coronado",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Infantes Castañeda",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Jáuregui Martínez de Aguayo",
+       "bancada": "RP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Jeri Oré",
+       "bancada": "SP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Jiménez Heredia",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Juárez Calle",
+       "bancada": "PP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Juárez Gallegos",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "López Morales",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Luna Gálvez",
+       "bancada": "PP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Marticorena Mendoza",
+       "bancada": "APP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Martínez Talavera",
+       "bancada": "NA",
+       "voto": "si"
+      },
+      {
+       "congresista": "Medina Hermosilla",
+       "bancada": "BM",
+       "voto": "si"
+      },
+      {
+       "congresista": "Medina Minaya",
+       "bancada": "RP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Mita Alanoca",
+       "bancada": "PL",
+       "voto": "si"
+      },
+      {
+       "congresista": "Monteza Facho",
+       "bancada": "AP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Morante Figari",
+       "bancada": "SP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Mori Celis",
+       "bancada": "AP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Moyano Delgado",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Muñante Barrios",
+       "bancada": "RP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Obando Morgan",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Olivos Martínez",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Orué Medina",
+       "bancada": "PP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Paredes Castro",
+       "bancada": "PP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Paredes Gonzales",
+       "bancada": "BM",
+       "voto": "si"
+      },
+      {
+       "congresista": "Pariona Sinche",
+       "bancada": "BS",
+       "voto": "si"
+      },
+      {
+       "congresista": "Pazo Nunura",
+       "bancada": "SP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Picón Quedo",
+       "bancada": "PP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Portalatino Ávalos",
+       "bancada": "PL",
+       "voto": "si"
+      },
+      {
+       "congresista": "Quiroz Barboza",
+       "bancada": "BM",
+       "voto": "si"
+      },
+      {
+       "congresista": "Quispe Mamani",
+       "bancada": "JPP-VP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Quito Sarmiento",
+       "bancada": "BS",
+       "voto": "si"
+      },
+      {
+       "congresista": "Ramírez García",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Revilla Villanueva",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Rivas Chacara",
+       "bancada": "PL",
+       "voto": "si"
+      },
+      {
+       "congresista": "Rospigliosi Capurro",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Sánchez Palomino",
+       "bancada": "JPP-VP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Santisteban Suclupe",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Taipe Coronado",
+       "bancada": "PL",
+       "voto": "si"
+      },
+      {
+       "congresista": "Tello Montes",
+       "bancada": "PP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Trigozo Reátegui",
+       "bancada": "RP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Ugarte Mamani",
+       "bancada": "BM",
+       "voto": "si"
+      },
+      {
+       "congresista": "Valer Pinto",
+       "bancada": "SP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Vásquez Vela",
+       "bancada": "BM",
+       "voto": "si"
+      },
+      {
+       "congresista": "Ventura Ángel",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Vergara Mendoza",
+       "bancada": "AP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Williams Zapata",
+       "bancada": "AP-PIS",
+       "voto": "si"
+      },
+      {
+       "congresista": "Yarrow Lumbreras",
+       "bancada": "RP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Zea Choquechambi",
+       "bancada": "BM",
+       "voto": "si"
+      },
+      {
+       "congresista": "Zeballos Aponte",
+       "bancada": "RP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Zeballos Madariaga",
+       "bancada": "NA",
+       "voto": "si"
+      },
+      {
+       "congresista": "Zegarra Saboya",
+       "bancada": "SP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Barbarán Reyes",
+       "bancada": "FP",
+       "voto": "si",
+       "oral": true
+      },
+      {
+       "congresista": "Zeta Chunga",
+       "bancada": "FP",
+       "voto": "si",
+       "oral": true
+      },
+      {
+       "congresista": "Limachi Quispe",
+       "bancada": "JPP-VP",
+       "voto": "si",
+       "oral": true
+      },
+      {
+       "congresista": "María Acuña Peralta",
+       "bancada": "APP",
+       "voto": "no"
+      },
+      {
+       "congresista": "Bazán Narro",
+       "bancada": "BDP",
+       "voto": "no"
+      },
+      {
+       "congresista": "Chiabra León",
+       "bancada": "APP",
+       "voto": "no"
+      },
+      {
+       "congresista": "Cueto Aservi",
+       "bancada": "HYD",
+       "voto": "no"
+      },
+      {
+       "congresista": "Echaíz de Núñez Izaga",
+       "bancada": "HYD",
+       "voto": "no"
+      },
+      {
+       "congresista": "López Ureña",
+       "bancada": "AP",
+       "voto": "no"
+      },
+      {
+       "congresista": "Luque Ibarra",
+       "bancada": "BDP",
+       "voto": "no"
+      },
+      {
+       "congresista": "Montalvo Cubas",
+       "bancada": "PL",
+       "voto": "no"
+      },
+      {
+       "congresista": "Montoya Manrique",
+       "bancada": "HYD",
+       "voto": "no"
+      },
+      {
+       "congresista": "Pablo Medina",
+       "bancada": "NA",
+       "voto": "no"
+      },
+      {
+       "congresista": "Padilla Romero",
+       "bancada": "HYD",
+       "voto": "no"
+      },
+      {
+       "congresista": "Palacios Huamán",
+       "bancada": "NA",
+       "voto": "no"
+      },
+      {
+       "congresista": "Paredes Piqué",
+       "bancada": "BDP",
+       "voto": "no"
+      },
+      {
+       "congresista": "Portero López",
+       "bancada": "AP",
+       "voto": "no"
+      },
+      {
+       "congresista": "Reymundo Mercado",
+       "bancada": "BDP",
+       "voto": "no"
+      },
+      {
+       "congresista": "Robles Araujo",
+       "bancada": "BS",
+       "voto": "no"
+      },
+      {
+       "congresista": "Soto Palacios",
+       "bancada": "AP",
+       "voto": "no"
+      },
+      {
+       "congresista": "Varas Meléndez",
+       "bancada": "JPP-VP",
+       "voto": "no"
+      },
+      {
+       "congresista": "Flores Ramírez",
+       "bancada": "BS",
+       "voto": "no",
+       "oral": true
+      },
+      {
+       "congresista": "Balcázar Zelada",
+       "bancada": "PL",
+       "voto": "abstencion"
+      },
+      {
+       "congresista": "Cavero Alva",
+       "bancada": "AP-PIS",
+       "voto": "abstencion"
+      },
+      {
+       "congresista": "Echeverría Rodríguez",
+       "bancada": "JPP-VP",
+       "voto": "abstencion"
+      },
+      {
+       "congresista": "García Correa",
+       "bancada": "APP",
+       "voto": "abstencion"
+      },
+      {
+       "congresista": "Heidinger Ballesteros",
+       "bancada": "APP",
+       "voto": "abstencion"
+      },
+      {
+       "congresista": "Julón Irigoín",
+       "bancada": "APP",
+       "voto": "abstencion"
+      },
+      {
+       "congresista": "Kamiche Morante",
+       "bancada": "APP",
+       "voto": "abstencion"
+      },
+      {
+       "congresista": "Lizarzaburu Lizarzaburu",
+       "bancada": "APP",
+       "voto": "abstencion"
+      },
+      {
+       "congresista": "Paredes Fonseca",
+       "bancada": "AP-PIS",
+       "voto": "abstencion"
+      },
+      {
+       "congresista": "Ruiz Rodríguez",
+       "bancada": "APP",
+       "voto": "abstencion"
+      },
+      {
+       "congresista": "Soto Reyes",
+       "bancada": "APP",
+       "voto": "abstencion"
+      },
+      {
+       "congresista": "Torres Salinas",
+       "bancada": "APP",
+       "voto": "abstencion"
+      }
+     ]
+    },
+    {
+     "id": "32213-2",
+     "fecha": "2024-11-29",
+     "etapa": "exoneración de segunda votación",
+     "organo": "Pleno",
+     "asunto": "Exoneración de la segunda votación del texto sustitutorio del proyecto 7462 y otros",
+     "aprobado": true,
+     "resultado": {
+      "si": 81,
+      "no": 18,
+      "abstencion": 13,
+      "otros": {}
+     },
+     "registro_digital": {
+      "si": 79,
+      "no": 17,
+      "abstencion": 12
+     },
+     "votos_orales": {
+      "si": 2,
+      "no": 1,
+      "abstencion": 1
+     },
+     "cuadra": true,
+     "fuente": {
+      "nombre": "Congreso de la República, acta de la sesión del Pleno (registro digital de votación)",
+      "url": "https://www2.congreso.gob.pe/sicr/RedacActas/Actas.nsf/ActasPlenoAct/05256D7B0075044305258C0700581668/$FILE/28-27282930.nov.2024.pdf"
+     },
+     "fuente_bancadas": {
+      "nombre": "Congreso de la República, asistencia y votación del Pleno (PDF escaneado; grupo parlamentario leído por OCR)",
+      "url": "https://www2.congreso.gob.pe/Sicr/RelatAgenda/PlenoComiPerm20112016.nsf/Apleno/D2E30E340676DC3D05258BE500043900/$FILE/Asis_y_vot_del_29_11_2024.pdf"
+     },
+     "nota": "El acta consigna 79 a favor, 17 en contra y 12 abstenciones en el registro digital, más dos votos orales a favor, uno en contra y una abstención de los que dejó constancia la Presidencia.",
+     "votos": [
+      {
+       "congresista": "Héctor Acuña Peralta",
+       "bancada": "HYD",
+       "voto": "si"
+      },
+      {
+       "congresista": "Agüero Gutiérrez",
+       "bancada": "PL",
+       "voto": "si"
+      },
+      {
+       "congresista": "Alcarraz Agüero",
+       "bancada": "PP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Alegría García",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Alva Prieto",
+       "bancada": "NA",
+       "voto": "si"
+      },
+      {
+       "congresista": "Alva Rojas",
+       "bancada": "AP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Amuruz Dulanto",
+       "bancada": "AP-PIS",
+       "voto": "si"
+      },
+      {
+       "congresista": "Aragón Carreño",
+       "bancada": "AP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Arriola Tueros",
+       "bancada": "PP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Azurín Loayza",
+       "bancada": "SP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Bazán Calderón",
+       "bancada": "RP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Bellido Ugarte",
+       "bancada": "PP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Burgos Oliveros",
+       "bancada": "PP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Bustamante Donayre",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Calle Lobatón",
+       "bancada": "PP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Castillo Rivas",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Chacón Trujillo",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Chirinos Venegas",
+       "bancada": "AP-PIS",
+       "voto": "si"
+      },
+      {
+       "congresista": "Ciccia Vásquez",
+       "bancada": "RP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Coayla Juárez",
+       "bancada": "JPP-VP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Córdova Lobatón",
+       "bancada": "RP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Cruz Mamani",
+       "bancada": "PL",
+       "voto": "si"
+      },
+      {
+       "congresista": "Cutipa Ccama",
+       "bancada": "JPP-VP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Dávila Atanacio",
+       "bancada": "BS",
+       "voto": "si"
+      },
+      {
+       "congresista": "Doroteo Carbajo",
+       "bancada": "AP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Elías Ávalos",
+       "bancada": "APP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Espinoza Vargas",
+       "bancada": "PP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Flores Ancachi",
+       "bancada": "PP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Flores Ruiz",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Gonzales Delgado",
+       "bancada": "AP-PIS",
+       "voto": "si"
+      },
+      {
+       "congresista": "Gutiérrez Ticona",
+       "bancada": "BM",
+       "voto": "si"
+      },
+      {
+       "congresista": "Herrera Medina",
+       "bancada": "RP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Huamán Coronado",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Jáuregui Martínez de Aguayo",
+       "bancada": "RP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Jeri Oré",
+       "bancada": "SP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Jiménez Heredia",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Juárez Calle",
+       "bancada": "PP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Juárez Gallegos",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "López Morales",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Luna Gálvez",
+       "bancada": "PP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Marticorena Mendoza",
+       "bancada": "APP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Martínez Talavera",
+       "bancada": "NA",
+       "voto": "si"
+      },
+      {
+       "congresista": "Medina Hermosilla",
+       "bancada": "BM",
+       "voto": "si"
+      },
+      {
+       "congresista": "Medina Minaya",
+       "bancada": "RP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Mita Alanoca",
+       "bancada": "PL",
+       "voto": "si"
+      },
+      {
+       "congresista": "Monteza Facho",
+       "bancada": "AP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Morante Figari",
+       "bancada": "SP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Mori Celis",
+       "bancada": "AP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Moyano Delgado",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Muñante Barrios",
+       "bancada": "RP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Olivos Martínez",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Orué Medina",
+       "bancada": "PP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Paredes Castro",
+       "bancada": "PP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Paredes Gonzales",
+       "bancada": "BM",
+       "voto": "si"
+      },
+      {
+       "congresista": "Pariona Sinche",
+       "bancada": "BS",
+       "voto": "si"
+      },
+      {
+       "congresista": "Pazo Nunura",
+       "bancada": "SP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Picón Quedo",
+       "bancada": "PP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Portalatino Ávalos",
+       "bancada": "PL",
+       "voto": "si"
+      },
+      {
+       "congresista": "Quiroz Barboza",
+       "bancada": "BM",
+       "voto": "si"
+      },
+      {
+       "congresista": "Quispe Mamani",
+       "bancada": "JPP-VP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Quito Sarmiento",
+       "bancada": "BS",
+       "voto": "si"
+      },
+      {
+       "congresista": "Revilla Villanueva",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Rivas Chacara",
+       "bancada": "PL",
+       "voto": "si"
+      },
+      {
+       "congresista": "Rospigliosi Capurro",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Sánchez Palomino",
+       "bancada": "JPP-VP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Santisteban Suclupe",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Taipe Coronado",
+       "bancada": "PL",
+       "voto": "si"
+      },
+      {
+       "congresista": "Tello Montes",
+       "bancada": "PP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Ugarte Mamani",
+       "bancada": "BM",
+       "voto": "si"
+      },
+      {
+       "congresista": "Valer Pinto",
+       "bancada": "SP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Vásquez Vela",
+       "bancada": "BM",
+       "voto": "si"
+      },
+      {
+       "congresista": "Ventura Ángel",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Vergara Mendoza",
+       "bancada": "AP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Williams Zapata",
+       "bancada": "AP-PIS",
+       "voto": "si"
+      },
+      {
+       "congresista": "Yarrow Lumbreras",
+       "bancada": "RP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Zea Choquechambi",
+       "bancada": "BM",
+       "voto": "si"
+      },
+      {
+       "congresista": "Zeballos Aponte",
+       "bancada": "RP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Zeballos Madariaga",
+       "bancada": "NA",
+       "voto": "si"
+      },
+      {
+       "congresista": "Zegarra Saboya",
+       "bancada": "SP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Zeta Chunga",
+       "bancada": "FP",
+       "voto": "si",
+       "oral": true
+      },
+      {
+       "congresista": "Limachi Quispe",
+       "bancada": "JPP-VP",
+       "voto": "si",
+       "oral": true
+      },
+      {
+       "congresista": "María Acuña Peralta",
+       "bancada": "APP",
+       "voto": "no"
+      },
+      {
+       "congresista": "Bazán Narro",
+       "bancada": "BDP",
+       "voto": "no"
+      },
+      {
+       "congresista": "Chiabra León",
+       "bancada": "APP",
+       "voto": "no"
+      },
+      {
+       "congresista": "Cueto Aservi",
+       "bancada": "HYD",
+       "voto": "no"
+      },
+      {
+       "congresista": "López Ureña",
+       "bancada": "AP",
+       "voto": "no"
+      },
+      {
+       "congresista": "Luque Ibarra",
+       "bancada": "BDP",
+       "voto": "no"
+      },
+      {
+       "congresista": "Montalvo Cubas",
+       "bancada": "PL",
+       "voto": "no"
+      },
+      {
+       "congresista": "Montoya Manrique",
+       "bancada": "HYD",
+       "voto": "no"
+      },
+      {
+       "congresista": "Pablo Medina",
+       "bancada": "NA",
+       "voto": "no"
+      },
+      {
+       "congresista": "Padilla Romero",
+       "bancada": "HYD",
+       "voto": "no"
+      },
+      {
+       "congresista": "Palacios Huamán",
+       "bancada": "NA",
+       "voto": "no"
+      },
+      {
+       "congresista": "Paredes Piqué",
+       "bancada": "BDP",
+       "voto": "no"
+      },
+      {
+       "congresista": "Portero López",
+       "bancada": "AP",
+       "voto": "no"
+      },
+      {
+       "congresista": "Reymundo Mercado",
+       "bancada": "BDP",
+       "voto": "no"
+      },
+      {
+       "congresista": "Robles Araujo",
+       "bancada": "BS",
+       "voto": "no"
+      },
+      {
+       "congresista": "Soto Palacios",
+       "bancada": "AP",
+       "voto": "no"
+      },
+      {
+       "congresista": "Varas Meléndez",
+       "bancada": "JPP-VP",
+       "voto": "no"
+      },
+      {
+       "congresista": "Flores Ramírez",
+       "bancada": "BS",
+       "voto": "no",
+       "oral": true
+      },
+      {
+       "congresista": "Balcázar Zelada",
+       "bancada": "PL",
+       "voto": "abstencion"
+      },
+      {
+       "congresista": "Cavero Alva",
+       "bancada": "AP-PIS",
+       "voto": "abstencion"
+      },
+      {
+       "congresista": "Cortez Aguirre",
+       "bancada": "BDP",
+       "voto": "abstencion"
+      },
+      {
+       "congresista": "Echeverría Rodríguez",
+       "bancada": "JPP-VP",
+       "voto": "abstencion"
+      },
+      {
+       "congresista": "García Correa",
+       "bancada": "APP",
+       "voto": "abstencion"
+      },
+      {
+       "congresista": "Heidinger Ballesteros",
+       "bancada": "APP",
+       "voto": "abstencion"
+      },
+      {
+       "congresista": "Julón Irigoín",
+       "bancada": "APP",
+       "voto": "abstencion"
+      },
+      {
+       "congresista": "Kamiche Morante",
+       "bancada": "APP",
+       "voto": "abstencion"
+      },
+      {
+       "congresista": "Lizarzaburu Lizarzaburu",
+       "bancada": "APP",
+       "voto": "abstencion"
+      },
+      {
+       "congresista": "Paredes Fonseca",
+       "bancada": "AP-PIS",
+       "voto": "abstencion"
+      },
+      {
+       "congresista": "Ruiz Rodríguez",
+       "bancada": "APP",
+       "voto": "abstencion"
+      },
+      {
+       "congresista": "Soto Reyes",
+       "bancada": "APP",
+       "voto": "abstencion"
+      },
+      {
+       "congresista": "Torres Salinas",
+       "bancada": "APP",
+       "voto": "abstencion",
+       "oral": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ley": "32537",
+   "titulo": "Ley que modifica el Decreto Legislativo 1293, Decreto Legislativo que declara de interés nacional la formalización de las actividades de la pequeña minería y minería artesanal, para ampliar la vigencia del proceso de formalización minera integral",
+   "publicada": "2025-12-26",
+   "proyecto": "PL 11871, 11885, 12727, 12871 y 12973 (periodo parlamentario 2021-2026)",
+   "resumen": "Amplía el proceso de formalización minera integral (REINFO) hasta el 31 de diciembre de 2026 o hasta que entre en vigor la Ley de la Pequeña Minería y Minería Artesanal (MAPE) y su reglamento, lo que ocurra primero.",
+   "url_ley": "https://leyes.congreso.gob.pe/Documentos/2021_2026/ADLP/Texto_Consolidado/32537-TXM.pdf",
+   "votaciones": [
+    {
+     "id": "32537-1",
+     "fecha": "2025-12-04",
+     "etapa": "primera votación",
+     "organo": "Pleno",
+     "asunto": "Texto sustitutorio del proyecto 11871 y otros, con excepción de la primera y la segunda disposiciones complementarias transitorias y la primera disposición complementaria final (votadas por separado y no aprobadas): modifica el Decreto Legislativo 1293 para ampliar la vigencia del proceso de formalización minera integral",
+     "aprobado": true,
+     "resultado": {
+      "si": 60,
+      "no": 36,
+      "abstencion": 8,
+      "otros": {}
+     },
+     "registro_digital": {
+      "si": 59,
+      "no": 36,
+      "abstencion": 8
+     },
+     "votos_orales": {
+      "si": 1
+     },
+     "cuadra": true,
+     "fuente": {
+      "nombre": "Congreso de la República, acta de la sesión del Pleno (registro digital de votación)",
+      "url": "https://www2.congreso.gob.pe/sicr/RedacActas/Actas.nsf/ActasPlenoAct/05256D7B0075044305258DD9005C1081/$FILE/29-03%2C04%2C05.dic.2025.pdf"
+     },
+     "fuente_bancadas": {
+      "nombre": "Congreso de la República, asistencia y votación del Pleno (PDF escaneado; grupo parlamentario leído por OCR)",
+      "url": "https://www2.congreso.gob.pe/Sicr/RelatAgenda/PlenoComiPerm20112016.nsf/Apleno/6933669BE9DB535405258D560061E2FC/$FILE/Asis_y_vot_del_4-12-2025.pdf"
+     },
+     "nota": "El acta consigna 59 a favor, 36 en contra y 8 abstenciones en el registro digital, más un voto oral a favor del que dejó constancia la Presidencia.",
+     "votos": [
+      {
+       "congresista": "Héctor Acuña Peralta",
+       "bancada": "HYD",
+       "voto": "si"
+      },
+      {
+       "congresista": "Aguinaga Recuenco",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Alcarraz Agüero",
+       "bancada": "NA",
+       "voto": "si"
+      },
+      {
+       "congresista": "Alegría García",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Alva Rojas",
+       "bancada": "AP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Arriola Tueros",
+       "bancada": "PP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Barbarán Reyes",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Bellido Ugarte",
+       "bancada": "PP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Burgos Oliveros",
+       "bancada": "PP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Calle Lobatón",
+       "bancada": "PP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Castillo Rivas",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Chacón Trujillo",
+       "bancada": null,
+       "voto": "si"
+      },
+      {
+       "congresista": "Chirinos Venegas",
+       "bancada": "RP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Cordero Jon Tay",
+       "bancada": "APP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Cutipa Ccama",
+       "bancada": "JPP-VP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Dávila Atanacio",
+       "bancada": "BS",
+       "voto": "si"
+      },
+      {
+       "congresista": "Elías Ávalos",
+       "bancada": "APP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Flores Ancachi",
+       "bancada": "APP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Flores Ruiz",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "García Correa",
+       "bancada": "APP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Gutiérrez Ticona",
+       "bancada": "SP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Huamán Coronado",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Jiménez Heredia",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Juárez Calle",
+       "bancada": "PP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Juárez Gallegos",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Limachi Quispe",
+       "bancada": "JPP-VP",
+       "voto": "si"
+      },
+      {
+       "congresista": "López Morales",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Marticorena Mendoza",
+       "bancada": "APP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Martínez Talavera",
+       "bancada": "AP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Medina Hermosilla",
+       "bancada": "SP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Medina Minaya",
+       "bancada": "RP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Montalvo Cubas",
+       "bancada": "PL",
+       "voto": "si"
+      },
+      {
+       "congresista": "Mori Celis",
+       "bancada": "AP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Moyano Delgado",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Obando Morgan",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Paredes Castro",
+       "bancada": "PP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Paredes Gonzales",
+       "bancada": "SP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Pariona Sinche",
+       "bancada": null,
+       "voto": "si"
+      },
+      {
+       "congresista": "Picón Quedo",
+       "bancada": "PP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Portalatino Ávalos",
+       "bancada": "PL",
+       "voto": "si"
+      },
+      {
+       "congresista": "Quiroz Barboza",
+       "bancada": "APP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Quispe Mamani",
+       "bancada": "JPP-VP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Quito Sarmiento",
+       "bancada": "BS",
+       "voto": "si"
+      },
+      {
+       "congresista": "Revilla Villanueva",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Rivas Chacara",
+       "bancada": "PL",
+       "voto": "si"
+      },
+      {
+       "congresista": "Ruiz Rodríguez",
+       "bancada": "APP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Salhuana Cavides",
+       "bancada": "APP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Sánchez Palomino",
+       "bancada": "JPP-VP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Soto Reyes",
+       "bancada": "APP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Taipe Coronado",
+       "bancada": "PL",
+       "voto": "si"
+      },
+      {
+       "congresista": "Tello Montes",
+       "bancada": "PP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Ugarte Mamani",
+       "bancada": "JPP-VP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Valer Pinto",
+       "bancada": null,
+       "voto": "si"
+      },
+      {
+       "congresista": "Vásquez Vela",
+       "bancada": "JPP-VP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Ventura Ángel",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Zea Choquechambi",
+       "bancada": "SP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Zeballos Madariaga",
+       "bancada": "BDP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Zegarra Saboya",
+       "bancada": "SP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Zeta Chunga",
+       "bancada": "FP",
+       "voto": "si"
+      },
+      {
+       "congresista": "Santisteban Suclupe",
+       "bancada": "FP",
+       "voto": "si",
+       "oral": true
+      },
+      {
+       "congresista": "María Acuña Peralta",
+       "bancada": "APP",
+       "voto": "no"
+      },
+      {
+       "congresista": "Agüero Gutiérrez",
+       "bancada": "PL",
+       "voto": "no"
+      },
+      {
+       "congresista": "Alva Prieto",
+       "bancada": "AP",
+       "voto": "no"
+      },
+      {
+       "congresista": "Amuruz Dulanto",
+       "bancada": "AP-PIS",
+       "voto": "no"
+      },
+      {
+       "congresista": "Aragón Carreño",
+       "bancada": "AP",
+       "voto": "no"
+      },
+      {
+       "congresista": "Azurín Loayza",
+       "bancada": "SP",
+       "voto": "no"
+      },
+      {
+       "congresista": "Balcázar Zelada",
+       "bancada": "PL",
+       "voto": "no"
+      },
+      {
+       "congresista": "Bazán Calderón",
+       "bancada": "RP",
+       "voto": "no"
+      },
+      {
+       "congresista": "Bazán Narro",
+       "bancada": "BDP",
+       "voto": "no"
+      },
+      {
+       "congresista": "Cavero Alva",
+       "bancada": "AP-PIS",
+       "voto": "no"
+      },
+      {
+       "congresista": "Chiabra León",
+       "bancada": "APP",
+       "voto": "no"
+      },
+      {
+       "congresista": "Ciccia Vásquez",
+       "bancada": "RP",
+       "voto": "no"
+      },
+      {
+       "congresista": "Córdova Lobatón",
+       "bancada": "RP",
+       "voto": "no"
+      },
+      {
+       "congresista": "Cortez Aguirre",
+       "bancada": "NA",
+       "voto": "no"
+      },
+      {
+       "congresista": "Cueto Aservi",
+       "bancada": "HYD",
+       "voto": "no"
+      },
+      {
+       "congresista": "Echaíz Ramos Vda. de Núñez",
+       "bancada": "HYD",
+       "voto": "no"
+      },
+      {
+       "congresista": "Echeverría Rodríguez",
+       "bancada": "JPP-VP",
+       "voto": "no"
+      },
+      {
+       "congresista": "Gonza Castillo",
+       "bancada": "PL",
+       "voto": "no"
+      },
+      {
+       "congresista": "Gonzales Delgado",
+       "bancada": "AP-PIS",
+       "voto": "no"
+      },
+      {
+       "congresista": "Herrera Medina",
+       "bancada": "RP",
+       "voto": "no"
+      },
+      {
+       "congresista": "Jáuregui Martínez de Aguayo",
+       "bancada": "RP",
+       "voto": "no"
+      },
+      {
+       "congresista": "Lizarzaburu Lizarzaburu",
+       "bancada": "APP",
+       "voto": "no"
+      },
+      {
+       "congresista": "Luque Ibarra",
+       "bancada": "BDP",
+       "voto": "no"
+      },
+      {
+       "congresista": "Monteza Facho",
+       "bancada": "AP",
+       "voto": "no"
+      },
+      {
+       "congresista": "Morante Figari",
+       "bancada": "SP",
+       "voto": "no"
+      },
+      {
+       "congresista": "Pablo Medina",
+       "bancada": "NA",
+       "voto": "no"
+      },
+      {
+       "congresista": "Palacios Huamán",
+       "bancada": "NA",
+       "voto": "no"
+      },
+      {
+       "congresista": "Paredes Fonseca",
+       "bancada": "AP-PIS",
+       "voto": "no"
+      },
+      {
+       "congresista": "Paredes Piqué",
+       "bancada": "BDP",
+       "voto": "no"
+      },
+      {
+       "congresista": "Reymundo Mercado",
+       "bancada": "BDP",
+       "voto": "no"
+      },
+      {
+       "congresista": "Robles Araujo",
+       "bancada": "BS",
+       "voto": "no"
+      },
+      {
+       "congresista": "Trigozo Reátegui",
+       "bancada": "RP",
+       "voto": "no"
+      },
+      {
+       "congresista": "Tudela Gutiérrez",
+       "bancada": "AP-PIS",
+       "voto": "no"
+      },
+      {
+       "congresista": "Williams Zapata",
+       "bancada": "AP-PIS",
+       "voto": "no"
+      },
+      {
+       "congresista": "Yarrow Lumbreras",
+       "bancada": "RP",
+       "voto": "no"
+      },
+      {
+       "congresista": "Zeballos Aponte",
+       "bancada": "RP",
+       "voto": "no"
+      },
+      {
+       "congresista": "Cerrón Rojas",
+       "bancada": "PL",
+       "voto": "abstencion"
+      },
+      {
+       "congresista": "Cruz Mamani",
+       "bancada": "PL",
+       "voto": "abstencion"
+      },
+      {
+       "congresista": "Espinoza Vargas",
+       "bancada": "PP",
+       "voto": "abstencion"
+      },
+      {
+       "congresista": "Flores Ramírez",
+       "bancada": "BS",
+       "voto": "abstencion"
+      },
+      {
+       "congresista": "Kamiche Morante",
+       "bancada": "APP",
+       "voto": "abstencion"
+      },
+      {
+       "congresista": "Mita Alanoca",
+       "bancada": "PL",
+       "voto": "abstencion"
+      },
+      {
+       "congresista": "Padilla Romero",
+       "bancada": "HYD",
+       "voto": "abstencion"
+      },
+      {
+       "congresista": "Soto Palacios",
+       "bancada": "AP",
+       "voto": "abstencion"
+      }
+     ]
+    },
+    {
+     "id": "32537-2",
+     "fecha": "2025-12-17",
+     "etapa": "segunda votación",
+     "organo": "Comisión Permanente",
+     "asunto": "Segunda votación (nominal) del texto sustitutorio del proyecto 11871 y otros, aprobado en primera votación por el Pleno el 4 de diciembre de 2025",
+     "aprobado": true,
+     "resultado": {
+      "si": 13,
+      "no": 4,
+      "abstencion": 2,
+      "otros": {}
+     },
+     "cuadra": true,
+     "fuente": {
+      "nombre": "Congreso de la República, acta de la sesión de la Comisión Permanente (votación nominal)",
+      "url": "https://www2.congreso.gob.pe/sicr/RedacActas/Actas.nsf/ActasCPAct/05256D7B0075044305258DB10074FA61/$FILE/10.cp.17.dic.2025.pdf"
+     },
+     "nota": "La segunda votación no fue en el Pleno sino en la Comisión Permanente, por delegación de facultades. El acta no consigna el grupo parlamentario.",
+     "votos": [
+      {
+       "congresista": "Moyano Delgado",
+       "bancada": null,
+       "voto": "si"
+      },
+      {
+       "congresista": "Juárez Gallegos",
+       "bancada": null,
+       "voto": "si"
+      },
+      {
+       "congresista": "Salhuana Cavides",
+       "bancada": null,
+       "voto": "si"
+      },
+      {
+       "congresista": "Marticorena Mendoza",
+       "bancada": null,
+       "voto": "si"
+      },
+      {
+       "congresista": "Calle Lobatón",
+       "bancada": null,
+       "voto": "si"
+      },
+      {
+       "congresista": "Sánchez Palomino",
+       "bancada": null,
+       "voto": "si"
+      },
+      {
+       "congresista": "Cutipa Ccama",
+       "bancada": null,
+       "voto": "si"
+      },
+      {
+       "congresista": "Zeballos Aponte",
+       "bancada": null,
+       "voto": "si"
+      },
+      {
+       "congresista": "Zegarra Saboya",
+       "bancada": null,
+       "voto": "si"
+      },
+      {
+       "congresista": "Paredes Gonzales",
+       "bancada": null,
+       "voto": "si"
+      },
+      {
+       "congresista": "Alva Rojas",
+       "bancada": null,
+       "voto": "si"
+      },
+      {
+       "congresista": "Pariona Sinche",
+       "bancada": null,
+       "voto": "si"
+      },
+      {
+       "congresista": "Chirinos Venegas",
+       "bancada": null,
+       "voto": "si"
+      },
+      {
+       "congresista": "López Ureña",
+       "bancada": null,
+       "voto": "no"
+      },
+      {
+       "congresista": "Echaíz Ramos Vda. de Núñez",
+       "bancada": null,
+       "voto": "no"
+      },
+      {
+       "congresista": "Paredes Fonseca",
+       "bancada": null,
+       "voto": "no"
+      },
+      {
+       "congresista": "Luque Ibarra",
+       "bancada": null,
+       "voto": "no"
+      },
+      {
+       "congresista": "Cerrón Rojas",
+       "bancada": null,
+       "voto": "abstencion"
+      },
+      {
+       "congresista": "Cruz Mamani",
+       "bancada": null,
+       "voto": "abstencion"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

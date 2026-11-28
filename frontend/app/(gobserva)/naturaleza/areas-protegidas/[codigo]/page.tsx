@@ -10,7 +10,7 @@ import { rutaEn, urlCanonica } from "@/lib/gobserva";
 import { baseProducto } from "@/lib/gobserva-servidor";
 import { numero } from "@/lib/formato";
 import { diaMes } from "@/lib/naturaleza-datos";
-import { anp, incendios } from "@/lib/naturaleza-resumen";
+import { anp, anpExtra, incendios } from "@/lib/naturaleza-resumen";
 
 export const revalidate = 3600;
 
@@ -38,6 +38,7 @@ export default function FichaArea({ params }: { params: { codigo: string } }) {
   const a = anp.areas.find((x) => x.codigo === params.codigo);
   if (!a) notFound();
   const def = a.deforestacion;
+  const extra = anpExtra[a.codigo];
   const anios = def?.por_anio ? Object.entries(def.por_anio).map(([anio, valor]) => ({ anio, valor })) : [];
   const minas = anp.mineria_ilegal.filter((m) => m.area === a.codigo);
   const activas = minas.filter((m) => m.estado === "Activo").length;
@@ -86,6 +87,32 @@ export default function FichaArea({ params }: { params: { codigo: string } }) {
           </div>
         </div>
       </header>
+
+      {/* La foto y qué es, si Wikipedia y Commons la tienen. */}
+      {extra?.imagen || extra?.wikipedia ? (
+        <div className="mt-4 grid overflow-hidden rounded-2xl border border-line bg-paper md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+          {extra.imagen ? (
+            <figure className="relative min-h-[12rem]">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={extra.imagen.url} alt={a.nombre} className="absolute inset-0 h-full w-full object-cover" />
+              <figcaption className="absolute bottom-0 right-0 max-w-full truncate bg-black/60 px-2 py-0.5 text-micro text-white/90">
+                <a href={extra.imagen.pagina} target="_blank" rel="noopener noreferrer" className="hover:underline">
+                  Foto: {extra.imagen.autor}, {extra.imagen.licencia}
+                </a>
+              </figcaption>
+            </figure>
+          ) : null}
+          {extra.wikipedia ? (
+            <div className="p-4 sm:p-6">
+              <h2 className="font-display text-bloque font-bold text-ink">Qué protege</h2>
+              <p className="mt-2 max-w-[70ch] text-cuerpo leading-relaxed text-inkSoft">{extra.wikipedia.resumen}</p>
+              <a href={extra.wikipedia.url} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex min-h-11 items-center gap-2 text-dato font-semibold text-granate hover:underline">
+                Seguir leyendo en Wikipedia <IconoPixel nombre="flecha" tamano={12} />
+              </a>
+            </div>
+          ) : null}
+        </div>
+      ) : null}
 
       {/* Las cuatro cifras. */}
       <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">

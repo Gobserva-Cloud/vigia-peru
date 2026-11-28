@@ -4,7 +4,9 @@ import "leaflet/dist/leaflet.css";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type * as Leaflet from "leaflet";
 import { rutaEn } from "@/lib/gobserva";
+import { RESPONSABLES } from "@/lib/naturaleza-responsables";
 import { cn } from "@/lib/utils";
+import { Responsables } from "./Responsables";
 import { IconoPixel } from "../IconoPixel";
 import { SERNANP, SERNANP_BORDES, capaArcgis, capaDecodificada } from "../mapa/capas";
 import { Espacio, FilaLugar, InterruptorCapa, PanelApp } from "./Espacio";
@@ -489,6 +491,7 @@ export default function AppMineria({ datos, base }: { datos: DatosMineria; base:
         { clave: "lugares", texto: "Dónde", contenido: lugares },
         { clave: "areas", texto: "Áreas protegidas", contenido: areas },
         { clave: "capas", texto: "Capas", contenido: panelCapas },
+        { clave: "quien", texto: "Quién responde", contenido: <Responsables lista={RESPONSABLES.mineria} /> },
       ]}
       pie={<>Amazon Mining Watch, SERNANP e INGEMMET. Consultado el {fechaCorta(datos.consultado)}.</>}
     />

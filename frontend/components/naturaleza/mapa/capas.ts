@@ -33,6 +33,19 @@ export function capasGeobosques(z: number): string {
     )
   );
 }
+/** Los caminos abiertos en el bosque que detecta Geobosques (un grupo por año, 2017 a 2024), como líneas blancas. */
+export const CAMINOS = "https://gis.bosques.gob.pe/server/rest/services/Interoperabilidad/caminos_detectados/MapServer";
+export const CAMINOS_LINEAS =
+  "&dynamicLayers=" +
+  encodeURIComponent(
+    JSON.stringify(
+      [0, 1, 2, 3, 4, 5, 6, 7].map((id) => ({
+        id,
+        source: { type: "mapLayer", mapLayerId: id },
+        drawingInfo: { renderer: { type: "simple", symbol: { type: "esriSLS", style: "esriSLSSolid", color: id === 0 ? [255, 255, 255, 255] : [255, 255, 255, 190], width: id === 0 ? 2 : 1.4 } } },
+      })),
+    ),
+  );
 export const SERNANP = "https://geoservicios.sernanp.gob.pe/arcgis/rest/services/servicios_ogc/peru_sernanp_0102/MapServer";
 /**
  * Las áreas protegidas sólo con su borde (el servidor de SERNANP las rellena con el color de cada categoría, y ese relleno

@@ -8,6 +8,7 @@
  */
 import "server-only";
 import anpJson from "@/data/naturaleza/anp.json";
+import anpExtraJson from "@/data/naturaleza/anp_extra.json";
 import incendiosJson from "@/data/naturaleza/incendios.json";
 import metasJson from "@/data/naturaleza/metas.json";
 import normasJson from "@/data/naturaleza/normas.json";
@@ -238,6 +239,15 @@ export interface Metas {
 }
 
 export const anp = anpJson as unknown as Anp;
+
+/** La foto (Wikimedia Commons, licencia libre) y el primer párrafo de Wikipedia de un área protegida, si los hay
+ *  (scripts/naturaleza/anp_extra.py). */
+export interface ExtraAnp {
+  wikidata: string;
+  imagen?: { url: string; pagina: string; autor: string; licencia: string };
+  wikipedia?: { titulo: string; url: string; resumen: string };
+}
+export const anpExtra = (anpExtraJson as unknown as { consultado: string; areas: Record<string, ExtraAnp> }).areas;
 export const incendios = incendiosJson as unknown as Incendios;
 export const sanciones = sancionesJson as unknown as Sanciones;
 export const normas = normasJson as unknown as Normas;

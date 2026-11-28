@@ -5,7 +5,9 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type * as Leaflet from "leaflet";
 import { rutaEn } from "@/lib/gobserva";
+import { RESPONSABLES } from "@/lib/naturaleza-responsables";
 import { cn } from "@/lib/utils";
+import { Responsables } from "./Responsables";
 import { IconoPixel } from "../IconoPixel";
 import { BarrasAnios } from "../comun";
 import { GEOBOSQUES, SERNANP, SERNANP_BORDES, capaArcgis, capasGeobosques } from "../mapa/capas";
@@ -37,6 +39,8 @@ export interface AreaApp {
   def: { anio: number; ha: number; desde2001: number | null; porAnio: { anio: string; valor: number }[]; ultima: string | null } | null;
   mineria: number;
   focos: number;
+  foto: { url: string; pagina: string; autor: string; licencia: string } | null;
+  resumen: string | null;
 }
 
 export interface DatosAreas {
@@ -357,13 +361,27 @@ export default function AppAreas({ datos, base, inicial }: { datos: DatosAreas; 
   const minasDe = area ? datos.sitios.filter((s) => s.area === area.codigo) : [];
   const detalle = area ? (
     <div className="space-y-4">
-      <div className="rounded-2xl border border-line bg-paperSoft p-4">
+      <div className="overflow-hidden rounded-2xl border border-line bg-paperSoft">
+        {area.foto ? (
+          <figure className="relative">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={area.foto.url} alt={`${area.nombre}`} loading="lazy" className="block aspect-[16/9] w-full bg-paperDeep object-cover" />
+            <figcaption className="absolute bottom-0 right-0 max-w-full truncate bg-black/60 px-1.5 py-0.5 text-micro text-white/90">
+              <a href={area.foto.pagina} target="_blank" rel="noopener noreferrer" className="hover:underline">
+                {area.foto.autor}, {area.foto.licencia}
+              </a>
+            </figcaption>
+          </figure>
+        ) : null}
+        <div className="p-4">
         <div className="flex flex-wrap gap-1.5">
           <span className="inline-flex min-h-6 items-center rounded-md bg-granate-50 px-2 text-micro font-semibold text-granate">{area.categoria}</span>
           <span className="inline-flex min-h-6 items-center rounded-md bg-paper px-2 text-micro font-semibold text-inkSoft ring-1 ring-inset ring-line">{AMBITO_LARGO[area.ambito] ?? area.ambito}</span>
         </div>
         <h2 className="mt-2 font-display text-bloque font-bold leading-snug text-ink">{area.nombre}</h2>
         <p className="mt-0.5 text-meta text-inkSoft">{area.departamentos.join(", ")}</p>
+        {area.resumen ? <p className="mt-2 text-meta leading-relaxed text-inkSoft">{area.resumen} (Wikipedia)</p> : null}
+        </div>
       </div>
       <dl className="grid grid-cols-2 gap-2">
         {[
@@ -505,6 +523,7 @@ export default function AppAreas({ datos, base, inicial }: { datos: DatosAreas; 
             { clave: "detalle", texto: area ? "Detalle" : "Detalle", contenido: detalle },
             { clave: "causas", texto: "Por qué se pierde", contenido: causas },
             { clave: "capas", texto: "Capas", contenido: panelCapas },
+            { clave: "quien", texto: "Quién responde", contenido: <Responsables lista={RESPONSABLES.areas} /> },
           ]}
           pie={
             <>

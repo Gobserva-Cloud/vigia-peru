@@ -4,7 +4,9 @@ import "leaflet/dist/leaflet.css";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type * as Leaflet from "leaflet";
 import { rutaEn } from "@/lib/gobserva";
+import { RESPONSABLES } from "@/lib/naturaleza-responsables";
 import { cn } from "@/lib/utils";
+import { Responsables } from "./Responsables";
 import { IconoPixel } from "../IconoPixel";
 import { GIBS } from "../fechasSatelite";
 import { SERNANP, SERNANP_BORDES, capaArcgis, rgbVar } from "../mapa/capas";
@@ -451,6 +453,7 @@ export default function AppIncendios({ datos, base }: { datos: DatosIncendios; b
         { clave: "intensos", texto: "Más intensos", contenido: masIntensos },
         { clave: "dias", texto: "Por día", contenido: porDia },
         { clave: "capas", texto: "Capas", contenido: panelCapas },
+        { clave: "quien", texto: "Quién responde", contenido: <Responsables lista={RESPONSABLES.incendios} /> },
       ]}
       pie={<>NASA FIRMS y SERNANP. Consultado el {datos.consultado}.</>}
     />
