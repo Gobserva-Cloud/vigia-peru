@@ -1,13 +1,13 @@
 import { perdidaHa } from "@/lib/naturaleza-bosque";
 import type { CSSProperties } from "react";
 import type { Metadata } from "next";
-import caminosJson from "@/data/naturaleza/caminos.json";
 import votacionesJson from "@/data/naturaleza/votaciones.json";
 import { PieProducto } from "@/components/gobserva/MarcoProducto";
 import { FUENTES_NATURALEZA } from "@/lib/naturaleza-fuentes";
 import Link from "next/link";
 import { CriaturaPixel } from "@/components/naturaleza/CriaturaPixel";
 import { TarjetaEspecie } from "@/components/naturaleza/Especie";
+import { EmpiezaAqui } from "@/components/naturaleza/EmpiezaAqui";
 import { Explora, type PuertaFoto } from "@/components/naturaleza/Explora";
 import { HeroeSatelite, type AnioImagen } from "@/components/naturaleza/HeroeSatelite";
 import { IconoPixel } from "@/components/naturaleza/IconoPixel";
@@ -132,6 +132,17 @@ export default function PortadaNaturaleza() {
         enlaces={{ satelite: rutaEn(base, "/satelite"), flora: rutaEn(base, "/flora-y-fauna") }}
       />
 
+      <EmpiezaAqui
+        base={base}
+        cuenta={`${numero(alertas.anio.distritos.length)} distritos, 25 regiones, ${numero(anp.areas.length)} áreas protegidas y más.`}
+        atajos={[
+          { texto: "Inambari", tipo: "Distrito", ruta: "/distritos/170102", icono: "deforestacion" },
+          { texto: "Ucayali", tipo: "Región", ruta: "/regiones/25", icono: "lugar" },
+          { texto: "Tambopata", tipo: "Área protegida", ruta: "/areas-protegidas/rn09", icono: "areas" },
+          { texto: "Pingüino de Humboldt", tipo: "Especie", ruta: "/flora-y-fauna/3814", icono: "flora" },
+        ]}
+      />
+
       <Explora
         base={base}
         puertas={puertas}
@@ -139,6 +150,7 @@ export default function PortadaNaturaleza() {
           {
             ruta: "/normas?ver=votos",
             titulo: "Cómo votó el Congreso",
+            para: ["investigo", "aula"],
             cifra: `${votacionesJson.leyes.length} leyes, voto por voto`,
             texto: "El cambio a la Ley Forestal y las ampliaciones de la formalización minera, por bancada y por congresista.",
             icono: "normas",
@@ -146,6 +158,7 @@ export default function PortadaNaturaleza() {
           {
             ruta: "/hoy",
             titulo: "Lo último, en una página",
+            para: ["vecino", "investigo"],
             cifra: `${numero(alertas.ultima.alertas)} alertas nuevas`,
             texto: "Lo más reciente de cada fuente con su fecha, listo para copiar en un informe o un boletín.",
             icono: "alerta",
@@ -153,6 +166,7 @@ export default function PortadaNaturaleza() {
           {
             ruta: "/regiones",
             titulo: "Tu región, en una ficha",
+            para: ["vecino"],
             cifra: "25 regiones",
             texto: "Bosque, minería, fuego, áreas protegidas y sanciones de cada región, juntos.",
             icono: "lugar",
@@ -160,6 +174,7 @@ export default function PortadaNaturaleza() {
           {
             ruta: "/deforestacion/hectareas",
             titulo: "El bosque perdido, en hectáreas",
+            para: ["aula", "investigo"],
             cifra: `${numero(perdidaHa.pais.ha[perdidaHa.pais.ha.length - 1])} ha en ${perdidaHa.anios[perdidaHa.anios.length - 1]}`,
             texto: `Año por año desde ${perdidaHa.anios[0]}, del país y de cada departamento, para tocar.`,
             icono: "deforestacion",
@@ -167,6 +182,7 @@ export default function PortadaNaturaleza() {
           {
             ruta: "/regiones/comparar",
             titulo: "Compara dos regiones",
+            para: ["vecino", "aula"],
             cifra: "12 medidas, lado a lado",
             texto: "Bosque, minería, fuego, áreas protegidas y sanciones de dos regiones, con el resumen para copiar.",
             icono: "explorar",
@@ -174,20 +190,15 @@ export default function PortadaNaturaleza() {
           {
             ruta: "/distritos",
             titulo: "Busca tu distrito",
+            para: ["vecino"],
             cifra: `${numero(alertas.anio.distritos.length)} distritos con alertas`,
             texto: "Su puesto en el país, su imagen de satélite de 2000 y de hoy, y lo que hay a 25 km.",
             icono: "lugar",
           },
           {
-            ruta: "/deforestacion",
-            titulo: "Caminos abiertos en el bosque",
-            cifra: `${numero(Math.round(caminosJson.anios.reduce((t, x) => t + x.km, 0)))} km desde ${caminosJson.anios[0].anio}`,
-            texto: "Los detecta el satélite. Por un camino nuevo suelen entrar la tala y los cultivos.",
-            icono: "deforestacion",
-          },
-          {
             ruta: "/datos",
             titulo: "Datos para descargar",
+            para: ["investigo", "programo"],
             cifra: `${CONJUNTOS.length} tablas en CSV`,
             texto: "Para ONG, periodistas e investigadores: cada tabla con su fuente, su licencia y cómo citarla.",
             icono: "fuentes",
@@ -195,13 +206,23 @@ export default function PortadaNaturaleza() {
           {
             ruta: "/aprende",
             titulo: "Para el aula",
+            para: ["aula"],
             cifra: "8 actividades y un glosario",
             texto: "Clases listas con el satélite y los mapas, cada una con su pregunta para discutir.",
             icono: "play",
           },
           {
+            ruta: "/fuentes",
+            titulo: "De dónde sale cada dato",
+            para: ["programo"],
+            cifra: "Cada fuente, con su enlace",
+            texto: "El servicio oficial detrás de cada cifra y cada imagen, y hasta qué fecha llega.",
+            icono: "normas",
+          },
+          {
             ruta: "/datos",
             titulo: "Conecta tu asistente",
+            para: ["programo"],
             cifra: "Servidor MCP y API JSON",
             texto: "Trece herramientas abiertas para que un asistente consulte estos datos y cite su fuente.",
             icono: "satelite",

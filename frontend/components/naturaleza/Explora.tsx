@@ -3,6 +3,7 @@ import { rutaEn } from "@/lib/gobserva";
 import { cn } from "@/lib/utils";
 import { IconoPixel } from "./IconoPixel";
 import type { NombreIconoPixel } from "./iconosPixel";
+import { PuertasPorRol, type Rol } from "./PuertasPorRol";
 
 /**
  * «Explora, descubre y actúa por el Perú» (la portada de Gobserva Naturaleza, 2026-11-27): las puertas a cada capítulo en
@@ -82,7 +83,7 @@ export function Explora({
   puertas: PuertaFoto[];
   quien: { ruta: string; cifra: string; texto: string };
   /** Más puertas sin foto, de a dos por fila. */
-  extras?: { ruta: string; titulo: string; cifra: string; texto: string; icono: NombreIconoPixel }[];
+  extras?: { ruta: string; titulo: string; cifra: string; texto: string; icono: NombreIconoPixel; para: Rol[] }[];
   base: string;
 }) {
   const [bio, defo, mina, fuego, areas] = puertas;
@@ -125,25 +126,8 @@ export function Explora({
           </span>
         </Link>
 
-        {/* Cómo votó el Congreso y los caminos en el bosque: dos puertas de datos, sin foto. */}
-        {extras.map((x) => (
-          <Link
-            key={`${x.ruta}-${x.titulo}`}
-            href={rutaEn(base, x.ruta)}
-            className="nat-boton group relative isolate col-span-2 flex items-center gap-4 overflow-hidden rounded-2xl border border-line bg-paper p-5 outline-none focus-visible:ring-2 focus-visible:ring-granate lg:col-span-6"
-          >
-            <Mira className="[--nat-mira:var(--granate)]" />
-            <span className="grid h-14 w-14 shrink-0 place-items-center rounded-xl bg-granate-50 text-granate">
-              <IconoPixel nombre={x.icono} tamano={28} />
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="block font-display text-bloque font-bold leading-tight text-ink">{x.titulo}</span>
-              <span className="mt-0.5 block font-mono text-dato font-semibold text-granate">{x.cifra}</span>
-              <span className="mt-0.5 block text-meta leading-snug text-inkSoft">{x.texto}</span>
-            </span>
-            <IconoPixel nombre="flecha" tamano={14} className="shrink-0 text-granate transition-transform duration-rapido group-hover:translate-x-1" />
-          </Link>
-        ))}
+        {/* Las puertas de datos, de a pocas según quién llega. */}
+        {extras.length ? <PuertasPorRol puertas={extras.map((x) => ({ href: rutaEn(base, x.ruta), titulo: x.titulo, cifra: x.cifra, texto: x.texto, icono: x.icono, para: x.para }))} /> : null}
       </div>
       <p className="mt-4 text-micro leading-relaxed text-mute">
         Fotos de Wikimedia Commons:{" "}

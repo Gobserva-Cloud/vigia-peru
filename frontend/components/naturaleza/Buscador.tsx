@@ -11,13 +11,13 @@ import type { NombreIconoPixel } from "./iconosPixel";
  * escribe y salen regiones, áreas protegidas, distritos, leyes, secciones y tablas. Con flechas y Enter se elige.
  * El índice (/buscar/indice, unos 700 nombres) se baja la primera vez que se abre.
  */
-interface Hallazgo {
+export interface Hallazgo {
   t: string;
   n: string;
   d: string;
   r: string;
 }
-const TIPO: Record<string, { texto: string; icono: NombreIconoPixel }> = {
+export const TIPO: Record<string, { texto: string; icono: NombreIconoPixel }> = {
   region: { texto: "Región", icono: "lugar" },
   area: { texto: "Área protegida", icono: "areas" },
   distrito: { texto: "Distrito", icono: "deforestacion" },
@@ -28,7 +28,25 @@ const TIPO: Record<string, { texto: string; icono: NombreIconoPixel }> = {
   datos: { texto: "Datos", icono: "fuentes" },
 };
 const ORDEN = ["seccion", "region", "area", "especie", "ley", "distrito", "sancionado", "datos"];
-const limpio = (s: string) => s.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
+export const limpio = (s: string) => s.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
+
+export type Indexado = Hallazgo & { k: string };
+/** Baja el índice de nombres (una vez) y lo deja listo para filtrar. */
+export const bajarIndice = (base: string): Promise<Indexado[]> =>
+  fetch(`${base}/buscar/indice`)
+    .then((r) => r.json())
+    .then((j: Hallazgo[]) => j.map((x) => ({ ...x, k: limpio(`${x.n} ${x.d}`) })));
+/** Los mejores `n` hallazgos para lo escrito (primero los que empiezan con la palabra), o null si no se escribió nada. */
+export function hallar(datos: Indexado[], q: string, n: number): Indexado[] | null {
+  const palabras = limpio(q).split(/\s+/).filter(Boolean);
+  if (!palabras.length) return null;
+  return datos
+    .filter((x) => palabras.every((p) => x.k.includes(p)))
+    .map((x) => ({ x, peso: (limpio(x.n).split(/\s+/).some((w) => w.startsWith(palabras[0])) ? 0 : limpio(x.n).includes(palabras[0]) ? 1 : 2) * 10 + ORDEN.indexOf(x.t) }))
+    .sort((a, b) => a.peso - b.peso)
+    .slice(0, n)
+    .map((y) => y.x);
+}
 
 export function Buscador({ base }: { base: string }) {
   const [abierto, setAbierto] = useState(false);
@@ -60,9 +78,8 @@ export function Buscador({ base }: { base: string }) {
     if (!abierto) return;
     campo.current?.focus();
     if (!datos) {
-      fetch(`${base}/buscar/indice`)
-        .then((r) => r.json())
-        .then((j: Hallazgo[]) => setDatos(j.map((x) => ({ ...x, k: limpio(`${x.n} ${x.d}`) }))))
+      bajarIndice(base)
+        .then(setDatos)
         .catch(() => setDatos([]));
     }
     const fuera = (e: PointerEvent) => {
@@ -74,14 +91,7 @@ export function Buscador({ base }: { base: string }) {
 
   const hallazgos = useMemo(() => {
     if (!datos) return [];
-    const palabras = limpio(q).split(/\s+/).filter(Boolean);
-    if (!palabras.length) return datos.filter((x) => x.t === "seccion").slice(0, 8);
-    return datos
-      .filter((x) => palabras.every((p) => x.k.includes(p)))
-      .map((x) => ({ x, peso: (limpio(x.n).split(/\s+/).some((w) => w.startsWith(palabras[0])) ? 0 : limpio(x.n).includes(palabras[0]) ? 1 : 2) * 10 + ORDEN.indexOf(x.t) }))
-      .sort((a, b) => a.peso - b.peso)
-      .slice(0, 10)
-      .map((y) => y.x);
+    return hallar(datos, q, 10) ?? datos.filter((x) => x.t === "seccion").slice(0, 8);
   }, [datos, q]);
   useEffect(() => setI(0), [q]);
 
