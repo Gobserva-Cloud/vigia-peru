@@ -26,6 +26,8 @@ const SECCIONES: Record<string, { texto: string; ruta: string }> = {
   aprende: { texto: "Para el aula", ruta: "/aprende" },
   regiones: { texto: "la región", ruta: "/regiones" },
   distritos: { texto: "el distrito", ruta: "/distritos" },
+  provincias: { texto: "la provincia", ruta: "/provincias" },
+  aportes: { texto: "Aportes políticos", ruta: "/aportes" },
 };
 const CLAVE = "nat-vista:";
 

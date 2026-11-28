@@ -10,6 +10,7 @@ import { Responsables } from "./Responsables";
 import { IconoPixel } from "../IconoPixel";
 import { CAMINOS, CAMINOS_LINEAS, GEOBOSQUES, GFW_ALERTAS, GFW_PERDIDA, SERNANP, SERNANP_BORDES, capaArcgis, capaDecodificada, capasGeobosques, rgbVar, esc } from "../mapa/capas";
 import { Espacio, FilaLugar, InterruptorCapa, PanelApp } from "./Espacio";
+import { PerdidaAnual, type SeriePerdida } from "./PerdidaAnual";
 import { useMapaBase, volar } from "./useMapaBase";
 
 /**
@@ -56,6 +57,9 @@ export interface DatosDeforestacion {
   caminos: { anio: number; km: number; tramos: number }[];
   /** Hectáreas de bosque perdidas en el país cada año (Geobosques), por año. */
   perdidaHa?: Record<number, number>;
+  /** Las series de hectáreas perdidas (el país y cada departamento con bosque amazónico), para la pestaña «Bosque perdido». */
+  series?: SeriePerdida[];
+  aniosPerdida?: number[];
   anio: number;
   alertas: number;
   ultima: { desde: string; hasta: string; alertas: number; rango: string; hastaLargo: string };
@@ -439,6 +443,21 @@ export default function AppDeforestacion({
     </div>
   );
 
+  // «Bosque perdido»: las hectáreas de cada año; al abrirla, el mapa pasa a la pérdida año por año.
+  useEffect(() => {
+    if (pestana === "perdida") setCapas((c) => (c.perdida ? c : { ...c, perdida: true, regiones: false }));
+  }, [pestana]);
+  const panelPerdida =
+    datos.series?.length && datos.aniosPerdida ? (
+      <div>
+        <p className="text-meta leading-relaxed text-inkSoft">Las hectáreas de bosque húmedo amazónico perdidas cada año, según la tabla oficial de Geobosques. En el mapa, mueve el año de abajo para ver dónde.</p>
+        <PerdidaAnual key={depto ?? "pais"} className="mt-3" anios={datos.aniosPerdida} series={datos.series} elegir inicial={depto && datos.series.some((x) => x.clave === depto) ? depto : "pais"} />
+        <a href={rutaEn(base, "/deforestacion/hectareas?desde=deforestacion")} className="nat-boton mt-3 flex min-h-11 items-center justify-center gap-2 rounded-xl border border-line bg-paper px-4 text-dato font-semibold text-ink hover:border-granate">
+          Los 15 departamentos, ordenados <IconoPixel nombre="flecha" tamano={11} className="text-granate" />
+        </a>
+      </div>
+    ) : null;
+
   const regiones = (
     <div>
       <p className="text-meta leading-relaxed text-inkSoft">
@@ -757,7 +776,7 @@ export default function AppDeforestacion({
     <PanelApp
       icono="deforestacion"
       titulo="Deforestación"
-      bajada="Las alertas de pérdida de bosque, del país al distrito."
+      bajada="Una alerta es un punto donde el satélite vio caer bosque este año: avisa pronto. La hectárea es la medida oficial de cada año: llega después. No son lo mismo."
       cifras={[
         { valor: n(datos.alertas), etiqueta: `alertas en ${datos.anio}`, tono: "acento" },
         { valor: n(datos.ultima.alertas), etiqueta: `última entrega, ${datos.ultima.rango}` },
@@ -766,9 +785,10 @@ export default function AppDeforestacion({
       activa={pestana}
       alCambiar={setPestana}
       pestanas={[
-        { clave: "regiones", texto: "Regiones", contenido: regiones },
+        { clave: "regiones", texto: `Alertas ${datos.anio}`, contenido: regiones },
         { clave: "distritos", texto: "Distritos", contenido: distritos },
         { clave: "mes", texto: "Por mes", contenido: porMes },
+        ...(panelPerdida ? [{ clave: "perdida", texto: "Bosque perdido", contenido: panelPerdida }] : []),
         { clave: "caminos", texto: "Caminos", contenido: panelCaminos },
         { clave: "capas", texto: "Capas", contenido: panelCapas },
         { clave: "quien", texto: "Quién responde", contenido: <Responsables lista={RESPONSABLES.deforestacion} votos={{ href: rutaEn(base, "/normas?ver=votos&desde=deforestacion"), texto: "Cómo votó el Congreso el cambio a la Ley Forestal (Ley 31973)" }} /> },

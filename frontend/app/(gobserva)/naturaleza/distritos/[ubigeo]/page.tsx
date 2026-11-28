@@ -106,7 +106,17 @@ export default function FichaDistrito({ params }: { params: { ubigeo: string } }
             </Chip>
           </div>
           <h1 className="mt-2.5 font-display text-titulo font-bold leading-tight tracking-[-0.025em] text-ink sm:text-portada">{d.nombre}</h1>
-          <p className="mt-1 text-dato text-inkSoft">{[d.provincia ? `Provincia de ${d.provincia}` : null, d.region].filter(Boolean).join(", ")}</p>
+          <p className="mt-1 text-dato text-inkSoft">
+            {d.provincia ? (
+              <>
+                <Link href={rutaEn(base, `/provincias/${d.ubigeo.slice(0, 4)}?desde=distritos`)} className="font-semibold text-granate underline-offset-2 hover:underline">
+                  Provincia de {d.provincia}
+                </Link>
+                ,{" "}
+              </>
+            ) : null}
+            {d.region}
+          </p>
           <p className="mt-2 max-w-[68ch] text-destacado leading-relaxed text-inkSoft">
             En {alertas.anio.anio} el satélite marcó {numero(d.alertas)} alertas de pérdida de bosque aquí, el {parteRegion} % de las de {d.region}.{" "}
             {d.ultima ? `En la última entrega hubo ${numero(d.ultima)} más.` : "En la última entrega no hubo nuevas."}

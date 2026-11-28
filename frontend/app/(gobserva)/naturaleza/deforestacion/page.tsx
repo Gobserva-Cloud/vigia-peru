@@ -32,6 +32,8 @@ export default function Deforestacion({ searchParams }: { searchParams?: Params 
   const datos: DatosDeforestacion = {
     caminos: caminosJson.anios,
     perdidaHa: Object.fromEntries(perdidaHa.anios.map((a, i) => [a, perdidaHa.pais.ha[i]])),
+    aniosPerdida: perdidaHa.anios,
+    series: [{ clave: "pais", nombre: "Todo el Perú", lugar: "el Perú", ha: perdidaHa.pais.ha, bosque: perdidaHa.pais.bosque_2024 }, ...perdidaHa.departamentos.map((d) => ({ clave: d.ubigeo, nombre: d.nombre, ha: d.ha, bosque: d.bosque_2024 }))],
     anio: a.anio,
     alertas: a.alertas,
     ultima: { desde: u.desde, hasta: u.hasta, alertas: u.alertas, rango: rangoFechas(u.desde, u.hasta), hastaLargo: diaMes(a.hasta) },

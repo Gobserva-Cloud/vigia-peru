@@ -60,6 +60,8 @@ export interface Mineria {
     organizaciones: { organizacion: string; procesos: string[]; aportantes: number; aportes: number; monto: number }[];
     otras: { organizaciones: number; monto: number };
     por_departamento: { nombre: string; aportantes: number; monto: number }[];
+    por_anio?: { anio: number; aportantes: number; aportes: number; monto: number }[];
+    otros_anios?: { aportes: number; monto: number };
   };
 }
 

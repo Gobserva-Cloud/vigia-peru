@@ -52,6 +52,7 @@ export const GRUPOS_MENU: GrupoMenu[] = [
     texto: "Todo de un lugar, en una ficha.",
     entradas: [
       { ruta: "/regiones", etiqueta: "Regiones", icono: "lugar", texto: "Las 25, cada una con su ficha" },
+      { ruta: "/provincias", etiqueta: "Provincias", icono: "lugar", texto: "La suma de sus distritos" },
       { ruta: "/distritos", etiqueta: "Distritos", icono: "lugar", texto: "Busca el tuyo y mira qué hay alrededor" },
       { ruta: "/areas-protegidas", etiqueta: "Áreas protegidas", icono: "areas", texto: "Lo que pasa dentro de cada una" },
       { ruta: "/regiones/comparar", etiqueta: "Comparar", icono: "explorar", texto: "Dos regiones lado a lado" },

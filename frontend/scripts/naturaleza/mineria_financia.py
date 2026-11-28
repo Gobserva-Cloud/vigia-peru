@@ -14,6 +14,7 @@ Uso: python frontend/scripts/naturaleza/mineria_financia.py   (escribe el bloque
 from __future__ import annotations
 
 import json
+import re
 import time
 import urllib.parse
 import urllib.request
@@ -86,6 +87,15 @@ def main() -> None:
     for (organizacion, dni, _fecha, monto) in vistos:
         por_dep[dnis[dni]]["personas"].add(dni)
         por_dep[dnis[dni]]["monto"] += monto
+    # Por año del aporte (de su fecha): cuántas personas y cuánto. Un año con menos de MINIMO personas va en «otros».
+    por_anio: dict[str, dict] = defaultdict(lambda: {"personas": set(), "monto": 0.0, "aportes": 0})
+    for (organizacion, dni, fecha, monto) in vistos:
+        m = re.search(r"(19|20)\d{2}", str(fecha or ""))
+        k = m.group(0) if m else "sin fecha"
+        por_anio[k]["personas"].add(dni)
+        por_anio[k]["monto"] += monto
+        por_anio[k]["aportes"] += 1
+    anios_chicos = [v for k, v in por_anio.items() if len(v["personas"]) < MINIMO or k == "sin fecha"]
     todas = sorted(grupos.items(), key=lambda kv: (-kv[1]["monto"], kv[0]))
     filas = [
         {"organizacion": o, "procesos": sorted(g["procesos"]), "aportantes": len(g["personas"]), "aportes": g["aportes"], "monto": round(g["monto"], 2)}
@@ -108,6 +118,11 @@ def main() -> None:
         "organizaciones_total": len(todas),
         "organizaciones": filas,
         "otras": {"organizaciones": len(chicas), "monto": round(sum(g["monto"] for g in chicas), 2)},
+        "por_anio": sorted(
+            ({"anio": int(k), "aportantes": len(v["personas"]), "aportes": v["aportes"], "monto": round(v["monto"], 2)} for k, v in por_anio.items() if k != "sin fecha" and len(v["personas"]) >= MINIMO),
+            key=lambda x: x["anio"],
+        ),
+        "otros_anios": {"aportes": sum(v["aportes"] for v in anios_chicos), "monto": round(sum(v["monto"] for v in anios_chicos), 2)},
         "por_departamento": sorted(
             ({"nombre": dep, "aportantes": len(v["personas"]), "monto": round(v["monto"], 2)} for dep, v in por_dep.items() if len(v["personas"]) >= MINIMO),
             key=lambda x: -x["aportantes"],

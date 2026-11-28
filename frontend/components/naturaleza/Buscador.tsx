@@ -16,10 +16,12 @@ export interface Hallazgo {
   n: string;
   d: string;
   r: string;
+  u?: string;
 }
 export const TIPO: Record<string, { texto: string; icono: NombreIconoPixel }> = {
   region: { texto: "Región", icono: "lugar" },
   area: { texto: "Área protegida", icono: "areas" },
+  provincia: { texto: "Provincia", icono: "lugar" },
   distrito: { texto: "Distrito", icono: "deforestacion" },
   ley: { texto: "Ley", icono: "normas" },
   seccion: { texto: "Sección", icono: "explorar" },
@@ -27,7 +29,7 @@ export const TIPO: Record<string, { texto: string; icono: NombreIconoPixel }> = 
   sancionado: { texto: "Sancionado", icono: "quien" },
   datos: { texto: "Datos", icono: "fuentes" },
 };
-const ORDEN = ["seccion", "region", "area", "especie", "ley", "distrito", "sancionado", "datos"];
+const ORDEN = ["seccion", "region", "provincia", "distrito", "area", "especie", "ley", "sancionado", "datos"];
 export const limpio = (s: string) => s.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
 
 export type Indexado = Hallazgo & { k: string };
@@ -36,16 +38,48 @@ export const bajarIndice = (base: string): Promise<Indexado[]> =>
   fetch(`${base}/buscar/indice`)
     .then((r) => r.json())
     .then((j: Hallazgo[]) => j.map((x) => ({ ...x, k: limpio(`${x.n} ${x.d}`) })));
-/** Los mejores `n` hallazgos para lo escrito (primero los que empiezan con la palabra), o null si no se escribió nada. */
+/** Cuántas letras hay que cambiar para pasar de una palabra a otra (hasta `tope`; más allá no importa). */
+function distancia(a: string, b: string, tope: number): number {
+  if (Math.abs(a.length - b.length) > tope) return tope + 1;
+  let fila = Array.from({ length: b.length + 1 }, (_, k) => k);
+  for (let i = 1; i <= a.length; i++) {
+    const nueva = [i];
+    for (let k = 1; k <= b.length; k++) nueva[k] = Math.min(fila[k] + 1, nueva[k - 1] + 1, fila[k - 1] + (a[i - 1] === b[k - 1] ? 0 : 1));
+    fila = nueva;
+  }
+  return fila[b.length];
+}
+
+/**
+ * Los mejores `n` hallazgos para lo escrito, o null si no se escribió nada. Un número de 2, 4 o 6 cifras se busca como
+ * ubigeo. Primero van los que empiezan con la palabra; si salen pocos, se suman los que se parecen (una letra de más o de
+ * menos, o cambiada: «tanbopata», «ucayaly»). Salen agrupados por tipo, en el orden de ORDEN.
+ */
 export function hallar(datos: Indexado[], q: string, n: number): Indexado[] | null {
   const palabras = limpio(q).split(/\s+/).filter(Boolean);
   if (!palabras.length) return null;
-  return datos
+  const agrupar = (lista: Indexado[]) => lista.slice(0, n).sort((a, b) => ORDEN.indexOf(a.t) - ORDEN.indexOf(b.t));
+  if (/^\d{2,6}$/.test(palabras.join(""))) {
+    const u = palabras.join("");
+    const porUbigeo = datos.filter((x) => x.u && (x.u === u || (u.length >= 2 && x.u.startsWith(u)))).sort((a, b) => (a.u!.length - b.u!.length) || a.n.localeCompare(b.n));
+    if (porUbigeo.length) return agrupar(porUbigeo);
+  }
+  const exactos = datos
     .filter((x) => palabras.every((p) => x.k.includes(p)))
     .map((x) => ({ x, peso: (limpio(x.n).split(/\s+/).some((w) => w.startsWith(palabras[0])) ? 0 : limpio(x.n).includes(palabras[0]) ? 1 : 2) * 10 + ORDEN.indexOf(x.t) }))
     .sort((a, b) => a.peso - b.peso)
-    .slice(0, n)
     .map((y) => y.x);
+  if (exactos.length >= 3 || palabras[0].length < 5) return agrupar(exactos);
+  // Pocos resultados: los nombres con una palabra parecida a la primera que se escribió.
+  const tope = palabras[0].length >= 8 ? 2 : 1;
+  const ya = new Set(exactos);
+  const parecidos = datos
+    .filter((x) => !ya.has(x))
+    .map((x) => ({ x, d: Math.min(...limpio(x.n).split(/\s+/).map((w) => distancia(w.slice(0, palabras[0].length + 1), palabras[0], tope))) }))
+    .filter((y) => y.d <= tope)
+    .sort((a, b) => a.d - b.d || ORDEN.indexOf(a.x.t) - ORDEN.indexOf(b.x.t))
+    .map((y) => y.x);
+  return agrupar([...exactos, ...parecidos]);
 }
 
 export function Buscador({ base }: { base: string }) {

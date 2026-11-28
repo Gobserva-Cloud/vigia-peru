@@ -63,22 +63,7 @@ export default function MineriaIlegal() {
       lugar: s.lugar ? nombreLugar(s.lugar) : null,
     })),
     reinfo: { total: mineria.reinfo.total, actualizado: mineria.reinfo.actualizado ?? null },
-    financia: mineria.financia
-      ? {
-          inscritos: mineria.financia.inscritos_personas,
-          aportantes: mineria.financia.aportantes,
-          aportes: mineria.financia.aportes,
-          monto: mineria.financia.monto,
-          consultado: mineria.financia.consultado,
-          minimo: mineria.financia.minimo,
-          total: mineria.financia.organizaciones_total,
-          procesos: mineria.financia.procesos,
-          organizaciones: mineria.financia.organizaciones.map((o) => ({ nombre: o.organizacion, procesos: o.procesos, aportantes: o.aportantes, monto: o.monto })),
-          otras: mineria.financia.otras,
-          departamentos: mineria.financia.por_departamento.map((d) => ({ nombre: nombreLugar(d.nombre), aportantes: d.aportantes, monto: d.monto })),
-          fuentes: mineria.financia.fuentes,
-        }
-      : null,
+    financia: mineria.financia ? { aportantes: mineria.financia.aportantes } : null,
     consultado: mineria.consultado,
   };
   return <AppMineria datos={datos} base={base} />;
