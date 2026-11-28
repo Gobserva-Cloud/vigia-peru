@@ -8,7 +8,8 @@ import { MiniaturasEspecies } from "@/components/naturaleza/Especie";
 import { IconoPixel } from "@/components/naturaleza/IconoPixel";
 import type { NombreIconoPixel } from "@/components/naturaleza/iconosPixel";
 import { MapaRegiones } from "@/components/naturaleza/app/MapaRegiones";
-import { Caja, Chip, CifraCaja } from "@/components/naturaleza/app/ui";
+import { Caja, Chip } from "@/components/naturaleza/app/ui";
+import { Cifra } from "@/components/naturaleza/app/Cifra";
 import { RecordarVista, VolverDesde } from "@/components/naturaleza/app/Volver";
 import { hectareas } from "@/components/naturaleza/comun";
 import { rutaEn, urlCanonica } from "@/lib/gobserva";
@@ -128,10 +129,10 @@ export default function FichaDistrito({ params }: { params: { ubigeo: string } }
       </header>
 
       <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <CifraCaja icono="deforestacion" tono="perdida" valor={numero(d.alertas)} etiqueta={`alertas de bosque en ${alertas.anio.anio}`} nota={`Hasta el ${diaMes(alertas.anio.hasta)}`} />
-        <CifraCaja icono="alerta" tono={d.ultima ? "perdida" : "neutro"} valor={numero(d.ultima)} etiqueta="alertas en la última entrega" nota={`Del ${diaMes(alertas.ultima.desde)} al ${diaMes(alertas.ultima.hasta)}`} />
-        <CifraCaja icono="incendios" tono={q.focos.n ? "fuego" : "neutro"} valor={numero(q.focos.n)} etiqueta="focos de calor a 25 km, en 7 días" />
-        <CifraCaja icono="mineria" tono={q.mineria.sitios ? "oro" : "neutro"} valor={numero(q.mineria.sitios)} etiqueta="sitios de minería ilegal a 25 km" />
+        <Cifra base={base} procedencia="alertas" icono="deforestacion" tono="perdida" valor={numero(d.alertas)} etiqueta={`alertas de bosque en ${alertas.anio.anio}`} nota={`Hasta el ${diaMes(alertas.anio.hasta)}`} />
+        <Cifra base={base} procedencia="alertas" icono="alerta" tono={d.ultima ? "perdida" : "neutro"} valor={numero(d.ultima)} etiqueta="alertas en la última entrega" nota={`Del ${diaMes(alertas.ultima.desde)} al ${diaMes(alertas.ultima.hasta)}`} />
+        <Cifra base={base} procedencia="focos" icono="incendios" tono={q.focos.n ? "fuego" : "neutro"} valor={numero(q.focos.n)} etiqueta="focos de calor a 25 km, en 7 días" />
+        <Cifra base={base} procedencia="mineria-sitios" icono="mineria" tono={q.mineria.sitios ? "oro" : "neutro"} valor={numero(q.mineria.sitios)} etiqueta="sitios de minería ilegal a 25 km" />
       </div>
 
       <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">

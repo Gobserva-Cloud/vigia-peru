@@ -5,7 +5,8 @@ import { ArrowUpRight } from "lucide-react";
 import siluetaJson from "@/data/naturaleza/silueta.json";
 import { Migas } from "@/components/patrones/Migas";
 import { MapaRegiones } from "@/components/naturaleza/app/MapaRegiones";
-import { Caja, Chip, CifraCaja } from "@/components/naturaleza/app/ui";
+import { Caja, Chip } from "@/components/naturaleza/app/ui";
+import { Cifra } from "@/components/naturaleza/app/Cifra";
 import { RecordarVista, VolverDesde } from "@/components/naturaleza/app/Volver";
 import { rutaEn, urlCanonica } from "@/lib/gobserva";
 import { baseProducto } from "@/lib/gobserva-servidor";
@@ -110,10 +111,10 @@ export default function FichaEspecie({ params }: { params: { id: string } }) {
       </header>
 
       <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <CifraCaja icono="flora" tono="acento" valor={numero(e.observaciones)} etiqueta="registros confirmados en el Perú" />
-        <CifraCaja icono="lugar" valor={deps.length ? numero(deps.length) : "Sin dato"} etiqueta={deps.length === 1 ? "región donde se la ha visto" : "regiones donde se la ha visto"} nota={deps.length ? `De 25. La primera: ${DEPARTAMENTOS[deps[0][0]]}` : undefined} />
-        <CifraCaja icono="areas" valor={numero(areas.length)} etiqueta="áreas protegidas con registros" nota={areas[0] ? areas[0].area.nombre : "Ninguna entre sus registros recientes"} />
-        <CifraCaja icono="alerta" tono={amenazada ? "fuego" : "neutro"} valor={e.estado?.codigo ?? "Sin evaluar"} etiqueta={e.estado ? `${e.estado.nombre}${e.estado.ambito === "Perú" ? ", lista del Perú" : ", Lista Roja de la UICN"}` : "sin categoría de conservación"} />
+        <Cifra base={base} procedencia="especies" icono="flora" tono="acento" valor={numero(e.observaciones)} etiqueta="registros confirmados en el Perú" />
+        <Cifra base={base} procedencia="especies" icono="lugar" valor={deps.length ? numero(deps.length) : "Sin dato"} etiqueta={deps.length === 1 ? "región donde se la ha visto" : "regiones donde se la ha visto"} nota={deps.length ? `De 25. La primera: ${DEPARTAMENTOS[deps[0][0]]}` : undefined} />
+        <Cifra base={base} procedencia="especies" icono="areas" valor={numero(areas.length)} etiqueta="áreas protegidas con registros" nota={areas[0] ? areas[0].area.nombre : "Ninguna entre sus registros recientes"} />
+        <Cifra base={base} procedencia="especies" icono="alerta" tono={amenazada ? "fuego" : "neutro"} valor={e.estado?.codigo ?? "Sin evaluar"} etiqueta={e.estado ? `${e.estado.nombre}${e.estado.ambito === "Perú" ? ", lista del Perú" : ", Lista Roja de la UICN"}` : "sin categoría de conservación"} />
       </div>
 
       <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">

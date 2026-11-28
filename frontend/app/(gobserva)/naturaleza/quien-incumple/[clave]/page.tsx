@@ -5,7 +5,8 @@ import { ArrowUpRight } from "lucide-react";
 import { Paginacion } from "@/components/gobserva/ui/Paginacion";
 import { Migas } from "@/components/patrones/Migas";
 import { IconoPixel } from "@/components/naturaleza/IconoPixel";
-import { Caja, Chip, CifraCaja, Fecha, type Tono } from "@/components/naturaleza/app/ui";
+import { Caja, Chip, Fecha, type Tono } from "@/components/naturaleza/app/ui";
+import { Cifra } from "@/components/naturaleza/app/Cifra";
 import { RecordarVista, VolverDesde } from "@/components/naturaleza/app/Volver";
 import { fichaEmpresaVigia, rutaEn, urlCanonica } from "@/lib/gobserva";
 import { baseProducto } from "@/lib/gobserva-servidor";
@@ -105,10 +106,10 @@ export default function FichaSancionado({ params, searchParams }: Props) {
       </header>
 
       <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <CifraCaja icono="quien" tono="fuego" valor={numero(total)} etiqueta={masEnRegistro ? "sanciones en todo el registro" : total === 1 ? "sanción reciente" : "sanciones recientes"} nota={masEnRegistro ? `${numero(s.hechos.length)} con detalle aquí` : undefined} />
-        <CifraCaja icono="mineria" tono={s.multaUit ? "oro" : "neutro"} valor={s.multaUit ? uit(s.multaUit) : "Sin multa"} etiqueta="en multas, en estas sanciones" nota={s.multaUit ? "UIT: la unidad con que el Estado fija multas" : "El SERFOR no publica el monto"} />
-        <CifraCaja icono="normas" tono="acento" valor={numero(fuentes.length)} etiqueta={fuentes.length === 1 ? "entidad la sancionó" : "entidades la sancionaron"} nota={fuentes.map((f) => FUENTES_SANCION[f].sigla).join(", ")} />
-        <CifraCaja icono="lugar" valor={s.primera && s.ultima && s.primera.slice(0, 4) !== s.ultima.slice(0, 4) ? `${s.primera.slice(0, 4)} a ${s.ultima.slice(0, 4)}` : s.ultima ? s.ultima.slice(0, 4) : "Sin fecha"} etiqueta="años de sus sanciones" nota={s.departamentos.length ? s.departamentos.slice(0, 3).join(", ") : undefined} />
+        <Cifra base={base} procedencia="sanciones" icono="quien" tono="fuego" valor={numero(total)} etiqueta={masEnRegistro ? "sanciones en todo el registro" : total === 1 ? "sanción reciente" : "sanciones recientes"} nota={masEnRegistro ? `${numero(s.hechos.length)} con detalle aquí` : undefined} />
+        <Cifra base={base} procedencia="sanciones" icono="mineria" tono={s.multaUit ? "oro" : "neutro"} valor={s.multaUit ? uit(s.multaUit) : "Sin multa"} etiqueta="en multas, en estas sanciones" nota={s.multaUit ? "UIT: la unidad con que el Estado fija multas" : "El SERFOR no publica el monto"} />
+        <Cifra base={base} procedencia="sanciones" icono="normas" tono="acento" valor={numero(fuentes.length)} etiqueta={fuentes.length === 1 ? "entidad la sancionó" : "entidades la sancionaron"} nota={fuentes.map((f) => FUENTES_SANCION[f].sigla).join(", ")} />
+        <Cifra base={base} procedencia="sanciones" icono="lugar" valor={s.primera && s.ultima && s.primera.slice(0, 4) !== s.ultima.slice(0, 4) ? `${s.primera.slice(0, 4)} a ${s.ultima.slice(0, 4)}` : s.ultima ? s.ultima.slice(0, 4) : "Sin fecha"} etiqueta="años de sus sanciones" nota={s.departamentos.length ? s.departamentos.slice(0, 3).join(", ") : undefined} />
       </div>
 
       <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">

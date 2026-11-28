@@ -1,0 +1,125 @@
+import type { ReactNode } from "react";
+import Link from "next/link";
+import { rutaEn } from "@/lib/gobserva";
+import { fechaCorta } from "@/lib/naturaleza-datos";
+import type { ClaveProcedencia } from "@/lib/naturaleza-procedencia";
+import { FRECUENCIA_TEXTO, frescura } from "@/lib/naturaleza-procedencia";
+import { PROCEDENCIAS, frescuraDe, hoyLima, procedencia } from "@/lib/naturaleza-procedencia-servidor";
+import { cn } from "@/lib/utils";
+import type { NombreIconoPixel } from "../iconosPixel";
+import { Citar } from "./Citar";
+import { Caja, CifraCaja, type Tono } from "./ui";
+
+/** «Al día» o «con retraso», según la fecha de corte de la fuente y cada cuánto se espera que se actualice. */
+export function Frescura({ clave, className }: { clave: ClaveProcedencia; className?: string }) {
+  const f = frescuraDe(clave);
+  const alDia = f.estado === "al-dia";
+  return (
+    <span className={cn("inline-flex min-h-5 items-center gap-1 rounded-md px-1.5 text-micro font-semibold", alDia ? "bg-granate-50 text-granate" : "bg-[rgb(var(--nat-fuego)/0.12)] text-[rgb(var(--nat-fuego))]", className)}>
+      <span aria-hidden className={cn("h-1.5 w-1.5 rounded-[1px]", alDia ? "bg-granate" : "bg-[rgb(var(--nat-fuego))]")} />
+      {f.texto}
+    </span>
+  );
+}
+
+/** La línea de procedencia de una cifra o un gráfico: fecha de corte, frescura, de dónde sale y el botón de citar. */
+export function PieProcedencia({ clave, base, valor, que, className }: { clave: ClaveProcedencia; base: string; valor?: string; que?: string; className?: string }) {
+  const p = procedencia(clave);
+  return (
+    <span className={cn("flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-micro text-mute", className)}>
+      <span title={p.fuente}>Al {fechaCorta(p.corte)}</span>
+      <Frescura clave={clave} />
+      <Link
+        href={rutaEn(base, `/fuentes#p-${clave}`)}
+        className="inline-flex min-h-8 items-center rounded-md px-1.5 font-semibold text-granate underline-offset-2 hover:underline"
+        title={`${p.fuente}: de dónde sale y cómo se calcula`}
+      >
+        Fuente
+      </Link>
+      <Citar que={que ?? p.que} valor={valor} fuente={p.fuente} url={p.url} corte={p.corte} />
+    </span>
+  );
+}
+
+/**
+ * Una cifra con su procedencia (v2, Fase 1): valor, qué es, y debajo hasta qué fecha llega el dato, si la fuente está al
+ * día, de dónde sale y cómo citarla. `procedencia="propia"` es para lo que el sitio cuenta por sí mismo (cuántos puntos
+ * tiene una ley, cuántos años lleva vigente): no lleva línea de fuente. Si a la clave le falta fuente o fecha, falla.
+ */
+export function Cifra({
+  valor,
+  etiqueta,
+  procedencia: clave,
+  base,
+  icono,
+  tono,
+  nota,
+  className,
+}: {
+  valor: ReactNode;
+  etiqueta: ReactNode;
+  procedencia: ClaveProcedencia | "propia";
+  base: string;
+  icono?: NombreIconoPixel;
+  tono?: Tono;
+  nota?: ReactNode;
+  className?: string;
+}) {
+  const texto = typeof valor === "string" || typeof valor === "number" ? `${valor} ${typeof etiqueta === "string" ? etiqueta : ""}`.trim() : undefined;
+  return <CifraCaja valor={valor} etiqueta={etiqueta} icono={icono} tono={tono} nota={nota} className={className} pie={clave === "propia" ? undefined : <PieProcedencia clave={clave} base={base} valor={texto} />} />;
+}
+
+/**
+ * Qué tan al día está cada fuente (página Fuentes): qué mide, de dónde sale, hasta qué fecha llega, cada cuánto se espera
+ * que cambie y si va al día. Cada fila es el ancla a la que lleva «Fuente» desde una cifra.
+ */
+export function EstadoFuentes() {
+  const hoy = hoyLima();
+  return (
+    <Caja id="frescura" icono="alerta" titulo="Qué tan al día está cada dato" meta="La fecha de corte dice hasta cuándo llega el dato. «Con retraso» quiere decir que pasó más tiempo del que esa fuente suele tardar." cuerpo="p-2" className="scroll-mt-24">
+      <ul>
+        {PROCEDENCIAS.map((p) => {
+          const f = frescura(p, hoy);
+          return (
+            <li key={p.clave} id={`p-${p.clave}`} className="scroll-mt-24 rounded-xl px-3 py-2.5 target:bg-granate-50">
+              <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                <span className="text-dato font-semibold text-ink">{p.que}</span>
+                <span className="flex flex-wrap items-center gap-1.5 text-micro text-inkSoft">
+                  <span className="font-mono">al {fechaCorta(p.corte)}</span>
+                  <Frescura clave={p.clave} />
+                </span>
+              </div>
+              <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-micro leading-relaxed text-inkSoft">
+                <a href={p.url} target="_blank" rel="noopener noreferrer" className="font-semibold text-granate underline-offset-2 hover:underline">
+                  {p.fuente}
+                </a>
+                <span>
+                  Se actualiza {FRECUENCIA_TEXTO[p.frecuencia]}; archivo generado el {fechaCorta(p.generado)}
+                  {f.estado === "retraso" ? `; van ${f.dias.toLocaleString("es-PE")} días desde su fecha de corte` : ""}.
+                </span>
+                <Citar que={p.que} fuente={p.fuente} url={p.url} corte={p.corte} />
+              </p>
+            </li>
+          );
+        })}
+      </ul>
+    </Caja>
+  );
+}
+
+/** Para «Lo último»: cuántas fuentes van al día y cuáles no, con el enlace al detalle. */
+export function ResumenFrescura({ base, className }: { base: string; className?: string }) {
+  const hoy = hoyLima();
+  const tarde = PROCEDENCIAS.filter((p) => frescura(p, hoy).estado === "retraso");
+  return (
+    <p className={cn("flex flex-wrap items-center gap-x-2 gap-y-1 rounded-2xl border border-line bg-paper px-4 py-3 text-meta leading-relaxed text-inkSoft", className)}>
+      <b className="font-semibold text-ink">
+        {PROCEDENCIAS.length - tarde.length} de {PROCEDENCIAS.length} fuentes van al día.
+      </b>
+      {tarde.length ? <span>Con retraso: {tarde.map((p) => p.que.toLowerCase()).join("; ")}.</span> : null}
+      <Link href={rutaEn(base, "/fuentes#frescura")} className="font-semibold text-granate underline-offset-2 hover:underline">
+        Ver cada fecha
+      </Link>
+    </p>
+  );
+}

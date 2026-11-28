@@ -10,7 +10,8 @@ import { Migas } from "@/components/patrones/Migas";
 import { BarrasAnios, hectareas } from "@/components/naturaleza/comun";
 import { AntesAhoraLugar } from "@/components/naturaleza/AntesAhoraLugar";
 import { IconoPixel } from "@/components/naturaleza/IconoPixel";
-import { Caja, Chip, CifraCaja, Fecha } from "@/components/naturaleza/app/ui";
+import { Caja, Chip, Fecha } from "@/components/naturaleza/app/ui";
+import { Cifra } from "@/components/naturaleza/app/Cifra";
 import { RecordarVista, VolverDesde } from "@/components/naturaleza/app/Volver";
 import { rutaEn, urlCanonica } from "@/lib/gobserva";
 import { baseProducto } from "@/lib/gobserva-servidor";
@@ -159,15 +160,15 @@ export default function FichaArea({ params }: { params: { codigo: string } }) {
 
       {/* Las cuatro cifras: lo que hay, no lo que falta. */}
       <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <CifraCaja icono="areas" valor={hectareas(a.hectareas)} etiqueta="de superficie protegida" nota={`La ${puesto}.ª más grande de las ${numero(anp.areas.length)}${pctPais >= 0.1 ? `; ${pctPais.toLocaleString("es-PE", { maximumFractionDigits: 1 })} % del tamaño del país` : ""}`} />
-        {edad != null ? <CifraCaja icono="normas" valor={`${edad} ${edad === 1 ? "año" : "años"}`} etiqueta="protegida" nota={a.fecha_norma ? `Desde el ${fechaLarga(a.fecha_norma)}` : undefined} /> : null}
-        {vida?.especies ? <CifraCaja icono="flora" tono="acento" valor={numero(vida.especies)} etiqueta="especies registradas" nota="Por la gente, en iNaturalist" /> : null}
+        <Cifra base={base} procedencia="areas" icono="areas" valor={hectareas(a.hectareas)} etiqueta="de superficie protegida" nota={`La ${puesto}.ª más grande de las ${numero(anp.areas.length)}${pctPais >= 0.1 ? `; ${pctPais.toLocaleString("es-PE", { maximumFractionDigits: 1 })} % del tamaño del país` : ""}`} />
+        {edad != null ? <Cifra base={base} procedencia="propia" icono="normas" valor={`${edad} ${edad === 1 ? "año" : "años"}`} etiqueta="protegida" nota={a.fecha_norma ? `Desde el ${fechaLarga(a.fecha_norma)}` : undefined} /> : null}
+        {vida?.especies ? <Cifra base={base} procedencia="especies" icono="flora" tono="acento" valor={numero(vida.especies)} etiqueta="especies registradas" nota="Por la gente, en iNaturalist" /> : null}
         {def?.ha_desde_2001 ? (
-          <CifraCaja icono="deforestacion" tono="perdida" valor={hectareas(def.ha_desde_2001)} etiqueta="de bosque perdido adentro desde 2001" nota={`${hectareas(def.ha)} en ${def.anio}`} />
+          <Cifra base={base} procedencia="areas" icono="deforestacion" tono="perdida" valor={hectareas(def.ha_desde_2001)} etiqueta="de bosque perdido adentro desde 2001" nota={`${hectareas(def.ha)} en ${def.anio}`} />
         ) : minas.length ? (
-          <CifraCaja icono="mineria" tono="oro" valor={numero(minas.length)} etiqueta="sitios de minería ilegal" nota={`${numero(activas)} ${activas === 1 ? "activo" : "activos"}`} />
+          <Cifra base={base} procedencia="mineria-sitios" icono="mineria" tono="oro" valor={numero(minas.length)} etiqueta="sitios de minería ilegal" nota={`${numero(activas)} ${activas === 1 ? "activo" : "activos"}`} />
         ) : (
-          <CifraCaja icono="areas" tono="acento" valor="Sin hallazgos" etiqueta={focos ? "de minería ilegal" : "de minería ilegal ni focos de calor esta semana"} />
+          <Cifra base={base} procedencia="mineria-sitios" icono="areas" tono="acento" valor="Sin hallazgos" etiqueta={focos ? "de minería ilegal" : "de minería ilegal ni focos de calor esta semana"} />
         )}
       </div>
 

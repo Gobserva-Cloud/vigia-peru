@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import { enCaja, enForma, enPoligono, type Forma } from "./naturaleza-geo.ts";
+import { frescura, procedencias, textoCita } from "./naturaleza-procedencia.ts";
 
 /**
  * La guardia de la v2 de Gobserva Naturaleza: que las rutas que no existen respondan 404, que «qué hay aquí» decida por
@@ -107,4 +108,38 @@ test("privacidad: ningún campo de persona natural, DNI ni RUC 10 en los datos",
 test("privacidad: los nombres de persona sólo están donde se permiten", () => {
   const v = leer("votaciones.json") as { leyes: { votaciones: { votos?: Record<string, unknown>[] }[] }[] };
   for (const l of v.leyes) for (const x of l.votaciones) for (const voto of x.votos ?? []) for (const k of Object.keys(voto)) assert.match(k, /^(congresista|bancada|voto|oral)$/, `un voto lleva un campo de más: ${k}`);
+});
+
+// --- Procedencia y frescura -----------------------------------------------------------------------------------------
+
+test("procedencia: cada archivo dice cuándo se generó y cada cifra tiene fuente, enlace y fecha de corte", () => {
+  for (const f of readdirSync(DATOS).filter((x) => x.endsWith(".json"))) {
+    // Los dos dibujos del mapa (silueta y departamentos) no son datos de una fuente: salen del mapa base del sitio.
+    if (/^(silueta|regiones_mapa)\.json$/.test(f)) continue;
+    assert.match(String(leer(f).consultado ?? ""), /^\d{4}-\d{2}-\d{2}/, `${f}: sin fecha de generación («consultado»)`);
+  }
+  const datos = Object.fromEntries(["alertas", "anp", "caminos", "especies", "incendios", "metas", "mineria", "normas", "perdida_ha", "sanciones", "votaciones"].map((n) => [n, leer(`${n}.json`)]));
+  const lista = procedencias(datos);
+  assert.ok(lista.length >= 17, `sólo ${lista.length} procedencias`);
+  assert.equal(new Set(lista.map((p) => p.clave)).size, lista.length, "claves repetidas");
+  for (const p of lista) {
+    assert.ok(p.fuente && p.que, `${p.clave}: sin fuente o sin descripción`);
+    assert.match(p.url, /^https?:\/\//, `${p.clave}: enlace`);
+    assert.match(p.corte, /^\d{4}-\d{2}-\d{2}$/, `${p.clave}: fecha de corte «${p.corte}»`);
+    assert.match(p.generado, /^\d{4}-\d{2}-\d{2}$/, `${p.clave}: fecha de generación`);
+    assert.ok(p.corte <= p.generado, `${p.clave}: la fecha de corte es posterior a la de generación`);
+  }
+  // Aviso, no fallo: una fuente atrasada se dice en el registro del despliegue.
+  const hoy = new Date(Date.now() - 5 * 3600_000).toISOString().slice(0, 10);
+  const tarde = lista.filter((p) => frescura(p, hoy).estado === "retraso");
+  for (const p of tarde) console.warn(`AVISO de frescura: «${p.que}» va con retraso (corte ${p.corte}, se espera ${p.frecuencia}; ${frescura(p, hoy).dias} días)`);
+});
+
+test("frescura y cita: las reglas", () => {
+  assert.equal(frescura({ corte: "2026-11-27", frecuencia: "diaria" }, "2026-11-28").estado, "al-dia");
+  assert.equal(frescura({ corte: "2026-11-20", frecuencia: "diaria" }, "2026-11-28").estado, "retraso");
+  assert.equal(frescura({ corte: "2024-12-31", frecuencia: "anual" }, "2026-11-28").estado, "al-dia");
+  assert.equal(frescura({ corte: "2019-12-31", frecuencia: "fija" }, "2026-11-28").estado, "al-dia");
+  const cita = textoCita({ que: "Alertas de pérdida de bosque", fuente: "Geobosques", url: "https://geobosques.minam.gob.pe", corte: "2026-10-31" }, { valor: "71 203 alertas", urlVista: "https://naturaleza.gobserva.cloud/distritos/170102", consultado: "2026-11-28" });
+  for (const parte of ["Geobosques", "31 de octubre de 2026", "Vía Gobserva Naturaleza", "/distritos/170102", "28 de noviembre de 2026", "71 203 alertas"]) assert.ok(cita.includes(parte), `la cita no trae «${parte}»`);
 });

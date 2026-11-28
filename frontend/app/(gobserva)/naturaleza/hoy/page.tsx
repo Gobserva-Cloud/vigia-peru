@@ -4,6 +4,7 @@ import { CopiarTexto } from "@/components/naturaleza/app/CopiarTexto";
 import { IconoPixel } from "@/components/naturaleza/IconoPixel";
 import { Caja, Chip, Fecha, Tablero, type Tono } from "@/components/naturaleza/app/ui";
 import { RecordarVista } from "@/components/naturaleza/app/Volver";
+import { ResumenFrescura } from "@/components/naturaleza/app/Cifra";
 import { rutaEn, urlCanonica } from "@/lib/gobserva";
 import { baseProducto } from "@/lib/gobserva-servidor";
 import { fechaCorta } from "@/lib/naturaleza-datos";
@@ -60,6 +61,7 @@ export default function Hoy({ searchParams }: { searchParams?: { ver?: string } 
       pie={<>El dato más nuevo es del {fechaCorta(masNueva.fecha)}. Cada fuente publica a su ritmo: la fecha de cada caja dice hasta cuándo llega.</>}
     >
       <RecordarVista />
+      <ResumenFrescura base={base} className="mb-4" />
       <div className="grid gap-4 xl:grid-cols-2">
         {visibles.map((n) => (
           <Caja key={n.clave} icono={n.icono} tono={n.tono as Tono} titulo={n.tema} meta={n.fuente} accion={<Fecha>{fechaCorta(n.fecha)}</Fecha>} className={activa ? "xl:col-span-2" : undefined}>

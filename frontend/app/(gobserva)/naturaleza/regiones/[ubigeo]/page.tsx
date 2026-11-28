@@ -7,7 +7,8 @@ import { IconoPixel } from "@/components/naturaleza/IconoPixel";
 import type { NombreIconoPixel } from "@/components/naturaleza/iconosPixel";
 import { MapaRegiones } from "@/components/naturaleza/app/MapaRegiones";
 import { PerdidaAnual } from "@/components/naturaleza/app/PerdidaAnual";
-import { Caja, Chip, CifraCaja } from "@/components/naturaleza/app/ui";
+import { Caja, Chip } from "@/components/naturaleza/app/ui";
+import { Cifra, PieProcedencia } from "@/components/naturaleza/app/Cifra";
 import { RecordarVista, VolverDesde } from "@/components/naturaleza/app/Volver";
 import { hectareas } from "@/components/naturaleza/comun";
 import { rutaEn, urlCanonica } from "@/lib/gobserva";
@@ -103,10 +104,10 @@ export default function FichaRegion({ params }: { params: { ubigeo: string } }) 
       </header>
 
       <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <CifraCaja icono="deforestacion" tono={r.alertas ? "perdida" : "neutro"} valor={numero(r.alertas)} etiqueta={`alertas de bosque en ${alertas.anio.anio}`} nota={r.alertas ? `${puesto(r.puesto.alertas)}; ${numero(r.alertasUltima)} en la última entrega` : "Sin bosque amazónico monitoreado"} />
-        <CifraCaja icono="mineria" tono={r.mineriaHa ? "oro" : "neutro"} valor={r.mineriaHa ? hectareas(r.mineriaHa) : "Sin registro"} etiqueta="de minería vista por el satélite" nota={puesto(r.puesto.mineria)} />
-        <CifraCaja icono="incendios" tono={r.focos7d ? "fuego" : "neutro"} valor={numero(r.focos7d)} etiqueta="focos de calor en 7 días" nota={puesto(r.puesto.focos)} />
-        <CifraCaja icono="areas" tono="acento" valor={numero(r.areas.length)} etiqueta="áreas protegidas" nota={r.areas.length ? `Hasta ${hectareas(r.hectareasProtegidas)}` : undefined} />
+        <Cifra base={base} procedencia="alertas" icono="deforestacion" tono={r.alertas ? "perdida" : "neutro"} valor={numero(r.alertas)} etiqueta={`alertas de bosque en ${alertas.anio.anio}`} nota={r.alertas ? `${puesto(r.puesto.alertas)}; ${numero(r.alertasUltima)} en la última entrega` : "Sin bosque amazónico monitoreado"} />
+        <Cifra base={base} procedencia="mineria-satelite" icono="mineria" tono={r.mineriaHa ? "oro" : "neutro"} valor={r.mineriaHa ? hectareas(r.mineriaHa) : "Sin registro"} etiqueta="de minería vista por el satélite" nota={puesto(r.puesto.mineria)} />
+        <Cifra base={base} procedencia="focos" icono="incendios" tono={r.focos7d ? "fuego" : "neutro"} valor={numero(r.focos7d)} etiqueta="focos de calor en 7 días" nota={puesto(r.puesto.focos)} />
+        <Cifra base={base} procedencia="areas" icono="areas" tono="acento" valor={numero(r.areas.length)} etiqueta="áreas protegidas" nota={r.areas.length ? `Hasta ${hectareas(r.hectareasProtegidas)}` : undefined} />
       </div>
 
       <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
@@ -161,6 +162,7 @@ export default function FichaRegion({ params }: { params: { ubigeo: string } }) 
               }
             >
               <PerdidaAnual anios={perdidaHa.anios} series={[{ clave: r.ubigeo, nombre: r.nombre, ha: perdida.ha, bosque: perdida.bosque_2024 }]} />
+              <PieProcedencia clave="bosque-ha" base={base} que={`Bosque húmedo amazónico perdido en ${r.nombre}, por año`} valor={`${hectareas(rp.total)} de ${perdidaHa.anios[0]} a ${rp.ultimo.anio}`} className="mt-2" />
             </Caja>
           ) : null}
 

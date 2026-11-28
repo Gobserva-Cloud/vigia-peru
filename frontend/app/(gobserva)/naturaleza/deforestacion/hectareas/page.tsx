@@ -4,7 +4,8 @@ import { IconoPixel } from "@/components/naturaleza/IconoPixel";
 import { CopiarTexto } from "@/components/naturaleza/app/CopiarTexto";
 import { PerdidaAnual } from "@/components/naturaleza/app/PerdidaAnual";
 import { Caja, Chip, Tablero } from "@/components/naturaleza/app/ui";
-import { FuenteDato, hectareas } from "@/components/naturaleza/comun";
+import { hectareas } from "@/components/naturaleza/comun";
+import { PieProcedencia } from "@/components/naturaleza/app/Cifra";
 import { rutaEn, urlCanonica } from "@/lib/gobserva";
 import { baseProducto } from "@/lib/gobserva-servidor";
 import { numero } from "@/lib/formato";
@@ -91,7 +92,7 @@ export default function Hectareas({ searchParams }: { searchParams?: { orden?: s
             inicial={inicial}
             series={[{ clave: "pais", nombre: "Todo el Perú", lugar: "el Perú", ha: p.pais.ha, bosque: p.pais.bosque_2024 }, ...p.departamentos.map((d) => ({ clave: d.ubigeo, nombre: d.nombre, ha: d.ha, bosque: d.bosque_2024 }))]}
           />
-          <FuenteDato className="mt-3" nombre={p.fuente.nombre} url={p.fuente.url} fecha={p.consultado} />
+          <PieProcedencia clave="bosque-ha" base={base} valor={`${numero(p.pais.total)} hectáreas de ${p.anios[0]} a ${ultimo}`} className="mt-3" />
         </Caja>
 
         <div className="grid gap-3 sm:grid-cols-3">

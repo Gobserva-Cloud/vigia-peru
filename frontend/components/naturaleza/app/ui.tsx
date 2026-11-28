@@ -77,7 +77,24 @@ export function Caja({
 }
 
 /** Una cifra en su caja: el valor grande, lo que cuenta debajo y, si hace falta, el ícono y el tono. */
-export function CifraCaja({ valor, etiqueta, icono, tono = "neutro", nota, className }: { valor: ReactNode; etiqueta: ReactNode; icono?: NombreIconoPixel; tono?: Tono; nota?: ReactNode; className?: string }) {
+export function CifraCaja({
+  valor,
+  etiqueta,
+  icono,
+  tono = "neutro",
+  nota,
+  pie,
+  className,
+}: {
+  valor: ReactNode;
+  etiqueta: ReactNode;
+  icono?: NombreIconoPixel;
+  tono?: Tono;
+  nota?: ReactNode;
+  /** Debajo de todo: la procedencia de la cifra (components/naturaleza/app/Cifra.tsx). */
+  pie?: ReactNode;
+  className?: string;
+}) {
   return (
     <div className={cn("flex min-w-0 items-start gap-3 rounded-2xl border border-line bg-paper p-4", className)}>
       {icono ? (
@@ -89,6 +106,7 @@ export function CifraCaja({ valor, etiqueta, icono, tono = "neutro", nota, class
         <p className={cn("font-display text-bloque font-bold leading-none tabular-nums sm:text-cifra", TEXTO[tono])}>{valor}</p>
         <p className="mt-1.5 text-meta leading-snug text-inkSoft">{etiqueta}</p>
         {nota ? <p className="mt-1 text-micro text-mute">{nota}</p> : null}
+        {pie ? <div className="mt-1.5 border-t border-line pt-1">{pie}</div> : null}
       </div>
     </div>
   );

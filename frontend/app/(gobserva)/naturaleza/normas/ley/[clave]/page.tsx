@@ -4,7 +4,8 @@ import { notFound } from "next/navigation";
 import votacionesJson from "@/data/naturaleza/votaciones.json";
 import { Migas } from "@/components/patrones/Migas";
 import { IconoPixel } from "@/components/naturaleza/IconoPixel";
-import { Caja, Chip, CifraCaja, Fecha } from "@/components/naturaleza/app/ui";
+import { Caja, Chip, Fecha } from "@/components/naturaleza/app/ui";
+import { Cifra } from "@/components/naturaleza/app/Cifra";
 import { RecordarVista, VolverDesde } from "@/components/naturaleza/app/Volver";
 import { rutaEn, urlCanonica } from "@/lib/gobserva";
 import { baseProducto } from "@/lib/gobserva-servidor";
@@ -81,10 +82,10 @@ export default function PaginaLey({ params }: { params: { clave: string } }) {
       </header>
 
       <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <CifraCaja icono="normas" valor={`${anios} ${anios === 1 ? "año" : "años"}`} etiqueta="en vigor" nota={`Desde ${ley.fecha.slice(0, 4)}`} />
-        <CifraCaja icono="alerta" valor={d.claves.length} etiqueta="puntos clave, explicados abajo" />
-        <CifraCaja icono="explorar" valor={d.hitos.length} etiqueta="momentos en su historia" nota={cambios ? `${cambios} después de publicarse` : undefined} />
-        <CifraCaja icono="quien" tono={votos.length ? "acento" : "neutro"} valor={votos.length ? votos.length : d.red.length} etiqueta={votos.length ? "votaciones en el Congreso, con su acta" : "normas y entidades conectadas"} />
+        <Cifra base={base} procedencia="propia" icono="normas" valor={`${anios} ${anios === 1 ? "año" : "años"}`} etiqueta="en vigor" nota={`Desde ${ley.fecha.slice(0, 4)}`} />
+        <Cifra base={base} procedencia="propia" icono="alerta" valor={d.claves.length} etiqueta="puntos clave, explicados abajo" />
+        <Cifra base={base} procedencia="propia" icono="explorar" valor={d.hitos.length} etiqueta="momentos en su historia" nota={cambios ? `${cambios} después de publicarse` : undefined} />
+        <Cifra base={base} procedencia="propia" icono="quien" tono={votos.length ? "acento" : "neutro"} valor={votos.length ? votos.length : d.red.length} etiqueta={votos.length ? "votaciones en el Congreso, con su acta" : "normas y entidades conectadas"} />
       </div>
 
       <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">

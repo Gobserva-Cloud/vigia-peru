@@ -8,7 +8,8 @@ import Link from "next/link";
 import { Paginacion } from "@/components/gobserva/ui/Paginacion";
 import { IconoPixel } from "@/components/naturaleza/IconoPixel";
 import type { NombreIconoPixel } from "@/components/naturaleza/iconosPixel";
-import { Caja, Chip, CifraCaja, Fecha, Tablero, type Tono } from "@/components/naturaleza/app/ui";
+import { Caja, Chip, Fecha, Tablero, type Tono } from "@/components/naturaleza/app/ui";
+import { Cifra } from "@/components/naturaleza/app/Cifra";
 import { rutaEn, urlCanonica } from "@/lib/gobserva";
 import { baseProducto } from "@/lib/gobserva-servidor";
 import { numero } from "@/lib/formato";
@@ -383,9 +384,9 @@ export default function NormasYMetas({ searchParams }: { searchParams?: Params }
                 <p className="mt-2 text-micro leading-relaxed text-mute">Las emisiones son una estimación internacional (Climate Watch), no el inventario oficial del Perú.</p>
               </div>
               <div className="grid content-start gap-3 sm:grid-cols-3 xl:grid-cols-1">
-                <CifraCaja valor={`${recorte} %`} etiqueta="menos de lo que emite hoy, para cumplir" tono="acento" icono="flecha" className="bg-paperSoft" />
-                <CifraCaja valor={`${em.uscuss_pct} %`} etiqueta="de lo que emite sale del uso de la tierra y los bosques" tono="perdida" icono="deforestacion" className="bg-paperSoft" />
-                <CifraCaja valor={`${numero(Math.round(em.total - meta))} Mt`} etiqueta="por recortar de aquí a la meta" icono="alerta" tono="fuego" className="bg-paperSoft" />
+                <Cifra base={base} procedencia="metas" valor={`${recorte} %`} etiqueta="menos de lo que emite hoy, para cumplir" tono="acento" icono="flecha" className="bg-paperSoft" />
+                <Cifra base={base} procedencia="metas" valor={`${em.uscuss_pct} %`} etiqueta="de lo que emite sale del uso de la tierra y los bosques" tono="perdida" icono="deforestacion" className="bg-paperSoft" />
+                <Cifra base={base} procedencia="metas" valor={`${numero(Math.round(em.total - meta))} Mt`} etiqueta="por recortar de aquí a la meta" icono="alerta" tono="fuego" className="bg-paperSoft" />
               </div>
             </div>
           </Caja>

@@ -21,6 +21,7 @@ export type ClaveProcedencia =
   | "areas"
   | "especies"
   | "especies-oficial"
+  | "sanciones"
   | "sanciones-osinfor"
   | "sanciones-serfor"
   | "sanciones-oefa"
@@ -62,6 +63,7 @@ export function procedencias(datos: Record<string, J>): Procedencia[] {
     { clave: "areas", que: "Áreas protegidas y bosque perdido adentro", fuente: anp.fuente.nombre, url: anp.fuente.url, corte: dia(anp.actualizado), generado: dia(anp.consultado), frecuencia: "mensual" },
     { clave: "especies", que: "Especies registradas y avistamientos", fuente: especies.fuente.nombre, url: especies.fuente.url, corte: dia(especies.consultado), generado: dia(especies.consultado), frecuencia: "mensual" },
     { clave: "especies-oficial", que: "Cifras oficiales de diversidad biológica", fuente: especies.oficiales.fuente.nombre, url: especies.oficiales.fuente.url, corte: "2019-12-31", generado: dia(especies.consultado), frecuencia: "fija" },
+    { clave: "sanciones", que: "Sanciones ambientales del OSINFOR, el SERFOR y el OEFA", fuente: sanciones.fuente.nombre, url: sanciones.fuente.url, corte: dia(sanciones.actualizado), generado: dia(sanciones.consultado), frecuencia: "anual" },
     { clave: "sanciones-osinfor", que: "Sanciones del OSINFOR", fuente: sanciones.osinfor.nombre, url: sanciones.osinfor.url, corte: dia(sanciones.osinfor.corte), generado: dia(sanciones.consultado), frecuencia: "anual" },
     { clave: "sanciones-serfor", que: "Sanciones del SERFOR", fuente: sanciones.serfor.nombre, url: sanciones.serfor.url, corte: dia(sanciones.serfor.corte), generado: dia(sanciones.consultado), frecuencia: "anual" },
     { clave: "sanciones-oefa", que: "Sanciones del OEFA", fuente: sanciones.oefa.nombre, url: sanciones.oefa.url, corte: dia(sanciones.oefa.corte), generado: dia(sanciones.consultado), frecuencia: "anual" },

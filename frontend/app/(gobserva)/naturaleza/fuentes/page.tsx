@@ -4,6 +4,7 @@ import { FUENTES_NATURALEZA } from "@/lib/naturaleza-fuentes";
 import { IconoPixel } from "@/components/naturaleza/IconoPixel";
 import type { NombreIconoPixel } from "@/components/naturaleza/iconosPixel";
 import { Caja, Tablero } from "@/components/naturaleza/app/ui";
+import { EstadoFuentes } from "@/components/naturaleza/app/Cifra";
 import { urlCanonica } from "@/lib/gobserva";
 import { alertas, diaMes, perdida } from "@/lib/naturaleza-datos";
 import { anp, incendios, metas, normas, sanciones } from "@/lib/naturaleza-resumen";
@@ -180,6 +181,7 @@ export default function FuentesNaturaleza() {
         }
       >
         <div className="space-y-5">
+          <EstadoFuentes />
           {grupos.map((g) => (
             <Caja key={g.id} id={g.id} icono={g.icono} titulo={g.titulo} meta={g.fuentes.length === 1 ? "1 fuente" : `${g.fuentes.length} fuentes`} className="scroll-mt-24">
               <ul className="grid gap-3 lg:grid-cols-2">
