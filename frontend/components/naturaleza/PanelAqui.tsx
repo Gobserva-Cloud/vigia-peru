@@ -224,7 +224,7 @@ export function PanelAqui({
                     <dt className="text-inkSoft">sitios de minería ilegal</dt>
                   </div>
                 </dl>
-                <p className="mt-2 text-micro text-mute">Según el rectángulo que encierra el área: prende sus límites en «Capas» para ver si el punto queda adentro.</p>
+                <p className="mt-2 text-micro text-mute">Según el límite del SERNANP, simplificado a unos 220 m: muy cerca del borde puede fallar. Prende sus límites en «Capas» para verlo.</p>
                 <div className="mt-2">
                   <Puerta icono="areas" href={`${base}/areas-protegidas/${d.area.codigo}?desde=satelite`} texto="Abrir su ficha" detalle="Qué vive ahí, su norma y su bosque año por año" />
                 </div>

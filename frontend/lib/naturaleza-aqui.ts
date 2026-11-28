@@ -5,10 +5,12 @@
  * sirve /satelite/aqui (el visor lo pide al mover el mapa) y lo usa el MCP. Sólo servidor.
  */
 import "server-only";
+import poligonosJson from "@/data/naturaleza/anp_poligonos.json";
 import mapaJson from "@/data/naturaleza/regiones_mapa.json";
 import siluetaJson from "@/data/naturaleza/silueta.json";
 import { alertas } from "./naturaleza-datos";
 import { especiesPorId, lugaresDe } from "./naturaleza-especies";
+import { enCaja, enForma, type Forma } from "./naturaleza-geo";
 import { mineria } from "./naturaleza-mineria";
 import { regiones } from "./naturaleza-regiones";
 import { anp, incendios } from "./naturaleza-resumen";
@@ -55,7 +57,12 @@ export function km(lon1: number, lat1: number, lon2: number, lat2: number): numb
   return Math.hypot((lon2 - lon1) * kx, (lat2 - lat1) * 110.57);
 }
 
-const enCaja = (lon: number, lat: number, c: number[]) => lon >= c[0] && lon <= c[2] && lat >= c[1] && lat <= c[3];
+const limites = (poligonosJson as unknown as { areas: Record<string, Forma> }).areas;
+/** El área protegida que contiene el punto: el rectángulo descarta rápido y el límite (simplificado a unos 220 m) decide. La más chica, si hay varias. */
+export const areaProtegidaEn = (lon: number, lat: number) =>
+  anp.areas
+    .filter((a) => enCaja(lon, lat, a.bbox) && limites[a.codigo] && enForma(lon, lat, limites[a.codigo]))
+    .sort((a, b) => a.hectareas - b.hectareas)[0] ?? null;
 const RUMBOS = ["norte", "noreste", "este", "sureste", "sur", "suroeste", "oeste", "noroeste"];
 const rumbo = (lon1: number, lat1: number, lon2: number, lat2: number) => RUMBOS[Math.round(((Math.atan2(lon2 - lon1, lat2 - lat1) * 180) / Math.PI + 360) / 45) % 8];
 
@@ -83,9 +90,8 @@ export function aqui(lon: number, lat: number): Aqui {
   const dis = candidatos.sort((a, b) => km(lon, lat, a.centro[0], a.centro[1]) - km(lon, lat, b.centro[0], b.centro[1]))[0] ?? null;
   const ordenDis = dis ? [...alertas.anio.distritos].sort((a, b) => b.alertas - a.alertas).findIndex((d) => d.ubigeo === dis.ubigeo) + 1 : 0;
 
-  // El área protegida: la más chica cuya caja contiene el punto; si no hay, la de centro más cercano.
-  const contienen = anp.areas.filter((a) => enCaja(lon, lat, a.bbox)).sort((a, b) => a.hectareas - b.hectareas);
-  const area = contienen[0] ?? null;
+  // El área protegida: la que contiene el punto dentro de su límite; si no hay, la de centro más cercano.
+  const area = areaProtegidaEn(lon, lat);
   const cercana = area ? null : [...anp.areas].sort((a, b) => km(lon, lat, a.centro[0], a.centro[1]) - km(lon, lat, b.centro[0], b.centro[1]))[0] ?? null;
 
   const focos = incendios.focos_7d.map((f) => ({ f, d: km(lon, lat, f.lon, f.lat) })).filter((x) => x.d <= RADIO_KM).sort((a, b) => a.d - b.d);
@@ -104,7 +110,7 @@ export function aqui(lon: number, lat: number): Aqui {
   if (!r) partes.push("Este punto está fuera del Perú o en el mar.");
   else {
     partes.push(dis ? `Estás sobre ${dis.distrito}, en ${r.nombre}: ${dis.alertas.toLocaleString("es-PE")} alertas de pérdida de bosque en ${alertas.anio.anio}.` : `Estás en ${r.nombre}${r.alertas ? "; en este distrito no hay alertas de pérdida de bosque este año." : ", fuera del bosque amazónico que vigila Geobosques."}`);
-    if (area) partes.push(`Cae dentro del rectángulo de ${area.nombre}.`);
+    if (area) partes.push(`Está dentro de ${area.nombre}.`);
     if (focos.length) partes.push(`A ${RADIO_KM} km a la redonda hubo ${focos.length} ${focos.length === 1 ? "foco" : "focos"} de calor esta semana.`);
     if (sitios.length) partes.push(`Hay ${sitios.length} ${sitios.length === 1 ? "sitio" : "sitios"} de minería ilegal registrados cerca.`);
   }

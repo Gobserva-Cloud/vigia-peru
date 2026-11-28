@@ -60,7 +60,7 @@ export default function FichaDistrito({ params }: { params: { ubigeo: string } }
 
   const alrededor: { icono: NombreIconoPixel; titulo: string; texto: string; href?: string }[] = [
     q.area
-      ? { icono: "areas", titulo: q.area.nombre, texto: `${q.area.categoria}. El centro del distrito cae en su rectángulo.${q.area.perdidaHa ? ` Perdió ${hectareas(q.area.perdidaHa)} de bosque adentro en ${q.area.perdidaAnio}.` : ""}`, href: `/areas-protegidas/${q.area.codigo}?desde=distritos` }
+      ? { icono: "areas", titulo: q.area.nombre, texto: `${q.area.categoria}. El centro del distrito está dentro de sus límites.${q.area.perdidaHa ? ` Perdió ${hectareas(q.area.perdidaHa)} de bosque adentro en ${q.area.perdidaAnio}.` : ""}`, href: `/areas-protegidas/${q.area.codigo}?desde=distritos` }
       : q.areaCercana
         ? { icono: "areas", titulo: q.areaCercana.nombre, texto: `El área protegida más cercana, a unos ${numero(q.areaCercana.km)} km hacia el ${q.areaCercana.hacia}.`, href: `/areas-protegidas/${q.areaCercana.codigo}?desde=distritos` }
         : { icono: "areas", titulo: "Sin área protegida cerca", texto: "El SERNANP no registra ninguna alrededor." },

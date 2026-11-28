@@ -156,7 +156,7 @@ const HERRAMIENTAS: { name: string; description: string; inputSchema: object; ru
         ...r,
         especies: r.especies.map((e) => ({ nombre: e.nombre, cientifico: e.cientifico, estado: e.estado, registros_cerca: e.n, url: `${H}/flora-y-fauna/${e.id}` })),
         urls: { satelite: `${H}/satelite?c=${r.lon},${r.lat},11`, region: r.region ? `${H}/regiones/${r.region.ubigeo}` : null, area_protegida: r.area ? `${H}/areas-protegidas/${r.area.codigo}` : null },
-        nota: "El área protegida se decide por el rectángulo que la encierra, no por su límite exacto. Las alertas son puntos, no hectáreas. Las especies son registros de iNaturalist a unos 15 km.",
+        nota: "El área protegida se decide por su límite oficial, simplificado a unos 220 m: a menos de esa distancia del borde puede fallar. Las alertas son puntos, no hectáreas. Las especies son registros de iNaturalist a unos 15 km.",
       };
     },
   },
