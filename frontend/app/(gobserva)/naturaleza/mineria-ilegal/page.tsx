@@ -1,3 +1,4 @@
+import historiaJson from "@/data/naturaleza/mineria_historia.json";
 import type { Metadata } from "next";
 import AppMineria, { type DatosMineria } from "@/components/naturaleza/app/AppMineria";
 import { urlCanonica } from "@/lib/gobserva";
@@ -20,6 +21,8 @@ export const revalidate = 3600;
  * nada… que se note tipo app»): el mapa de las cicatrices de minería año por año (Amazon Mining Watch), los sitios del
  * SERNANP y las áreas protegidas, con el panel de resumen, lugares y áreas (components/naturaleza/app/AppMineria.tsx).
  */
+const historia = historiaJson as unknown as { anios: number[]; pais: number[]; departamentos: { ubigeo: string; nombre: string; ha: number[] }[]; fuente: { nombre: string; url: string }; nota: string };
+
 export default function MineriaIlegal() {
   const base = baseProducto("naturaleza");
   const a = mineria.amw;
@@ -63,6 +66,12 @@ export default function MineriaIlegal() {
       lugar: s.lugar ? nombreLugar(s.lugar) : null,
     })),
     reinfo: { total: mineria.reinfo.total, actualizado: mineria.reinfo.actualizado ?? null },
+    historia: {
+      anios: historia.anios,
+      series: [{ clave: "pais", nombre: "Todo el Perú", ha: historia.pais }, ...historia.departamentos.map((d) => ({ clave: d.ubigeo, nombre: d.nombre, ha: d.ha }))],
+      fuente: historia.fuente,
+      nota: historia.nota,
+    },
     financia: mineria.financia ? { aportantes: mineria.financia.aportantes } : null,
     consultado: mineria.consultado,
   };

@@ -26,8 +26,8 @@ import { useMapaBase, volar } from "./useMapaBase";
  */
 
 const GIBS = "https://gibs.earthdata.nasa.gov/wmts/epsg3857/best";
-const ANIO_COLOR: [number, number, number] = [255, 140, 40];
-const ULTIMA_COLOR: [number, number, number] = [255, 226, 60];
+const ANIO_COLOR: [number, number, number] = [255, 110, 20];
+const ULTIMA_COLOR: [number, number, number] = [255, 240, 70];
 const PRIMER_ANIO = 2001;
 const ULTIMO_ANIO = 2025;
 const DIA0 = Date.UTC(2014, 11, 31);
@@ -106,7 +106,7 @@ export default function AppDeforestacion({
 }) {
   const div = useRef<HTMLDivElement>(null);
   const mb = useMapaBase(div, { maxZoom: 16 });
-  const [capas, setCapas] = useState({ regiones: !historia, geobosques: true, perdida: historia, integradas: false, anp: false, imagen: true, caminos: false });
+  const [capas, setCapas] = useState({ regiones: !historia, geobosques: true, perdida: historia, integradas: false, anp: false, imagen: true, caminos: false, resaltar: true });
   const [pestana, setPestana] = useState(departamentoInicial ? "distritos" : "regiones");
   const [depto, setDepto] = useState<string | null>(departamentoInicial);
   const [distrito, setDistrito] = useState<string | null>(null);
@@ -117,7 +117,7 @@ export default function AppDeforestacion({
   const [corriendo, setCorriendo] = useState(false);
   const [ventana, setVentana] = useState(30);
   const [zoom, setZoom] = useState(5);
-  const [leyendaAbierta, setLeyendaAbierta] = useState(false);
+  const [leyendaAbierta, setLeyendaAbierta] = useState(true);
   const pintura = useRef({ anio: ULTIMO_ANIO, ventana: 30, hoyDia: Math.floor((Date.now() - DIA0) / DIA_MS) });
   const capasRef = useRef<Partial<Record<"geobosques" | "perdida" | "integradas" | "anp" | "imagen" | "regiones" | "caminos", Leaflet.Layer>>>({});
   const repintes = useRef<{ perdida?: () => void; integradas?: () => void }>({});
@@ -244,8 +244,8 @@ export default function AppDeforestacion({
       }
     };
     poner("perdida", () => {
-      const [r1, g1, b1] = rgbVar("--nat-perdida-2");
-      const [r2, g2, b2] = rgbVar("--nat-alerta");
+      const [r1, g1, b1] = rgbVar("--nat-mapa-perdida");
+      const [r2, g2, b2] = rgbVar("--nat-mapa-nueva");
       const { capa, repintar } = capaDecodificada(
         L,
         GFW_PERDIDA,
@@ -260,7 +260,8 @@ export default function AppDeforestacion({
             o[i + 1] = nuevo ? g2 : g1;
             o[i + 2] = nuevo ? b2 : b1;
             // Lejos, cada píxel junta muchos de 30 m: la opacidad sigue a la intensidad, para que poca pérdida se vea poca.
-            o[i + 3] = z >= 11 ? 225 : Math.min(225, 25 + crudo[i] * 1.6);
+            // El piso de opacidad es alto: con 25 la pérdida dispersa no se veía sobre el verde.
+            o[i + 3] = z >= 11 ? 225 : Math.min(225, (nuevo ? 170 : 80) + crudo[i] * 1.6);
           }
         },
         { pane: "capas", maxNativeZoom: 12, maxZoom: 16, zIndex: 6, attribution: "Pérdida: Hansen/UMD/Google/USGS/NASA en Global Forest Watch (CC BY 4.0)" },
@@ -295,6 +296,16 @@ export default function AppDeforestacion({
     poner("caminos", () => capaArcgis(L, CAMINOS, CAMINOS_LINEAS, { pane: "capas", maxZoom: 16, zIndex: 9, attribution: "Caminos: Geobosques (MINAM)" }));
     poner("anp", () => capaArcgis(L, SERNANP, SERNANP_BORDES, { pane: "bordes", maxZoom: 16, opacity: 0.9, attribution: "Áreas protegidas: SERNANP" }));
   }, [mb, capas]);
+
+  // «Resaltar»: la imagen de fondo pierde color y brillo, y la pérdida y las alertas pintadas encima se notan.
+  useEffect(() => {
+    if (!mb) return;
+    const filtro = capas.resaltar ? "saturate(0.55) brightness(0.82)" : "";
+    for (const nombre of ["tilePane", "imagen"]) {
+      const pane = mb.mapa.getPane(nombre);
+      if (pane) pane.style.filter = filtro;
+    }
+  }, [mb, capas.resaltar]);
 
   // La imagen de 30 m del distrito elegido.
   useEffect(() => {
@@ -372,29 +383,42 @@ export default function AppDeforestacion({
             {capas.geobosques ? (
               <>
                 <li className="flex items-center gap-2">
-                  <span aria-hidden className="h-3 w-3 rounded-[2px]" style={{ background: `rgb(${ANIO_COLOR.join(",")})` }} /> Alerta de {datos.anio}
+                  <span aria-hidden className="h-3.5 w-3.5 shrink-0 rounded-[2px] border border-black/50" style={{ background: `rgb(${ANIO_COLOR.join(",")})` }} /> Naranja: alerta de {datos.anio}
                 </li>
                 <li className="flex items-center gap-2">
-                  <span aria-hidden className="h-3 w-3 rounded-[2px]" style={{ background: `rgb(${ULTIMA_COLOR.join(",")})` }} /> Última entrega, {datos.ultima.rango}
+                  <span aria-hidden className="h-3.5 w-3.5 shrink-0 rounded-[2px] border border-black/50" style={{ background: `rgb(${ULTIMA_COLOR.join(",")})` }} /> Amarillo: la última entrega, {datos.ultima.rango}
                 </li>
               </>
             ) : null}
             {capas.perdida ? (
               <>
                 <li className="flex items-center gap-2">
-                  <span aria-hidden className="h-3 w-3 rounded-[2px] bg-[rgb(var(--nat-perdida-2))]" /> Bosque perdido hasta {anio - 1}
+                  <span aria-hidden className="h-3.5 w-3.5 shrink-0 rounded-[2px] border border-black/50 bg-[rgb(var(--nat-mapa-perdida))]" /> Rosa: bosque perdido de {PRIMER_ANIO} a {anio - 1}
                 </li>
                 <li className="flex items-center gap-2">
-                  <span aria-hidden className="h-3 w-3 rounded-[2px] bg-[rgb(var(--nat-alerta))]" /> Perdido en {anio}
+                  <span aria-hidden className="h-3.5 w-3.5 shrink-0 rounded-[2px] border border-black/50 bg-[rgb(var(--nat-mapa-nueva))]" /> Blanco: perdido en {anio}
+                  {datos.perdidaHa?.[anio] ? <span className="text-inkSoft">({n(datos.perdidaHa[anio])} ha)</span> : null}
                 </li>
               </>
             ) : null}
             {capas.integradas ? (
               <li className="flex items-center gap-2">
-                <span aria-hidden className="h-3 w-3 rounded-[2px] bg-[rgb(var(--nat-fuego))]" /> Alertas de los últimos {ventana} días
+                <span aria-hidden className="h-3.5 w-3.5 shrink-0 rounded-[2px] border border-black/50 bg-[rgb(var(--nat-fuego))]" /> Rojo: alertas de los últimos {ventana} días
               </li>
             ) : null}
+            <li className="flex items-center gap-2 text-inkSoft">
+              <span aria-hidden className="h-3.5 w-3.5 shrink-0 rounded-[2px] border border-black/50 bg-[rgb(40_90_50)]" /> Verde: bosque en pie, en la imagen
+            </li>
           </ul>
+          <button
+            type="button"
+            aria-pressed={capas.resaltar}
+            onClick={() => setCapas((c) => ({ ...c, resaltar: !c.resaltar }))}
+            className="mt-2 flex min-h-9 w-full items-center gap-2 rounded-lg border border-line px-2 text-micro font-semibold text-ink hover:border-granate"
+          >
+            <span aria-hidden className={cn("h-3 w-3 rounded-[2px] border border-ink/50", capas.resaltar ? "bg-granate" : "bg-transparent")} />
+            {capas.resaltar ? "Fondo atenuado, para que resalte" : "Atenuar el fondo, para que resalte"}
+          </button>
           {verZoomPuntos ? <p className="mt-2 border-t border-line pt-2 text-micro leading-snug text-inkSoft">Acércate a una región para ver cada alerta.</p> : null}
           {imagen && capas.imagen ? <p className="mt-2 border-t border-line pt-2 font-mono text-micro text-inkSoft">Imagen: {fechaCorta(imagen.fecha)}</p> : null}
         </div>
@@ -708,6 +732,13 @@ export default function AppDeforestacion({
     <div className="space-y-3">
       <div className="-mx-3 space-y-0.5">
         <InterruptorCapa
+          activa={capas.resaltar}
+          alCambiar={(v) => setCapas((c) => ({ ...c, resaltar: v }))}
+          color="rgb(var(--granate))"
+          nombre="Resaltar la pérdida"
+          texto="Atenúa la imagen de fondo para que las alertas y el bosque perdido se noten."
+        />
+        <InterruptorCapa
           activa={capas.regiones}
           alCambiar={(v) => setCapas((c) => ({ ...c, regiones: v }))}
           color="rgb(var(--nat-perdida-3))"
@@ -724,7 +755,7 @@ export default function AppDeforestacion({
         <InterruptorCapa
           activa={capas.perdida}
           alCambiar={(v) => setCapas((c) => ({ ...c, perdida: v, regiones: v ? false : c.regiones }))}
-          color="rgb(var(--nat-perdida-2))"
+          color="rgb(var(--nat-mapa-perdida))"
           nombre="Pérdida de bosque, año por año"
           texto="2001 a 2025, Universidad de Maryland en Global Forest Watch (CC BY 4.0)."
         />

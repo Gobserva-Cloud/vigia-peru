@@ -8,6 +8,7 @@
 import "server-only";
 import caminosJson from "@/data/naturaleza/caminos.json";
 import especiesAnpJson from "@/data/naturaleza/anp_especies.json";
+import mineriaHistoriaJson from "@/data/naturaleza/mineria_historia.json";
 import votacionesJson from "@/data/naturaleza/votaciones.json";
 import { perdidaHa } from "./naturaleza-bosque";
 import { alertas } from "./naturaleza-datos";
@@ -19,6 +20,7 @@ import { mineria } from "./naturaleza-mineria";
 import { anp, incendios, metas, normas, sanciones } from "./naturaleza-resumen";
 
 type Celda = string | number | null | undefined;
+const mineriaHistoria = mineriaHistoriaJson as unknown as { consultado: string; anios: number[]; departamentos: { ubigeo: string; nombre: string; ha: number[] }[] };
 
 export interface Conjunto {
   clave: string;
@@ -182,6 +184,17 @@ export const CONJUNTOS: Conjunto[] = [
     fecha: mar.temperatura.hasta,
     columnas: ["laboratorio", "anio", "grados_c"],
     filas: () => mar.temperatura.laboratorios.flatMap((l) => l.anios.map((t) => [l.laboratorio, t.anio, t.c])),
+  },
+  {
+    clave: "mineria-desde-1985",
+    titulo: "Minería por año y departamento, desde 1985",
+    tema: "Minería",
+    que: "Las hectáreas clasificadas como minería en cada departamento, cada año de 1985 a 2025. Es toda la minería que se ve desde el satélite (formal, informal e ilegal, sin distinguir), en todo el país.",
+    fuente: "MapBiomas Perú, Colección 4",
+    licencia: "CC BY 4.0",
+    fecha: mineriaHistoria.consultado,
+    columnas: ["ubigeo", "departamento", "anio", "hectareas"],
+    filas: () => mineriaHistoria.departamentos.flatMap((d) => mineriaHistoria.anios.map((a, i) => [d.ubigeo, d.nombre, a, d.ha[i]])),
   },
   {
     clave: "sitios-de-mineria-ilegal",

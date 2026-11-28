@@ -11,6 +11,7 @@ import { ultimaClara, type Sensor } from "../fechasSatelite";
 import { IconoPixel } from "../IconoPixel";
 import { SERNANP, SERNANP_BORDES, capaArcgis, capaDecodificada, esc } from "../mapa/capas";
 import { Espacio, FilaLugar, InterruptorCapa, PanelApp } from "./Espacio";
+import { MineriaHistoria, type SerieMineria } from "./MineriaHistoria";
 import { useMapaBase, volar } from "./useMapaBase";
 import { guardarUrl, leerUrl } from "./Volver";
 
@@ -32,6 +33,8 @@ const ANTES: [number, number, number] = [240, 118, 36];
 const ACTIVO = "#ff4d4d";
 
 export interface DatosMineria {
+  /** La minería desde 1985 (MapBiomas Perú): el país y cada departamento, para la pestaña «Desde 1985». */
+  historia?: { anios: number[]; series: SerieMineria[]; fuente: { nombre: string; url: string }; nota: string };
   anios: { anio: number; ha_nuevas: number; ha_acumuladas: number }[];
   departamentos: { ubigeo: string; nombre: string; ha: number }[];
   lugares: { nombre: string; donde: string; centro: [number, number]; ha: number; desde: number; imagen: { fecha: string; sensor: string } | null }[];
@@ -464,6 +467,21 @@ export default function AppMineria({ datos, base }: { datos: DatosMineria; base:
     </div>
   );
 
+  const panelHistoria = datos.historia ? (
+    <div>
+      <p className="text-meta leading-relaxed text-inkSoft">
+        El mapa empieza en {primero}. Para mirar más atrás, estas son las hectáreas de minería de cada año desde {datos.historia.anios[0]}, según MapBiomas Perú. Toca un año.
+      </p>
+      <MineriaHistoria className="mt-3" anios={datos.historia.anios} series={datos.historia.series} desdeMapa={primero} />
+      <p className="mt-3 rounded-xl bg-paperSoft p-3 text-micro leading-relaxed text-inkSoft">
+        <b className="font-semibold text-ink">Ojo:</b> {datos.historia.nota} Por eso no coincide con la cifra del mapa, que sólo cuenta la Amazonía.
+      </p>
+      <a href={datos.historia.fuente.url} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex min-h-9 items-center gap-1.5 text-micro font-semibold text-granate hover:underline">
+        {datos.historia.fuente.nombre} <IconoPixel nombre="flecha" tamano={10} />
+      </a>
+    </div>
+  ) : null;
+
   const lugares = (
     <div>
       <p className="text-meta leading-relaxed text-inkSoft">Los seis lugares con más minería vista por el satélite. Al elegir uno, el mapa va ahí con su imagen de 30 m más clara.</p>
@@ -568,6 +586,7 @@ export default function AppMineria({ datos, base }: { datos: DatosMineria; base:
       alCambiar={setPestana}
       pestanas={[
         { clave: "resumen", texto: "Resumen", contenido: resumen },
+        ...(panelHistoria ? [{ clave: "historia", texto: "Desde 1985", contenido: panelHistoria }] : []),
         { clave: "lugares", texto: "Dónde", contenido: lugares },
         { clave: "areas", texto: "Áreas protegidas", contenido: areas },
         { clave: "capas", texto: "Capas", contenido: panelCapas },

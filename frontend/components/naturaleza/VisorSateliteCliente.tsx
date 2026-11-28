@@ -323,8 +323,8 @@ export default function VisorSateliteCliente({
       }
     };
     poner("perdida", () => {
-      const [r1, g1, b1] = rgbVar("--nat-perdida-2");
-      const [r2, g2, b2] = rgbVar("--nat-alerta");
+      const [r1, g1, b1] = rgbVar("--nat-mapa-perdida");
+      const [r2, g2, b2] = rgbVar("--nat-mapa-nueva");
       const { capa, repintar } = capaDecodificada(
         L,
         GFW_PERDIDA,
@@ -449,7 +449,7 @@ export default function VisorSateliteCliente({
     () => [
       { k: "geobosques", titulo: "Alertas de Geobosques 2026", texto: "Oficiales, del Ministerio del Ambiente: en naranja el año, en amarillo la última entrega. Se ven al acercarte a una región; llegan con unas semanas de retraso.", color: "--nat-perdida-3" },
       { k: "integradas", titulo: "Alertas de los últimos días", texto: "Global Forest Watch, diarias: lo más reciente que vio el satélite.", color: "--nat-fuego" },
-      { k: "perdida", titulo: "Pérdida de bosque, año por año", texto: "2001 a 2025, Universidad de Maryland.", color: "--nat-perdida-2" },
+      { k: "perdida", titulo: "Pérdida de bosque, año por año", texto: "2001 a 2025, Universidad de Maryland. En rosa lo perdido; en blanco, lo del año elegido.", color: "--nat-mapa-perdida" },
       { k: "anp", titulo: "Áreas naturales protegidas", texto: "Sus límites, de SERNANP: línea continua las nacionales y regionales, punteada las privadas.", color: "--nat-bosque-3" },
       { k: "focos", titulo: "Focos de calor (7 días)", texto: `${focos.length.toLocaleString("es-PE")} en el Perú, NASA FIRMS.`, color: "--nat-fuego" },
       { k: "nombres", titulo: "Límites de los departamentos", texto: "Para ubicarte en el mapa.", color: "--nat-borde" },

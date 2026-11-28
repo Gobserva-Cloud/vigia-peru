@@ -1307,6 +1307,8 @@ html[data-modo="dia"] [data-producto="naturaleza"] {
   --nat-perdida-2: 214 150 86;
   --nat-perdida-3: 226 142 70;
   --nat-alerta: 255 204 112;
+  --nat-mapa-perdida: 255 72 168; /* bosque perdido, sobre la imagen del satélite */
+  --nat-mapa-nueva: 255 255 255;   /* lo perdido en el año elegido */
   --nat-fuego: 255 110 64;
   --nat-borde: 231 240 238;
   /* La escena de la minería (EscenaMineria): cielo, río, río con lodo, pozas de la minería y oro. */
@@ -1326,6 +1328,8 @@ html[data-modo="dia"] [data-producto="naturaleza"] {
   --nat-perdida-2: 132 64 22;
   --nat-perdida-3: 150 72 28;
   --nat-alerta: 214 64 12;
+  --nat-mapa-perdida: 255 72 168; /* bosque perdido, sobre la imagen del satélite */
+  --nat-mapa-nueva: 255 255 255;   /* lo perdido en el año elegido */
   --nat-fuego: 200 54 20;
   --nat-borde: 30 33 33;
   --nat-cielo: 214 232 234;

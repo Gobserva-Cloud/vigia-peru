@@ -12,22 +12,24 @@ export const GEOBOSQUES = "https://gis.bosques.gob.pe/server/rest/services/Inter
 /**
  * Las alertas de Geobosques con nuestros colores (el servidor las dibuja): el año en naranja y la última entrega en
  * amarillo. Lejos, puntos de un píxel y transparentes (a escala de país, cuadros grandes tapaban regiones enteras);
- * cerca, cuadros de 3 px.
+ * cerca, cuadros de 4 a 5 px con borde oscuro, para que se distingan sobre el bosque y sobre el suelo claro.
  */
 export function capasGeobosques(z: number): string {
-  const tam = z >= 11 ? 2.25 : z >= 9 ? 1.5 : 0.75;
-  const alfa = z >= 9 ? 235 : 150;
+  const tam = z >= 12 ? 5 : z >= 11 ? 4 : z >= 9 ? 2.75 : z >= 8 ? 1.75 : 1;
+  const alfa = z >= 8 ? 245 : 170;
+  // De cerca, un borde oscuro separa cada cuadro del verde y del suelo claro; de lejos lo emborronaría.
+  const borde = z >= 10 ? { color: [20, 16, 10, 220], width: 0.6 } : { color: [0, 0, 0, 0], width: 0 };
   return (
     "&dynamicLayers=" +
     encodeURIComponent(
       JSON.stringify(
         [
-          [1, [255, 140, 40, alfa]],
-          [0, [255, 226, 60, 255]],
+          [1, [255, 110, 20, alfa]],
+          [0, [255, 240, 70, 255]],
         ].map(([id, color]) => ({
           id,
           source: { type: "mapLayer", mapLayerId: id },
-          drawingInfo: { renderer: { type: "simple", symbol: { type: "esriSMS", style: "esriSMSSquare", color, size: tam, outline: { color: [0, 0, 0, 0], width: 0 } } } },
+          drawingInfo: { renderer: { type: "simple", symbol: { type: "esriSMS", style: "esriSMSSquare", color, size: tam, outline: borde } } },
         })),
       ),
     )
