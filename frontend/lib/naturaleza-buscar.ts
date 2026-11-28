@@ -38,6 +38,8 @@ const SECCIONES: [string, string, string][] = [
   ["Quién incumple", "Las empresas sancionadas", "/quien-incumple"],
   ["Normas y metas", "Lo que el país prometió y publica", "/normas"],
   ["Quién responde", "Qué le toca a cada entidad del Estado", "/quien-responde"],
+  ["Qué hacer si ves algo", "Qué anotar y a qué canal oficial acudir", "/que-hacer"],
+  ["Cómo leer los datos", "Qué mide cada cifra y qué no puede decir", "/como-leer"],
   ["Aportes políticos", "Mineros en formalización que aportan a partidos", "/aportes"],
   ["Cómo votó el Congreso", "Las leyes forestal y mineras, voto por voto", "/normas?ver=votos"],
   ["Lo último", "Lo más reciente de cada fuente, para copiar", "/hoy"],

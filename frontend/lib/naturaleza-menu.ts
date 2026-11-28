@@ -56,7 +56,7 @@ export const GRUPOS_MENU: GrupoMenu[] = [
       { ruta: "/provincias", etiqueta: "Provincias", icono: "lugar", texto: "La suma de sus distritos" },
       { ruta: "/distritos", etiqueta: "Distritos", icono: "lugar", texto: "Busca el tuyo y mira qué hay alrededor" },
       { ruta: "/areas-protegidas", etiqueta: "Áreas protegidas", icono: "areas", texto: "Lo que pasa dentro de cada una" },
-      { ruta: "/regiones/comparar", etiqueta: "Comparar", icono: "explorar", texto: "Dos regiones lado a lado" },
+      { ruta: "/regiones/comparar", etiqueta: "Comparar", icono: "explorar", texto: "Dos regiones, dos distritos o dos áreas, lado a lado" },
     ],
   },
   {
@@ -66,6 +66,7 @@ export const GRUPOS_MENU: GrupoMenu[] = [
     texto: "Quién debe actuar y qué ha hecho.",
     entradas: [
       { ruta: "/quien-responde", etiqueta: "Quién responde", icono: "quien", texto: "Qué le toca a cada entidad del Estado" },
+      { ruta: "/que-hacer", etiqueta: "Qué hacer si ves algo", icono: "alerta", texto: "Qué anotar y a qué canal oficial acudir" },
       { ruta: "/quien-incumple", etiqueta: "Sanciones", icono: "quien", texto: "Las empresas sancionadas, con su resolución" },
       { ruta: "/normas", etiqueta: "Normas y metas", icono: "normas", texto: "Lo que el país prometió y lo que publica" },
       { ruta: "/normas?ver=votos", etiqueta: "Congreso", icono: "normas", texto: "Cómo se votó cada ley, voto por voto" },
@@ -80,6 +81,7 @@ export const GRUPOS_MENU: GrupoMenu[] = [
     entradas: [
       { ruta: "/hoy", etiqueta: "Lo último", icono: "alerta", texto: "Lo más reciente de cada fuente, con su fecha" },
       { ruta: "/datos", etiqueta: "Descargas, API y MCP", icono: "fuentes", texto: "Tablas en CSV y JSON, y cómo conectar un asistente" },
+      { ruta: "/como-leer", etiqueta: "Cómo leer los datos", icono: "fuentes", texto: "Qué mide cada cifra y qué no puede decir" },
       { ruta: "/aprende", etiqueta: "Para el aula", icono: "play", texto: "Actividades paso a paso y glosario" },
       { ruta: "/fuentes", etiqueta: "Fuentes", icono: "normas", texto: "De dónde sale cada dato y qué tan al día está" },
     ],
@@ -88,6 +90,8 @@ export const GRUPOS_MENU: GrupoMenu[] = [
 
 /** Los enlaces del pie de página. */
 export const PIE_MENU: { ruta: string; etiqueta: string }[] = [
+  { ruta: "/que-hacer", etiqueta: "Qué hacer si ves algo" },
+  { ruta: "/como-leer", etiqueta: "Cómo leer los datos" },
   { ruta: "/quien-responde", etiqueta: "Quién responde" },
   { ruta: "/fuentes", etiqueta: "Fuentes" },
   { ruta: "/fuentes#frescura", etiqueta: "Qué tan al día está cada dato" },

@@ -30,11 +30,11 @@ export function PieProcedencia({ clave, base, valor, que, className }: { clave: 
       <span title={p.fuente}>Al {fechaCorta(p.corte)}</span>
       <Frescura clave={clave} />
       <Link
-        href={rutaEn(base, `/fuentes#p-${clave}`)}
+        href={rutaEn(base, `/como-leer#${clave.startsWith("sanciones-") ? "sanciones" : clave}`)}
         className="inline-flex min-h-8 items-center rounded-md px-1.5 font-semibold text-granate underline-offset-2 hover:underline"
-        title={`${p.fuente}: de dónde sale y cómo se calcula`}
+        title={`${p.fuente}: qué mide esta cifra y cuáles son sus límites`}
       >
-        Fuente
+        Cómo se lee
       </Link>
       <Citar que={que ?? p.que} valor={valor} fuente={p.fuente} url={p.url} corte={p.corte} />
     </span>
