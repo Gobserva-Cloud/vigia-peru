@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { LEYES_DETALLE, claveDeLey } from "@/lib/naturaleza-leyes";
 import votacionesJson from "@/data/naturaleza/votaciones.json";
 import { Responsables } from "@/components/naturaleza/app/Responsables";
 import { Votacion, type VotacionDatos, type Voto } from "@/components/naturaleza/app/Votacion";
@@ -536,10 +537,12 @@ export default function NormasYMetas({ searchParams }: { searchParams?: Params }
             <ol aria-label="Línea del tiempo de las leyes" className="relative flex justify-between gap-2">
               <span aria-hidden className="absolute inset-x-6 top-[0.4rem] h-0.5 bg-[repeating-linear-gradient(90deg,rgb(var(--line))_0_6px,transparent_6px_10px)]" />
               {leyes.map((l, i) => (
-                <li key={l.numero} className="relative flex min-w-0 flex-1 flex-col items-center text-center">
-                  <span aria-hidden className={cn("h-3.5 w-3.5 border-2 border-paper", i === leyes.length - 1 ? "bg-granate" : "bg-inkSoft")} />
-                  <span className="mt-2 font-mono text-dato font-bold tabular-nums text-ink">{l.fecha.slice(0, 4)}</span>
-                  <span className="mt-0.5 hidden max-w-[11rem] text-micro leading-snug text-inkSoft sm:block">{l.nombre.replace(/\s*\(.*\)$/, "")}</span>
+                <li key={l.numero} className="relative min-w-0 flex-1">
+                  <Link href={rutaEn(base, `/normas/ley/${claveDeLey(l.numero)}`)} className="group flex flex-col items-center rounded-lg pb-1 text-center">
+                    <span aria-hidden className={cn("h-3.5 w-3.5 border-2 border-paper transition-transform group-hover:scale-125", i === leyes.length - 1 ? "bg-granate" : "bg-inkSoft group-hover:bg-granate")} />
+                    <span className="mt-2 font-mono text-dato font-bold tabular-nums text-ink group-hover:text-granate">{l.fecha.slice(0, 4)}</span>
+                    <span className="mt-0.5 hidden max-w-[11rem] text-micro leading-snug text-inkSoft sm:block">{l.nombre.replace(/\s*\(.*\)$/, "")}</span>
+                  </Link>
                 </li>
               ))}
             </ol>
@@ -562,21 +565,44 @@ export default function NormasYMetas({ searchParams }: { searchParams?: Params }
                       <span className="shrink-0 rounded-lg bg-paperSoft px-2 py-1 font-mono text-dato font-bold tabular-nums text-ink">{l.fecha.slice(0, 4)}</span>
                     </header>
                     <div className="flex flex-1 flex-col p-4">
-                      <h3 className="font-display text-bloque font-bold leading-snug text-ink">{l.nombre}</h3>
+                      <h3 className="font-display text-bloque font-bold leading-snug text-ink">
+                        <Link href={rutaEn(base, `/normas/ley/${claveDeLey(l.numero)}`)} className="hover:text-granate hover:underline">
+                          {l.nombre}
+                        </Link>
+                      </h3>
                       <div className="mt-2 flex flex-wrap items-center gap-2">
                         <Fecha>{fecha(l.fecha)}</Fecha>
                         {i === leyes.length - 1 ? <Chip tono="acento">La más reciente</Chip> : null}
                       </div>
                       <p className="mt-3 flex-1 text-dato leading-relaxed text-inkSoft">{l.que_dice}</p>
-                      <a
-                        href={l.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="nat-boton group mt-4 flex min-h-11 items-center justify-between gap-2 rounded-xl border border-line px-3 text-meta font-semibold text-ink hover:border-granate/50"
-                      >
-                        <span className="min-w-0 truncate">Leer la norma{l.fuente_url ? <span className="font-normal text-inkSoft">, en {l.fuente_url}</span> : null}</span>
-                        <IconoPixel nombre="flecha" tamano={11} className="shrink-0 text-granate transition-transform duration-rapido group-hover:translate-x-0.5" />
-                      </a>
+                      {(() => {
+                        const d = LEYES_DETALLE.find((x) => x.numero === l.numero);
+                        return d ? (
+                          <p className="mt-3 flex flex-wrap gap-1.5">
+                            <Chip>{d.claves.length} puntos clave</Chip>
+                            <Chip>{d.hitos.length} momentos en su historia</Chip>
+                            <Chip>{d.red.length} conexiones</Chip>
+                          </p>
+                        ) : null;
+                      })()}
+                      <div className="mt-4 flex flex-wrap gap-2">
+                        <Link
+                          href={rutaEn(base, `/normas/ley/${claveDeLey(l.numero)}`)}
+                          className="nat-boton group inline-flex min-h-11 flex-1 items-center justify-between gap-2 rounded-xl bg-granate px-4 text-dato font-bold text-paper"
+                        >
+                          Qué dice, su historia y sus conexiones
+                          <IconoPixel nombre="flecha" tamano={11} className="shrink-0 transition-transform duration-rapido group-hover:translate-x-0.5" />
+                        </Link>
+                        <a
+                          href={l.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          title={l.fuente_url ? `En ${l.fuente_url}` : undefined}
+                          className="nat-boton inline-flex min-h-11 items-center gap-2 rounded-xl border border-line px-3 text-meta font-semibold text-ink hover:border-granate/50"
+                        >
+                          Texto oficial
+                        </a>
+                      </div>
                     </div>
                   </article>
                 </li>

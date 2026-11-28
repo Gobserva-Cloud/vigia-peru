@@ -61,6 +61,25 @@ export default function Datos() {
           </ul>
         </Caja>
 
+        <Caja icono="satelite" titulo="Para programas y agentes" meta="Lo mismo en JSON, con CORS abierto. Es la base para conectar un asistente (MCP).">
+          <ul className="grid gap-2 text-meta leading-relaxed text-inkSoft sm:grid-cols-2">
+            <li className="rounded-xl border border-line p-3">
+              <b className="block font-semibold text-ink">El catálogo</b>
+              Qué conjuntos hay, sus columnas y las leyes con su historia y sus votaciones.
+              <a href={rutaEn(base, "/datos/catalogo")} className="mt-1 block break-all font-mono text-micro text-granate hover:underline">
+                naturaleza.gobserva.cloud/datos/catalogo
+              </a>
+            </li>
+            <li className="rounded-xl border border-line p-3">
+              <b className="block font-semibold text-ink">Cada tabla</b>
+              Agrega formato=json; pagina con limite y desde.
+              <a href={rutaEn(base, "/datos/areas-protegidas?formato=json&limite=5")} className="mt-1 block break-all font-mono text-micro text-granate hover:underline">
+                /datos/areas-protegidas?formato=json&limite=5
+              </a>
+            </li>
+          </ul>
+        </Caja>
+
         {temas.map((t) => (
           <Caja key={t} id={ancla(t)} icono={ICONO[t]} titulo={t} meta={`${conFilas.filter((x) => x.c.tema === t).length} conjuntos`} className="scroll-mt-24">
             <ul className="grid gap-3 xl:grid-cols-2">
