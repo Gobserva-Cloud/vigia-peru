@@ -3,6 +3,7 @@ import caminosJson from "@/data/naturaleza/caminos.json";
 import AppDeforestacion, { type DatosDeforestacion } from "@/components/naturaleza/app/AppDeforestacion";
 import { urlCanonica } from "@/lib/gobserva";
 import { baseProducto } from "@/lib/gobserva-servidor";
+import { perdidaHa } from "@/lib/naturaleza-bosque";
 import { alertas, diaMes, mesCorto, nombreMes, rangoFechas } from "@/lib/naturaleza-datos";
 
 type Params = { ver?: string; departamento?: string };
@@ -30,6 +31,7 @@ export default function Deforestacion({ searchParams }: { searchParams?: Params 
   const dep = /^\d{2}$/.test(searchParams?.departamento ?? "") ? searchParams!.departamento! : null;
   const datos: DatosDeforestacion = {
     caminos: caminosJson.anios,
+    perdidaHa: Object.fromEntries(perdidaHa.anios.map((a, i) => [a, perdidaHa.pais.ha[i]])),
     anio: a.anio,
     alertas: a.alertas,
     ultima: { desde: u.desde, hasta: u.hasta, alertas: u.alertas, rango: rangoFechas(u.desde, u.hasta), hastaLargo: diaMes(a.hasta) },

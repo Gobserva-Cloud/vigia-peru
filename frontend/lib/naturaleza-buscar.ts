@@ -36,6 +36,8 @@ const SECCIONES: [string, string, string][] = [
   ["Cómo votó el Congreso", "Las leyes forestal y mineras, voto por voto", "/normas?ver=votos"],
   ["Lo último", "Lo más reciente de cada fuente, para copiar", "/hoy"],
   ["Regiones", "Todo de cada región, en una ficha", "/regiones"],
+  ["Comparar regiones", "Dos regiones lado a lado, con las mismas medidas", "/regiones/comparar"],
+  ["Bosque perdido en hectáreas", "Año por año, de 2001 a 2024, por departamento", "/deforestacion/hectareas"],
   ["Datos para descargar", "Tablas en CSV y JSON", "/datos"],
   ["Para el aula", "Actividades y glosario", "/aprende"],
   ["Fuentes", "De dónde sale cada dato", "/fuentes"],
@@ -45,7 +47,7 @@ export function indice(): Hallazgo[] {
   return [
     ...regiones().map((r) => ({ t: "region", n: r.nombre, d: `${r.alertas.toLocaleString("es-PE")} alertas de bosque, ${r.areas.length} áreas protegidas`, r: `/regiones/${r.ubigeo}` })),
     ...anp.areas.map((a) => ({ t: "area", n: a.nombre, d: `${a.categoria}. ${a.departamentos.join(", ")}. ${hectareas(a.hectareas)}`, r: `/areas-protegidas/${a.codigo}` })),
-    ...alertas.anio.distritos.map((d) => ({ t: "distrito", n: d.distrito, d: `${[d.provincia, d.departamento].filter(Boolean).join(", ")}. ${d.alertas.toLocaleString("es-PE")} alertas`, r: `/deforestacion?departamento=${d.ubigeo.slice(0, 2)}&p=distritos` })),
+    ...alertas.anio.distritos.map((d) => ({ t: "distrito", n: d.distrito, d: `${[d.provincia, d.departamento].filter(Boolean).join(", ")}. ${d.alertas.toLocaleString("es-PE")} alertas`, r: `/distritos/${d.ubigeo}` })),
     ...LEYES_DETALLE.map((l) => ({ t: "ley", n: `${l.numero}: ${metas.leyes.find((x) => x.numero === l.numero)?.nombre ?? ""}`, d: l.en_breve, r: `/normas/ley/${l.clave}` })),
     ...SECCIONES.map(([n, d, r]) => ({ t: "seccion", n, d, r })),
     ...[...especiesPorId().values()].map((e) => ({ t: "especie", n: e.nombre, d: `${e.cientifico}. ${e.grupo}${e.estado ? `. ${e.estado.nombre}` : ""}`, r: `/flora-y-fauna/${e.id}` })),

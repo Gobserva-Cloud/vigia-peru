@@ -52,6 +52,16 @@ export default function Regiones({ searchParams }: { searchParams?: { orden?: st
       ]}
       navTitulo="Ordenar"
       nav={ORDENES.map((o) => ({ href: rutaEn(base, o.clave === "alertas" ? "/regiones" : `/regiones?orden=${o.clave}`), texto: o.texto, icono: o.icono, activa: o.clave === orden }))}
+      lateral={
+        <div className="space-y-2">
+          <Link href={rutaEn(base, "/regiones/comparar")} className="nat-boton flex min-h-11 items-center justify-between gap-2 rounded-xl bg-granate px-3 text-meta font-semibold text-paper">
+            Comparar dos regiones <IconoPixel nombre="flecha" tamano={11} />
+          </Link>
+          <Link href={rutaEn(base, "/deforestacion/hectareas")} className="nat-boton flex min-h-11 items-center justify-between gap-2 rounded-xl border border-line px-3 text-meta font-semibold text-ink hover:bg-paperSoft">
+            Bosque perdido en hectáreas <IconoPixel nombre="flecha" tamano={11} className="text-granate" />
+          </Link>
+        </div>
+      }
       pie={<>Geobosques, Amazon Mining Watch, NASA FIRMS y SERNANP. Un área protegida que cruza dos regiones cuenta en las dos.</>}
     >
       <div className="grid gap-5 xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">

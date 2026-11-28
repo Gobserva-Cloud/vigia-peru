@@ -1,9 +1,11 @@
 import especiesAnpJson from "@/data/naturaleza/anp_especies.json";
 import votacionesJson from "@/data/naturaleza/votaciones.json";
 import { aqui } from "@/lib/naturaleza-aqui";
+import { perdidaHa, resumenPerdida } from "@/lib/naturaleza-bosque";
 import { indice } from "@/lib/naturaleza-buscar";
 import { CATEGORIAS } from "@/lib/naturaleza-categorias";
 import { CONJUNTOS } from "@/lib/naturaleza-conjuntos";
+import { distritos } from "@/lib/naturaleza-distritos";
 import { FUENTES_SANCION, sancionados } from "@/lib/naturaleza-empresas";
 import { CATEGORIA_UICN, especiesPorId, lugaresDe } from "@/lib/naturaleza-especies";
 import { novedades } from "@/lib/naturaleza-hoy";
@@ -14,7 +16,7 @@ import { anp, anpExtra, metas } from "@/lib/naturaleza-resumen";
 /**
  * El servidor MCP de Gobserva Naturaleza (https://naturaleza.gobserva.cloud/mcp), abierto y sin cuenta (2026-11-28, el
  * usuario: «tenemos que construir algún MCP de ello»). Habla JSON-RPC 2.0 sobre HTTP (el transporte «Streamable HTTP» del
- * Model Context Protocol, sin estado: cada POST se responde con un JSON) y expone once herramientas de sólo lectura sobre
+ * Model Context Protocol, sin estado: cada POST se responde con un JSON) y expone trece herramientas de sólo lectura sobre
  * los mismos datos que el sitio. Cada respuesta trae su fuente y el enlace a la página, para que el asistente cite.
  *
  * Privacidad: lo mismo que el sitio. Las sanciones sólo nombran personas jurídicas; no hay DNI ni RUC 10; los congresistas
@@ -91,6 +93,54 @@ const HERRAMIENTAS: { name: string; description: string; inputSchema: object; ru
       const elegidas = t ? todas.filter((n) => n.clave === t || limpio(n.tema).includes(t)) : todas;
       if (!elegidas.length) return { error: `No hay un tema «${texto(a, "tema")}».`, temas: todas.map((n) => n.clave) };
       return { novedades: elegidas.map((n) => ({ tema: n.tema, cifra: `${n.cifra} ${n.cuenta}`, titular: n.titular, datos: n.datos.map((d) => ({ que: d.texto, valor: d.valor, ...(d.ruta ? { url: `${H}${d.ruta}` } : {}) })), ojo: n.ojo, fecha: n.fecha, fuente: n.fuente, url: `${H}${n.ruta}` })), url: `${H}/hoy` };
+    },
+  },
+  {
+    name: "bosque_perdido",
+    description: "Cuántas hectáreas de bosque húmedo amazónico se perdieron cada año de 2001 a 2024, en todo el Perú o en un departamento, según la tabla oficial de Geobosques: la serie anual, el total, el año más alto, el bosque que quedaba en pie y el cambio del último año frente a los cinco anteriores. Úsala para cifras de deforestación en hectáreas; las alertas del año en curso no son hectáreas.",
+    inputSchema: { type: "object", properties: { region: { type: "string", description: "Nombre o ubigeo de un departamento con bosque amazónico («Ucayali», «25»). Sin él, el país y el ranking de departamentos." } } },
+    run: (a) => {
+      const q = texto(a, "region");
+      const fuente = { nombre: perdidaHa.fuente.nombre, url: perdidaHa.fuente.url, consultado: perdidaHa.consultado, nota: perdidaHa.nota };
+      const serie = (ha: number[]) => perdidaHa.anios.map((anio, i) => ({ anio, hectareas: ha[i] }));
+      if (!q) {
+        return {
+          pais: { ...resumenPerdida(perdidaHa.pais.ha), bosque_en_pie_2024_ha: perdidaHa.pais.bosque_2024, por_anio: serie(perdidaHa.pais.ha) },
+          departamentos: perdidaHa.departamentos.map((d) => ({ ubigeo: d.ubigeo, nombre: d.nombre, total_ha: d.total, ultimo_anio_ha: d.ha[d.ha.length - 1], bosque_en_pie_2024_ha: d.bosque_2024 })),
+          url: `${H}/deforestacion/hectareas`,
+          fuente,
+        };
+      }
+      const d = perdidaHa.departamentos.find((x) => x.ubigeo === q || x.ubigeo === ubigeoDe(q));
+      if (!d) return { error: `«${q}» no tiene bosque húmedo amazónico en la tabla de Geobosques.`, departamentos: perdidaHa.departamentos.map((x) => x.nombre) };
+      return { ubigeo: d.ubigeo, nombre: d.nombre, ...resumenPerdida(d.ha), bosque_en_pie_2024_ha: d.bosque_2024, por_anio: serie(d.ha), url: `${H}/regiones/${d.ubigeo}`, fuente };
+    },
+  },
+  {
+    name: "ficha_distrito",
+    description: "Un distrito con alertas de pérdida de bosque, por su nombre o su ubigeo de seis cifras: sus alertas del año, su puesto en el país y en su región, y lo que hay a 25 km de su centro (área protegida, focos de calor, minería ilegal, especies). Sin argumento, los 20 distritos con más alertas.",
+    inputSchema: { type: "object", properties: { distrito: { type: "string", description: "Nombre («Inambari») o ubigeo («170102»)." } } },
+    run: (a) => {
+      const q = texto(a, "distrito");
+      const todos = distritos();
+      const corto = (d: (typeof todos)[number]) => ({ ubigeo: d.ubigeo, nombre: d.nombre, provincia: d.provincia, region: d.region, alertas: d.alertas, puesto_pais: d.puestoPais, url: `${H}/distritos/${d.ubigeo}` });
+      if (!q) return { distritos: todos.slice(0, 20).map(corto), total: todos.length };
+      const limpia = (s: string) => s.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
+      const hallados = todos.filter((d) => d.ubigeo === q || limpia(d.nombre) === limpia(q));
+      const lista = hallados.length ? hallados : todos.filter((d) => limpia(d.nombre).includes(limpia(q)));
+      if (!lista.length) return { error: `No hay un distrito con alertas llamado «${q}». Sólo figuran los que tienen alertas de pérdida de bosque este año.` };
+      if (lista.length > 1) return { varios: lista.slice(0, 10).map(corto), nota: "Hay más de un distrito con ese nombre: repite la llamada con el ubigeo." };
+      const d = lista[0];
+      const r = aqui(d.centro[0], d.centro[1]);
+      return {
+        ...corto(d),
+        puesto_region: d.puestoRegion,
+        distritos_con_alertas_en_la_region: d.deRegion,
+        alertas_ultima_entrega: d.ultima,
+        centro: { lon: d.centro[0], lat: d.centro[1] },
+        alrededor: { area_protegida: r.area, area_protegida_mas_cercana: r.areaCercana, focos_de_calor_7d: r.focos, mineria: r.mineria, especies: r.especies.map((e) => ({ nombre: e.nombre, cientifico: e.cientifico, estado: e.estado, url: `${H}/flora-y-fauna/${e.id}` })) },
+        nota: "Lo de alrededor se mide a 25 km del centro del distrito, no dentro de su límite. Una alerta es un punto, no una medida de hectáreas.",
+      };
     },
   },
   {
@@ -255,7 +305,7 @@ function responder(p: Peticion): object | null {
       return ok({
         protocolVersion: p.params?.protocolVersion ?? "2025-03-26",
         capabilities: { tools: {} },
-        serverInfo: { name: "gobserva-naturaleza", title: "Gobserva Naturaleza", version: "1.1.0" },
+        serverInfo: { name: "gobserva-naturaleza", title: "Gobserva Naturaleza", version: "1.2.0" },
         instructions: "Datos abiertos sobre los bosques, la minería, las áreas protegidas, los incendios, las sanciones y las leyes ambientales del Perú. Empieza por «buscar» si sólo tienes un nombre y por «lo_ultimo» si te preguntan qué pasó hace poco. Cita siempre la fuente y el enlace que trae cada respuesta. Una alerta de deforestación es un punto, no hectáreas; un foco de calor no siempre es un incendio; una sanción puede haber sido apelada.",
       });
     case "ping":

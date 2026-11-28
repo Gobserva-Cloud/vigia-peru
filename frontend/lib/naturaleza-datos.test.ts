@@ -85,3 +85,16 @@ test("los avistamientos de especies no traen personas y caen en el Perú", () =>
     for (const [u] of e.departamentos) assert.match(u, /^(0[1-9]|1\d|2[0-5])$/, `${id}: ubigeo ${u}`);
   }
 });
+
+test("la tabla de hectáreas perdidas cuadra con sus años y sus sumas", () => {
+  const p = leer("perdida_ha.json") as { anios: number[]; pais: { ha: number[]; total: number }; departamentos: { ubigeo: string; ha: number[]; total: number; bosque_2024: number }[] };
+  assert.ok(p.anios.length >= 24 && p.anios[0] === 2001, "años");
+  assert.ok(p.departamentos.length >= 10, `sólo ${p.departamentos.length} departamentos`);
+  for (const d of p.departamentos) {
+    assert.match(d.ubigeo, /^(0[1-9]|1\d|2[0-5])$/, `ubigeo ${d.ubigeo}`);
+    assert.equal(d.ha.length, p.anios.length, `${d.ubigeo}: años`);
+    assert.equal(d.ha.reduce((s, v) => s + v, 0), d.total, `${d.ubigeo}: total`);
+    assert.ok(d.ha.every((v) => v >= 0) && d.bosque_2024 >= 0, `${d.ubigeo}: negativos`);
+  }
+  p.anios.forEach((a, i) => assert.equal(p.departamentos.reduce((s, d) => s + d.ha[i], 0), p.pais.ha[i], `país ${a}`));
+});

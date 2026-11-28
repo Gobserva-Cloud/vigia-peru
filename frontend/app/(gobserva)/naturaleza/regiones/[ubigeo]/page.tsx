@@ -6,12 +6,14 @@ import { Migas } from "@/components/patrones/Migas";
 import { IconoPixel } from "@/components/naturaleza/IconoPixel";
 import type { NombreIconoPixel } from "@/components/naturaleza/iconosPixel";
 import { MapaRegiones } from "@/components/naturaleza/app/MapaRegiones";
+import { PerdidaAnual } from "@/components/naturaleza/app/PerdidaAnual";
 import { Caja, Chip, CifraCaja } from "@/components/naturaleza/app/ui";
 import { RecordarVista, VolverDesde } from "@/components/naturaleza/app/Volver";
 import { hectareas } from "@/components/naturaleza/comun";
 import { rutaEn, urlCanonica } from "@/lib/gobserva";
 import { baseProducto } from "@/lib/gobserva-servidor";
 import { numero } from "@/lib/formato";
+import { perdidaDe, perdidaHa, resumenPerdida } from "@/lib/naturaleza-bosque";
 import { alertas, diaMes } from "@/lib/naturaleza-datos";
 import { MiniaturasEspecies } from "@/components/naturaleza/Especie";
 import { especiesDeRegion } from "@/lib/naturaleza-especies";
@@ -53,10 +55,14 @@ export default function FichaRegion({ params }: { params: { ubigeo: string } }) 
   const caja = (mapaJson as unknown as { regiones: Record<string, { caja: [number, number, number, number] }> }).regiones[r.ubigeo]?.caja;
   const sinNada = !r.alertas && !r.mineriaHa && !r.focos7d;
   const vida = especiesDeRegion(r.ubigeo);
+  const perdida = perdidaDe(r.ubigeo);
+  const rp = perdida ? resumenPerdida(perdida.ha) : null;
+  const otra = perdidaHa.departamentos.find((d) => d.ubigeo !== r.ubigeo)!.ubigeo;
 
   const puertas: { ruta: string; texto: string; cifra: string; icono: NombreIconoPixel }[] = [
     { ruta: `/deforestacion?departamento=${r.ubigeo}&desde=regiones`, texto: "Sus alertas en el mapa, distrito por distrito", cifra: `${numero(r.alertas)} alertas`, icono: "deforestacion" },
     { ruta: `/satelite?desde=regiones${caja ? `&c=${((caja[0] + caja[2]) / 2).toFixed(3)},${((caja[1] + caja[3]) / 2).toFixed(3)},7` : ""}`, texto: "Su territorio desde el satélite, de 1985 a hoy", cifra: "40 años de imágenes", icono: "satelite" },
+    { ruta: `/regiones/comparar?a=${r.ubigeo}&b=${otra}`, texto: "Comparar con otra región", cifra: "12 medidas, lado a lado", icono: "explorar" },
     { ruta: `/quien-incumple?desde=regiones`, texto: "Las empresas sancionadas", cifra: `${numero(r.sancionesOsinfor + r.sancionesOefa)} sanciones`, icono: "quien" },
   ];
 
@@ -122,8 +128,9 @@ export default function FichaRegion({ params }: { params: { ubigeo: string } }) 
               <ol className="space-y-2.5">
                 {r.distritos.map((d) => (
                   <li key={d.ubigeo}>
+                    <Link href={rutaEn(base, `/distritos/${d.ubigeo}?desde=regiones`)} className="group block rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-granate">
                     <div className="flex items-baseline justify-between gap-3">
-                      <span className="min-w-0 truncate text-dato font-semibold text-ink">
+                      <span className="min-w-0 truncate text-dato font-semibold text-ink group-hover:text-granate">
                         {d.nombre}
                         {d.provincia ? <span className="font-normal text-inkSoft">, {d.provincia}</span> : null}
                       </span>
@@ -132,6 +139,7 @@ export default function FichaRegion({ params }: { params: { ubigeo: string } }) 
                     <span aria-hidden className="mt-1 block h-2 overflow-hidden rounded-sm bg-paperDeep">
                       <span className="block h-full bg-[rgb(var(--nat-perdida-2))]" style={{ width: `${Math.max(2, (d.alertas / maxDis) * 100)}%` }} />
                     </span>
+                    </Link>
                   </li>
                 ))}
               </ol>
@@ -139,6 +147,22 @@ export default function FichaRegion({ params }: { params: { ubigeo: string } }) 
               <p className="text-meta leading-relaxed text-inkSoft">Esta región no tiene bosque húmedo amazónico en el monitoreo de alertas. Su naturaleza se ve mejor en sus áreas protegidas, abajo.</p>
             )}
           </Caja>
+
+          {perdida && rp ? (
+            <Caja
+              icono="deforestacion"
+              tono="perdida"
+              titulo="Bosque perdido, en hectáreas"
+              meta={`${hectareas(rp.total)} de ${perdidaHa.anios[0]} a ${rp.ultimo.anio}; el año más alto fue ${rp.pico.anio}. Toca un año.`}
+              accion={
+                <Link href={rutaEn(base, `/deforestacion/hectareas?departamento=${r.ubigeo}&desde=regiones`)} className="inline-flex min-h-9 items-center gap-1.5 text-meta font-semibold text-granate hover:underline">
+                  Todo el país <IconoPixel nombre="flecha" tamano={10} />
+                </Link>
+              }
+            >
+              <PerdidaAnual anios={perdidaHa.anios} series={[{ clave: r.ubigeo, nombre: r.nombre, ha: perdida.ha, bosque: perdida.bosque_2024 }]} />
+            </Caja>
+          ) : null}
 
           <Caja icono="areas" titulo="Sus áreas protegidas" meta={r.areas.length ? `${numero(r.areas.length)} áreas; ${numero(conPerdida)} perdieron bosque adentro este año y hay ${numero(r.sitiosMineriaIlegal)} sitios de minería ilegal registrados.` : undefined} cuerpo="p-2">
             {r.areas.length ? (

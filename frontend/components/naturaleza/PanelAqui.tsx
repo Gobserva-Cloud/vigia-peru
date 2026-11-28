@@ -294,6 +294,7 @@ export function PanelAqui({
                   texto={`Todo sobre ${d.region.nombre}`}
                   detalle={`${n(d.region.alertas)} alertas${d.region.puestoAlertas ? `, ${d.region.puestoAlertas}.ª del país` : ""}; ${n(d.region.areas)} áreas protegidas`}
                 />
+                {d.distrito ? <Puerta icono="deforestacion" href={`${base}/distritos/${d.distrito.ubigeo}?desde=satelite`} texto={`La ficha de ${d.distrito.nombre}`} detalle={`${n(d.distrito.alertas)} alertas, ${d.distrito.puesto}.º del país`} /> : null}
                 <Puerta icono="deforestacion" href={`${base}/deforestacion?departamento=${d.region.ubigeo}&p=distritos&desde=satelite`} texto="Sus distritos con más alertas" />
                 {d.focos.n ? <Puerta icono="incendios" href={`${base}/incendios?m=${centro[0].toFixed(3)},${centro[1].toFixed(3)},10&desde=satelite`} texto="Los focos de calor de cerca" detalle={d.focos.ultimo ? `El último, el ${d.focos.ultimo.slice(8, 10)}/${d.focos.ultimo.slice(5, 7)} a las ${d.focos.ultimo.slice(11)}` : undefined} /> : null}
               </div>

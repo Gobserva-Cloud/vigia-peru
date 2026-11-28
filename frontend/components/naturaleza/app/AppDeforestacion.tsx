@@ -54,6 +54,8 @@ const formatoKm = (n: number) => new Intl.NumberFormat("es-PE").format(Math.roun
 export interface DatosDeforestacion {
   /** Los caminos abiertos en el bosque que detecta Geobosques, por año. */
   caminos: { anio: number; km: number; tramos: number }[];
+  /** Hectáreas de bosque perdidas en el país cada año (Geobosques), por año. */
+  perdidaHa?: Record<number, number>;
   anio: number;
   alertas: number;
   ultima: { desde: string; hasta: string; alertas: number; rango: string; hastaLargo: string };
@@ -425,7 +427,7 @@ export default function AppDeforestacion({
             </label>
             <span aria-live="polite" className="shrink-0 text-right">
               <span className="block font-mono text-bloque font-bold leading-none tabular-nums text-ink">{anio}</span>
-              <span className="block text-micro text-inkSoft">pérdida hasta</span>
+              <span className="block whitespace-nowrap text-micro text-inkSoft">{datos.perdidaHa?.[anio] ? `${n(datos.perdidaHa[anio])} ha ese año` : "pérdida hasta"}</span>
             </span>
           </div>
         </div>
@@ -505,6 +507,9 @@ export default function AppDeforestacion({
               <IconoPixel nombre="satelite" tamano={15} className="text-granate" /> Verlo en el visor satelital
             </a>
           )}
+          <a href={rutaEn(base, `/distritos/${elegido.ubigeo}?desde=deforestacion`)} className="nat-boton mt-2 flex min-h-11 items-center justify-center gap-2 rounded-xl border border-line bg-paper px-4 text-dato font-semibold text-ink hover:border-granate">
+            <IconoPixel nombre="lugar" tamano={15} className="text-granate" /> La ficha del distrito: qué hay alrededor
+          </a>
           {elegido.ahora ? <p className="mt-2 text-micro text-inkSoft">En el mapa, su imagen de 30 m del {fechaCorta(elegido.ahora.fecha)}.</p> : null}
         </div>
       ) : null}

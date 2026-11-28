@@ -15,6 +15,8 @@ export function GET() {
     { ruta: "/quien-incumple", prioridad: 0.8 },
     { ruta: "/normas", prioridad: 0.7 },
     { ruta: "/regiones", prioridad: 0.9 },
+    { ruta: "/regiones/comparar", prioridad: 0.7 },
+    { ruta: "/deforestacion/hectareas", prioridad: 0.8 },
     { ruta: "/hoy", prioridad: 0.9 },
     { ruta: "/datos", prioridad: 0.8 },
     { ruta: "/aprende", prioridad: 0.8 },

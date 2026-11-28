@@ -9,6 +9,7 @@ import "server-only";
 import caminosJson from "@/data/naturaleza/caminos.json";
 import especiesAnpJson from "@/data/naturaleza/anp_especies.json";
 import votacionesJson from "@/data/naturaleza/votaciones.json";
+import { perdidaHa } from "./naturaleza-bosque";
 import { alertas } from "./naturaleza-datos";
 import { sancionados } from "./naturaleza-empresas";
 import { especiesPorId, lugaresConsultado, lugaresDe } from "./naturaleza-especies";
@@ -39,6 +40,17 @@ const votaciones = votacionesJson as unknown as {
 const sinRuc10 = (ruc?: string | null) => (ruc && !ruc.startsWith("10") ? ruc : null);
 
 export const CONJUNTOS: Conjunto[] = [
+  {
+    clave: "bosque-perdido-por-anio",
+    titulo: "Bosque perdido por año y departamento, en hectáreas",
+    tema: "Bosques",
+    que: `Las hectáreas de bosque húmedo amazónico perdidas cada año de ${perdidaHa.anios[0]} a ${perdidaHa.anios[perdidaHa.anios.length - 1]} en cada departamento, y el bosque que quedaba en pie al final. Es la cifra anual oficial; no incluye bosque seco ni andino.`,
+    fuente: "Geobosques, Ministerio del Ambiente",
+    licencia: "Dato abierto del Estado",
+    fecha: perdidaHa.consultado,
+    columnas: ["ubigeo", "departamento", "anio", "hectareas_perdidas", "bosque_en_pie_2024_ha"],
+    filas: () => perdidaHa.departamentos.flatMap((d) => perdidaHa.anios.map((a, i) => [d.ubigeo, d.nombre, a, d.ha[i], d.bosque_2024])),
+  },
   {
     clave: "alertas-por-departamento",
     titulo: "Alertas de pérdida de bosque por departamento",

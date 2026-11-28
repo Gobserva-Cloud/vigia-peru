@@ -65,7 +65,7 @@ export default function Datos() {
           <ul className="grid gap-2 text-meta leading-relaxed text-inkSoft sm:grid-cols-3">
             <li className="rounded-xl border border-granate/40 bg-granate-50 p-3">
               <b className="block font-semibold text-ink">Servidor MCP</b>
-              Once herramientas para un asistente: buscar, lo último, qué hay en un punto, fichas de región, área, especie y sancionado, ley, votación y tablas.
+              Trece herramientas para un asistente: buscar, lo último, qué hay en un punto, bosque perdido en hectáreas, fichas de región, distrito, área, especie y sancionado, ley, votación y tablas.
               <a href={rutaEn(base, "/mcp")} className="mt-1 block break-all font-mono text-micro text-granate hover:underline">
                 naturaleza.gobserva.cloud/mcp
               </a>
