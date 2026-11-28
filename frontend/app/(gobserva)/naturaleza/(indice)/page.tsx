@@ -1,3 +1,6 @@
+import { novedades } from "@/lib/naturaleza-hoy";
+import { mar } from "@/lib/naturaleza-mar";
+import { ResumenFrescura } from "@/components/naturaleza/app/Cifra";
 import { perdidaHa } from "@/lib/naturaleza-bosque";
 import type { CSSProperties } from "react";
 import type { Metadata } from "next";
@@ -54,6 +57,8 @@ const silueta = siluetaJson as unknown as { ancho: number; alto: number; camino:
  */
 export default function PortadaNaturaleza() {
   const base = baseProducto("naturaleza");
+  // Esta semana: bosque, fuego, la última sanción y la última norma, en ese orden.
+  const semana = ["bosque", "fuego", "sanciones", "normas"].flatMap((k) => novedades().filter((n) => n.clave === k));
   const u = alertas.ultima;
   const a = alertas.anio;
   const o = especies.oficiales;
@@ -129,7 +134,7 @@ export default function PortadaNaturaleza() {
           ],
           enlace: rutaEn(base, "/deforestacion"),
         }}
-        enlaces={{ satelite: rutaEn(base, "/satelite"), flora: rutaEn(base, "/flora-y-fauna") }}
+        enlaces={{ satelite: "#empieza-q", flora: rutaEn(base, "/satelite") }}
       />
 
       <EmpiezaAqui
@@ -142,6 +147,35 @@ export default function PortadaNaturaleza() {
           { texto: "Pingüino de Humboldt", tipo: "Especie", ruta: "/flora-y-fauna/3814", icono: "flora" },
         ]}
       />
+
+      {/* Esta semana: cuatro cifras recientes, cada una con su fecha, que llevan a «Lo último». */}
+      <section aria-labelledby="semana-t" className="mx-auto w-full max-w-[1680px] px-4 pt-6 sm:px-6 lg:px-10">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <h2 id="semana-t" className="font-display text-cifra font-bold leading-tight tracking-[-0.02em] text-ink sm:text-titulo">
+            Lo más reciente
+          </h2>
+          <Link href={rutaEn(base, "/hoy")} className="nat-boton group inline-flex min-h-11 items-center gap-2 text-cuerpo font-semibold text-granate">
+            Todo lo último <IconoPixel nombre="flecha" tamano={12} className="transition-transform duration-rapido group-hover:translate-x-1" />
+          </Link>
+        </div>
+        <ul className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          {semana.map((n) => (
+            <li key={n.clave} className="min-w-0">
+              <Link href={rutaEn(base, `/hoy?ver=${n.clave}`)} className="nat-boton group flex h-full flex-col rounded-2xl border border-line bg-paper p-4 outline-none hover:border-granate/60 focus-visible:ring-2 focus-visible:ring-granate">
+                <span className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-2 text-meta font-semibold text-inkSoft">
+                    <IconoPixel nombre={n.icono} tamano={15} className="text-granate" /> {n.tema}
+                  </span>
+                  <span className="rounded-md border border-line px-2 py-0.5 font-mono text-micro text-inkSoft">{fechaCorta(n.fecha)}</span>
+                </span>
+                <span className="mt-2 block font-display text-cifra font-bold leading-none tabular-nums text-ink">{n.cifra}</span>
+                <span className="mt-1 block text-meta leading-snug text-inkSoft">{n.cuenta}</span>
+                <span className="mt-2 line-clamp-2 block flex-1 text-micro leading-relaxed text-mute">{n.titular}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
 
       <Explora
         base={base}
@@ -166,7 +200,7 @@ export default function PortadaNaturaleza() {
           {
             ruta: "/regiones",
             titulo: "Tu región, en una ficha",
-            para: ["vecino"],
+            para: ["vecino", "estado"],
             cifra: "25 regiones",
             texto: "Bosque, minería, fuego, áreas protegidas y sanciones de cada región, juntos.",
             icono: "lugar",
@@ -190,7 +224,7 @@ export default function PortadaNaturaleza() {
           {
             ruta: "/distritos",
             titulo: "Busca tu distrito",
-            para: ["vecino"],
+            para: ["vecino", "estado"],
             cifra: `${numero(alertas.anio.distritos.length)} distritos con alertas`,
             texto: "Su puesto en el país, su imagen de satélite de 2000 y de hoy, y lo que hay a 25 km.",
             icono: "lugar",
@@ -198,10 +232,26 @@ export default function PortadaNaturaleza() {
           {
             ruta: "/datos",
             titulo: "Datos para descargar",
-            para: ["investigo", "programo"],
+            para: ["investigo", "estado", "programo"],
             cifra: `${CONJUNTOS.length} tablas en CSV`,
             texto: "Para ONG, periodistas e investigadores: cada tabla con su fuente, su licencia y cómo citarla.",
             icono: "fuentes",
+          },
+          {
+            ruta: "/quien-responde",
+            titulo: "A quién le toca cada caso",
+            para: ["estado", "vecino"],
+            cifra: "6 entidades y sus canales",
+            texto: "Qué fiscaliza, sanciona o investiga cada una, con su canal oficial de denuncia.",
+            icono: "quien",
+          },
+          {
+            ruta: "/mar",
+            titulo: "El mar, también",
+            para: ["investigo", "aula"],
+            cifra: `${numero(mar.manchas.total)} posibles manchas de petróleo`,
+            texto: "Las 200 millas, las áreas marinas, la anchoveta por puerto y la temperatura del mar.",
+            icono: "satelite",
           },
           {
             ruta: "/aprende",
@@ -333,7 +383,8 @@ export default function PortadaNaturaleza() {
               Cómo se arma cada dato <IconoPixel nombre="flecha" tamano={12} className="transition-transform duration-rapido group-hover:translate-x-1" />
             </Link>
           </div>
-          <ul className="mt-8 grid gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-2 xl:grid-cols-4">
+          <ResumenFrescura base={base} className="mt-6" />
+          <ul className="mt-4 grid gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-2 xl:grid-cols-4">
             {fuentes.map((x) => (
               <li key={x.nombre} className="bg-paper">
                 <a href={x.url} target="_blank" rel="noopener noreferrer" className="group flex h-full items-start gap-3 p-4 transition-colors duration-rapido hover:bg-paperSoft">

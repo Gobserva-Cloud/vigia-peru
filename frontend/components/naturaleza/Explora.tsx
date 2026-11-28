@@ -98,7 +98,11 @@ export function Explora({
         </p>
       </div>
 
-      <div className="mt-10 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-12 lg:grid-rows-[17rem_17rem]">
+      <div className="mt-10 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-12">
+        {/* Las puertas de datos, de a pocas según quién llega. */}
+        {extras.length ? <PuertasPorRol puertas={extras.map((x) => ({ href: rutaEn(base, x.ruta), titulo: x.titulo, cifra: x.cifra, texto: x.texto, icono: x.icono, para: x.para }))} /> : null}
+      </div>
+      <div className="mt-3 grid grid-cols-2 gap-3 sm:mt-4 sm:gap-4 lg:grid-cols-12 lg:grid-rows-[17rem_17rem]">
         <Tarjeta p={bio} href={rutaEn(base, bio.ruta)} grande className="col-span-2 min-h-[20rem] lg:col-span-5 lg:row-span-2" />
         <Tarjeta p={defo} href={rutaEn(base, defo.ruta)} className="lg:col-span-4" />
         <Tarjeta p={mina} href={rutaEn(base, mina.ruta)} className="lg:col-span-3" />
@@ -126,8 +130,6 @@ export function Explora({
           </span>
         </Link>
 
-        {/* Las puertas de datos, de a pocas según quién llega. */}
-        {extras.length ? <PuertasPorRol puertas={extras.map((x) => ({ href: rutaEn(base, x.ruta), titulo: x.titulo, cifra: x.cifra, texto: x.texto, icono: x.icono, para: x.para }))} /> : null}
       </div>
       <p className="mt-4 text-micro leading-relaxed text-mute">
         Fotos de Wikimedia Commons:{" "}

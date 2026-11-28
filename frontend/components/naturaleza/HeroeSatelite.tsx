@@ -292,21 +292,21 @@ export function HeroeSatelite({
         </span>
       </h1>
       <p className="nat-entra mt-5 max-w-[44ch] text-destacado leading-relaxed text-white/85 lg:text-bloque" style={entra(800)}>
-        Explora cuatro décadas de la selva peruana desde el satélite, de {anios[0].anio} a hoy, con los datos abiertos del Estado y de la ciencia.
+        Escribe tu distrito, tu región o un área protegida y mira qué pasa ahí: bosque, minería, fuego y mar, de {anios[0].anio} a hoy, con datos abiertos.
       </p>
       <div className="nat-entra mt-7 flex flex-wrap gap-3" style={entra(960)}>
         <Link
           href={enlaces.satelite}
           className="nat-boton group inline-flex min-h-12 items-center gap-2.5 rounded-xl bg-[rgb(var(--heroe-acento))] px-5 text-cuerpo font-bold text-[rgb(var(--heroe-sobre-acento))]"
         >
-          <IconoPixel nombre="satelite" tamano={18} /> Explorar desde el satélite
+          <IconoPixel nombre="explorar" tamano={18} /> Busca tu lugar
           <IconoPixel nombre="flecha" tamano={12} className="transition-transform duration-rapido group-hover:translate-x-0.5" />
         </Link>
         <Link
           href={enlaces.flora}
           className="nat-boton inline-flex min-h-12 items-center gap-2.5 rounded-xl border border-white/30 bg-white/5 px-5 text-cuerpo font-semibold text-white backdrop-blur-sm hover:border-white/60 hover:bg-white/10"
         >
-          <IconoPixel nombre="flora" tamano={18} className="text-[rgb(var(--heroe-acento))]" /> Explorar biodiversidad
+          <IconoPixel nombre="satelite" tamano={18} className="text-[rgb(var(--heroe-acento))]" /> Explorar desde el satélite
         </Link>
       </div>
       <dl className="nat-entra nat-vidrio mt-8 grid grid-cols-3 rounded-2xl py-4" style={entra(1120)}>

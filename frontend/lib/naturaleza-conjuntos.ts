@@ -14,7 +14,7 @@ import { alertas } from "./naturaleza-datos";
 import { sancionados } from "./naturaleza-empresas";
 import { especiesPorId, lugaresConsultado, lugaresDe } from "./naturaleza-especies";
 import { DEPARTAMENTOS } from "./naturaleza-regiones";
-import { mar } from "./naturaleza-mar";
+import { barcos, mar, nombreBandera } from "./naturaleza-mar";
 import { mineria } from "./naturaleza-mineria";
 import { anp, incendios, metas, normas, sanciones } from "./naturaleza-resumen";
 
@@ -136,6 +136,20 @@ export const CONJUNTOS: Conjunto[] = [
         },
       ]
     : []),
+  {
+    clave: "mar-pesca-por-bandera",
+    titulo: "Horas de pesca por bandera, dentro y junto a las 200 millas",
+    tema: "Mar",
+    que: `Las horas de pesca aparente (estimadas por un modelo a partir de la señal AIS de cada barco) por bandera y año, dentro de las 200 millas del Perú y en la franja de alta mar pegada a ellas (hasta ${barcos.franja_millas} millas mar adentro). Sólo totales; ningún barco con nombre.`,
+    fuente: "Global Fishing Watch",
+    licencia: "CC BY-NC 4.0 (sólo uso no comercial; «Powered by Global Fishing Watch»)",
+    fecha: barcos.hasta,
+    columnas: ["zona", "anio", "bandera", "pais", "horas_de_pesca", "barcos"],
+    filas: () => [
+      ...barcos.dentro.flatMap((a) => a.banderas.map((b) => ["dentro de las 200 millas", a.anio, b.bandera, nombreBandera(b.bandera), b.horas, b.barcos])),
+      ...barcos.franja.flatMap((a) => a.banderas.map((b) => ["franja de alta mar", a.anio, b.bandera, nombreBandera(b.bandera), b.horas, b.barcos])),
+    ],
+  },
   {
     clave: "mar-posibles-manchas",
     titulo: "Posibles manchas de petróleo en el mar del Perú",

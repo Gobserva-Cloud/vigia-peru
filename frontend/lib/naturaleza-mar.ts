@@ -1,9 +1,10 @@
 /**
  * El mar del Perú (Gobserva Naturaleza, 2026-11-28; el usuario: «contaminación de mares, barcos… y mucho más»): el límite
  * de las 200 millas, las posibles manchas de petróleo que ve el radar, las descargas de anchoveta por puerto y la
- * temperatura del mar en la orilla. Lo genera scripts/naturaleza/mar.py. Sólo datos abiertos y sin clave; los barcos por
- * AIS quedan fuera hasta decidir si se usa Global Fishing Watch (pide clave y no permite uso comercial).
+ * temperatura del mar en la orilla. Lo genera scripts/naturaleza/mar.py. Los barcos de pesca salen de Global
+ * Fishing Watch (scripts/naturaleza/mar_barcos.py): su clave sólo la usa ese script y su licencia es de uso no comercial.
  */
+import barcosJson from "@/data/naturaleza/mar_barcos.json";
 import marJson from "@/data/naturaleza/mar.json";
 
 interface Fuente {
@@ -57,3 +58,28 @@ export const mar = marJson as unknown as Mar;
 
 /** Las áreas protegidas que son mar o costa (por su nombre oficial en el SERNANP). */
 export const AREAS_MARINAS = /Dorsal de Nasca|Paracas|San Fernando|Mar Tropical de Grau|Guaneras|Illescas|Manglares de Tumbes/i;
+
+export interface BarcosMar {
+  consultado: string;
+  /** Hasta qué día llegan los datos (el primero del mes en curso, sin incluirlo). */
+  hasta: string;
+  fuente: Fuente;
+  atribucion: string;
+  nota: string;
+  franja_millas: number;
+  dentro: { anio: number; banderas: { bandera: string; horas: number; barcos: number }[] }[];
+  franja: { anio: number; banderas: { bandera: string; horas: number; barcos: number }[] }[];
+  franja_mensual: { mes: string; horas: Record<string, number> }[];
+  radar: { dentro: { anio: number; detecciones: number }[]; franja: { anio: number; detecciones: number }[] };
+}
+
+/** Los barcos de pesca dentro y justo afuera de las 200 millas (scripts/naturaleza/mar_barcos.py, Global Fishing Watch). */
+export const barcos = barcosJson as unknown as BarcosMar;
+
+const BANDERAS: Record<string, string> = {
+  PER: "Perú", CHN: "China", ECU: "Ecuador", ESP: "España", PRT: "Portugal", TWN: "Taiwán", KOR: "Corea del Sur", JPN: "Japón", PAN: "Panamá", RUS: "Rusia", LTU: "Lituania",
+  POL: "Polonia", DEU: "Alemania", HND: "Honduras", SUR: "Surinam", KWT: "Kuwait", MEX: "México", CHL: "Chile", USA: "Estados Unidos", VUT: "Vanuatu", BLZ: "Belice", NLD: "Países Bajos",
+  SIN: "Sin bandera identificada",
+};
+/** El país de una bandera por su código de tres letras; si no se conoce, el código. */
+export const nombreBandera = (codigo: string) => BANDERAS[codigo] ?? codigo;

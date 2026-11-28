@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 import { IconoPixel } from "./IconoPixel";
 import type { NombreIconoPixel } from "./iconosPixel";
 
-export type Rol = "vecino" | "aula" | "investigo" | "programo";
+export type Rol = "vecino" | "aula" | "investigo" | "estado" | "programo";
 
 export interface PuertaRol {
   href: string;
@@ -21,6 +21,7 @@ const ROLES: { clave: Rol; texto: string; icono: NombreIconoPixel; frase: string
   { clave: "vecino", texto: "Vivo cerca", icono: "lugar", frase: "Lo que pasa en tu distrito y tu región, y cómo se compara con las demás." },
   { clave: "aula", texto: "Enseño", icono: "play", frase: "Clases listas y cifras que se pueden tocar en el aula." },
   { clave: "investigo", texto: "Investigo o informo", icono: "fuentes", frase: "Series largas, tablas para descargar y lo último de cada fuente." },
+  { clave: "estado", texto: "Trabajo en el Estado", icono: "quien", frase: "Para municipalidades, gobiernos regionales, fiscalías y guardaparques: tu jurisdicción en cifras y a quién le toca cada caso." },
   { clave: "programo", texto: "Programo", icono: "satelite", frase: "Los mismos datos para tu asistente o tu código, sin cuenta." },
 ];
 const CLAVE = "nat-rol";

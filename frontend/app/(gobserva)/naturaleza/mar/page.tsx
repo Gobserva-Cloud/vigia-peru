@@ -11,7 +11,7 @@ import { rutaEn, urlCanonica } from "@/lib/gobserva";
 import { baseProducto } from "@/lib/gobserva-servidor";
 import { numero } from "@/lib/formato";
 import { fechaCorta } from "@/lib/naturaleza-datos";
-import { AREAS_MARINAS, mar } from "@/lib/naturaleza-mar";
+import { AREAS_MARINAS, barcos, mar, nombreBandera } from "@/lib/naturaleza-mar";
 import { anp } from "@/lib/naturaleza-resumen";
 
 export const metadata: Metadata = {
@@ -26,9 +26,10 @@ const silueta = siluetaJson as unknown as { oeste: number; norte: number; escala
 const px = (lon: number) => (lon - silueta.oeste) * silueta.escala;
 const py = (lat: number) => (silueta.norte - lat) * silueta.escala;
 
-type Vista = "resumen" | "manchas" | "areas" | "pesca" | "temperatura" | "leer";
+type Vista = "resumen" | "barcos" | "manchas" | "areas" | "pesca" | "temperatura" | "leer";
 const VISTAS: { clave: Vista; texto: string; icono: NombreIconoPixel }[] = [
   { clave: "resumen", texto: "Resumen", icono: "explorar" },
+  { clave: "barcos", texto: "Barcos de pesca", icono: "lugar" },
   { clave: "manchas", texto: "Posibles manchas de petróleo", icono: "alerta" },
   { clave: "areas", texto: "Áreas marinas protegidas", icono: "areas" },
   { clave: "pesca", texto: "Anchoveta por puerto", icono: "ave" },
@@ -73,7 +74,7 @@ function MapaMar({ className }: { className?: string }) {
  * abiertas y sin clave. Las manchas son «posibles»: las ve un modelo en imágenes de radar y no son derrames confirmados;
  * el sitio no dice qué barco o instalación sería el origen. Los barcos por AIS no están: su fuente pide clave.
  */
-export default function Mar({ searchParams }: { searchParams?: { ver?: string; lab?: string } }) {
+export default function Mar({ searchParams }: { searchParams?: { ver?: string; lab?: string; anio?: string } }) {
   const base = baseProducto("naturaleza");
   const vista: Vista = VISTAS.some((v) => v.clave === searchParams?.ver) ? (searchParams!.ver as Vista) : "resumen";
   const ruta = (v: Vista, extra = "") => rutaEn(base, v === "resumen" ? "/mar" : `/mar?ver=${v}${extra}`);
@@ -91,6 +92,17 @@ export default function Mar({ searchParams }: { searchParams?: { ver?: string; l
   const caliente = [...temps].sort((x, y) => y.c - x.c)[0];
   const ultimoAnio = m.por_anio[m.por_anio.length - 1];
   const maxAnio = Math.max(1, ...m.por_anio.map((x) => x.n));
+  // Barcos: el último año completo (el penúltimo de la serie; el último va a medias) y sus banderas.
+  const anioBarcos = /^\d{4}$/.test(searchParams?.anio ?? "") && barcos.franja.some((x) => x.anio === Number(searchParams!.anio)) ? Number(searchParams!.anio) : barcos.franja[barcos.franja.length - 2].anio;
+  const afuera = barcos.franja.find((x) => x.anio === anioBarcos)!;
+  const adentro = barcos.dentro.find((x) => x.anio === anioBarcos)!;
+  const horasAfuera = afuera.banderas.reduce((t, b) => t + b.horas, 0);
+  const primera = afuera.banderas[0];
+  const maxAfuera = Math.max(1, ...afuera.banderas.map((b) => b.horas));
+  const maxAdentro = Math.max(1, ...adentro.banderas.map((b) => b.horas));
+  const meses = barcos.franja_mensual.map((x) => ({ mes: x.mes, horas: Object.values(x.horas).reduce((t, v) => t + v, 0) }));
+  const maxMes = Math.max(1, ...meses.map((x) => x.horas));
+  const radarAnio = barcos.radar.dentro.find((x) => x.anio === anioBarcos);
 
   return (
     <Tablero
@@ -104,7 +116,7 @@ export default function Mar({ searchParams }: { searchParams?: { ver?: string; l
         { valor: `${numero(Math.round(anioPesca.tm / 1000))} mil t`, etiqueta: `de anchoveta descargada en ${anioPesca.anio}` },
       ]}
       navTitulo="Qué ver"
-      nav={VISTAS.map((v) => ({ href: ruta(v.clave), texto: v.texto, icono: v.icono, activa: v.clave === vista, cuenta: v.clave === "manchas" ? m.total : v.clave === "areas" ? areas.length : v.clave === "pesca" ? pesca.puertos.length : v.clave === "temperatura" ? labs.length : undefined }))}
+      nav={VISTAS.map((v) => ({ href: ruta(v.clave), texto: v.texto, icono: v.icono, activa: v.clave === vista, cuenta: v.clave === "barcos" ? barcos.franja.length : v.clave === "manchas" ? m.total : v.clave === "areas" ? areas.length : v.clave === "pesca" ? pesca.puertos.length : v.clave === "temperatura" ? labs.length : undefined }))}
       pie={<>Una mancha en el radar no es un derrame confirmado. Este sitio no señala a ningún barco ni empresa como origen.</>}
     >
       <RecordarVista />
@@ -136,6 +148,93 @@ export default function Mar({ searchParams }: { searchParams?: { ver?: string; l
               </ul>
             </Caja>
           </div>
+        </div>
+      ) : null}
+
+      {vista === "barcos" ? (
+        <div className="space-y-4">
+          <nav aria-label="Año" className="-mx-1 flex gap-1 overflow-x-auto px-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            {barcos.franja.map((x) => (
+              <Link
+                key={x.anio}
+                href={ruta("barcos", `&anio=${x.anio}`)}
+                aria-current={x.anio === anioBarcos ? "page" : undefined}
+                className={`inline-flex min-h-10 shrink-0 items-center rounded-xl px-3 font-mono text-meta font-semibold ${x.anio === anioBarcos ? "bg-granate text-paper" : "border border-line bg-paperSoft text-ink hover:border-granate/60"}`}
+              >
+                {x.anio}
+              </Link>
+            ))}
+          </nav>
+          <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+            <Cifra base={base} procedencia="mar-barcos" icono="lugar" tono="fuego" valor={numero(horasAfuera)} etiqueta={`horas de pesca en ${anioBarcos}, justo afuera de las 200 millas`} />
+            <Cifra base={base} procedencia="mar-barcos" icono="satelite" valor={`${Math.round((primera.horas / Math.max(1, horasAfuera)) * 100)} %`} etiqueta={`de esas horas son de barcos de ${nombreBandera(primera.bandera)}`} />
+            <Cifra base={base} procedencia="mar-barcos" icono="ave" valor={numero(primera.barcos)} etiqueta={`barcos de ${nombreBandera(primera.bandera)} pescaron ahí en ${anioBarcos}`} />
+            <Cifra base={base} procedencia="mar-barcos" icono="alerta" valor={radarAnio ? numero(radarAnio.detecciones) : "Sin dato"} etiqueta="veces el radar vio un barco sin señal dentro de las 200 millas" />
+          </div>
+          <div className="grid gap-4 lg:grid-cols-2">
+            <Caja icono="lugar" tono="fuego" titulo="Justo afuera de las 200 millas" meta={`Horas de pesca en ${anioBarcos} en la franja de alta mar pegada al límite (hasta ${barcos.franja_millas} millas mar adentro), por bandera.`}>
+              <ol className="space-y-2.5">
+                {/* recorte: las seis banderas con más horas; la tabla de abajo las trae todas. */}
+                {afuera.banderas.slice(0, 6).map((b) => (
+                  <li key={b.bandera}>
+                    <div className="flex items-baseline justify-between gap-3">
+                      <span className="text-dato font-semibold text-ink">{nombreBandera(b.bandera)}</span>
+                      <span className="shrink-0 font-mono text-rotulo tabular-nums text-ink">
+                        {numero(b.horas)} h, {numero(b.barcos)} {b.barcos === 1 ? "barco" : "barcos"}
+                      </span>
+                    </div>
+                    <span aria-hidden className="mt-1 block h-2.5 overflow-hidden rounded-sm bg-paperDeep">
+                      <span className="block h-full bg-[rgb(var(--nat-fuego)/0.8)]" style={{ width: `${Math.max(1, (b.horas / maxAfuera) * 100)}%` }} />
+                    </span>
+                  </li>
+                ))}
+              </ol>
+              <TablaDatos titulo={`Horas de pesca en la franja de alta mar, ${anioBarcos}`} columnas={["Bandera", "Horas de pesca", "Barcos"]} filas={afuera.banderas.map((b) => [nombreBandera(b.bandera), b.horas, b.barcos])} />
+              <p className="mt-2 text-micro leading-relaxed text-mute">Pescar ahí es legal: son aguas internacionales. Lo que importa es si un barco cruza el límite, y eso se ve en la otra caja.</p>
+            </Caja>
+            <Caja icono="areas" titulo="Dentro de las 200 millas" meta={`Horas de pesca en ${anioBarcos} de los barcos que transmiten su posición, por bandera.`}>
+              <ol className="space-y-2.5">
+                {/* recorte: las seis banderas con más horas; la tabla de abajo las trae todas. */}
+                {adentro.banderas.slice(0, 6).map((b) => (
+                  <li key={b.bandera}>
+                    <div className="flex items-baseline justify-between gap-3">
+                      <span className="text-dato font-semibold text-ink">{nombreBandera(b.bandera)}</span>
+                      <span className="shrink-0 font-mono text-rotulo tabular-nums text-ink">
+                        {numero(b.horas)} h, {numero(b.barcos)} {b.barcos === 1 ? "barco" : "barcos"}
+                      </span>
+                    </div>
+                    <span aria-hidden className="mt-1 block h-2.5 overflow-hidden rounded-sm bg-paperDeep">
+                      <span className="block h-full bg-granate" style={{ width: `${Math.max(1, (b.horas / maxAdentro) * 100)}%` }} />
+                    </span>
+                  </li>
+                ))}
+              </ol>
+              <TablaDatos titulo={`Horas de pesca dentro de las 200 millas, ${anioBarcos}`} columnas={["Bandera", "Horas de pesca", "Barcos"]} filas={adentro.banderas.map((b) => [nombreBandera(b.bandera), b.horas, b.barcos])} />
+              <p className="mt-2 text-micro leading-relaxed text-mute">La mayor parte de la flota peruana usa otro sistema de seguimiento (SISESAT) y aquí se ve poco: no compares estas horas con las de afuera.</p>
+            </Caja>
+          </div>
+          <Caja icono="alerta" titulo="La temporada, mes a mes" meta={`Horas de pesca de todas las banderas en la franja de alta mar, en los últimos ${meses.length} meses.`}>
+            <div className="flex h-32 items-end gap-1" aria-hidden>
+              {meses.map((x) => (
+                <span key={x.mes} title={`${x.mes}: ${numero(x.horas)} horas`} className="block min-w-0 flex-1 rounded-t-[2px] bg-[rgb(var(--nat-fuego)/0.75)]" style={{ height: `${Math.max(2, (x.horas / maxMes) * 100)}%` }} />
+              ))}
+            </div>
+            <div className="mt-1 flex justify-between font-mono text-micro tabular-nums text-mute" aria-hidden>
+              <span>{meses[0]?.mes}</span>
+              <span>{meses[meses.length - 1]?.mes}</span>
+            </div>
+            <TablaDatos titulo="Horas de pesca en la franja de alta mar, por mes" columnas={["Mes", "Horas de pesca"]} filas={meses.map((x) => [x.mes, x.horas])} />
+            <p className="mt-2 text-micro leading-relaxed text-mute">
+              {barcos.nota} Un barco puede apagar su señal; por eso también se cuentan las veces que el radar vio un barco que no transmitía. El radar mira sobre todo cerca de la costa.
+            </p>
+            <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
+              <a href={barcos.fuente.url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-9 items-center gap-1.5 text-meta font-semibold text-granate hover:underline">
+                {barcos.atribucion} <IconoPixel nombre="flecha" tamano={10} />
+              </a>
+              <span className="text-micro text-mute">Licencia CC BY-NC 4.0: uso no comercial.</span>
+            </p>
+            <PieProcedencia clave="mar-barcos" base={base} valor={`${numero(horasAfuera)} horas de pesca en ${anioBarcos}`} className="mt-1" />
+          </Caja>
         </div>
       ) : null}
 
@@ -305,7 +404,7 @@ export default function Mar({ searchParams }: { searchParams?: { ver?: string; l
           <Caja icono="alerta" titulo="Lo que todavía no está, y por qué">
             <ul className="space-y-2.5 text-meta leading-relaxed text-inkSoft">
               <li>
-                <b className="font-semibold text-ink">Barcos cerca de la costa.</b> Las señales de los barcos son públicas, pero el dato ordenado lo publica Global Fishing Watch, que pide una clave y sólo permite uso no comercial. Está por decidirse.
+                <b className="font-semibold text-ink">Barcos, uno por uno.</b> Aquí sólo hay totales por bandera. Los nombres y las rutas de cada barco están en el mapa de Global Fishing Watch.
               </li>
               <li>
                 <b className="font-semibold text-ink">Derrames confirmados.</b> El OEFA no publica un registro abierto de emergencias y derrames.

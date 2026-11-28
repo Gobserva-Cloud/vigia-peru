@@ -30,7 +30,8 @@ export type ClaveProcedencia =
   | "votaciones"
   | "mar-manchas"
   | "mar-anchoveta"
-  | "mar-temperatura";
+  | "mar-temperatura"
+  | "mar-barcos";
 
 export interface Procedencia {
   clave: ClaveProcedencia;
@@ -53,7 +54,7 @@ type J = Record<string, any>; // eslint-disable-line @typescript-eslint/no-expli
 
 /** Arma la lista a partir de los archivos ya leídos: `datos.alertas` es alertas.json, `datos.perdida_ha` es perdida_ha.json… */
 export function procedencias(datos: Record<string, J>): Procedencia[] {
-  const { alertas, perdida_ha, caminos, incendios, mineria, anp, especies, sanciones, normas, metas, votaciones, mar } = datos;
+  const { alertas, perdida_ha, caminos, incendios, mineria, anp, especies, sanciones, normas, metas, votaciones, mar, mar_barcos } = datos;
   const dia = (s: unknown) => String(s ?? "").slice(0, 10);
   const lista: Procedencia[] = [
     { clave: "alertas", que: "Alertas de pérdida de bosque", fuente: alertas.fuente.nombre, url: alertas.fuente.url, corte: dia(alertas.anio.hasta), generado: dia(alertas.consultado), frecuencia: "mensual" },
@@ -80,6 +81,11 @@ export function procedencias(datos: Record<string, J>): Procedencia[] {
       { clave: "mar-anchoveta", que: "Anchoveta descargada por puerto", fuente: mar.anchoveta.fuente.nombre, url: mar.anchoveta.fuente.url, corte: dia(mar.anchoveta.corte ?? mar.consultado), generado: dia(mar.consultado), frecuencia: "anual" },
       { clave: "mar-temperatura", que: "Temperatura del mar en la orilla", fuente: mar.temperatura.fuente.nombre, url: mar.temperatura.fuente.url, corte: dia(mar.temperatura.hasta), generado: dia(mar.consultado), frecuencia: "mensual" },
     );
+  }
+  if (mar_barcos) {
+    // «hasta» es el primer día que ya no entra: el corte es el día anterior.
+    const corte = new Date(Date.parse(`${dia(mar_barcos.hasta)}T00:00:00Z`) - 86_400_000).toISOString().slice(0, 10);
+    lista.push({ clave: "mar-barcos", que: "Horas de pesca aparente por bandera, dentro y junto a las 200 millas", fuente: mar_barcos.fuente.nombre, url: mar_barcos.fuente.url, corte, generado: dia(mar_barcos.consultado), frecuencia: "mensual" });
   }
   if (mineria.financia) {
     lista.push({ clave: "aportes", que: "Aportes a la política de personas del REINFO", fuente: "REINFO (INGEMMET y MINEM) y ONPE Claridad", url: mineria.financia.fuentes[1].url, corte: dia(mineria.financia.consultado), generado: dia(mineria.financia.consultado), frecuencia: "anual" });
