@@ -3,6 +3,7 @@
 import { useEffect, useState, type RefObject } from "react";
 import type * as Leaflet from "leaflet";
 import { MOSAICO, PERU, rgbVar } from "../mapa/capas";
+import { guardarUrl, leerUrl } from "./Volver";
 
 /**
  * El mapa base de las apps de Gobserva Naturaleza: Leaflet sobre el mosaico Blue Marble de NASA GIBS (sin huecos), con el
@@ -33,7 +34,19 @@ export function useMapaBase(div: RefObject<HTMLDivElement>, opciones?: { encuadr
         mapa.createPane(nombre);
         mapa.getPane(nombre)!.style.zIndex = String(z);
       }
-      mapa.fitBounds(opciones?.encuadre ?? PERU);
+      // La vista guardada en la URL (al volver con «atrás» o por un enlace compartido) manda sobre el encuadre inicial.
+      const m0 = (leerUrl("m") ?? "").split(",").map(Number);
+      if (m0.length === 3 && m0.every(Number.isFinite)) mapa.setView([m0[1], m0[0]], m0[2]);
+      else mapa.fitBounds(opciones?.encuadre ?? PERU);
+      let espera = 0;
+      mapa.on("moveend", () => {
+        window.clearTimeout(espera);
+        espera = window.setTimeout(() => {
+          if (!mapa) return;
+          const c = mapa.getCenter();
+          guardarUrl({ m: `${c.lng.toFixed(3)},${c.lat.toFixed(3)},${mapa.getZoom()}` });
+        }, 400);
+      });
       const departamentos = new Map<string, Leaflet.LatLngBounds>();
       const estado: MapaBase = { L, mapa, departamentos };
       setBase(estado);

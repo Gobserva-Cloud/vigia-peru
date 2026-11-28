@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Migas } from "@/components/patrones/Migas";
 import { VisorSatelite } from "@/components/naturaleza/VisorSatelite";
 import { IconoPixel } from "@/components/naturaleza/IconoPixel";
+import { VolverDesde } from "@/components/naturaleza/app/Volver";
 import { rutaEn, urlCanonica } from "@/lib/gobserva";
 import { baseProducto } from "@/lib/gobserva-servidor";
 import { alertas } from "@/lib/naturaleza-datos";
@@ -48,6 +49,7 @@ export default function Satelite({ searchParams }: { searchParams?: { lugar?: st
       zona={area?.bbox}
       encabezado={
         <header className="mb-4 border-b border-line pb-4">
+          <VolverDesde className="mb-3" />
           <Migas items={[{ etiqueta: "Inicio", href: rutaEn(base, "/") }, { etiqueta: "Satélite" }]} />
           <div className="mt-2 flex items-start gap-3">
             <span aria-hidden className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-granate-50 text-granate">

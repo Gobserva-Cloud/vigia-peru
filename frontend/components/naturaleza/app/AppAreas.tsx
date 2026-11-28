@@ -438,10 +438,10 @@ export default function AppAreas({ datos, base, inicial }: { datos: DatosAreas; 
         {area.focos ? <p className="mt-1">{formato.format(area.focos)} focos de calor en los últimos 7 días.</p> : null}
       </div>
       <div className="grid grid-cols-2 gap-2">
-        <Link href={rutaEn(base, `/areas-protegidas/${area.codigo}`)} className="nat-boton inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-granate px-3 text-dato font-bold text-paper">
+        <Link href={rutaEn(base, `/areas-protegidas/${area.codigo}?desde=areas`)} className="nat-boton inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-granate px-3 text-dato font-bold text-paper">
           Ver la ficha <IconoPixel nombre="flecha" tamano={11} />
         </Link>
-        <Link href={rutaEn(base, `/satelite?anp=${area.codigo}`)} className="nat-boton inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-line px-3 text-dato font-semibold text-ink hover:bg-paperSoft">
+        <Link href={rutaEn(base, `/satelite?anp=${area.codigo}&desde=areas`)} className="nat-boton inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-line px-3 text-dato font-semibold text-ink hover:bg-paperSoft">
           <IconoPixel nombre="satelite" tamano={14} className="text-granate" /> En el satélite
         </Link>
       </div>

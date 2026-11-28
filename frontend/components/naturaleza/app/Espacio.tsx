@@ -1,9 +1,10 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { IconoPixel } from "../IconoPixel";
 import type { NombreIconoPixel } from "../iconosPixel";
+import { VolverDesde, guardarUrl, leerUrl } from "./Volver";
 
 /**
  * El espacio de trabajo de las apps de Gobserva Naturaleza (2026-11-27, el usuario: «que se note tipo app, no tipo landing
@@ -54,11 +55,22 @@ export function PanelApp({
   const cambiar = (c: string) => {
     setPropia(c);
     alCambiar?.(c);
+    guardarUrl({ p: c === pestanas[0]?.clave ? null : c });
   };
+  // Al volver con «atrás» (o con un enlace compartido), la pestaña que estaba abierta.
+  useEffect(() => {
+    const p0 = leerUrl("p");
+    if (p0 && pestanas.some((x) => x.clave === p0)) {
+      setPropia(p0);
+      alCambiar?.(p0);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const p = pestanas.find((x) => x.clave === actual) ?? pestanas[0];
   return (
     <aside className="flex min-h-0 flex-col border-line bg-paper lg:border-l">
       <div className="border-b border-line px-4 pb-4 pt-4 sm:px-5">
+        <VolverDesde className="mb-3" />
         <div className="flex items-start gap-3">
           <span aria-hidden className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-granate-50 text-granate">
             <IconoPixel nombre={icono} tamano={20} />

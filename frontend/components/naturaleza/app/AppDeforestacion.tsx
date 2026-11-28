@@ -499,7 +499,7 @@ export default function AppDeforestacion({
             </a>
           ) : (
             <a
-              href={rutaEn(base, `/satelite?c=${elegido.centro[0]},${elegido.centro[1]},12`)}
+              href={rutaEn(base, `/satelite?desde=deforestacion&c=${elegido.centro[0]},${elegido.centro[1]},12`)}
               className="nat-boton mt-3 flex min-h-11 items-center justify-center gap-2 rounded-xl border border-line bg-paper px-4 text-dato font-semibold text-ink hover:border-granate"
             >
               <IconoPixel nombre="satelite" tamano={15} className="text-granate" /> Verlo en el visor satelital
@@ -766,7 +766,7 @@ export default function AppDeforestacion({
         { clave: "mes", texto: "Por mes", contenido: porMes },
         { clave: "caminos", texto: "Caminos", contenido: panelCaminos },
         { clave: "capas", texto: "Capas", contenido: panelCapas },
-        { clave: "quien", texto: "Quién responde", contenido: <Responsables lista={RESPONSABLES.deforestacion} votos={{ href: rutaEn(base, "/normas?ver=votos"), texto: "Cómo votó el Congreso el cambio a la Ley Forestal (Ley 31973)" }} /> },
+        { clave: "quien", texto: "Quién responde", contenido: <Responsables lista={RESPONSABLES.deforestacion} votos={{ href: rutaEn(base, "/normas?ver=votos&desde=deforestacion"), texto: "Cómo votó el Congreso el cambio a la Ley Forestal (Ley 31973)" }} /> },
       ]}
       pie={<>Geobosques (MINAM) y Global Forest Watch. Consultado el {fechaCorta(datos.consultado)}.</>}
     />

@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { IconoPixel } from "../IconoPixel";
 import type { NombreIconoPixel } from "../iconosPixel";
+import { VolverDesde } from "./Volver";
 
 /**
  * Las piezas de las apps de Gobserva Naturaleza (2026-11-27, el usuario: «¿por qué sigue habiendo texto plano con fondo
@@ -142,6 +143,7 @@ export function Tablero({
     <div className="lg:grid lg:grid-cols-[20rem_minmax(0,1fr)]">
       <aside className="border-b border-line bg-paper lg:sticky lg:top-[4.25rem] lg:h-[calc(100dvh-4.25rem)] lg:overflow-y-auto lg:border-b-0 lg:border-r">
         <div className="space-y-4 px-4 py-4 sm:px-6 lg:space-y-5 lg:px-5 lg:py-5">
+          <VolverDesde />
           <div className="flex items-start gap-3">
             <span aria-hidden className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-granate-50 text-granate">
               <IconoPixel nombre={icono} tamano={22} />

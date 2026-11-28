@@ -5,6 +5,7 @@ import votacionesJson from "@/data/naturaleza/votaciones.json";
 import { Migas } from "@/components/patrones/Migas";
 import { IconoPixel } from "@/components/naturaleza/IconoPixel";
 import { Caja, Chip, CifraCaja, Fecha } from "@/components/naturaleza/app/ui";
+import { VolverDesde } from "@/components/naturaleza/app/Volver";
 import { rutaEn, urlCanonica } from "@/lib/gobserva";
 import { baseProducto } from "@/lib/gobserva-servidor";
 import { diaMes } from "@/lib/naturaleza-datos";
@@ -56,6 +57,7 @@ export default function PaginaLey({ params }: { params: { clave: string } }) {
   return (
     <div className="container-page pb-14 pt-5 sm:pt-7">
       <Migas items={[{ etiqueta: "Inicio", href: rutaEn(base, "/") }, { etiqueta: "Normas y metas", href: rutaEn(base, "/normas?ver=leyes") }, { etiqueta: ley.numero }]} />
+      <VolverDesde className="mt-3" />
 
       <header className="mt-4 rounded-2xl border border-line bg-paper p-4 sm:p-6">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
@@ -152,7 +154,7 @@ export default function PaginaLey({ params }: { params: { clave: string } }) {
             <ul className="space-y-2">
               {d.en_los_datos.map((e) => (
                 <li key={e.ruta}>
-                  <Link href={rutaEn(base, e.ruta)} className="nat-boton group flex min-h-12 items-center gap-3 rounded-xl border border-line bg-paperSoft px-3.5 py-2.5 text-dato font-semibold text-ink hover:border-granate/50">
+                  <Link href={rutaEn(base, `${e.ruta}${e.ruta.includes("?") ? "&" : "?"}desde=normas`)} className="nat-boton group flex min-h-12 items-center gap-3 rounded-xl border border-line bg-paperSoft px-3.5 py-2.5 text-dato font-semibold text-ink hover:border-granate/50">
                     <span className="min-w-0 flex-1">{e.texto}</span>
                     <IconoPixel nombre="flecha" tamano={12} className="shrink-0 text-granate transition-transform group-hover:translate-x-1" />
                   </Link>

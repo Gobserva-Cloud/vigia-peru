@@ -11,6 +11,7 @@ import { IconoPixel } from "../IconoPixel";
 import { SERNANP, SERNANP_BORDES, capaArcgis, capaDecodificada } from "../mapa/capas";
 import { Espacio, FilaLugar, InterruptorCapa, PanelApp } from "./Espacio";
 import { useMapaBase, volar } from "./useMapaBase";
+import { guardarUrl, leerUrl } from "./Volver";
 
 /**
  * La app de minería ilegal de Gobserva Naturaleza (2026-11-27, el usuario: «mapa de minería ilegal no hay ni nada… que se
@@ -61,6 +62,7 @@ export default function AppMineria({ datos, base }: { datos: DatosMineria; base:
   const [depto, setDepto] = useState<string | null>(null);
   const [imagen, setImagen] = useState(datos.lugares.find((l) => l.imagen)?.imagen ?? null);
   const anioRef = useRef(anio);
+  const leido = useRef(false);
   const cicatrices = useRef<ReturnType<typeof capaDecodificada> | null>(null);
   const capasRef = useRef<Partial<Record<"sitios" | "anp" | "imagen", Leaflet.Layer>>>({});
   const indice = useRef<Record<string, Set<string>> | null>(null);
@@ -124,7 +126,7 @@ export default function AppMineria({ datos, base }: { datos: DatosMineria; base:
       L.popup({ className: "nat-popup" })
         .setLatLng(e.latlng)
         .setContent(
-          `<p class="nat-popup-t">Minería vista desde ${desde}</p><p class="nat-popup-d">Amazon Mining Watch detecta aquí una cicatriz de minería en la imagen de ${desde}.</p><p class="nat-popup-d nat-popup-m">${lat}, ${lon}</p><a class="nat-popup-a" href="${rutaEn(base, `/satelite?c=${lon},${lat},14`)}">Ver en el visor satelital</a>`,
+          `<p class="nat-popup-t">Minería vista desde ${desde}</p><p class="nat-popup-d">Amazon Mining Watch detecta aquí una cicatriz de minería en la imagen de ${desde}.</p><p class="nat-popup-d nat-popup-m">${lat}, ${lon}</p><a class="nat-popup-a" href="${rutaEn(base, `/satelite?c=${lon},${lat},14&desde=mineria`)}">Ver en el visor satelital</a>`,
         )
         .openOn(mapa);
     };
@@ -139,7 +141,18 @@ export default function AppMineria({ datos, base }: { datos: DatosMineria; base:
   useEffect(() => {
     anioRef.current = anio;
     cicatrices.current?.repintar();
-  }, [anio]);
+    // El año de la URL se lee una vez, antes de empezar a guardarlo (si no, el primer guardado lo borraba).
+    if (!leido.current) {
+      leido.current = true;
+      const a0 = Number(leerUrl("a"));
+      if (a0 !== anio && datos.anios.some((x) => x.anio === a0)) {
+        setAnio(a0);
+        return;
+      }
+    }
+    if (!corriendo) guardarUrl({ a: anio === ultimo ? null : anio });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [anio, corriendo, ultimo]);
 
   useEffect(() => {
     if (!mb || !cicatrices.current) return;
@@ -491,7 +504,7 @@ export default function AppMineria({ datos, base }: { datos: DatosMineria; base:
         { clave: "lugares", texto: "Dónde", contenido: lugares },
         { clave: "areas", texto: "Áreas protegidas", contenido: areas },
         { clave: "capas", texto: "Capas", contenido: panelCapas },
-        { clave: "quien", texto: "Quién responde", contenido: <Responsables lista={RESPONSABLES.mineria} votos={{ href: rutaEn(base, "/normas?ver=votos"), texto: "Cómo votó el Congreso las tres leyes que alargaron el plazo de la formalización minera" }} /> },
+        { clave: "quien", texto: "Quién responde", contenido: <Responsables lista={RESPONSABLES.mineria} votos={{ href: rutaEn(base, "/normas?ver=votos&desde=mineria"), texto: "Cómo votó el Congreso las tres leyes que alargaron el plazo de la formalización minera" }} /> },
       ]}
       pie={<>Amazon Mining Watch, SERNANP e INGEMMET. Consultado el {fechaCorta(datos.consultado)}.</>}
     />

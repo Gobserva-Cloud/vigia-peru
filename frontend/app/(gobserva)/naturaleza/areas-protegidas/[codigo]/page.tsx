@@ -9,6 +9,7 @@ import { BarrasAnios, hectareas } from "@/components/naturaleza/comun";
 import { AntesAhoraLugar } from "@/components/naturaleza/AntesAhoraLugar";
 import { IconoPixel } from "@/components/naturaleza/IconoPixel";
 import { Caja, Chip, CifraCaja, Fecha } from "@/components/naturaleza/app/ui";
+import { VolverDesde } from "@/components/naturaleza/app/Volver";
 import { rutaEn, urlCanonica } from "@/lib/gobserva";
 import { baseProducto } from "@/lib/gobserva-servidor";
 import { numero } from "@/lib/formato";
@@ -80,6 +81,7 @@ export default function FichaArea({ params }: { params: { codigo: string } }) {
   return (
     <div className="container-page pb-14 pt-5 sm:pt-7">
       <Migas items={[{ etiqueta: "Inicio", href: rutaEn(base, "/") }, { etiqueta: "Áreas protegidas", href: rutaEn(base, "/areas-protegidas") }, { etiqueta: a.nombre }]} />
+      <VolverDesde className="mt-3" />
 
       {/* El encabezado: qué es y dónde, con las acciones. */}
       <header className="mt-4 rounded-2xl border border-line bg-paper p-4 sm:p-6">
@@ -105,7 +107,7 @@ export default function FichaArea({ params }: { params: { codigo: string } }) {
           </div>
           <div className="flex shrink-0 flex-wrap gap-2 sm:flex-col">
             <Link
-              href={rutaEn(base, `/satelite?anp=${a.codigo}`)}
+              href={rutaEn(base, `/satelite?anp=${a.codigo}&desde=areas`)}
               className="nat-boton inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-granate px-4 text-dato font-bold text-paper"
             >
               <IconoPixel nombre="satelite" tamano={15} /> Ver en el satélite
@@ -213,7 +215,7 @@ export default function FichaArea({ params }: { params: { codigo: string } }) {
               lat={a.centro[1]}
               ayer={new Date(Date.now() - 5 * 3600_000 - 86_400_000).toISOString().slice(0, 10)}
               nombre={a.nombre}
-              enlaceVisor={rutaEn(base, `/satelite?anp=${a.codigo}`)}
+              enlaceVisor={rutaEn(base, `/satelite?anp=${a.codigo}&desde=areas`)}
             />
           </Caja>
 
@@ -331,7 +333,7 @@ export default function FichaArea({ params }: { params: { codigo: string } }) {
               ))}
             </ul>
             {focos ? (
-              <Link href={rutaEn(base, "/incendios?ver=areas")} className="mt-3 inline-flex min-h-11 items-center gap-1.5 text-dato font-semibold text-granate hover:underline">
+              <Link href={rutaEn(base, "/incendios?ver=areas&desde=areas")} className="mt-3 inline-flex min-h-11 items-center gap-1.5 text-dato font-semibold text-granate hover:underline">
                 Ver los focos en el mapa <IconoPixel nombre="flecha" tamano={11} />
               </Link>
             ) : null}
