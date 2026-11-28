@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { IconoPixel } from "@/components/naturaleza/IconoPixel";
 import type { NombreIconoPixel } from "@/components/naturaleza/iconosPixel";
-import { Caja, Tablero } from "@/components/naturaleza/app/ui";
+import { Caja, Tablero, Puntos } from "@/components/naturaleza/app/ui";
 import { rutaEn, urlCanonica } from "@/lib/gobserva";
 import { baseProducto } from "@/lib/gobserva-servidor";
 
@@ -82,12 +82,12 @@ export default function QueHacer() {
     >
       <div className="space-y-4">
         <Caja id="primero" icono="alerta" tono="fuego" titulo="Primero, tu seguridad" className="scroll-mt-24">
-          <ul className="space-y-2 text-cuerpo leading-relaxed text-ink">
-            <li>No te acerques ni confrontes a nadie. En zonas de minería o tala ilegal puede ser peligroso.</li>
-            <li>No tomes fotos si eso te pone en riesgo o te deja a la vista.</li>
-            <li>Si hay una emergencia, como un incendio que avanza hacia casas, llama primero a los bomberos (116) o a la Policía (105).</li>
-            <li>Puedes pedir que tu identidad quede en reserva. El SINADA lo permite.</li>
-          </ul>
+          <Puntos tono="fuego">
+            <li><b>No te acerques</b> No confrontes a nadie. En zonas de minería o tala ilegal puede ser peligroso.</li>
+            <li><b>Fotos, sólo si es seguro</b> No las tomes si eso te pone en riesgo o te deja a la vista.</li>
+            <li><b>Si es una emergencia</b> Como un incendio que avanza hacia casas: llama primero a los bomberos (116) o a la Policía (105).</li>
+            <li><b>Tu identidad, en reserva</b> Puedes pedirlo. El SINADA lo permite.</li>
+          </Puntos>
         </Caja>
 
         <Caja id="anotar" icono="normas" titulo="Qué anotar" meta="Con esto una autoridad puede ubicar el caso. No hace falta tenerlo todo." className="scroll-mt-24">

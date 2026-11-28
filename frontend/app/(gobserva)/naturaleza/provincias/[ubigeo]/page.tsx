@@ -6,7 +6,7 @@ import { Migas } from "@/components/patrones/Migas";
 import { IconoPixel } from "@/components/naturaleza/IconoPixel";
 import { Cifra } from "@/components/naturaleza/app/Cifra";
 import { MapaRegiones } from "@/components/naturaleza/app/MapaRegiones";
-import { Caja, Chip } from "@/components/naturaleza/app/ui";
+import { Caja, Chip, Puntos } from "@/components/naturaleza/app/ui";
 import { RecordarVista, VolverDesde } from "@/components/naturaleza/app/Volver";
 import { TablaDatos } from "@/components/naturaleza/comun";
 import { rutaEn, urlCanonica } from "@/lib/gobserva";
@@ -145,11 +145,11 @@ export default function FichaProvincia({ params }: { params: { ubigeo: string } 
           </Caja>
 
           <Caja icono="fuentes" titulo="Cómo leer esta ficha">
-            <ul className="space-y-2 text-meta leading-relaxed text-inkSoft">
-              <li>La provincia suma lo de sus distritos. Sólo cuentan los distritos donde Geobosques marcó alertas este año.</li>
-              <li>Una alerta es un punto donde el satélite vio desaparecer el bosque. No es una medida de hectáreas.</li>
-              <li>Un foco de calor no es un incendio confirmado: también puede ser una quema agrícola.</li>
-            </ul>
+            <Puntos columnas={1}>
+              <li><b>Suma de distritos</b> Sólo cuentan los distritos donde Geobosques marcó alertas este año.</li>
+              <li><b>Alerta no es hectárea</b> Es un punto donde el satélite vio desaparecer el bosque, no una medida de superficie.</li>
+              <li><b>Foco no es incendio</b> Un foco de calor también puede ser una quema agrícola.</li>
+            </Puntos>
           </Caja>
         </div>
       </div>

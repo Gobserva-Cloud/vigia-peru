@@ -5,7 +5,7 @@ import { ArrowUpRight } from "lucide-react";
 import siluetaJson from "@/data/naturaleza/silueta.json";
 import { Migas } from "@/components/patrones/Migas";
 import { MapaRegiones } from "@/components/naturaleza/app/MapaRegiones";
-import { Caja, Chip } from "@/components/naturaleza/app/ui";
+import { Caja, Chip, Puntos } from "@/components/naturaleza/app/ui";
 import { Cifra } from "@/components/naturaleza/app/Cifra";
 import { RecordarVista, VolverDesde } from "@/components/naturaleza/app/Volver";
 import { rutaEn, urlCanonica } from "@/lib/gobserva";
@@ -214,11 +214,11 @@ export default function FichaEspecie({ params }: { params: { id: string } }) {
           </Caja>
 
           <Caja icono="explorar" tono="oro" titulo="Para el aula" meta="Tres preguntas que se responden con esta ficha.">
-            <ol className="list-decimal space-y-2 pl-5 text-meta leading-relaxed text-ink">
+            <Puntos numerados columnas={1}>
               <li>{deps.length ? `¿Qué tienen en común ${lista(deps.slice(0, 2).map(([u]) => DEPARTAMENTOS[u]))}, donde más se la ve: costa, sierra o selva?` : "¿En qué tipo de lugar vive esta especie?"}</li>
               <li>{mejor >= 0 && peor >= 0 && mejor !== peor ? `¿Por qué habrá más registros en ${nombreMes(mejor + 1)} que en ${nombreMes(peor + 1)}: cambia la especie o cambia quién sale a mirar?` : "¿En qué época del año sería más fácil verla?"}</li>
               <li>{amenazada ? "¿Qué la amenaza? Busca en los mapas de deforestación y de minería qué pasa donde vive." : "¿Que haya muchos registros quiere decir que hay muchos ejemplares? ¿Qué otra cosa podría explicarlo?"}</li>
-            </ol>
+            </Puntos>
           </Caja>
         </div>
       </div>

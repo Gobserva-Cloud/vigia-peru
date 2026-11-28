@@ -2,12 +2,14 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { rutaEn } from "@/lib/gobserva";
 import { fechaCorta } from "@/lib/naturaleza-datos";
+import { LECTURA } from "@/lib/naturaleza-lectura";
 import type { ClaveProcedencia } from "@/lib/naturaleza-procedencia";
 import { FRECUENCIA_TEXTO, frescura } from "@/lib/naturaleza-procedencia";
 import { PROCEDENCIAS, frescuraDe, hoyLima, procedencia } from "@/lib/naturaleza-procedencia-servidor";
 import { cn } from "@/lib/utils";
 import type { NombreIconoPixel } from "../iconosPixel";
 import { Citar } from "./Citar";
+import { Ventana } from "./Ventana";
 import { Caja, CifraCaja, type Tono } from "./ui";
 
 /** «Al día» o «con retraso», según la fecha de corte de la fuente y cada cuánto se espera que se actualice. */
@@ -25,17 +27,54 @@ export function Frescura({ clave, className }: { clave: ClaveProcedencia; classN
 /** La línea de procedencia de una cifra o un gráfico: fecha de corte, frescura, de dónde sale y el botón de citar. */
 export function PieProcedencia({ clave, base, valor, que, className }: { clave: ClaveProcedencia; base: string; valor?: string; que?: string; className?: string }) {
   const p = procedencia(clave);
+  const apartado = clave.startsWith("sanciones-") ? "sanciones" : clave;
+  const l = LECTURA[apartado as ClaveProcedencia];
   return (
     <span className={cn("flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-micro text-mute", className)}>
       <span title={p.fuente}>Al {fechaCorta(p.corte)}</span>
       <Frescura clave={clave} />
-      <Link
-        href={rutaEn(base, `/como-leer#${clave.startsWith("sanciones-") ? "sanciones" : clave}`)}
-        className="inline-flex min-h-8 items-center rounded-md px-1.5 font-semibold text-granate underline-offset-2 hover:underline"
-        title={`${p.fuente}: qué mide esta cifra y cuáles son sus límites`}
-      >
-        Cómo se lee
-      </Link>
+      {l ? (
+        <Ventana
+          boton="Cómo se lee"
+          titulo={p.que}
+          pie={
+            <>
+              <Link href={rutaEn(base, `/como-leer#${apartado}`)} className="inline-flex min-h-9 items-center text-meta font-semibold text-granate underline-offset-2 hover:underline">
+                Todas las cifras, explicadas
+              </Link>
+              <a href={p.url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-9 items-center text-meta font-semibold text-ink underline-offset-2 hover:underline">
+                Ir a la fuente
+              </a>
+            </>
+          }
+        >
+          <dl className="grid gap-2.5">
+            {(
+              [
+                ["Qué mide", l.mide],
+                ["Con qué detalle", `${l.detalle} Se actualiza ${FRECUENCIA_TEXTO[p.frecuencia]}.`],
+                ["Su límite", l.limite],
+              ] as const
+            ).map(([t, d]) => (
+              <div key={t} className="rounded-xl border border-line bg-paperSoft p-3.5">
+                <dt className="font-display text-bloque font-bold text-ink">{t}</dt>
+                <dd className="mt-1 text-meta leading-relaxed text-inkSoft">{d}</dd>
+              </div>
+            ))}
+          </dl>
+          <p className="mt-3 flex flex-wrap items-center gap-2 text-meta text-inkSoft">
+            <span>
+              Datos al <b className="font-semibold text-ink">{fechaCorta(p.corte)}</b>
+            </span>
+            <Frescura clave={clave} />
+          </p>
+          <p className="mt-1 text-micro leading-relaxed text-mute">{p.fuente}</p>
+        </Ventana>
+      ) : (
+        <Link href={rutaEn(base, "/fuentes#frescura")} className="inline-flex min-h-8 items-center rounded-md px-1.5 font-semibold text-granate underline-offset-2 hover:underline">
+          Fuente
+        </Link>
+      )}
       <Citar que={que ?? p.que} valor={valor} fuente={p.fuente} url={p.url} corte={p.corte} />
     </span>
   );

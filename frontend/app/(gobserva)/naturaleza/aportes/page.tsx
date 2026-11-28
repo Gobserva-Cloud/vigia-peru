@@ -5,7 +5,7 @@ import { IconoPixel } from "@/components/naturaleza/IconoPixel";
 import type { NombreIconoPixel } from "@/components/naturaleza/iconosPixel";
 import { Cifra, PieProcedencia } from "@/components/naturaleza/app/Cifra";
 import { CopiarTexto } from "@/components/naturaleza/app/CopiarTexto";
-import { Caja, Tablero } from "@/components/naturaleza/app/ui";
+import { Caja, Tablero, Puntos } from "@/components/naturaleza/app/ui";
 import { RecordarVista } from "@/components/naturaleza/app/Volver";
 import { TablaDatos } from "@/components/naturaleza/comun";
 import { rutaEn, urlCanonica } from "@/lib/gobserva";
@@ -468,7 +468,7 @@ export default function Aportes({ searchParams }: { searchParams?: { ver?: strin
       {vista === "leer" ? (
         <div className="grid gap-4 lg:grid-cols-2">
           <Caja icono="fuentes" titulo="Qué dice y qué no">
-            <ul className="space-y-2.5 text-meta leading-relaxed text-inkSoft">
+            <Puntos>
               <li>
                 <b className="font-semibold text-ink">El REINFO</b> es el registro de quienes están en proceso de formalizarse. Estar ahí no prueba minería ilegal.
               </li>
@@ -481,10 +481,10 @@ export default function Aportes({ searchParams }: { searchParams?: { ver?: strin
               <li>
                 <b className="font-semibold text-ink">Un apellido tapado.</b> Cada persona sale con su apellido paterno, el materno tapado y sus nombres, como en Vigía. Nunca su DNI ni su RUC.
               </li>
-            </ul>
+            </Puntos>
           </Caja>
           <Caja icono="normas" titulo="Cómo se hizo">
-            <ol className="list-decimal space-y-2 pl-5 text-meta leading-relaxed text-inkSoft">
+            <Puntos numerados columnas={1}>
               <li>
                 Se tomaron los inscritos del REINFO: {numero(f.inscritos_personas)} personas y {numero(f.inscritos_empresas)} empresas.
               </li>
@@ -493,7 +493,7 @@ export default function Aportes({ searchParams }: { searchParams?: { ver?: strin
               </li>
               <li>Un mismo aporte declarado en la campaña y en el informe anual se contó una vez.</li>
               <li>De cada persona se publica el nombre con un apellido tapado, nunca su documento. Los datos son del {f.consultado}.</li>
-            </ol>
+            </Puntos>
             <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1">
               {f.fuentes.map((x) => (
                 <a key={x.url} href={x.url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-9 items-center gap-1.5 text-meta font-semibold text-granate hover:underline">

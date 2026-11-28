@@ -3,7 +3,7 @@ import Link from "next/link";
 import { IconoPixel } from "@/components/naturaleza/IconoPixel";
 import { CopiarTexto } from "@/components/naturaleza/app/CopiarTexto";
 import { PerdidaAnual } from "@/components/naturaleza/app/PerdidaAnual";
-import { Caja, Chip, Tablero } from "@/components/naturaleza/app/ui";
+import { Caja, Chip, Tablero, Puntos } from "@/components/naturaleza/app/ui";
 import { hectareas } from "@/components/naturaleza/comun";
 import { PieProcedencia } from "@/components/naturaleza/app/Cifra";
 import { rutaEn, urlCanonica } from "@/lib/gobserva";
@@ -138,12 +138,12 @@ export default function Hectareas({ searchParams }: { searchParams?: { orden?: s
         </Caja>
 
         <Caja icono="fuentes" titulo="Cómo leer estas cifras">
-          <ul className="space-y-2 text-meta leading-relaxed text-inkSoft">
-            <li>Una hectárea es un cuadrado de 100 metros de lado; una cancha de fútbol reglamentaria mide 0,714 hectáreas.</li>
-            <li>La tabla cuenta sólo bosque húmedo amazónico. No incluye el bosque seco de la costa norte ni los bosques andinos.</li>
-            <li>La pérdida se mide con imágenes Landsat de 30 metros: un claro más chico que un píxel puede no contarse.</li>
-            <li>Las alertas del año en curso son otra medida: avisan pronto, pero no son la cifra anual definitiva.</li>
-          </ul>
+          <Puntos>
+            <li><b>Qué es una hectárea</b> Un cuadrado de 100 metros de lado. Una cancha de fútbol reglamentaria mide 0,714 hectáreas.</li>
+            <li><b>Sólo bosque amazónico</b> No incluye el bosque seco de la costa norte ni los bosques andinos.</li>
+            <li><b>Con qué detalle</b> Se mide con imágenes Landsat de 30 metros: un claro más chico que un píxel puede no contarse.</li>
+            <li><b>No son las alertas</b> Las alertas del año en curso avisan pronto, pero no son la cifra anual definitiva.</li>
+          </Puntos>
         </Caja>
       </div>
     </Tablero>

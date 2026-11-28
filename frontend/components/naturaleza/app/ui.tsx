@@ -117,6 +117,15 @@ export function Chip({ children, tono = "neutro", className }: { children: React
   return <span className={cn("inline-flex min-h-6 items-center gap-1 rounded-md px-2 text-micro font-semibold leading-none", PLACA[tono], className)}>{children}</span>;
 }
 
+/**
+ * Una lista que no es texto plano: cada `<li>` sale como una tarjeta con su marca (un cuadro o, con `numerados`, su
+ * número). Si el punto empieza con `<b>`, esa negrita es su título. Para avisos, pasos y «cómo leerlo».
+ */
+export function Puntos({ children, numerados, tono, columnas = 2, className }: { children: ReactNode; numerados?: boolean; tono?: "fuego"; columnas?: 1 | 2; className?: string }) {
+  const Etiqueta = numerados ? "ol" : "ul";
+  return <Etiqueta className={cn("nat-puntos grid gap-2.5 text-meta leading-relaxed text-inkSoft", columnas === 2 && "sm:grid-cols-2", numerados && "nat-puntos-num", tono === "fuego" && "nat-puntos-fuego", className)}>{children}</Etiqueta>;
+}
+
 /** Una fecha en mono, con su placa. */
 export function Fecha({ children, className }: { children: ReactNode; className?: string }) {
   return <span className={cn("inline-flex min-h-6 items-center rounded-md border border-line px-2 font-mono text-micro text-inkSoft", className)}>{children}</span>;

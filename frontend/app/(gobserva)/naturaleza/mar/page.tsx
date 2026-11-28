@@ -5,7 +5,7 @@ import { IconoPixel } from "@/components/naturaleza/IconoPixel";
 import type { NombreIconoPixel } from "@/components/naturaleza/iconosPixel";
 import AppMar, { type DatosMar } from "@/components/naturaleza/app/AppMar";
 import { Cifra, PieProcedencia } from "@/components/naturaleza/app/Cifra";
-import { Caja, Chip, Fecha, Tablero } from "@/components/naturaleza/app/ui";
+import { Caja, Chip, Fecha, Tablero, Puntos } from "@/components/naturaleza/app/ui";
 import { RecordarVista } from "@/components/naturaleza/app/Volver";
 import { TablaDatos, hectareas } from "@/components/naturaleza/comun";
 import { rutaEn, urlCanonica } from "@/lib/gobserva";
@@ -421,7 +421,7 @@ export default function Mar({ searchParams }: { searchParams?: { ver?: string; l
       {vista === "leer" ? (
         <div className="grid gap-4 lg:grid-cols-2">
           <Caja icono="fuentes" titulo="Cómo leerlo">
-            <ul className="space-y-2.5 text-meta leading-relaxed text-inkSoft">
+            <Puntos columnas={1}>
               <li>
                 <b className="font-semibold text-ink">Posibles manchas.</b> {m.nota}
               </li>
@@ -434,10 +434,10 @@ export default function Mar({ searchParams }: { searchParams?: { ver?: string; l
               <li>
                 <b className="font-semibold text-ink">Temperatura.</b> Se mide en la orilla, en pocos puntos. No es la temperatura de todo el mar.
               </li>
-            </ul>
+            </Puntos>
           </Caja>
           <Caja icono="alerta" titulo="Lo que todavía no está, y por qué">
-            <ul className="space-y-2.5 text-meta leading-relaxed text-inkSoft">
+            <Puntos columnas={1}>
               <li>
                 <b className="font-semibold text-ink">Barcos, uno por uno.</b> Aquí sólo hay totales por bandera. Los nombres y las rutas de cada barco están en el mapa de Global Fishing Watch.
               </li>
@@ -450,7 +450,7 @@ export default function Mar({ searchParams }: { searchParams?: { ver?: string; l
               <li>
                 <b className="font-semibold text-ink">Estado de las playas.</b> DIGESA lo publica, pero sin documentación: falta confirmar cómo se lee antes de mostrarlo.
               </li>
-            </ul>
+            </Puntos>
             <Link href={rutaEn(base, "/fuentes#frescura")} className="mt-3 inline-flex min-h-9 items-center gap-1.5 text-meta font-semibold text-granate hover:underline">
               Las fuentes y su fecha <IconoPixel nombre="flecha" tamano={10} />
             </Link>

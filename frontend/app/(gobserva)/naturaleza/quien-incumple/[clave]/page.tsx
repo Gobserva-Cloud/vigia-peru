@@ -5,7 +5,7 @@ import { ArrowUpRight } from "lucide-react";
 import { Paginacion } from "@/components/gobserva/ui/Paginacion";
 import { Migas } from "@/components/patrones/Migas";
 import { IconoPixel } from "@/components/naturaleza/IconoPixel";
-import { Caja, Chip, Fecha, type Tono } from "@/components/naturaleza/app/ui";
+import { Caja, Chip, Fecha, type Tono, Puntos } from "@/components/naturaleza/app/ui";
 import { Cifra } from "@/components/naturaleza/app/Cifra";
 import { RecordarVista, VolverDesde } from "@/components/naturaleza/app/Volver";
 import { fichaEmpresaVigia, rutaEn, urlCanonica } from "@/lib/gobserva";
@@ -167,12 +167,12 @@ export default function FichaSancionado({ params, searchParams }: Props) {
           </Caja>
 
           <Caja icono="alerta" tono="neutro" nivel={3} titulo="Cómo leer esta ficha">
-            <ul className="space-y-2 text-meta leading-relaxed text-inkSoft">
-              <li>Una sanción puede haber sido apelada, rebajada o anulada después. La resolución es el dato para comprobarlo en la entidad.</li>
+            <Puntos columnas={1}>
+              <li><b>Puede haber cambiado</b> Una sanción puede haber sido apelada, rebajada o anulada después. La resolución es el dato para comprobarlo en la entidad.</li>
               <li>Aquí están las {numero(sanciones.osinfor.empresas.length)} sanciones más recientes de cada entidad a personas jurídicas, no su historia completa.</li>
-              <li>En los permisos de comunidades nativas la sanción recae en la comunidad titular, aunque la tala la haya hecho un tercero.</li>
-              <li>Las sanciones se juntan por el nombre tal como lo escribe cada entidad: dos razones sociales parecidas pueden ser empresas distintas.</li>
-            </ul>
+              <li><b>Comunidades nativas</b> En sus permisos la sanción recae en la comunidad titular, aunque la tala la haya hecho un tercero.</li>
+              <li><b>Nombres parecidos</b> Las sanciones se juntan por el nombre tal como lo escribe cada entidad: dos razones sociales parecidas pueden ser empresas distintas.</li>
+            </Puntos>
           </Caja>
         </div>
 
