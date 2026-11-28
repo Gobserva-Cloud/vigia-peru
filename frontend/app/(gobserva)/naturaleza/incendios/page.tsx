@@ -1,3 +1,4 @@
+import historiaJson from "@/data/naturaleza/incendios_historia.json";
 import type { Metadata } from "next";
 import AppIncendios, { type DatosIncendios, type FocoApp } from "@/components/naturaleza/app/AppIncendios";
 import { urlCanonica } from "@/lib/gobserva";
@@ -27,6 +28,8 @@ function ayerEnLima(): string {
  * el mapa de los focos de calor VIIRS de NASA FIRMS de 7 días con sus filtros y el panel por región, por área protegida,
  * los más intensos y por día (components/naturaleza/app/AppIncendios.tsx). Aquí se arman los datos, compactos.
  */
+const historia = historiaJson as unknown as { anios: number[]; pais: number[]; hasta: string; por_mes: { anio: number; meses: number[] }[]; departamentos: { ubigeo: string; nombre: string; focos: number[] }[]; nota: string; fuente: { nombre: string; url: string } };
+
 export default function Incendios() {
   const base = baseProducto("naturaleza");
   const i = incendios;
@@ -51,6 +54,14 @@ export default function Incendios() {
   const cajas = new Map(anp.areas.map((a) => [a.codigo, a.bbox as [number, number, number, number]]));
   const ayer = ayerEnLima();
   const datos: DatosIncendios = {
+    historia: {
+      anios: historia.anios,
+      series: [{ clave: "pais", nombre: "Todo el Perú", focos: historia.pais }, ...historia.departamentos.map((d) => ({ clave: d.ubigeo, nombre: d.nombre, focos: d.focos }))],
+      porMes: historia.por_mes.map((x) => x.meses),
+      ultimoParcial: historia.hasta.slice(0, 4) === String(historia.anios[historia.anios.length - 1]) && historia.hasta.slice(5) < "12-25" ? `los datos llegan al ${historia.hasta}` : undefined,
+      nota: historia.nota,
+      fuente: historia.fuente,
+    },
     focos,
     dias,
     departamentos: i.por_departamento_7d.map((d) => ({ ubigeo: d.ubigeo, nombre: d.departamento, n: d.n })),

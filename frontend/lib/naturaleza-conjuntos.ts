@@ -8,6 +8,7 @@
 import "server-only";
 import caminosJson from "@/data/naturaleza/caminos.json";
 import especiesAnpJson from "@/data/naturaleza/anp_especies.json";
+import incendiosHistoriaJson from "@/data/naturaleza/incendios_historia.json";
 import mineriaHistoriaJson from "@/data/naturaleza/mineria_historia.json";
 import votacionesJson from "@/data/naturaleza/votaciones.json";
 import { perdidaHa } from "./naturaleza-bosque";
@@ -20,6 +21,7 @@ import { mineria } from "./naturaleza-mineria";
 import { anp, incendios, metas, normas, sanciones } from "./naturaleza-resumen";
 
 type Celda = string | number | null | undefined;
+const incendiosHistoria = incendiosHistoriaJson as unknown as { hasta: string; anios: number[]; departamentos: { ubigeo: string; nombre: string; focos: number[] }[] };
 const mineriaHistoria = mineriaHistoriaJson as unknown as { consultado: string; anios: number[]; departamentos: { ubigeo: string; nombre: string; ha: number[] }[] };
 
 export interface Conjunto {
@@ -277,6 +279,17 @@ export const CONJUNTOS: Conjunto[] = [
         a.codigo, a.nombre, a.categoria, a.ambito, a.departamentos.join("; "), a.hectareas, a.norma, a.fecha_norma,
         a.deforestacion?.ha ?? null, a.deforestacion?.ha_desde_2001 ?? null, a.mineria_ilegal ?? 0, especiesAnp[a.codigo]?.especies ?? null, a.centro[0], a.centro[1],
       ]),
+  },
+  {
+    clave: "focos-de-calor-por-anio",
+    titulo: "Focos de calor por año y departamento, desde 2012",
+    tema: "Incendios",
+    que: "Los focos de calor de cada año en cada departamento, con un solo sensor (VIIRS de Suomi NPP, 375 m) para que los años se puedan comparar. Sólo los de confianza normal o alta sobre vegetación. El último año va a medias.",
+    fuente: "NASA FIRMS, archivos anuales por país",
+    licencia: "Datos abiertos de la NASA",
+    fecha: incendiosHistoria.hasta,
+    columnas: ["ubigeo", "departamento", "anio", "focos"],
+    filas: () => incendiosHistoria.departamentos.flatMap((d) => incendiosHistoria.anios.map((a, i) => [d.ubigeo, d.nombre, a, d.focos[i]])),
   },
   {
     clave: "focos-de-calor",

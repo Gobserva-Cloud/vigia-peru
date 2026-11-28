@@ -12,7 +12,7 @@ import { IconoPixel } from "../IconoPixel";
 import { SERNANP, SERNANP_BORDES, capaArcgis, capaDecodificada, esc } from "../mapa/capas";
 import { Espacio, FilaLugar, InterruptorCapa, PanelApp } from "./Espacio";
 import { MineriaHistoria, type SerieMineria } from "./MineriaHistoria";
-import { useMapaBase, volar } from "./useMapaBase";
+import { atenuarFondo, useMapaBase, volar } from "./useMapaBase";
 import { guardarUrl, leerUrl } from "./Volver";
 
 /**
@@ -63,6 +63,9 @@ export default function AppMineria({ datos, base }: { datos: DatosMineria; base:
   const [anio, setAnio] = useState(ultimo);
   const [corriendo, setCorriendo] = useState(false);
   const [capas, setCapas] = useState({ cicatrices: true, sitios: true, anp: true, imagen: true });
+  // «Resaltar»: atenúa la imagen de fondo para que lo pintado encima se note.
+  const [resaltar, setResaltar] = useState(false);
+  useEffect(() => atenuarFondo(mb, resaltar), [mb, resaltar]);
   const [pestana, setPestana] = useState("resumen");
   const [area, setArea] = useState<string | null>(null);
   const [lugar, setLugar] = useState<number | null>(null);
@@ -547,6 +550,7 @@ export default function AppMineria({ datos, base }: { datos: DatosMineria; base:
 
   const panelCapas = (
     <div className="-mx-3 space-y-0.5">
+      <InterruptorCapa activa={resaltar} alCambiar={setResaltar} color="rgb(var(--granate))" nombre="Resaltar sobre el fondo" texto="Atenúa la imagen del satélite para que lo pintado encima se note más." />
       <InterruptorCapa
         activa={capas.cicatrices}
         alCambiar={(v) => setCapas((c) => ({ ...c, cicatrices: v }))}

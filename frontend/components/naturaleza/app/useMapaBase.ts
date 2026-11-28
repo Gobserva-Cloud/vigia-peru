@@ -86,3 +86,16 @@ export function volar(base: MapaBase | null, a: { caja?: [number, number, number
   // En el celular el mapa queda arriba: se sube para verlo.
   if (window.innerWidth < 1024) base.mapa.getContainer().scrollIntoView({ behavior: quieto ? "auto" : "smooth", block: "start" });
 }
+
+/**
+ * «Resaltar»: la imagen de fondo pierde color y brillo para que lo pintado encima (alertas, minería, focos) se note.
+ * Lo usan las apps de mapa, cada una con su interruptor.
+ */
+export function atenuarFondo(base: MapaBase | null, activa: boolean) {
+  if (!base) return;
+  const filtro = activa ? "saturate(0.55) brightness(0.82)" : "";
+  for (const nombre of ["tilePane", "imagen"]) {
+    const pane = base.mapa.getPane(nombre);
+    if (pane) pane.style.filter = filtro;
+  }
+}

@@ -11,7 +11,8 @@ import { IconoPixel } from "../IconoPixel";
 import { GIBS } from "../fechasSatelite";
 import { SERNANP, SERNANP_BORDES, capaArcgis, rgbVar, esc } from "../mapa/capas";
 import { Espacio, FilaLugar, InterruptorCapa, PanelApp } from "./Espacio";
-import { useMapaBase, volar } from "./useMapaBase";
+import { HistoriaFocos, type SerieFocos } from "./HistoriaFocos";
+import { atenuarFondo, useMapaBase, volar } from "./useMapaBase";
 
 /**
  * La app de incendios de Gobserva Naturaleza (2026-11-27, el usuario: «que se note tipo app»). El mapa:
@@ -29,6 +30,8 @@ import { useMapaBase, volar } from "./useMapaBase";
 export type FocoApp = [number, number, number, 0 | 1 | 2, 0 | 1 | 2, string, string | null, string | null, number, string];
 
 export interface DatosIncendios {
+  /** Los focos de cada año desde 2012 (un solo sensor), para la pestaña «Años». */
+  historia?: { anios: number[]; series: SerieFocos[]; porMes: number[][]; ultimoParcial?: string; nota: string; fuente: { nombre: string; url: string } };
   focos: FocoApp[];
   dias: { fecha: string; corto: string; largo: string; n: number }[];
   departamentos: { ubigeo: string; nombre: string; n: number }[];
@@ -66,6 +69,9 @@ export default function AppIncendios({ datos, base }: { datos: DatosIncendios; b
   const [soloAnp, setSoloAnp] = useState(false);
   const [dia, setDia] = useState<number | null>(null);
   const [capas, setCapas] = useState({ focos: true, anp: true, viirs: false });
+  // «Resaltar»: atenúa la imagen de fondo para que lo pintado encima se note.
+  const [resaltar, setResaltar] = useState(true);
+  useEffect(() => atenuarFondo(mb, resaltar), [mb, resaltar]);
   const [pestana, setPestana] = useState("regiones");
   const [depto, setDepto] = useState<string | null>(null);
   const [area, setArea] = useState<string | null>(null);
@@ -395,9 +401,23 @@ export default function AppIncendios({ datos, base }: { datos: DatosIncendios; b
     </div>
   );
 
+  const panelAnios = datos.historia ? (
+    <div>
+      <p className="text-meta leading-relaxed text-inkSoft">El mapa muestra los últimos siete días. Para ver si este año arde más o menos, estos son los focos de calor de cada año desde {datos.historia.anios[0]}. Toca un año.</p>
+      <HistoriaFocos className="mt-3" anios={datos.historia.anios} series={datos.historia.series} porMes={datos.historia.porMes} ultimoParcial={datos.historia.ultimoParcial} />
+      <p className="mt-3 rounded-xl bg-paperSoft p-3 text-micro leading-relaxed text-inkSoft">
+        <b className="font-semibold text-ink">Ojo:</b> {datos.historia.nota}
+      </p>
+      <a href={datos.historia.fuente.url} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex min-h-9 items-center gap-1.5 text-micro font-semibold text-granate hover:underline">
+        {datos.historia.fuente.nombre} <IconoPixel nombre="flecha" tamano={10} />
+      </a>
+    </div>
+  ) : null;
+
   const panelCapas = (
     <div className="space-y-4">
       <div className="-mx-3 space-y-0.5">
+        <InterruptorCapa activa={resaltar} alCambiar={setResaltar} color="rgb(var(--granate))" nombre="Resaltar sobre el fondo" texto="Atenúa la imagen del satélite para que lo pintado encima se note más." />
         <InterruptorCapa
           activa={capas.focos}
           alCambiar={(v) => setCapas((c) => ({ ...c, focos: v }))}
@@ -452,6 +472,7 @@ export default function AppIncendios({ datos, base }: { datos: DatosIncendios; b
         { clave: "areas", texto: "Áreas protegidas", contenido: areas },
         { clave: "intensos", texto: "Más intensos", contenido: masIntensos },
         { clave: "dias", texto: "Por día", contenido: porDia },
+        ...(panelAnios ? [{ clave: "anios", texto: "Años", contenido: panelAnios }] : []),
         { clave: "capas", texto: "Capas", contenido: panelCapas },
         { clave: "quien", texto: "Quién responde", contenido: <Responsables lista={RESPONSABLES.incendios} /> },
       ]}

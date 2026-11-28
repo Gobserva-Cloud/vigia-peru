@@ -1,5 +1,7 @@
 import especiesAnpJson from "@/data/naturaleza/anp_especies.json";
 import votacionesJson from "@/data/naturaleza/votaciones.json";
+import incendiosHistoriaJson from "@/data/naturaleza/incendios_historia.json";
+import mineriaHistoriaJson from "@/data/naturaleza/mineria_historia.json";
 import { aqui } from "@/lib/naturaleza-aqui";
 import { perdidaHa, resumenPerdida } from "@/lib/naturaleza-bosque";
 import { indice } from "@/lib/naturaleza-buscar";
@@ -10,13 +12,16 @@ import { FUENTES_SANCION, sancionados } from "@/lib/naturaleza-empresas";
 import { CATEGORIA_UICN, especiesPorId, lugaresDe } from "@/lib/naturaleza-especies";
 import { novedades } from "@/lib/naturaleza-hoy";
 import { LEYES_DETALLE } from "@/lib/naturaleza-leyes";
+import { barcos, mar, nombreBandera } from "@/lib/naturaleza-mar";
+import { mineria } from "@/lib/naturaleza-mineria";
+import { provincias } from "@/lib/naturaleza-provincias";
 import { DEPARTAMENTOS, regiones, ubigeoDe } from "@/lib/naturaleza-regiones";
 import { anp, anpExtra, metas } from "@/lib/naturaleza-resumen";
 
 /**
  * El servidor MCP de Gobserva Naturaleza (https://naturaleza.gobserva.cloud/mcp), abierto y sin cuenta (2026-11-28, el
  * usuario: «tenemos que construir algún MCP de ello»). Habla JSON-RPC 2.0 sobre HTTP (el transporte «Streamable HTTP» del
- * Model Context Protocol, sin estado: cada POST se responde con un JSON) y expone trece herramientas de sólo lectura sobre
+ * Model Context Protocol, sin estado: cada POST se responde con un JSON) y expone diecisiete herramientas de sólo lectura sobre
  * los mismos datos que el sitio. Cada respuesta trae su fuente y el enlace a la página, para que el asistente cite.
  *
  * Privacidad: lo mismo que el sitio. Las sanciones sólo nombran personas jurídicas; no hay DNI ni RUC 10; los congresistas
@@ -33,6 +38,8 @@ const votaciones = votacionesJson as unknown as {
 };
 
 type Args = Record<string, unknown>;
+const incendiosHistoria = incendiosHistoriaJson as unknown as { anios: number[]; pais: number[]; hasta: string; departamentos: { ubigeo: string; nombre: string; focos: number[] }[]; nota: string; fuente: { nombre: string; url: string } };
+const mineriaHistoria = mineriaHistoriaJson as unknown as { anios: number[]; pais: number[]; departamentos: { ubigeo: string; nombre: string; ha: number[] }[]; nota: string; fuente: { nombre: string; url: string } };
 // Lo que escribe quien llama se recorta a 120 caracteres: nadie busca con más, y así no se le hace trabajar de más al servidor.
 const texto = (a: Args, k: string) => (typeof a[k] === "string" ? (a[k] as string).trim().slice(0, 120) : "");
 
@@ -141,6 +148,109 @@ const HERRAMIENTAS: { name: string; description: string; inputSchema: object; ru
         alrededor: { area_protegida: r.area, area_protegida_mas_cercana: r.areaCercana, focos_de_calor_7d: r.focos, mineria: r.mineria, especies: r.especies.map((e) => ({ nombre: e.nombre, cientifico: e.cientifico, estado: e.estado, url: `${H}/flora-y-fauna/${e.id}` })) },
         nota: "Lo de alrededor se mide a 25 km del centro del distrito, no dentro de su límite. Una alerta es un punto, no una medida de hectáreas.",
       };
+    },
+  },
+  {
+    name: "mar",
+    description: "El mar del Perú hasta las 200 millas: horas de pesca por bandera dentro y en la franja de alta mar pegada al límite (Global Fishing Watch), detecciones por radar de barcos sin señal, posibles manchas de petróleo (SkyTruth Cerulean), áreas marinas protegidas, anchoveta descargada por puerto y temperatura del mar. Sin argumento, el resumen; con `tema`, el detalle.",
+    inputSchema: { type: "object", properties: { tema: { type: "string", description: "«barcos», «manchas», «anchoveta» o «temperatura»." }, anio: { type: "number", description: "Para «barcos»: el año (2020 en adelante)." } } },
+    run: (a) => {
+      const tema = texto(a, "tema").toLowerCase();
+      const m = mar.manchas;
+      const banderas = (l: { bandera: string; horas: number; barcos: number }[]) => l.map((b) => ({ bandera: b.bandera, pais: nombreBandera(b.bandera), horas_de_pesca: b.horas, barcos: b.barcos }));
+      if (tema === "barcos") {
+        const anio = Number(a.anio) || barcos.franja[barcos.franja.length - 2].anio;
+        const afuera = barcos.franja.find((x) => x.anio === anio);
+        if (!afuera) return { error: `No hay datos de ${anio}.`, anios: barcos.franja.map((x) => x.anio) };
+        return {
+          anio,
+          franja_de_alta_mar: { hasta_millas_del_limite: barcos.franja_millas, banderas: banderas(afuera.banderas) },
+          dentro_de_las_200_millas: { banderas: banderas(barcos.dentro.find((x) => x.anio === anio)?.banderas ?? []) },
+          barcos_sin_senal_vistos_por_radar_dentro: barcos.radar.dentro.find((x) => x.anio === anio)?.detecciones ?? null,
+          url: `${H}/mar?ver=barcos`,
+          fuente: barcos.fuente,
+          atribucion: barcos.atribucion,
+          nota: `${barcos.nota} Pescar en la franja de alta mar es legal. Las horas de dentro y de afuera no se comparan: la mayor parte de la flota peruana usa otro sistema de seguimiento. Licencia CC BY-NC 4.0: uso no comercial.`,
+        };
+      }
+      if (tema === "manchas") return { total: m.total, desde: m.desde, hasta: m.hasta, por_anio: m.por_anio, recientes: m.recientes, mayores: m.mayores, url: `${H}/mar?ver=manchas`, fuente: m.fuente, nota: m.nota };
+      if (tema === "anchoveta") return { ...mar.anchoveta, url: `${H}/mar?ver=pesca` };
+      if (tema === "temperatura") return { ...mar.temperatura, url: `${H}/mar?ver=temperatura` };
+      const ultimo = barcos.franja[barcos.franja.length - 2];
+      return {
+        mar_hasta_las_200_millas_km2: mar.limite.km2,
+        barcos: { anio: ultimo.anio, en_la_franja_de_alta_mar: banderas(ultimo.banderas.slice(0, 5)) },
+        posibles_manchas_de_petroleo: { total: m.total, desde: m.desde, por_anio: m.por_anio },
+        anchoveta_descargada: mar.anchoveta.por_anio,
+        temas: ["barcos", "manchas", "anchoveta", "temperatura"],
+        url: `${H}/mar`,
+        nota: "Las manchas son posibles, no derrames confirmados. Pide el detalle con `tema`.",
+      };
+    },
+  },
+  {
+    name: "mineria_y_politica",
+    description: "Los inscritos en el REINFO (mineros en formalización) en lo declarado a la ONPE: cuántos aportaron a organizaciones políticas, a cuáles, desde qué regiones, en qué años y con cuánto; cuántos fueron candidatos y por qué organización; y si alguna empresa minera aportó. Las personas salen con un apellido tapado y sin documento. Con `lista`, cada aporte o cada candidato.",
+    inputSchema: { type: "object", properties: { lista: { type: "string", description: "«aportes» o «candidatos», para ver cada uno." }, organizacion: { type: "string", description: "Filtra la lista por una organización política." } } },
+    run: (a) => {
+      const f = mineria.financia;
+      if (!f) return { error: "No hay datos de aportes." };
+      const lista = texto(a, "lista").toLowerCase();
+      const org = texto(a, "organizacion").toUpperCase();
+      const nota = "Estar en el REINFO es estar en formalización: no prueba minería ilegal. Aportar a un partido y postular son legales. Sólo se cuenta lo declarado a la ONPE.";
+      if (lista === "aportes") return { aportes: f.lista_aportes.filter((x) => !org || x.organizacion.includes(org)).slice(0, 100), url: `${H}/aportes?ver=aportes`, nota };
+      if (lista === "candidatos") return { candidatos: f.lista_candidatos.filter((x) => !org || x.organizacion.includes(org)).slice(0, 120), url: `${H}/aportes?ver=lista`, nota };
+      return {
+        inscritos_en_el_reinfo: { personas: f.inscritos_personas, empresas: f.inscritos_empresas },
+        aportes: { aportantes: f.aportantes, aportes: f.aportes, monto_soles: f.monto, organizaciones: f.organizaciones, por_region: f.por_departamento, por_anio: f.por_anio, por_tipo: f.por_tipo, por_tamano: f.por_rango },
+        contexto: { ...f.contexto, parte_del_dinero_que_es_del_reinfo: `${((f.monto / Math.max(1, f.contexto.monto)) * 100).toFixed(2)} %` },
+        candidatos: { ...f.candidatos },
+        empresas_del_reinfo_que_aportaron: f.empresas,
+        url: `${H}/aportes`,
+        fuentes: f.fuentes,
+        consultado: f.consultado,
+        nota,
+      };
+    },
+  },
+  {
+    name: "ficha_provincia",
+    description: "Una provincia con alertas de pérdida de bosque, por su nombre o su ubigeo de cuatro cifras: la suma de sus distritos (alertas del año y focos de calor de 7 días), su puesto en el país y en su región, y la lista de sus distritos. Sin argumento, las 20 con más alertas.",
+    inputSchema: { type: "object", properties: { provincia: { type: "string", description: "Nombre («Tambopata») o ubigeo («1701»)." } } },
+    run: (a) => {
+      const q = texto(a, "provincia");
+      const todas = provincias();
+      const corta = (p: (typeof todas)[number]) => ({ ubigeo: p.ubigeo, nombre: p.nombre, region: p.region, alertas: p.alertas, focos_7d: p.focos7d, puesto_pais: p.puestoPais, url: `${H}/provincias/${p.ubigeo}` });
+      if (!q) return { provincias: todas.slice(0, 20).map(corta), total: todas.length };
+      const limpia = (t: string) => t.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
+      const halladas = todas.filter((p) => p.ubigeo === q || limpia(p.nombre) === limpia(q));
+      if (!halladas.length) return { error: `No hay una provincia con alertas llamada «${q}».` };
+      if (halladas.length > 1) return { varias: halladas.map(corta), nota: "Hay más de una con ese nombre: repite con el ubigeo." };
+      const p = halladas[0];
+      return { ...corta(p), puesto_region: p.puestoRegion, alertas_ultima_entrega: p.ultima, distritos: p.distritos.map((d) => ({ ubigeo: d.ubigeo, nombre: d.nombre, alertas: d.alertas, url: `${H}/distritos/${d.ubigeo}` })), nota: "La provincia suma lo de sus distritos con alertas. Una alerta es un punto, no una medida de hectáreas." };
+    },
+  },
+  {
+    name: "series_historicas",
+    description: "Series largas por año, del país o de un departamento: «mineria» (hectáreas de minería desde 1985, MapBiomas Perú: toda la minería que se ve desde el satélite, formal e ilegal) o «focos» (focos de calor desde 2012, NASA FIRMS, un solo sensor). Para el bosque perdido en hectáreas usa `bosque_perdido`.",
+    inputSchema: { type: "object", properties: { tema: { type: "string", description: "«mineria» o «focos»." }, region: { type: "string", description: "Nombre o ubigeo de un departamento. Sin él, el país." } }, required: ["tema"] },
+    run: (a) => {
+      const tema = texto(a, "tema").toLowerCase();
+      const q = texto(a, "region");
+      const u = q ? (/^\d{2}$/.test(q) ? q : ubigeoDe(q)) : null;
+      if (tema.startsWith("miner")) {
+        const d = u ? mineriaHistoria.departamentos.find((x) => x.ubigeo === u) : null;
+        if (q && !d) return { error: `No hay minería registrada en «${q}».`, departamentos: mineriaHistoria.departamentos.map((x) => x.nombre) };
+        const ha = d ? d.ha : mineriaHistoria.pais;
+        return { tema: "Hectáreas de minería por año", lugar: d ? d.nombre : "Perú", por_anio: mineriaHistoria.anios.map((anio, i) => ({ anio, hectareas: ha[i] })), url: `${H}/mineria-ilegal?p=historia`, fuente: mineriaHistoria.fuente, nota: mineriaHistoria.nota };
+      }
+      if (tema.startsWith("foco") || tema.startsWith("incend") || tema.startsWith("fuego")) {
+        const d = u ? incendiosHistoria.departamentos.find((x) => x.ubigeo === u) : null;
+        if (q && !d) return { error: `No hay focos registrados en «${q}».`, departamentos: incendiosHistoria.departamentos.map((x) => x.nombre) };
+        const focos = d ? d.focos : incendiosHistoria.pais;
+        return { tema: "Focos de calor por año", lugar: d ? d.nombre : "Perú", por_anio: incendiosHistoria.anios.map((anio, i) => ({ anio, focos: focos[i] })), hasta: incendiosHistoria.hasta, url: `${H}/incendios?p=anios`, fuente: incendiosHistoria.fuente, nota: incendiosHistoria.nota };
+      }
+      return { error: "Da tema «mineria» o «focos».", temas: ["mineria", "focos"] };
     },
   },
   {
@@ -305,7 +415,7 @@ function responder(p: Peticion): object | null {
       return ok({
         protocolVersion: p.params?.protocolVersion ?? "2025-03-26",
         capabilities: { tools: {} },
-        serverInfo: { name: "gobserva-naturaleza", title: "Gobserva Naturaleza", version: "1.2.0" },
+        serverInfo: { name: "gobserva-naturaleza", title: "Gobserva Naturaleza", version: "1.3.0" },
         instructions: "Datos abiertos sobre los bosques, la minería, las áreas protegidas, los incendios, las sanciones y las leyes ambientales del Perú. Empieza por «buscar» si sólo tienes un nombre y por «lo_ultimo» si te preguntan qué pasó hace poco. Cita siempre la fuente y el enlace que trae cada respuesta. Una alerta de deforestación es un punto, no hectáreas; un foco de calor no siempre es un incendio; una sanción puede haber sido apelada.",
       });
     case "ping":

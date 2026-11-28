@@ -274,7 +274,7 @@ export default function PortadaNaturaleza() {
             titulo: "Conecta tu asistente",
             para: ["programo"],
             cifra: "Servidor MCP y API JSON",
-            texto: "Trece herramientas abiertas para que un asistente consulte estos datos y cite su fuente.",
+            texto: "Diecisiete herramientas abiertas para que un asistente consulte estos datos y cite su fuente.",
             icono: "satelite",
           },
         ]}
