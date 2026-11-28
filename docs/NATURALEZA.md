@@ -1,70 +1,88 @@
 # Gobserva Naturaleza
 
-**naturaleza.gobserva.cloud** · estado al 28 de noviembre de 2026
+**naturaleza.gobserva.cloud** · estado al 28 de noviembre de 2026 (v2 en curso)
 
-El bosque que se pierde hoy en el Perú, visto en el mapa y desde el satélite: deforestación, minería, áreas protegidas, incendios, flora y fauna, quién fue sancionado y qué dicen las normas. Todo con datos abiertos del Estado y de la ciencia, sin cuenta y sin pagar, y cada cifra con su fuente.
+El bosque que se pierde hoy en el Perú, y ahora también su mar, vistos en el mapa y desde el satélite. Todo con datos abiertos del Estado y de la ciencia, sin cuenta y sin pagar, y cada cifra con su fuente, su fecha de corte y si va al día.
 
-Pensado para cuatro tipos de visitante: quien vive cerca, quien enseña, quien investiga o informa (ONG, periodistas) y quien programa.
+Pensado para cinco tipos de visitante: quien vive cerca, quien enseña, quien investiga o informa, quien trabaja en el Estado y quien programa.
+
+El plan de la v2, con el diagnóstico y la evaluación de cada fuente, está en `docs/naturaleza-v2-plan.md`.
 
 ---
 
 ## 1. Qué hay en el sitio
 
+La navegación tiene cinco grupos. Ninguna dirección cambió respecto de la v1.
+
 ### Portada (`/`)
 
 | Bloque | Qué hace |
 |---|---|
-| Héroe satelital | Un lugar de Madre de Dios de 1985 a 2026, con cortina de antes y ahora, reproducción año por año y el resumen ambiental del momento. |
-| Empieza por tu lugar | Buscador grande con resultados al escribir, botón «Qué hay donde estoy» (ubicación redondeada a 1 km, no se guarda) y ejemplos para tocar. |
-| Explora | Las cinco secciones con foto (Biodiversidad, Deforestación, Minería ilegal, Incendios, Áreas protegidas) y «La evidencia importa» (Quién incumple). |
-| ¿Para qué vienes? | Las puertas de datos en cuatro pestañas: Vivo cerca, Enseño, Investigo o informo, Programo. |
+| Héroe satelital | Un lugar de Madre de Dios de 1985 a 2026, con cortina de antes y ahora. Su botón principal es «Busca tu lugar». |
+| Empieza por tu lugar | Buscador grande con resultados al escribir (tolera errores y busca por ubigeo), «Qué hay donde estoy» y ejemplos. |
+| Lo más reciente | Cuatro cifras con su fecha: bosque, fuego, sanciones y normas. Llevan a `/hoy`. |
+| ¿Para qué vienes? | Las puertas de datos en cinco pestañas: Vivo cerca, Enseño, Investigo o informo, Trabajo en el Estado, Programo. |
+| Explora | Las secciones con foto y «La evidencia importa». |
 | Cada cambio deja una huella | El Perú en cuadros de 16 km con las alertas de bosque mes a mes. |
-| Un territorio extraordinario | Especies amenazadas con foto y pixel art propio. |
-| Todo se puede verificar | Las fuentes con su fecha. |
+| Un territorio extraordinario | Especies amenazadas con foto. |
+| Todo se puede verificar | Las fuentes con su fecha y cuántas van al día. |
 
-### Apps con mapa
-
-| Sección | Ruta | Qué muestra |
-|---|---|---|
-| Satélite | `/satelite` | Cualquier lugar del Perú de 1985 a hoy (mosaicos Landsat, HLS de 30 m, MODIS y VIIRS diarios). Pestañas Aquí, Dónde, Fechas y Capas. «Aquí» dice qué hay en el punto: región, distrito y sus alertas, área protegida, focos de calor, minería y especies vistas cerca. |
-| Deforestación | `/deforestacion` | Alertas de Geobosques de 2026 por región y distrito, por mes, pérdida 2001–2025 año por año (con las hectáreas de cada año), caminos abiertos en el bosque, imagen de 30 m del distrito elegido. |
-| Minería ilegal | `/mineria-ilegal` | La minería vista por el satélite de 2018 a 2026, los seis lugares con más, los sitios ilegales dentro de áreas protegidas, quién responde y la pestaña «Aportes». |
-| Áreas protegidas | `/areas-protegidas` | Las 265 áreas en el mapa, con el bosque perdido adentro y los sitios de minería ilegal. |
-| Incendios | `/incendios` | Focos de calor de las últimas 24 horas y 7 días, por región y por día. |
-
-### Páginas de datos
+### Mapa
 
 | Sección | Ruta | Qué muestra |
 |---|---|---|
-| Bosque perdido en hectáreas | `/deforestacion/hectareas` | La tabla oficial 2001–2024 por departamento: gráfico para tocar (cada año o acumulado), equivalencia en canchas de fútbol, ranking ordenable de tres maneras. |
-| Regiones | `/regiones` | Las 25 regiones en mapa y lista, ordenables por alertas, minería, focos o áreas. |
-| Comparar regiones | `/regiones/comparar?a=17&b=25` | Dos regiones lado a lado con 12 medidas, el bosque perdido de las dos año por año y el resumen para copiar. La elección queda en la dirección. |
-| Distritos | `/distritos` | Los 397 distritos con alertas: buscador, filtro por región, lista de diez en diez y mapa. |
-| Flora y fauna | `/flora-y-fauna` | Especies por grupo, amenazadas y endémicas, con foto y licencia. |
-| Quién incumple | `/quien-incumple` | Sanciones del OSINFOR, SERFOR y OEFA a personas jurídicas, con su resolución. |
-| Normas y metas | `/normas` | Las metas climáticas del país, las normas ambientales publicadas y cómo votó el Congreso. |
-| Lo último | `/hoy` | Lo más reciente de cada fuente con su fecha, y un botón para copiar el resumen. |
-| Datos para descargar | `/datos` | 19 tablas en CSV y JSON, y cómo conectar un asistente. |
-| Para el aula | `/aprende` | Ocho actividades paso a paso y un glosario. |
-| Fuentes | `/fuentes` | De dónde sale cada dato y cada imagen. |
+| Satélite | `/satelite` | Cualquier lugar del Perú de 1985 a hoy. La pestaña «Aquí» dice qué hay en el punto; el área protegida se decide por su límite real. |
 
-### Fichas (una página por cada cosa)
+### Temas
 
-| Ficha | Ruta | Cuántas | Qué trae |
-|---|---|---|---|
-| Región | `/regiones/[ubigeo]` | 25 | Alertas y sus distritos, bosque perdido en hectáreas año por año, minería, focos, áreas protegidas, sanciones, especies vistas, puertas a cada mapa. |
-| Distrito | `/distritos/[ubigeo]` | 397 | Puesto en el país y en su región, imagen de satélite de 2000 y de ahora, qué hay a 25 km, especies cerca, vecinos de región. |
-| Área protegida | `/areas-protegidas/[codigo]` | 265 | Categoría, norma, bosque perdido adentro por año, minería, especies, antes y ahora. |
-| Especie | `/flora-y-fauna/[id]` | 138 | Foto, mapa de avistamientos, regiones, meses, estado de conservación, áreas donde se ve, preguntas para clase. |
-| Sancionado | `/quien-incumple/[clave]` | personas jurídicas | Línea de tiempo de sanciones, quién sancionó, barras por año, enlace a su ficha en Vigía. |
-| Ley | `/normas/ley/[clave]` | 5 | La ley explicada, con qué cambia, a quién toca y con qué normas se relaciona. |
+| Sección | Ruta | Qué muestra |
+|---|---|---|
+| Bosque | `/deforestacion` | Alertas del año por región y distrito, por mes, pestaña «Bosque perdido» en hectáreas, caminos. El bosque perdido va en rosa, con fondo atenuado para que resalte. |
+| Bosque en hectáreas | `/deforestacion/hectareas` | La tabla oficial 2001–2024 por departamento, para tocar. |
+| Minería | `/mineria-ilegal` | La minería vista por el satélite de 2018 a 2026 (al elegir un año, el fondo pasa a la imagen de ese año), sitios ilegales en áreas protegidas y la pestaña «Desde 1985». |
+| Fuego | `/incendios` | Focos de calor de 24 horas y 7 días, y la pestaña «Años» con la serie desde 2012. |
+| Mar | `/mar` | App de mapa: la pesca del último año por celdas (Perú, China y las demás banderas), posibles manchas de petróleo, las 200 millas, áreas marinas, temperatura y clorofila. Aparte, en tablas: barcos por bandera y año, manchas, anchoveta por puerto y temperatura del mar desde 1970. |
+| Vida silvestre | `/flora-y-fauna` | Especies por grupo, amenazadas y endémicas. |
 
-### Navegación común
+### Lugares
 
-- **Buscador** en la cabecera (tecla `/`) y en la portada: regiones, áreas protegidas, distritos, especies, sancionados, leyes, secciones y tablas.
-- **Volver a donde estabas**: cada enlace entre secciones lleva `?desde=` y la ficha ofrece regresar a la vista exacta que dejaste.
-- **La vista en la dirección**: pestaña, región elegida, centro del mapa y fechas quedan en la URL para compartir.
-- Tema claro y oscuro; se usa igual en el celular (390 px, sin desplazamiento horizontal).
+| Sección | Ruta | Qué muestra |
+|---|---|---|
+| Regiones | `/regiones`, `/regiones/[ubigeo]` | Las 25, cada una con su ficha. |
+| Provincias | `/provincias`, `/provincias/[ubigeo]` | La suma de sus distritos. |
+| Distritos | `/distritos`, `/distritos/[ubigeo]` | Los 397 con alertas: buscador, mapa y ficha con lo que hay a 25 km. |
+| Áreas protegidas | `/areas-protegidas`, `/areas-protegidas/[codigo]` | Las 265 en el mapa y su ficha. |
+| Comparar | `/regiones/comparar` | Dos regiones, dos distritos (`?tipo=distrito`) o dos áreas (`?tipo=area`), lado a lado. `?a=&b=` queda en la dirección. |
+
+### Quién responde
+
+| Sección | Ruta | Qué muestra |
+|---|---|---|
+| Quién responde | `/quien-responde` | Qué le toca a cada entidad del Estado y dónde ver lo que hizo. |
+| Qué hacer si ves algo | `/que-hacer` | Qué anotar y a qué canal oficial acudir. El sitio no recibe denuncias. |
+| Sanciones | `/quien-incumple`, `/quien-incumple/[clave]` | Sanciones a personas jurídicas, con su resolución. |
+| Normas y metas | `/normas`, `/normas/ley/[clave]` | Metas climáticas, normas publicadas y cinco leyes explicadas. |
+| Congreso | `/normas?ver=votos` | Cómo se votó cada ley, voto por voto. |
+| Minería y política | `/aportes` | Miniapp con diez vistas: inscritos del REINFO que aportaron a partidos o fueron candidatos, uno por uno y en cifras. |
+
+### Usar los datos
+
+| Sección | Ruta | Qué muestra |
+|---|---|---|
+| Lo último | `/hoy` | Lo más reciente de cada fuente y cuántas van al día. |
+| Descargas, API y MCP | `/datos` | 29 tablas en CSV y JSON. |
+| Cómo leer los datos | `/como-leer` | Qué mide cada cifra, con qué detalle y su límite. Cada cifra del sitio enlaza a su apartado. |
+| Para el aula | `/aprende` | Ocho actividades y un glosario. |
+| Fuentes | `/fuentes` | De dónde sale cada dato y qué tan al día está. |
+
+### Común a todo el sitio
+
+- **Cifra con procedencia**: fecha de corte, «Al día» o «Con retraso», «Cómo se lee» y botón «Citar».
+- **«Ver como tabla»** bajo los gráficos.
+- **404 real** en rutas inexistentes y fichas con clave inválida.
+- **Buscador** en la cabecera (tecla `/`) y en la portada.
+- **Volver a donde estabas** (`?desde=`) y la vista en la dirección.
+- Tema claro y oscuro; se usa igual a 390 px.
 
 ---
 
@@ -73,67 +91,39 @@ Pensado para cuatro tipos de visitante: quien vive cerca, quien enseña, quien i
 | Tema | Cifra hoy | Fuente | Hasta |
 |---|---|---|---|
 | Alertas de pérdida de bosque | 1 147 910 en 2026, en 397 distritos | Geobosques (MINAM) | 31 oct. 2026 |
-| Bosque perdido en hectáreas | 3 203 892 ha de 2001 a 2024; 150 603 ha en 2024; pico en 2020 (203 270 ha); 67,5 millones de ha en pie | Geobosques, tabla oficial por departamento (15 con bosque amazónico) | 2024 |
-| Caminos abiertos en el bosque | km por año desde 2017 | Geobosques | 2025 |
-| Minería vista por satélite | 185 434 ha en la Amazonía, por año desde 2018 | Amazon Mining Watch | 2026 |
-| Sitios de minería ilegal | 179 registrados en áreas protegidas | SERNANP | 2026 |
-| Mineros en formalización | 22 599 inscritos | REINFO (INGEMMET, MINEM) | 6 nov. 2026 |
-| Aportes a la política | 37 de 8 122 personas del REINFO figuran como aportantes: S/ 89 527 a 24 organizaciones | REINFO y ONPE Claridad | 28 nov. 2026 |
-| Áreas protegidas | 265, con bosque perdido adentro por año | SERNANP | 2026 |
-| Focos de calor | 2 680 en 7 días | NASA FIRMS (VIIRS 375 m) | 27 nov. 2026 |
-| Especies | 19 735 registradas; 1 857 aves; 138 con ficha y mapa | MINAM (cifras oficiales) e iNaturalist (fotos y avistamientos) | nov. 2026 |
-| Sanciones | 5 704 del OSINFOR, 6 281 del SERFOR y 14 937 del OEFA | Registros de cada entidad | 2026 |
-| Normas ambientales | 175 publicadas | El Peruano | nov. 2026 |
-| Votaciones del Congreso | 4 leyes (31973, 31388, 32213, 32537), 10 votaciones voto por voto | Congreso de la República | 2026 |
-| Imágenes de satélite | Landsat 1985–2025, HLS 30 m, MODIS y VIIRS diarios | NASA GIBS | diario |
+| Bosque perdido en hectáreas | 3 203 892 ha de 2001 a 2024; 150 603 ha en 2024 | Geobosques | 2024 |
+| Minería vista por satélite | 185 434 ha en la Amazonía, desde 2018 | Amazon Mining Watch | 2026 |
+| Minería desde 1985 | De 7 584 ha en 1985 a 197 983 en 2025, todo el país, formal e ilegal | MapBiomas Perú, Colección 4 | 2025 |
+| Sitios de minería ilegal | 179 en áreas protegidas | SERNANP | 15 nov. 2026 |
+| Minería y política | 37 de 8 122 personas del REINFO aportaron (S/ 89 527); 92 fueron candidatas; ninguna de 7 478 empresas aportó | REINFO y ONPE Claridad | 28 nov. 2026 |
+| Focos de calor | 2 680 en 7 días; por año desde 2012 (90 731 en 2020; 48 901 en 2025) | NASA FIRMS | 27 nov. 2026 |
+| Áreas protegidas | 265, con sus límites | SERNANP | 15 nov. 2026 |
+| Barcos de pesca | En 2025, 244 020 horas de pesca junto a las 200 millas, 92 % de barcos de China | Global Fishing Watch | 31 oct. 2026 |
+| Posibles manchas de petróleo | 74 desde 2022 dentro de las 200 millas | SkyTruth Cerulean | 23 nov. 2026 |
+| Anchoveta | 827 457 t descargadas en 2026, en 15 puertos | PRODUCE | 20 ago. 2026 |
+| Temperatura del mar | Promedio anual en 8 laboratorios costeros, desde 1970 | IMARPE | 31 jul. 2026 |
+| Especies | 19 735 registradas; 138 con ficha y mapa | MINAM e iNaturalist | nov. 2026 |
+| Sanciones | 5 704 del OSINFOR, 6 281 del SERFOR y 14 937 del OEFA | Registros de cada entidad | 2026 (OEFA: abr. 2024) |
+| Normas y votaciones | 175 normas; 4 leyes con 10 votaciones | El Peruano y Congreso | nov. 2026 |
 
-Los datos son archivos JSON en `frontend/data/naturaleza/`, generados por los scripts de `frontend/scripts/naturaleza/` (uno por fuente).
+Los datos son archivos JSON en `frontend/data/naturaleza/`, generados por los scripts de `frontend/scripts/naturaleza/` (uno por fuente). Además, cada tabla de `/datos` está cargada en la base D1 `gobserva-naturaleza` de Cloudflare (`cargar_d1.py`); el sitio todavía lee de los archivos.
 
 ---
 
 ## 3. Para programas y asistentes
 
-### Descargas (`/datos`)
-
-19 tablas, cada una en CSV (`/datos/<clave>`) y JSON (`?formato=json`, con `limite` y `desde` para paginar):
-
-- **Bosques**: `bosque-perdido-por-anio`, `alertas-por-departamento`, `alertas-por-distrito`, `alertas-por-mes`, `caminos-en-el-bosque`
-- **Minería**: `mineria-por-anio`, `mineria-por-departamento`, `sitios-de-mineria-ilegal`, `aportes-politicos-reinfo`
-- **Áreas protegidas**: `areas-protegidas`
-- **Incendios**: `focos-de-calor`
-- **Sanciones**: `sanciones-osinfor`, `sanciones-oefa`, `sancionados`
-- **Flora y fauna**: `especies-por-region`, `especies-por-mes`
-- **Leyes y Congreso**: `votaciones-del-congreso`, `normas-ambientales`, `leyes-clave`
-
-### Servidor MCP (`/mcp`)
-
-JSON-RPC sobre HTTP, sin estado y sin cuenta, versión 1.2.0, con 13 herramientas de sólo lectura:
-
-| Herramienta | Para qué |
-|---|---|
-| `buscar` | Encontrar cualquier cosa por su nombre. |
-| `lo_ultimo` | Lo más reciente de cada fuente. |
-| `que_hay_aqui` | Todo lo que se sabe de un punto, por latitud y longitud. |
-| `bosque_perdido` | Hectáreas perdidas por año, del país o de un departamento. |
-| `ficha_region` | Todo de una región. |
-| `ficha_distrito` | Un distrito y lo que tiene alrededor. |
-| `ficha_area_protegida` | Un área protegida por dentro. |
-| `ficha_especie` | Una especie, dónde y cuándo se ve. |
-| `sancionado` | Las sanciones de una persona jurídica. |
-| `ley` | Una ley explicada. |
-| `votacion_congreso` | Cómo se votó una ley. |
-| `tablas` y `consultar_tabla` | Listar y leer las tablas de datos. |
-
-Otros puntos de entrada: `/satelite/aqui?lon=&lat=` (lo mismo que `que_hay_aqui`, en JSON), `/buscar/indice`, `/datos/catalogo`, `/sitemap.xml`.
+- **Descargas** (`/datos`): 29 tablas, en CSV (`/datos/<clave>`) y JSON (`?formato=json`). Temas: Bosques, Minería, Mar, Áreas protegidas, Incendios, Sanciones, Flora y fauna, Leyes y Congreso.
+- **Servidor MCP** (`/mcp`), versión 1.3.0, 17 herramientas de sólo lectura: `buscar`, `lo_ultimo`, `que_hay_aqui`, `bosque_perdido`, `mar`, `mineria_y_politica`, `series_historicas`, `ficha_region`, `ficha_provincia`, `ficha_distrito`, `ficha_area_protegida`, `ficha_especie`, `sancionado`, `ley`, `votacion_congreso`, `tablas` y `consultar_tabla`.
+- **Otros puntos de entrada**: `/satelite/aqui?lon=&lat=`, `/buscar/indice`, `/datos/catalogo`, `/sitemap.xml`.
 
 ---
 
 ## 4. Reglas que cumple
 
-- **Privacidad**: nunca DNI ni RUC 10; no se busca por nombre de persona. Las sanciones sólo nombran personas jurídicas. Los congresistas figuran por sus votos, que son actos públicos. En «Aportes» sólo hay totales, y una organización o un departamento se desglosa únicamente con tres aportantes o más.
-- **Fuentes abiertas**: sólo datos públicos y servicios abiertos; sin captchas, sin cuentas, sin búsqueda comercial.
+- **Privacidad**: nunca DNI ni RUC 10. Una persona natural sale como en Vigía: apellido paterno, el materno tapado («•••») y los nombres. Las sanciones sólo nombran personas jurídicas. Los congresistas figuran por sus votos. El CI falla si un archivo trae un documento o un campo de dato personal fuera de los permitidos.
+- **Fuentes abiertas**: sin captchas ni cuentas para el visitante. Una sola fuente pide clave (Global Fishing Watch): la usa únicamente el script que baja los datos, desde el entorno, y su licencia es de uso no comercial.
 - **No se inventa nada**: cada cifra sale de un archivo generado desde su fuente, con su fecha; las pruebas del CI revisan que las tablas cuadren.
-- **Avisos honestos**: una alerta es un punto y no una hectárea; las hectáreas cuentan sólo bosque húmedo amazónico; «Aquí» decide el área protegida por su rectángulo; estar en el REINFO no prueba minería ilegal.
+- **Avisos honestos**: una alerta no es una hectárea; un foco no es un incendio; una mancha en el radar no es un derrame; estar en el REINFO no prueba minería ilegal; pescar fuera de las 200 millas es legal.
 
 ---
 
@@ -141,9 +131,14 @@ Otros puntos de entrada: `/satelite/aqui?lon=&lat=` (lo mismo que `que_hay_aqui`
 
 | Tema | Estado |
 |---|---|
-| Cortafuegos del MCP | El MCP sólo responde con la cabecera de prueba. Falta decidir si se abre una excepción para `/mcp` o se mueve a `mcp.gobserva.cloud`. |
-| Datos en base de datos | Hoy son archivos generados a mano. Falta decidir si pasan a la base de Vigía con una tarea semanal. |
-| Código 404 | La página de «no encontramos esa página» responde con 200. |
-| Historia de incendios | Sólo hay 7 días de focos; la serie larga necesita otra fuente. |
-| Revisión legal | Las líneas de tiempo de las leyes no han pasado por un abogado. |
-| Congresistas y bancadas | No tienen página propia; sólo aparecen dentro de cada votación. |
+| Territorios indígenas | Fuente verificada (Ministerio de Cultura). Sin construir. |
+| Concesiones mineras, forestales y lotes | Fuentes verificadas. Sin construir. |
+| Conflictos socioambientales | Sólo en PDF; falta decidir si se aprueba un lector de PDF. |
+| Plantilla común de fichas | Las fichas ya comparten cifras y navegación, pero no una plantilla única. |
+| Embeber, exportar imagen, RSS, OpenAPI, novedades | Sin empezar. |
+| El sitio leyendo de la base D1 | Las tablas están cargadas; falta conectar el sitio. |
+| Cortafuegos del MCP | Sigue respondiendo sólo con la cabecera de prueba. |
+| Tarea programada de datos | Los scripts se corren a mano; las fuentes diarias se atrasan. |
+| Focos de 2025 | El archivo de la NASA pesa la mitad que el de 2024: falta confirmar que esté completo. |
+| Derrames, calidad de agua, decomisos | Sin dato abierto o desactualizado. |
+| Revisión legal de las leyes | Sin revisar por un abogado. |
