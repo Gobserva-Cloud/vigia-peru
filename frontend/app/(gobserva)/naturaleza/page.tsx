@@ -39,7 +39,7 @@ interface Portada {
   fotos: Record<"biodiversidad" | "areas" | "incendios" | "mineria" | "deforestacion", PuertaFoto["foto"]>;
 }
 const portada = portadaJson as unknown as Portada;
-const silueta = siluetaJson as { ancho: number; alto: number; camino: string; lugar: [number, number] };
+const silueta = siluetaJson as unknown as { ancho: number; alto: number; camino: string; lugar: [number, number] };
 
 /**
  * La portada de Gobserva Naturaleza (rehecha el 2026-11-27 con la referencia y el brief «Nature Intelligence» del usuario:
@@ -147,6 +147,20 @@ export default function PortadaNaturaleza() {
             cifra: `${numero(Math.round(caminosJson.anios.reduce((t, x) => t + x.km, 0)))} km desde ${caminosJson.anios[0].anio}`,
             texto: "Los detecta el satélite. Por un camino nuevo suelen entrar la tala y los cultivos.",
             icono: "deforestacion",
+          },
+          {
+            ruta: "/datos",
+            titulo: "Datos para descargar",
+            cifra: "14 tablas en CSV",
+            texto: "Para ONG, periodistas e investigadores: cada tabla con su fuente, su licencia y cómo citarla.",
+            icono: "fuentes",
+          },
+          {
+            ruta: "/aprende",
+            titulo: "Para el aula",
+            cifra: "6 actividades y un glosario",
+            texto: "Clases listas con el satélite y los mapas, cada una con su pregunta para discutir.",
+            icono: "play",
           },
         ]}
         quien={{

@@ -1,0 +1,213 @@
+/**
+ * Los conjuntos de datos de Gobserva Naturaleza que se pueden descargar en CSV (para ONG, periodistas, docentes y quien
+ * quiera rehacer una cifra): cada uno con su título, de dónde sale, su licencia, sus columnas y sus filas. Los sirve
+ * app/(gobserva)/naturaleza/datos/[conjunto]/route.ts y los lista la página /datos. Sólo servidor.
+ *
+ * Privacidad: las sanciones sólo traen personas jurídicas (las naturales ya vienen fuera de los datos) y ningún RUC 10.
+ */
+import "server-only";
+import caminosJson from "@/data/naturaleza/caminos.json";
+import especiesAnpJson from "@/data/naturaleza/anp_especies.json";
+import votacionesJson from "@/data/naturaleza/votaciones.json";
+import { alertas } from "./naturaleza-datos";
+import { mineria } from "./naturaleza-mineria";
+import { anp, incendios, metas, normas, sanciones } from "./naturaleza-resumen";
+
+type Celda = string | number | null | undefined;
+
+export interface Conjunto {
+  clave: string;
+  titulo: string;
+  tema: "Bosques" | "Minería" | "Áreas protegidas" | "Incendios" | "Sanciones" | "Leyes y Congreso";
+  que: string;
+  fuente: string;
+  licencia: string;
+  /** Hasta cuándo llegan los datos o cuándo se consultaron. */
+  fecha: string;
+  columnas: string[];
+  filas: () => Celda[][];
+}
+
+const especiesAnp = (especiesAnpJson as unknown as { areas: Record<string, { especies: number }> }).areas;
+const votaciones = votacionesJson as unknown as {
+  consultado: string;
+  leyes: { ley: string; titulo: string; votaciones: { id: string; fecha: string; etapa: string; organo: string; aprobado: boolean; resultado: { si: number; no: number; abstencion: number }; fuente: { url: string }; votos?: { congresista: string; bancada: string | null; voto: string }[] }[] }[];
+};
+const sinRuc10 = (ruc?: string | null) => (ruc && !ruc.startsWith("10") ? ruc : null);
+
+export const CONJUNTOS: Conjunto[] = [
+  {
+    clave: "alertas-por-departamento",
+    titulo: "Alertas de pérdida de bosque por departamento",
+    tema: "Bosques",
+    que: `Las alertas tempranas de ${alertas.anio.anio}, por departamento. Una alerta es un punto donde el satélite vio desaparecer el bosque, no una medida de hectáreas.`,
+    fuente: "Geobosques, Ministerio del Ambiente",
+    licencia: "Dato abierto del Estado",
+    fecha: alertas.anio.hasta,
+    columnas: ["ubigeo", "departamento", "alertas_anio", "anio", "hasta"],
+    filas: () => alertas.anio.por_departamento.map((d) => [d.ubigeo, d.nombre, d.alertas, alertas.anio.anio, alertas.anio.hasta]),
+  },
+  {
+    clave: "alertas-por-distrito",
+    titulo: "Alertas de pérdida de bosque por distrito",
+    tema: "Bosques",
+    que: `Los distritos con alertas en ${alertas.anio.anio}, con su centro y cuántas son de la última entrega.`,
+    fuente: "Geobosques, Ministerio del Ambiente",
+    licencia: "Dato abierto del Estado",
+    fecha: alertas.anio.hasta,
+    columnas: ["ubigeo", "distrito", "provincia", "departamento", "alertas_anio", "alertas_ultima_entrega", "lon", "lat"],
+    filas: () => alertas.anio.distritos.map((d) => [d.ubigeo, d.distrito, d.provincia, d.departamento, d.alertas, d.ultima ?? 0, d.centro[0], d.centro[1]]),
+  },
+  {
+    clave: "alertas-por-mes",
+    titulo: "Alertas de pérdida de bosque por mes",
+    tema: "Bosques",
+    que: `Las alertas de ${alertas.anio.anio}, mes a mes, en todo el país.`,
+    fuente: "Geobosques, Ministerio del Ambiente",
+    licencia: "Dato abierto del Estado",
+    fecha: alertas.anio.hasta,
+    columnas: ["anio", "mes", "alertas"],
+    filas: () => alertas.anio.por_mes.map((m) => [alertas.anio.anio, m.mes, m.alertas]),
+  },
+  {
+    clave: "caminos-en-el-bosque",
+    titulo: "Caminos abiertos en el bosque por año",
+    tema: "Bosques",
+    que: "Los kilómetros de caminos nuevos dentro del bosque amazónico que detecta el satélite cada año.",
+    fuente: "Geobosques, Ministerio del Ambiente (caminos detectados)",
+    licencia: "Dato abierto del Estado",
+    fecha: caminosJson.consultado,
+    columnas: ["anio", "km", "tramos"],
+    filas: () => caminosJson.anios.map((x) => [x.anio, x.km, x.tramos]),
+  },
+  {
+    clave: "mineria-por-anio",
+    titulo: "Minería en la Amazonía peruana por año",
+    tema: "Minería",
+    que: "Las hectáreas de suelo removido por minería que ve el satélite: las nuevas de cada año y el acumulado. El primer año junta todo lo anterior.",
+    fuente: "Amazon Mining Watch (Earth Genome)",
+    licencia: "CC BY 4.0",
+    fecha: mineria.consultado,
+    columnas: ["anio", "ha_nuevas", "ha_acumuladas"],
+    filas: () => mineria.amw.anios.map((x) => [x.anio, x.ha_nuevas, x.ha_acumuladas]),
+  },
+  {
+    clave: "mineria-por-departamento",
+    titulo: "Minería en la Amazonía peruana por departamento",
+    tema: "Minería",
+    que: "Las hectáreas de minería acumuladas en cada departamento.",
+    fuente: "Amazon Mining Watch (Earth Genome)",
+    licencia: "CC BY 4.0",
+    fecha: mineria.consultado,
+    columnas: ["ubigeo", "departamento", "ha"],
+    filas: () => mineria.amw.por_departamento.map((d) => [d.ubigeo, d.nombre, d.ha]),
+  },
+  {
+    clave: "sitios-de-mineria-ilegal",
+    titulo: "Sitios de minería ilegal en áreas protegidas",
+    tema: "Minería",
+    que: "Cada sitio que registra el SERNANP en las áreas protegidas y sus alrededores, con su tipo, su estado y su ubicación.",
+    fuente: "SERNANP, geoservicios",
+    licencia: "Dato abierto del Estado",
+    fecha: anp.actualizado,
+    columnas: ["area_protegida", "codigo_area", "lugar", "tipo", "estado", "lon", "lat"],
+    filas: () => {
+      const nombre = new Map(anp.areas.map((a) => [a.codigo, a.nombre]));
+      return anp.mineria_ilegal.map((s) => [s.area ? nombre.get(s.area) ?? s.area : null, s.area, s.lugar, s.tipo, s.estado, s.lon, s.lat]);
+    },
+  },
+  {
+    clave: "areas-protegidas",
+    titulo: "Áreas naturales protegidas del Perú",
+    tema: "Áreas protegidas",
+    que: "Las áreas nacionales, regionales y privadas: categoría, superficie, norma de creación, el bosque perdido adentro, los sitios de minería ilegal y las especies registradas.",
+    fuente: "SERNANP (áreas, deforestación y minería); iNaturalist (especies)",
+    licencia: "Dato abierto del Estado; el conteo de especies es de iNaturalist",
+    fecha: anp.actualizado,
+    columnas: ["codigo", "nombre", "categoria", "ambito", "departamentos", "hectareas", "norma", "fecha_norma", "bosque_perdido_ha_anio", "bosque_perdido_ha_desde_2001", "sitios_mineria_ilegal", "especies_inaturalist", "lon", "lat"],
+    filas: () =>
+      anp.areas.map((a) => [
+        a.codigo, a.nombre, a.categoria, a.ambito, a.departamentos.join("; "), a.hectareas, a.norma, a.fecha_norma,
+        a.deforestacion?.ha ?? null, a.deforestacion?.ha_desde_2001 ?? null, a.mineria_ilegal ?? 0, especiesAnp[a.codigo]?.especies ?? null, a.centro[0], a.centro[1],
+      ]),
+  },
+  {
+    clave: "focos-de-calor",
+    titulo: "Focos de calor de los últimos 7 días",
+    tema: "Incendios",
+    que: "Cada foco que vieron los satélites VIIRS: fecha y hora de Lima, potencia, confianza, departamento y área protegida si cae en una. Un foco puede ser un incendio forestal o una quema agrícola.",
+    fuente: "NASA FIRMS",
+    licencia: "Dato abierto de la NASA",
+    fecha: incendios.ultimo_foco.slice(0, 10),
+    columnas: ["fecha", "hora_lima", "lat", "lon", "satelite", "confianza", "potencia_mw", "departamento", "area_protegida"],
+    filas: () => incendios.focos_7d.map((f) => [f.fecha, f.hora, f.lat, f.lon, f.satelite, f.confianza, f.frp, f.ubigeo ? incendios.departamentos?.[f.ubigeo] ?? f.ubigeo : null, f.anp ?? null]),
+  },
+  {
+    clave: "sanciones-osinfor",
+    titulo: "Sanciones del OSINFOR a personas jurídicas",
+    tema: "Sanciones",
+    que: "Las sanciones más recientes a titulares de concesiones y permisos forestales (empresas, comunidades, asociaciones). Una sanción puede haber sido apelada.",
+    fuente: sanciones.osinfor.nombre,
+    licencia: "Dato abierto del Estado",
+    fecha: sanciones.osinfor.corte,
+    columnas: ["nombre", "departamento", "anio", "titulo_habilitante", "medida", "multa_uit", "infraccion", "resolucion"],
+    filas: () => sanciones.osinfor.empresas.map((x) => [x.nombre, x.departamento, x.anio, x.titulo, x.medida, x.multa_uit, x.infraccion, x.resolucion]),
+  },
+  {
+    clave: "sanciones-oefa",
+    titulo: "Sanciones del OEFA a empresas",
+    tema: "Sanciones",
+    que: "Las resoluciones de sanción por contaminar o incumplir obligaciones ambientales, con su sector y su multa.",
+    fuente: sanciones.oefa.nombre,
+    licencia: "Dato abierto del Estado",
+    fecha: sanciones.oefa.corte,
+    columnas: ["nombre", "ruc", "departamento", "fecha", "sector", "infracciones", "multa_uit", "medida", "infraccion", "resolucion"],
+    filas: () => sanciones.oefa.empresas.map((x) => [x.nombre, sinRuc10(x.ruc), x.departamento, x.fecha, x.sector, x.infracciones, x.multa_uit, x.medida, x.infraccion, x.resolucion]),
+  },
+  {
+    clave: "votaciones-del-congreso",
+    titulo: "Cómo votó el Congreso las leyes forestal y mineras",
+    tema: "Leyes y Congreso",
+    que: "El voto de cada congresista en las votaciones de la Ley 31973 (forestal) y de las leyes que ampliaron el REINFO, según las actas del Pleno.",
+    fuente: "Congreso de la República, actas del Pleno",
+    licencia: "Documento público",
+    fecha: votaciones.consultado,
+    columnas: ["ley", "votacion", "fecha", "etapa", "organo", "aprobado", "congresista", "bancada", "voto", "fuente"],
+    filas: () =>
+      votaciones.leyes.flatMap((l) =>
+        l.votaciones.flatMap((v) => (v.votos ?? []).map((x) => [l.ley, v.id, v.fecha, v.etapa, v.organo, v.aprobado ? "sí" : "no", x.congresista, x.bancada, x.voto, v.fuente.url])),
+      ),
+  },
+  {
+    clave: "normas-ambientales",
+    titulo: "Normas ambientales publicadas en El Peruano",
+    tema: "Leyes y Congreso",
+    que: `Las normas del sector ambiente desde el ${normas.desde}, con su sumilla y su enlace. Sin designaciones ni renuncias.`,
+    fuente: "El Peruano, normas legales",
+    licencia: "Documento público",
+    fecha: normas.consultado,
+    columnas: ["fecha", "tipo", "numero", "entidad", "sumilla", "url"],
+    filas: () => normas.normas.filter((n) => !n.personal).map((n) => [n.fecha, n.tipo, n.numero, n.entidad, n.sumilla, n.url]),
+  },
+  {
+    clave: "leyes-clave",
+    titulo: "Las leyes que protegen el bosque",
+    tema: "Leyes y Congreso",
+    que: "Las leyes y reglamentos de base, con su fecha, qué hacen y su texto oficial.",
+    fuente: "El Peruano y archivo del Congreso",
+    licencia: "Documento público",
+    fecha: metas.leyes[metas.leyes.length - 1]?.fecha ?? "",
+    columnas: ["norma", "nombre", "fecha", "que_hace", "url"],
+    filas: () => metas.leyes.map((l) => [l.numero, l.nombre, l.fecha, l.que_dice, l.url]),
+  },
+];
+
+/** CSV con separador de coma, comillas dobles donde hace falta y BOM (para que Excel lea los acentos). */
+export function aCsv(c: Conjunto): string {
+  const celda = (v: Celda) => {
+    if (v == null) return "";
+    const t = String(v);
+    return /[",\n\r;]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t;
+  };
+  return "﻿" + [c.columnas, ...c.filas()].map((f) => f.map(celda).join(",")).join("\r\n") + "\r\n";
+}

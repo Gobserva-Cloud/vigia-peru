@@ -28,7 +28,7 @@ export function AntesAhoraLugar({ lon, lat, ayer, nombre, enlaceVisor }: { lon: 
 
   return (
     <figure>
-      <div className="aspect-[3/2] w-full overflow-hidden rounded-xl border border-line lg:aspect-[2/1]">
+      <div className={imagen === null ? "w-full overflow-hidden rounded-xl border border-line" : "aspect-[3/2] w-full overflow-hidden rounded-xl border border-line lg:aspect-[2/1]"}>
         {imagen ? (
           <ComparadorPortada
             antes={antes}
@@ -40,7 +40,7 @@ export function AntesAhoraLugar({ lon, lat, ayer, nombre, enlaceVisor }: { lon: 
           />
         ) : (
           <div className="grid h-full w-full place-items-center bg-paperDeep p-4 text-center text-meta text-inkSoft" aria-live="polite">
-            {imagen === undefined ? "Buscando la imagen de satélite más clara de los últimos meses…" : "Las nubes taparon este lugar los últimos meses. Ábrelo en el visor para elegir otra fecha."}
+            {imagen === undefined ? "Buscando la imagen de satélite más clara de los últimos meses…" : "No hay una imagen de 30 m despejada de este punto en los últimos meses (nubes, o mar abierto). En el visor puedes elegir otra fecha."}
           </div>
         )}
       </div>

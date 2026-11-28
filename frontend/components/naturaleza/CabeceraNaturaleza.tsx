@@ -39,9 +39,11 @@ const MENU: Seccion[] = [
 // En el menú completo, además: la portada y las fuentes.
 const EXTRA: Seccion[] = [
   { ruta: "/", etiqueta: "Inicio", icono: "explorar", texto: "El Perú desde el satélite y lo que cambia" },
-  { ruta: "/fuentes", etiqueta: "Fuentes", icono: "fuentes", texto: "De dónde sale cada dato y cada imagen" },
+  { ruta: "/datos", etiqueta: "Datos para descargar", icono: "fuentes", texto: "Todo en CSV, con su fuente y cómo citar" },
+  { ruta: "/aprende", etiqueta: "Para el aula", icono: "play", texto: "Actividades paso a paso y glosario" },
+  { ruta: "/fuentes", etiqueta: "Fuentes", icono: "normas", texto: "De dónde sale cada dato y cada imagen" },
 ];
-const COMPLETO = [EXTRA[0], ...MENU, EXTRA[1]];
+const COMPLETO = [EXTRA[0], ...MENU, ...EXTRA.slice(1)];
 
 function useCamino(): string | null {
   const pathname = usePathname();

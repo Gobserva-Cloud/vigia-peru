@@ -90,7 +90,8 @@ def silueta() -> None:
         cs = list(poligono.exterior.coords)
         partes.append("M" + " L".join(punto(x, y) for x, y in cs) + "Z")
     lon, lat = LUGAR["centro"]
-    datos = {"ancho": 100, "alto": round(alto, 1), "camino": " ".join(partes), "lugar": [round((lon - o) * escala, 1), round((n - lat) * escala, 1)]}
+    # «oeste», «norte» y «escala» sirven para ubicar cualquier otro punto (la ficha de un área protegida).
+    datos = {"ancho": 100, "alto": round(alto, 1), "camino": " ".join(partes), "lugar": [round((lon - o) * escala, 1), round((n - lat) * escala, 1)], "oeste": round(o, 4), "norte": round(n, 4), "escala": round(escala, 4)}
     (DATOS / "silueta.json").write_text(json.dumps(datos, separators=(",", ":")), encoding="utf-8")
     print("silueta.json:", len(datos["camino"]), "caracteres")
 
