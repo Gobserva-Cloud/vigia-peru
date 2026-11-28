@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 
 export const revalidate = 3600;
 
-const ICONO: Record<Conjunto["tema"], NombreIconoPixel> = { Bosques: "deforestacion", Minería: "mineria", "Áreas protegidas": "areas", Incendios: "incendios", Sanciones: "quien", "Leyes y Congreso": "normas" };
+const ICONO: Record<Conjunto["tema"], NombreIconoPixel> = { Bosques: "deforestacion", Minería: "mineria", "Áreas protegidas": "areas", "Flora y fauna": "flora", Incendios: "incendios", Sanciones: "quien", "Leyes y Congreso": "normas" };
 const ancla = (t: string) => t.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").replace(/[^a-z]+/g, "-");
 
 /**
@@ -65,7 +65,7 @@ export default function Datos() {
           <ul className="grid gap-2 text-meta leading-relaxed text-inkSoft sm:grid-cols-3">
             <li className="rounded-xl border border-granate/40 bg-granate-50 p-3">
               <b className="block font-semibold text-ink">Servidor MCP</b>
-              Siete herramientas para un asistente: buscar, ficha de región, ficha de área, ley, votación y tablas.
+              Once herramientas para un asistente: buscar, lo último, qué hay en un punto, fichas de región, área, especie y sancionado, ley, votación y tablas.
               <a href={rutaEn(base, "/mcp")} className="mt-1 block break-all font-mono text-micro text-granate hover:underline">
                 naturaleza.gobserva.cloud/mcp
               </a>

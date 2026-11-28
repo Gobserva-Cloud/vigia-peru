@@ -10,6 +10,9 @@ import caminosJson from "@/data/naturaleza/caminos.json";
 import especiesAnpJson from "@/data/naturaleza/anp_especies.json";
 import votacionesJson from "@/data/naturaleza/votaciones.json";
 import { alertas } from "./naturaleza-datos";
+import { sancionados } from "./naturaleza-empresas";
+import { especiesPorId, lugaresConsultado, lugaresDe } from "./naturaleza-especies";
+import { DEPARTAMENTOS } from "./naturaleza-regiones";
 import { mineria } from "./naturaleza-mineria";
 import { anp, incendios, metas, normas, sanciones } from "./naturaleza-resumen";
 
@@ -18,7 +21,7 @@ type Celda = string | number | null | undefined;
 export interface Conjunto {
   clave: string;
   titulo: string;
-  tema: "Bosques" | "Minería" | "Áreas protegidas" | "Incendios" | "Sanciones" | "Leyes y Congreso";
+  tema: "Bosques" | "Minería" | "Áreas protegidas" | "Flora y fauna" | "Incendios" | "Sanciones" | "Leyes y Congreso";
   que: string;
   fuente: string;
   licencia: string;
@@ -199,6 +202,39 @@ export const CONJUNTOS: Conjunto[] = [
     fecha: metas.leyes[metas.leyes.length - 1]?.fecha ?? "",
     columnas: ["norma", "nombre", "fecha", "que_hace", "url"],
     filas: () => metas.leyes.map((l) => [l.numero, l.nombre, l.fecha, l.que_dice, l.url]),
+  },
+  {
+    clave: "sancionados",
+    titulo: "Sancionados, uno por fila",
+    tema: "Sanciones",
+    que: "Cada persona jurídica con sus sanciones recientes del OSINFOR, el SERFOR y el OEFA sumadas: cuántas de cada entidad, sus multas y el año de la primera y la última.",
+    fuente: "OSINFOR, SERFOR y OEFA, Plataforma Nacional de Datos Abiertos",
+    licencia: "Dato abierto del Estado",
+    fecha: sanciones.actualizado,
+    columnas: ["nombre", "ruc", "tipo", "sanciones", "osinfor", "serfor", "oefa", "multa_uit", "primera", "ultima", "departamentos", "ficha"],
+    filas: () => sancionados().map((s) => [s.nombre, sinRuc10(s.ruc), s.tipo, s.hechos.length, s.porFuente.osinfor, s.porFuente.serfor, s.porFuente.oefa, Math.round(s.multaUit * 100) / 100, s.primera, s.ultima, s.departamentos.join("; "), `https://naturaleza.gobserva.cloud/quien-incumple/${s.clave}`]),
+  },
+  {
+    clave: "especies-por-region",
+    titulo: "Especies por región",
+    tema: "Flora y fauna",
+    que: "En qué regiones se ha visto cada especie con ficha (amenazadas, endémicas y las más vistas): registros confirmados recientes en iNaturalist, hasta 400 por especie.",
+    fuente: "iNaturalist, observaciones con grado de investigación",
+    licencia: "Datos de iNaturalist (CC BY-NC en su mayoría); aquí sólo conteos",
+    fecha: lugaresConsultado,
+    columnas: ["id_inaturalist", "nombre", "cientifico", "grupo", "estado", "endemica", "ubigeo", "region", "registros"],
+    filas: () => [...especiesPorId().values()].flatMap((e) => (lugaresDe(e.id)?.departamentos ?? []).map(([u, n]) => [e.id, e.nombre, e.cientifico, e.grupo, e.estado?.codigo ?? null, e.endemica ? "sí" : "no", u, DEPARTAMENTOS[u] ?? null, n])),
+  },
+  {
+    clave: "especies-por-mes",
+    titulo: "Especies por mes del año",
+    tema: "Flora y fauna",
+    que: "En qué meses se registra cada especie con ficha, juntando todos los años. Sirve para ver la temporada de cada una (y la de quienes salen a mirar).",
+    fuente: "iNaturalist, observaciones con grado de investigación",
+    licencia: "Datos de iNaturalist (CC BY-NC en su mayoría); aquí sólo conteos",
+    fecha: lugaresConsultado,
+    columnas: ["id_inaturalist", "nombre", "cientifico", "ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"],
+    filas: () => [...especiesPorId().values()].flatMap((e) => { const l = lugaresDe(e.id); return l ? [[e.id, e.nombre, e.cientifico, ...l.meses]] : []; }),
   },
 ];
 

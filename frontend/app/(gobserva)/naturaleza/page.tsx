@@ -19,6 +19,7 @@ import { rutaEn } from "@/lib/gobserva";
 import { baseProducto } from "@/lib/gobserva-servidor";
 import { numero } from "@/lib/formato";
 import { alertas, diaMes, fechaCorta, mapa, mesCorto, nombreMes, rangoFechas } from "@/lib/naturaleza-datos";
+import { CONJUNTOS } from "@/lib/naturaleza-conjuntos";
 import { especies, especiesDestacadas } from "@/lib/naturaleza-especies";
 import { anp, incendios, normas, sanciones } from "@/lib/naturaleza-resumen";
 import { mineria } from "@/lib/naturaleza-mineria";
@@ -142,6 +143,13 @@ export default function PortadaNaturaleza() {
             icono: "normas",
           },
           {
+            ruta: "/hoy",
+            titulo: "Lo último, en una página",
+            cifra: `${numero(alertas.ultima.alertas)} alertas nuevas`,
+            texto: "Lo más reciente de cada fuente con su fecha, listo para copiar en un informe o un boletín.",
+            icono: "alerta",
+          },
+          {
             ruta: "/regiones",
             titulo: "Tu región, en una ficha",
             cifra: "25 regiones",
@@ -158,7 +166,7 @@ export default function PortadaNaturaleza() {
           {
             ruta: "/datos",
             titulo: "Datos para descargar",
-            cifra: "14 tablas en CSV",
+            cifra: `${CONJUNTOS.length} tablas en CSV`,
             texto: "Para ONG, periodistas e investigadores: cada tabla con su fuente, su licencia y cómo citarla.",
             icono: "fuentes",
           },
@@ -173,7 +181,7 @@ export default function PortadaNaturaleza() {
             ruta: "/datos",
             titulo: "Conecta tu asistente",
             cifra: "Servidor MCP y API JSON",
-            texto: "Siete herramientas abiertas para que un asistente consulte estos datos y cite su fuente.",
+            texto: "Once herramientas abiertas para que un asistente consulte estos datos y cite su fuente.",
             icono: "satelite",
           },
         ]}

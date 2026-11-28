@@ -12,6 +12,7 @@ export function MapaRegiones({
   elegido,
   valores,
   nombres,
+  puntos,
   className,
 }: {
   base: string;
@@ -19,6 +20,8 @@ export function MapaRegiones({
   /** De 0 a 1 por ubigeo: qué tan intenso se pinta. */
   valores?: Record<string, number>;
   nombres: Record<string, string>;
+  /** Cuadros encima del mapa, ya en las unidades del dibujo: [x, y, lado]. */
+  puntos?: [number, number, number][];
   className?: string;
 }) {
   return (
@@ -40,6 +43,13 @@ export function MapaRegiones({
           </a>
         );
       })}
+      {puntos?.length ? (
+        <g aria-hidden pointerEvents="none" shapeRendering="crispEdges">
+          {puntos.map(([x, y, lado], i) => (
+            <rect key={i} x={x - lado / 2} y={y - lado / 2} width={lado} height={lado} fill="rgb(var(--nat-oro))" stroke="rgb(var(--ink))" strokeWidth={0.25} />
+          ))}
+        </g>
+      ) : null}
     </svg>
   );
 }

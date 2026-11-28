@@ -72,3 +72,16 @@ test("las áreas protegidas tienen caja, centro y código únicos", () => {
     assert.ok(x.hectareas > 0, `${x.codigo}: hectáreas`);
   }
 });
+
+test("los avistamientos de especies no traen personas y caen en el Perú", () => {
+  const l = leer("especies_lugares.json") as { especies: Record<string, { celdas: number[][]; meses: number[]; departamentos: [string, number][] }> };
+  const ids = Object.keys(l.especies);
+  assert.ok(ids.length >= 100, `sólo ${ids.length} especies con lugares`);
+  for (const id of ids) {
+    const e = l.especies[id];
+    assert.deepEqual(Object.keys(e).sort(), ["areas", "celdas", "departamentos", "difusas", "leidas", "meses", "total"], `${id}: campos de más (¿datos de quien observó?)`);
+    assert.equal(e.meses.length, 12, `${id}: meses`);
+    for (const [lon, lat] of e.celdas) assert.ok(lon > -92 && lon < -68 && lat > -19.5 && lat < 0.5, `${id}: celda fuera del Perú (${lon}, ${lat})`);
+    for (const [u] of e.departamentos) assert.match(u, /^(0[1-9]|1\d|2[0-5])$/, `${id}: ubigeo ${u}`);
+  }
+});

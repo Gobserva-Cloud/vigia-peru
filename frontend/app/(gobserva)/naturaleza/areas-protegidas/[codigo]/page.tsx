@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import especiesAnpJson from "@/data/naturaleza/anp_especies.json";
+import { MiniaturasEspecies } from "@/components/naturaleza/Especie";
+import { especiesDeArea } from "@/lib/naturaleza-especies";
 import siluetaJson from "@/data/naturaleza/silueta.json";
 import { CATEGORIAS } from "@/lib/naturaleza-categorias";
 import Link from "next/link";
@@ -53,6 +55,7 @@ export default function FichaArea({ params }: { params: { codigo: string } }) {
   const def = a.deforestacion;
   const extra = anpExtra[a.codigo];
   const vida = especiesAnp[a.codigo];
+  const conFicha = especiesDeArea(a.codigo);
   // Un resumen de Wikipedia de una sola frase («es un área protegida del Perú») no dice nada: se usa lo que protege su categoría.
   const wiki = extra?.wikipedia && extra.wikipedia.resumen.length >= 140 ? extra.wikipedia : null;
   const cat = CATEGORIAS[a.categoria];
@@ -207,6 +210,13 @@ export default function FichaArea({ params }: { params: { codigo: string } }) {
                   </li>
                 ))}
               </ul>
+            </Caja>
+          ) : null}
+
+          {conFicha.length ? (
+            <Caja icono="alerta" tono="fuego" titulo="Especies con ficha vistas aquí" meta="Amenazadas, endémicas y de las más vistas del país con registros dentro del rectángulo del área. Cada una abre su mapa y sus meses." cuerpo="p-3 sm:p-4">
+              {/* recorte: ocho especies, las amenazadas primero. */}
+              <MiniaturasEspecies items={conFicha.slice(0, 8)} href={(id) => rutaEn(base, `/flora-y-fauna/${id}?desde=areas`)} />
             </Caja>
           ) : null}
 

@@ -13,6 +13,8 @@ import { rutaEn, urlCanonica } from "@/lib/gobserva";
 import { baseProducto } from "@/lib/gobserva-servidor";
 import { numero } from "@/lib/formato";
 import { alertas, diaMes } from "@/lib/naturaleza-datos";
+import { MiniaturasEspecies } from "@/components/naturaleza/Especie";
+import { especiesDeRegion } from "@/lib/naturaleza-especies";
 import { DEPARTAMENTOS, region, regiones } from "@/lib/naturaleza-regiones";
 
 export const revalidate = 3600;
@@ -50,6 +52,7 @@ export default function FichaRegion({ params }: { params: { ubigeo: string } }) 
   const conPerdida = r.areas.filter((a) => a.perdidaHa > 0).length;
   const caja = (mapaJson as unknown as { regiones: Record<string, { caja: [number, number, number, number] }> }).regiones[r.ubigeo]?.caja;
   const sinNada = !r.alertas && !r.mineriaHa && !r.focos7d;
+  const vida = especiesDeRegion(r.ubigeo);
 
   const puertas: { ruta: string; texto: string; cifra: string; icono: NombreIconoPixel }[] = [
     { ruta: `/deforestacion?departamento=${r.ubigeo}&desde=regiones`, texto: "Sus alertas en el mapa, distrito por distrito", cifra: `${numero(r.alertas)} alertas`, icono: "deforestacion" },
@@ -160,6 +163,23 @@ export default function FichaRegion({ params }: { params: { ubigeo: string } }) 
               <p className="p-3 text-meta text-inkSoft">El SERNANP no registra áreas protegidas en esta región.</p>
             )}
           </Caja>
+
+          {vida.length ? (
+            <Caja
+              icono="flora"
+              titulo="Flora y fauna vistas aquí"
+              meta={`${numero(vida.length)} de las especies con ficha tienen registros confirmados en ${r.nombre}; primero las amenazadas.`}
+              accion={
+                <Link href={rutaEn(base, "/flora-y-fauna?desde=regiones")} className="inline-flex min-h-9 items-center gap-1.5 text-meta font-semibold text-granate hover:underline">
+                  Todas <IconoPixel nombre="flecha" tamano={10} />
+                </Link>
+              }
+              cuerpo="p-3 sm:p-4"
+            >
+              {/* recorte: ocho especies; el enlace «Todas» abre el catálogo. */}
+              <MiniaturasEspecies items={vida.slice(0, 8)} href={(id) => rutaEn(base, `/flora-y-fauna/${id}?desde=regiones`)} />
+            </Caja>
+          ) : null}
         </div>
 
         <div className="min-w-0 space-y-4">

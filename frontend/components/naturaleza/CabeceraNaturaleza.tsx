@@ -40,6 +40,7 @@ const MENU: Seccion[] = [
 // En el menú completo, además: la portada y las fuentes.
 const EXTRA: Seccion[] = [
   { ruta: "/", etiqueta: "Inicio", icono: "explorar", texto: "El Perú desde el satélite y lo que cambia" },
+  { ruta: "/hoy", etiqueta: "Lo último", icono: "alerta", texto: "Lo más reciente de cada fuente, con su fecha" },
   { ruta: "/regiones", etiqueta: "Regiones", icono: "lugar", texto: "Todo de cada región, en una sola ficha" },
   { ruta: "/datos", etiqueta: "Datos para descargar", icono: "fuentes", texto: "Todo en CSV, con su fuente y cómo citar" },
   { ruta: "/aprende", etiqueta: "Para el aula", icono: "play", texto: "Actividades paso a paso y glosario" },

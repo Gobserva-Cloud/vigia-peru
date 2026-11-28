@@ -6,6 +6,8 @@ import { VolverDesde } from "@/components/naturaleza/app/Volver";
 import { rutaEn, urlCanonica } from "@/lib/gobserva";
 import { baseProducto } from "@/lib/gobserva-servidor";
 import { alertas } from "@/lib/naturaleza-datos";
+import { hectareas } from "@/components/naturaleza/comun";
+import { mineria } from "@/lib/naturaleza-mineria";
 import { anp, incendios } from "@/lib/naturaleza-resumen";
 
 export const metadata: Metadata = {
@@ -34,6 +36,35 @@ export default function Satelite({ searchParams }: { searchParams?: { lugar?: st
     ahora: d.imagenes?.ahora ? { fecha: d.imagenes.ahora.fecha, sensor: d.imagenes.ahora.sensor } : null,
     antes: d.imagenes?.antes ? { fecha: d.imagenes.antes.fecha, sensor: d.imagenes.antes.sensor } : null,
   }));
+  // Más lugares para mirar: las zonas mineras más grandes y las áreas protegidas que más bosque perdieron este año.
+  const mineros = mineria.amw.lugares.map((z, i) => ({
+    ubigeo: `m${i}`,
+    nombre: `Minería en ${z.provincia ?? z.departamento ?? "la Amazonía"}`,
+    donde: `${(z.departamento ?? "").replace(/\bDe\b/g, "de")}, visible desde ${z.desde}`,
+    alertas: 0,
+    cifra: hectareas(z.ha),
+    centro: z.centro as [number, number],
+    ahora: z.imagen ? { fecha: z.imagen.fecha, sensor: z.imagen.sensor as "S30" | "L30" } : null,
+    antes: null,
+    antesLandsat: 2000,
+    grupo: "mineria" as const,
+  }));
+  const protegidas = [...anp.areas]
+    .filter((a) => (a.deforestacion?.ha ?? 0) > 0)
+    .sort((a, b) => (b.deforestacion?.ha ?? 0) - (a.deforestacion?.ha ?? 0))
+    .slice(0, 10)
+    .map((a) => ({
+      ubigeo: a.codigo,
+      nombre: a.nombre,
+      donde: a.departamentos.join(", "),
+      alertas: 0,
+      cifra: hectareas(a.deforestacion!.ha),
+      centro: a.centro,
+      ahora: null,
+      antes: null,
+      antesLandsat: 2000,
+      grupo: "areas" as const,
+    }));
   const focos = incendios.focos_7d.map((f) => [f.lat, f.lon] as [number, number]);
   const lugar = typeof searchParams?.lugar === "string" && /^\d{6}$/.test(searchParams.lugar) ? searchParams.lugar : undefined;
   const capa = (["focos", "perdida", "integradas"] as const).find((c) => c === searchParams?.capa);
@@ -41,7 +72,8 @@ export default function Satelite({ searchParams }: { searchParams?: { lugar?: st
   const area = searchParams?.anp ? anp.areas.find((a) => a.codigo === searchParams.anp) : undefined;
   return (
     <VisorSatelite
-      lugares={lugares}
+      lugares={[...lugares, ...mineros, ...protegidas]}
+      pais={{ anio: alertas.anio.anio, alertas: alertas.anio.alertas, focos7d: incendios.total_7d, areas: anp.totales.areas, mineriaHa: mineria.amw.ha }}
       focos={focos}
       ayer={ayerEnLima()}
       inicial={lugar}
@@ -57,7 +89,7 @@ export default function Satelite({ searchParams }: { searchParams?: { lugar?: st
             </span>
             <div className="min-w-0">
               <h1 className="font-display text-cifra font-bold leading-tight tracking-[-0.02em] text-ink">El Perú desde el satélite</h1>
-              <p className="mt-0.5 text-meta leading-snug text-inkSoft">Cualquier lugar, de 1985 a hoy. Compara fechas con la cortina y prende las capas.</p>
+              <p className="mt-0.5 text-meta leading-snug text-inkSoft">Cualquier lugar, de 1985 a hoy. Muévete por el mapa y «Aquí» te dice qué hay en ese punto.</p>
             </div>
           </div>
         </header>

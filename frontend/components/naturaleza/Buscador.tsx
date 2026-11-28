@@ -23,9 +23,11 @@ const TIPO: Record<string, { texto: string; icono: NombreIconoPixel }> = {
   distrito: { texto: "Distrito", icono: "deforestacion" },
   ley: { texto: "Ley", icono: "normas" },
   seccion: { texto: "Sección", icono: "explorar" },
+  especie: { texto: "Especie", icono: "flora" },
+  sancionado: { texto: "Sancionado", icono: "quien" },
   datos: { texto: "Datos", icono: "fuentes" },
 };
-const ORDEN = ["seccion", "region", "area", "ley", "distrito", "datos"];
+const ORDEN = ["seccion", "region", "area", "especie", "ley", "distrito", "sancionado", "datos"];
 const limpio = (s: string) => s.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
 
 export function Buscador({ base }: { base: string }) {
@@ -93,7 +95,7 @@ export function Buscador({ base }: { base: string }) {
         ref={boton}
         type="button"
         aria-expanded={abierto}
-        aria-label="Buscar una región, un área protegida, un distrito o una ley"
+        aria-label="Buscar una región, un área protegida, una especie, una empresa sancionada o una ley"
         title="Buscar (tecla /)"
         onClick={() => setAbierto((v) => !v)}
         className="grid h-10 w-10 shrink-0 place-items-center rounded-xl text-ink transition-colors duration-rapido hover:bg-paperSoft"
@@ -118,7 +120,7 @@ export function Buscador({ base }: { base: string }) {
                 setI((v) => Math.max(0, v - 1));
               } else if (e.key === "Enter" && hallazgos[i]) ir(hallazgos[i]);
             }}
-            placeholder="Tambopata, Ucayali, Inambari, Ley 31973…"
+            placeholder="Tambopata, Ucayali, jaguar, Ley 31973…"
             aria-label="Qué buscas"
             aria-controls="nat-hallazgos"
             className="h-12 w-full rounded-xl border border-line bg-paperSoft px-4 text-destacado text-ink outline-none placeholder:text-mute focus:border-granate"
@@ -145,7 +147,7 @@ export function Buscador({ base }: { base: string }) {
                 );
               })
             ) : (
-              <li className="px-3 py-3 text-meta text-inkSoft">Nada con «{q}». Prueba con el nombre de una región, un área protegida, un distrito o el número de una ley.</li>
+              <li className="px-3 py-3 text-meta text-inkSoft">Nada con «{q}». Prueba con el nombre de una región, un área protegida, una especie, una empresa o el número de una ley.</li>
             )}
           </ul>
           <p className="mt-1 hidden border-t border-line px-3 pt-2 font-mono text-micro text-mute sm:block">Flechas para moverte, Enter para abrir, Esc para cerrar.</p>

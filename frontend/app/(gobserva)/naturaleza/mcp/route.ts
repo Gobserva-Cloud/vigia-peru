@@ -1,16 +1,20 @@
 import especiesAnpJson from "@/data/naturaleza/anp_especies.json";
 import votacionesJson from "@/data/naturaleza/votaciones.json";
+import { aqui } from "@/lib/naturaleza-aqui";
 import { indice } from "@/lib/naturaleza-buscar";
 import { CATEGORIAS } from "@/lib/naturaleza-categorias";
 import { CONJUNTOS } from "@/lib/naturaleza-conjuntos";
+import { FUENTES_SANCION, sancionados } from "@/lib/naturaleza-empresas";
+import { CATEGORIA_UICN, especiesPorId, lugaresDe } from "@/lib/naturaleza-especies";
+import { novedades } from "@/lib/naturaleza-hoy";
 import { LEYES_DETALLE } from "@/lib/naturaleza-leyes";
-import { regiones, ubigeoDe } from "@/lib/naturaleza-regiones";
+import { DEPARTAMENTOS, regiones, ubigeoDe } from "@/lib/naturaleza-regiones";
 import { anp, anpExtra, metas } from "@/lib/naturaleza-resumen";
 
 /**
  * El servidor MCP de Gobserva Naturaleza (https://naturaleza.gobserva.cloud/mcp), abierto y sin cuenta (2026-11-28, el
  * usuario: «tenemos que construir algún MCP de ello»). Habla JSON-RPC 2.0 sobre HTTP (el transporte «Streamable HTTP» del
- * Model Context Protocol, sin estado: cada POST se responde con un JSON) y expone siete herramientas de sólo lectura sobre
+ * Model Context Protocol, sin estado: cada POST se responde con un JSON) y expone once herramientas de sólo lectura sobre
  * los mismos datos que el sitio. Cada respuesta trae su fuente y el enlace a la página, para que el asistente cite.
  *
  * Privacidad: lo mismo que el sitio. Las sanciones sólo nombran personas jurídicas; no hay DNI ni RUC 10; los congresistas
@@ -33,7 +37,7 @@ const texto = (a: Args, k: string) => (typeof a[k] === "string" ? (a[k] as strin
 const HERRAMIENTAS: { name: string; description: string; inputSchema: object; run: (a: Args) => unknown }[] = [
   {
     name: "buscar",
-    description: "Busca por nombre en todo Gobserva Naturaleza: regiones, áreas protegidas, distritos con alertas de deforestación, leyes, secciones y tablas de datos. Devuelve el tipo, una línea de contexto y el enlace. Úsala primero cuando sólo tengas un nombre.",
+    description: "Busca por nombre en todo Gobserva Naturaleza: regiones, áreas protegidas, distritos con alertas de deforestación, especies, personas jurídicas sancionadas, leyes, secciones y tablas de datos. Devuelve el tipo, una línea de contexto y el enlace. Úsala primero cuando sólo tengas un nombre.",
     inputSchema: { type: "object", properties: { texto: { type: "string", description: "Lo que se busca: «Tambopata», «Ucayali», «Ley 31973»." } }, required: ["texto"] },
     run: (a) => {
       const palabras = limpio(texto(a, "texto")).split(/\s+/).filter(Boolean);
@@ -74,6 +78,95 @@ const HERRAMIENTAS: { name: string; description: string; inputSchema: object; ru
         especies_registradas: vida ? { total: vida.especies, mas_registradas: vida.destacadas.map((e) => ({ nombre: e.nombre, cientifico: e.cientifico, grupo: e.grupo, registros: e.n })) } : null,
         resumen: anpExtra[x.codigo]?.wikipedia?.resumen ?? null,
         url: `${H}/areas-protegidas/${x.codigo}`, fuentes: "SERNANP; iNaturalist (especies, en el rectángulo que encierra el área); Wikipedia (resumen)",
+      };
+    },
+  },
+  {
+    name: "lo_ultimo",
+    description: "Lo más reciente de cada fuente, en titulares: alertas de pérdida de bosque de la última entrega, focos de calor de 7 días, minería nueva del año, bosque perdido en áreas protegidas, normas de la semana y sanciones forestales recientes. Cada uno con su cifra, su fecha, su fuente y la advertencia para no leerlo mal. Úsala para «qué pasó esta semana».",
+    inputSchema: { type: "object", properties: { tema: { type: "string", description: "Opcional: «bosque», «fuego», «mineria», «areas», «normas» o «sanciones»." } } },
+    run: (a) => {
+      const t = limpio(texto(a, "tema"));
+      const todas = novedades();
+      const elegidas = t ? todas.filter((n) => n.clave === t || limpio(n.tema).includes(t)) : todas;
+      if (!elegidas.length) return { error: `No hay un tema «${texto(a, "tema")}».`, temas: todas.map((n) => n.clave) };
+      return { novedades: elegidas.map((n) => ({ tema: n.tema, cifra: `${n.cifra} ${n.cuenta}`, titular: n.titular, datos: n.datos.map((d) => ({ que: d.texto, valor: d.valor, ...(d.ruta ? { url: `${H}${d.ruta}` } : {}) })), ojo: n.ojo, fecha: n.fecha, fuente: n.fuente, url: `${H}${n.ruta}` })), url: `${H}/hoy` };
+    },
+  },
+  {
+    name: "que_hay_aqui",
+    description: "Qué hay en un punto del Perú, por sus coordenadas: la región y el distrito con sus alertas de pérdida de bosque, el área protegida que lo contiene o la más cercana, los focos de calor de 7 días y los sitios de minería ilegal a 25 km, y las especies registradas cerca. Úsala cuando tengas una latitud y una longitud.",
+    inputSchema: { type: "object", properties: { lat: { type: "number", description: "Latitud en grados decimales (negativa en el Perú): -12.97." }, lon: { type: "number", description: "Longitud en grados decimales (negativa): -70.02." } }, required: ["lat", "lon"] },
+    run: (a) => {
+      const lat = Number(a.lat);
+      const lon = Number(a.lon);
+      if (!Number.isFinite(lat) || !Number.isFinite(lon) || lon < -82 || lon > -68 || lat < -19 || lat > 0.5) return { error: "Da lat y lon en grados decimales dentro del Perú (lat entre -19 y 0, lon entre -82 y -68)." };
+      const r = aqui(Math.round(lon * 100) / 100, Math.round(lat * 100) / 100);
+      return {
+        ...r,
+        especies: r.especies.map((e) => ({ nombre: e.nombre, cientifico: e.cientifico, estado: e.estado, registros_cerca: e.n, url: `${H}/flora-y-fauna/${e.id}` })),
+        urls: { satelite: `${H}/satelite?c=${r.lon},${r.lat},11`, region: r.region ? `${H}/regiones/${r.region.ubigeo}` : null, area_protegida: r.area ? `${H}/areas-protegidas/${r.area.codigo}` : null },
+        nota: "El área protegida se decide por el rectángulo que la encierra, no por su límite exacto. Las alertas son puntos, no hectáreas. Las especies son registros de iNaturalist a unos 15 km.",
+      };
+    },
+  },
+  {
+    name: "ficha_especie",
+    description: "Una especie de la flora o la fauna del Perú: nombre común y científico, estado de conservación (Lista Roja) explicado, si es endémica, registros confirmados en iNaturalist, en qué regiones y áreas protegidas se la ha visto y en qué meses. Con «amenazadas: true» lista las amenazadas; con «region», las vistas en esa región.",
+    inputSchema: { type: "object", properties: { especie: { type: "string", description: "Nombre común o científico: «oso de anteojos», «Tremarctos ornatus»." }, region: { type: "string", description: "Lista las especies vistas en una región: «Cusco»." }, amenazadas: { type: "boolean", description: "true para listar las especies amenazadas." } } },
+    run: (a) => {
+      const todas = [...especiesPorId().values()];
+      const corta = (e: (typeof todas)[number]) => ({ nombre: e.nombre, cientifico: e.cientifico, grupo: e.grupo, estado: e.estado?.nombre ?? null, url: `${H}/flora-y-fauna/${e.id}` });
+      const reg = texto(a, "region");
+      if (reg) {
+        const u = /^\d\d$/.test(reg) ? reg : ubigeoDe(reg);
+        if (!u || !DEPARTAMENTOS[u]) return { error: `No hay una región «${reg}».` };
+        const vistas = todas.map((e) => ({ e, n: lugaresDe(e.id)?.departamentos.find(([x]) => x === u)?.[1] ?? 0 })).filter((x) => x.n > 0).sort((x, y) => y.n - x.n);
+        return { region: DEPARTAMENTOS[u], especies: vistas.slice(0, 40).map(({ e, n }) => ({ ...corta(e), registros_en_la_region: n })), total: vistas.length, nota: "Sólo las especies con ficha (amenazadas, endémicas y las más vistas del país), según sus registros recientes en iNaturalist." };
+      }
+      const q = limpio(texto(a, "especie"));
+      if (!q) {
+        const lista = a.amenazadas === true ? todas.filter((e) => ["CR", "EN", "VU"].includes(e.estado?.codigo ?? "")) : todas;
+        return { especies: lista.map(corta), total: lista.length };
+      }
+      const hallados = todas.filter((e) => limpio(e.nombre).includes(q) || limpio(e.cientifico).includes(q));
+      if (!hallados.length) return { error: `No hay una especie «${texto(a, "especie")}» entre las que tienen ficha.`, nota: "Hay ficha de las amenazadas, las endémicas y las más vistas de cada grupo." };
+      const exacta = hallados.find((e) => limpio(e.nombre) === q || limpio(e.cientifico) === q);
+      if (hallados.length > 1 && !exacta) return { varias: hallados.slice(0, 15).map(corta) };
+      const e = exacta ?? hallados[0];
+      const l = lugaresDe(e.id);
+      return {
+        nombre: e.nombre, cientifico: e.cientifico, grupo: e.grupo, endemica_del_peru: e.endemica,
+        estado: e.estado ? { codigo: e.estado.codigo, nombre: e.estado.nombre, segun: e.estado.ambito === "Perú" ? "lista del Perú" : "Lista Roja de la UICN", que_significa: CATEGORIA_UICN[e.estado.codigo] } : null,
+        resumen: e.resumen, registros_confirmados_en_peru: e.observaciones,
+        donde: l ? { registros_leidos: l.leidas, regiones: l.departamentos.filter(([u]) => DEPARTAMENTOS[u]).map(([u, n]) => ({ region: DEPARTAMENTOS[u], registros: n })), areas_protegidas: l.areas.map(([c, n]) => ({ area: anp.areas.find((x) => x.codigo === c)?.nombre ?? c, registros: n, url: `${H}/areas-protegidas/${c}` })), con_lugar_difuminado: l.difusas } : null,
+        meses: l ? Object.fromEntries(["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"].map((m, i) => [m, l.meses[i] ?? 0])) : null,
+        foto: { url: e.foto.grande, autor: e.foto.autor, licencia: e.foto.licencia },
+        url: `${H}/flora-y-fauna/${e.id}`, fuente: `iNaturalist (${e.url})`, nota: "Los registros dicen dónde hay gente mirando, no toda el área donde vive la especie. Un área protegida cuenta si el registro cae en el rectángulo que la encierra.",
+      };
+    },
+  },
+  {
+    name: "sancionado",
+    description: "Las sanciones ambientales a una persona jurídica (empresa, comunidad, asociación, municipalidad) en los registros del OSINFOR (bosques), el SERFOR (infractores forestales) y el OEFA (contaminación): cada sanción con su fecha, medida, multa en UIT, infracción y resolución. Por nombre o RUC 20. Sin argumento, lista las que más sanciones suman. No hay personas naturales.",
+    inputSchema: { type: "object", properties: { nombre: { type: "string", description: "Nombre o parte del nombre, o un RUC que empiece por 20." } } },
+    run: (a) => {
+      const q = limpio(texto(a, "nombre"));
+      const todos = sancionados();
+      const corta = (s: (typeof todos)[number]) => ({ nombre: s.nombre, ruc: s.ruc, tipo: s.tipo, sanciones: s.hechos.length, multa_uit: Math.round(s.multaUit * 100) / 100, url: `${H}/quien-incumple/${s.clave}` });
+      if (!q) return { los_que_mas_suman: todos.slice(0, 20).map(corta), total_con_nombre: todos.length };
+      if (/^1\d{10}$/.test(q)) return { error: "Un RUC que empieza por 10 es de una persona natural: no se busca ni se muestra." };
+      const hallados = todos.filter((s) => s.ruc === q || limpio(s.nombre).includes(q));
+      if (!hallados.length) return { error: `No hay sanciones recientes a una persona jurídica «${texto(a, "nombre")}».`, nota: "Sólo están las 300 sanciones más recientes de cada entidad." };
+      const exacto = hallados.find((s) => s.ruc === q || limpio(s.nombre) === q);
+      if (hallados.length > 1 && !exacto) return { varios: hallados.slice(0, 15).map(corta) };
+      const s = exacto ?? hallados[0];
+      return {
+        ...corta(s), departamentos: s.departamentos, primera: s.primera, ultima: s.ultima, en_todo_el_registro: s.enRegistro,
+        por_entidad: Object.fromEntries((Object.keys(FUENTES_SANCION) as (keyof typeof FUENTES_SANCION)[]).filter((f) => s.porFuente[f]).map((f) => [FUENTES_SANCION[f].sigla, { sanciones: s.porFuente[f], que_vigila: FUENTES_SANCION[f].que }])),
+        sanciones_detalle: s.hechos.slice(0, 30).map((h) => ({ entidad: FUENTES_SANCION[h.fuente].sigla, fecha: h.fecha, medida: h.medida, multa_uit: h.multaUit, infraccion: h.infraccion, resolucion: h.resolucion, departamento: h.departamento, detalle: h.detalle })),
+        contratos_con_el_estado: s.ruc ? `https://vigia.gobserva.cloud/empresa/${s.ruc}` : null,
+        nota: "Una sanción puede haber sido apelada o anulada después; la resolución permite comprobarlo. Son las sanciones más recientes de cada registro, no la historia completa.",
       };
     },
   },
@@ -162,8 +255,8 @@ function responder(p: Peticion): object | null {
       return ok({
         protocolVersion: p.params?.protocolVersion ?? "2025-03-26",
         capabilities: { tools: {} },
-        serverInfo: { name: "gobserva-naturaleza", title: "Gobserva Naturaleza", version: "1.0.0" },
-        instructions: "Datos abiertos sobre los bosques, la minería, las áreas protegidas, los incendios, las sanciones y las leyes ambientales del Perú. Empieza por «buscar» si sólo tienes un nombre. Cita siempre la fuente y el enlace que trae cada respuesta. Una alerta de deforestación es un punto, no hectáreas; un foco de calor no siempre es un incendio; una sanción puede haber sido apelada.",
+        serverInfo: { name: "gobserva-naturaleza", title: "Gobserva Naturaleza", version: "1.1.0" },
+        instructions: "Datos abiertos sobre los bosques, la minería, las áreas protegidas, los incendios, las sanciones y las leyes ambientales del Perú. Empieza por «buscar» si sólo tienes un nombre y por «lo_ultimo» si te preguntan qué pasó hace poco. Cita siempre la fuente y el enlace que trae cada respuesta. Una alerta de deforestación es un punto, no hectáreas; un foco de calor no siempre es un incendio; una sanción puede haber sido apelada.",
       });
     case "ping":
       return ok({});

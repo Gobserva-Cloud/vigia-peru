@@ -174,6 +174,9 @@ export default function FloraYFauna({ searchParams }: { searchParams?: Params })
                   <p className="mt-1 text-micro text-inkSoft">registros en el Perú</p>
                 </div>
                 <div className="flex flex-col justify-center gap-0.5 rounded-xl border border-line px-3 py-1.5">
+                  <a href={rutaEn(base, `/flora-y-fauna/${destacada.id}`)} className="inline-flex min-h-9 items-center gap-1 text-meta font-semibold text-granate hover:underline">
+                    Dónde y cuándo se la ve <IconoPixel nombre="flecha" tamano={10} />
+                  </a>
                   <a href={destacada.url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-9 items-center gap-1 text-meta font-semibold text-granate hover:underline">
                     Ver en iNaturalist <ArrowUpRight size={13} aria-hidden />
                   </a>
@@ -198,7 +201,7 @@ export default function FloraYFauna({ searchParams }: { searchParams?: Params })
           <ul className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">
             {resto.map((e) => (
               <li key={e.id}>
-                <TarjetaEspecie especie={e} larga />
+                <TarjetaEspecie especie={e} larga href={rutaEn(base, `/flora-y-fauna/${e.id}`)} />
               </li>
             ))}
           </ul>

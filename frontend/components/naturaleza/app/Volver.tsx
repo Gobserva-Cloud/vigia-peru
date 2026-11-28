@@ -21,6 +21,8 @@ const SECCIONES: Record<string, { texto: string; ruta: string }> = {
   satelite: { texto: "el satélite", ruta: "/satelite" },
   normas: { texto: "Normas y metas", ruta: "/normas" },
   sanciones: { texto: "Quién incumple", ruta: "/quien-incumple" },
+  flora: { texto: "Flora y fauna", ruta: "/flora-y-fauna" },
+  hoy: { texto: "Lo último", ruta: "/hoy" },
   aprende: { texto: "Para el aula", ruta: "/aprende" },
   regiones: { texto: "la región", ruta: "/regiones" },
 };

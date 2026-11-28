@@ -7,12 +7,14 @@ import "server-only";
 import { hectareas } from "@/components/naturaleza/comun";
 import { CONJUNTOS } from "./naturaleza-conjuntos";
 import { alertas } from "./naturaleza-datos";
+import { sancionados } from "./naturaleza-empresas";
+import { especiesPorId } from "./naturaleza-especies";
 import { LEYES_DETALLE } from "./naturaleza-leyes";
 import { regiones } from "./naturaleza-regiones";
 import { anp, metas } from "./naturaleza-resumen";
 
 export interface Hallazgo {
-  /** «region», «area», «distrito», «ley», «seccion», «datos». */
+  /** «region», «area», «distrito», «ley», «seccion», «especie», «sancionado», «datos». */
   t: string;
   /** El nombre. */
   n: string;
@@ -32,6 +34,7 @@ const SECCIONES: [string, string, string][] = [
   ["Quién incumple", "Las empresas sancionadas", "/quien-incumple"],
   ["Normas y metas", "Lo que el país prometió y publica", "/normas"],
   ["Cómo votó el Congreso", "Las leyes forestal y mineras, voto por voto", "/normas?ver=votos"],
+  ["Lo último", "Lo más reciente de cada fuente, para copiar", "/hoy"],
   ["Regiones", "Todo de cada región, en una ficha", "/regiones"],
   ["Datos para descargar", "Tablas en CSV y JSON", "/datos"],
   ["Para el aula", "Actividades y glosario", "/aprende"],
@@ -45,6 +48,8 @@ export function indice(): Hallazgo[] {
     ...alertas.anio.distritos.map((d) => ({ t: "distrito", n: d.distrito, d: `${[d.provincia, d.departamento].filter(Boolean).join(", ")}. ${d.alertas.toLocaleString("es-PE")} alertas`, r: `/deforestacion?departamento=${d.ubigeo.slice(0, 2)}&p=distritos` })),
     ...LEYES_DETALLE.map((l) => ({ t: "ley", n: `${l.numero}: ${metas.leyes.find((x) => x.numero === l.numero)?.nombre ?? ""}`, d: l.en_breve, r: `/normas/ley/${l.clave}` })),
     ...SECCIONES.map(([n, d, r]) => ({ t: "seccion", n, d, r })),
+    ...[...especiesPorId().values()].map((e) => ({ t: "especie", n: e.nombre, d: `${e.cientifico}. ${e.grupo}${e.estado ? `. ${e.estado.nombre}` : ""}`, r: `/flora-y-fauna/${e.id}` })),
+    ...sancionados().map((s) => ({ t: "sancionado", n: s.nombre, d: `${s.tipo}. ${s.hechos.length} ${s.hechos.length === 1 ? "sanción reciente" : "sanciones recientes"}${s.departamentos.length ? `. ${s.departamentos.slice(0, 2).join(", ")}` : ""}`, r: `/quien-incumple/${s.clave}` })),
     ...CONJUNTOS.map((c) => ({ t: "datos", n: c.titulo, d: `Tabla en CSV y JSON. ${c.fuente}`, r: `/datos#${c.tema.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").replace(/[^a-z]+/g, "-")}` })),
   ];
 }

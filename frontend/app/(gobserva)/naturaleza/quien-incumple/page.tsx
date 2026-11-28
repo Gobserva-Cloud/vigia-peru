@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Responsables } from "@/components/naturaleza/app/Responsables";
 import { RESPONSABLES } from "@/lib/naturaleza-responsables";
+import Link from "next/link";
 import { Search } from "lucide-react";
 import { Paginacion } from "@/components/gobserva/ui/Paginacion";
 import { IconoPixel } from "@/components/naturaleza/IconoPixel";
@@ -10,6 +11,7 @@ import { rutaEn, urlCanonica } from "@/lib/gobserva";
 import { baseProducto } from "@/lib/gobserva-servidor";
 import { numero } from "@/lib/formato";
 import { diaMes, fechaCorta } from "@/lib/naturaleza-datos";
+import { claveSancionado } from "@/lib/naturaleza-empresas";
 import { sanciones } from "@/lib/naturaleza-resumen";
 
 type Params = { ver?: string; q?: string; pagina?: string };
@@ -61,6 +63,10 @@ export default function QuienIncumple({ searchParams }: { searchParams?: Params 
   const url = (p: Record<string, string | undefined>) => {
     const s = new URLSearchParams(Object.entries(p).filter((e): e is [string, string] => !!e[1]));
     return s.size ? `${ruta}?${s}` : ruta;
+  };
+  const ficha = (nombre: string) => {
+    const k = claveSancionado(nombre);
+    return k ? rutaEn(base, `/quien-incumple/${k}?desde=sanciones`) : null;
   };
   const { osinfor: o, serfor: s, oefa: e } = sanciones;
   const coincide = (nombre: string, ruc?: string | null) => !q || normal(nombre).includes(normal(q)) || (!!ruc && ruc.includes(q));
@@ -322,7 +328,15 @@ export default function QuienIncumple({ searchParams }: { searchParams?: Params 
                       {(pag - 1) * TAMANO + i + 1}
                     </span>
                     <div className="min-w-0 flex-1">
-                      <h3 className="font-display text-cuerpo font-bold leading-snug text-ink">{t.nombre}</h3>
+                      <h3 className="font-display text-cuerpo font-bold leading-snug text-ink">
+                        {ficha(t.nombre) ? (
+                          <Link href={ficha(t.nombre)!} className="underline-offset-2 hover:text-granate hover:underline">
+                            {t.nombre}
+                          </Link>
+                        ) : (
+                          t.nombre
+                        )}
+                      </h3>
                       {t.chips.length || t.fecha ? (
                         <div className="mt-2 flex flex-wrap gap-1.5">
                           {t.chips.map((c) => (
@@ -360,6 +374,11 @@ export default function QuienIncumple({ searchParams }: { searchParams?: Params 
                         </div>
                       ))}
                     </dl>
+                  ) : null}
+                  {ficha(t.nombre) ? (
+                    <Link href={ficha(t.nombre)!} className="mt-auto inline-flex min-h-11 items-center gap-1.5 pt-2 text-meta font-semibold text-granate hover:underline sm:pl-11">
+                      Ver todas sus sanciones <IconoPixel nombre="flecha" tamano={10} />
+                    </Link>
                   ) : null}
                 </li>
               ))}

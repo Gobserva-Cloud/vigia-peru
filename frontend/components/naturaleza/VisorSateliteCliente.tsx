@@ -3,10 +3,11 @@
 import "leaflet/dist/leaflet.css";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type * as Leaflet from "leaflet";
-import { CalendarDays, Check, Columns2, Crosshair, Layers, Link2, MapPin, Pause, Play } from "lucide-react";
+import { CalendarDays, Check, Columns2, Crosshair, Info, Layers, Link2, MapPin, Pause, Play } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { etiquetaCorta, etiquetaImagen, leerImagen, nativo, textoImagen, urlImagen, type Imagen } from "./fechasSatelite";
+import { etiquetaCorta, etiquetaImagen, leerImagen, nativo, textoImagen, ultimaClara, urlImagen, type Imagen } from "./fechasSatelite";
 import { GEOBOSQUES, GFW_ALERTAS, GFW_PERDIDA, MOSAICO, PERU, SERNANP, SERNANP_BORDES, capaArcgis, capaDecodificada, capasGeobosques, rgbVar } from "./mapa/capas";
+import { PanelAqui, type CifrasPais } from "./PanelAqui";
 import { PanelFechas } from "./PanelFechas";
 
 /**
@@ -38,7 +39,19 @@ export interface LugarVisor {
   centro: [number, number];
   ahora: { fecha: string; sensor: "S30" | "L30" } | null;
   antes: { fecha: string; sensor: "S30" | "L30" } | null;
+  /** En qué lista va: los distritos con alertas, las zonas mineras o las áreas protegidas que pierden bosque. */
+  grupo?: "bosque" | "mineria" | "areas";
+  /** La cifra al margen, ya escrita («25 582 ha»); si falta, las alertas. */
+  cifra?: string;
+  /** Si no hay «antes» de 30 m: el año del mosaico Landsat con que se compara (2000). */
+  antesLandsat?: number;
 }
+
+const GRUPOS: { k: NonNullable<LugarVisor["grupo"]>; texto: string; que: string }[] = [
+  { k: "bosque", texto: "Bosque", que: "Los distritos con más alertas en la última entrega de Geobosques. Cada uno abre con su imagen de 30 m más clara de este mes y la de hace un año." },
+  { k: "mineria", texto: "Minería", que: "Las zonas mineras más grandes que ve el satélite en la Amazonía. Cada una abre con su imagen más clara y, al otro lado de la cortina, el mismo lugar en 2000." },
+  { k: "areas", texto: "Áreas protegidas", que: "Las áreas protegidas que más bosque perdieron adentro este año, con la imagen de 2000 al otro lado de la cortina." },
+];
 
 type Capas = { geobosques: boolean; integradas: boolean; perdida: boolean; anp: boolean; focos: boolean; nombres: boolean };
 
@@ -61,6 +74,7 @@ export default function VisorSateliteCliente({
   capaInicial,
   zona,
   encabezado,
+  pais,
 }: {
   lugares: LugarVisor[];
   focos: [number, number][];
@@ -73,6 +87,8 @@ export default function VisorSateliteCliente({
   zona?: [number, number, number, number];
   /** El título de la app, arriba del panel. */
   encabezado?: ReactNode;
+  /** Las cifras del país, para la pestaña «Aquí» cuando el mapa está de lejos. */
+  pais: CifrasPais;
 }) {
   const div = useRef<HTMLDivElement>(null);
   const marco = useRef<HTMLDivElement>(null);
@@ -97,7 +113,8 @@ export default function VisorSateliteCliente({
     };
   });
   const [listo, setListo] = useState(false);
-  const [pestana, setPestana] = useState<"lugares" | "fechas" | "capas">("lugares");
+  const [pestana, setPestana] = useState<"aqui" | "lugares" | "fechas" | "capas">(compartida.centro || elegidoInicial || zona ? "aqui" : "lugares");
+  const [grupo, setGrupo] = useState<NonNullable<LugarVisor["grupo"]>>(elegidoInicial?.grupo ?? "bosque");
   // Lo que se ve (vista) y lo que queda del otro lado de la cortina (antes): un día de 30 m, un mosaico Landsat o un día
   // de 250 a 375 m (fechasSatelite.ts).
   const [vista, setVista] = useState<Imagen>(
@@ -413,8 +430,9 @@ export default function VisorSateliteCliente({
     setTl((x) => ({ ...x, corriendo: false }));
     setLugar(l);
     if (l.ahora) setVista({ tipo: "hls", ...l.ahora });
-    setAntes(l.antes ? { tipo: "hls", ...l.antes } : null);
-    setComparar(!!(l.ahora && l.antes));
+    const otro: Imagen | null = l.antes ? { tipo: "hls", ...l.antes } : l.antesLandsat ? { tipo: "landsat", anio: l.antesLandsat } : null;
+    setAntes(otro);
+    setComparar(!!(l.ahora && otro));
     setCortina(50);
     mapa.current?.flyTo([l.centro[1], l.centro[0]], 12, { duration: 1.2 });
   };
@@ -499,6 +517,16 @@ export default function VisorSateliteCliente({
           </button>
           <button
             type="button"
+            onClick={() => {
+              setPestana("aqui");
+              document.getElementById("nat-panel-visor")?.scrollIntoView({ behavior: "smooth", block: "start" });
+            }}
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-granate/50 bg-granate-50 px-4 text-dato font-semibold text-ink transition-colors duration-rapido hover:border-granate"
+          >
+            <Info size={15} aria-hidden className="text-granate" /> Qué hay aquí
+          </button>
+          <button
+            type="button"
             onClick={compartir}
             className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-line px-4 text-dato font-semibold text-ink transition-colors duration-rapido hover:border-granate"
           >
@@ -509,11 +537,12 @@ export default function VisorSateliteCliente({
       </div>
 
       {/* En la computadora el panel se desplaza por dentro, a la altura del mapa: elegir una fecha no saca el mapa de la vista. */}
-      <div className="min-w-0 border-line bg-paper px-4 py-4 sm:px-5 lg:overflow-y-auto lg:border-l">
+      <div id="nat-panel-visor" className="min-w-0 scroll-mt-20 border-line bg-paper px-4 py-4 sm:px-5 lg:overflow-y-auto lg:border-l">
         {encabezado}
-        <div role="tablist" aria-label="Panel del visor" className="grid grid-cols-3 gap-1 rounded-lg border border-line p-1">
+        <div role="tablist" aria-label="Panel del visor" className="grid grid-cols-4 gap-1 rounded-lg border border-line p-1">
           {(
             [
+              ["aqui", "Aquí", Info],
               ["lugares", "Dónde", MapPin],
               ["fechas", "Fechas", CalendarDays],
               ["capas", "Capas", Layers],
@@ -535,11 +564,44 @@ export default function VisorSateliteCliente({
           ))}
         </div>
 
-        {pestana === "lugares" ? (
+        {pestana === "aqui" ? (
+          <PanelAqui
+            centro={centro}
+            pais={pais}
+            verLugares={() => setPestana("lugares")}
+            verClaro={
+              vista.tipo === "diaria" && centro
+                ? async () => {
+                    try {
+                      const r = await ultimaClara(centro[0], centro[1], ayer, new AbortController().signal);
+                      if (!r) return false;
+                      setVista({ tipo: "hls", fecha: r.fecha, sensor: r.sensor });
+                      return true;
+                    } catch {
+                      return false;
+                    }
+                  }
+                : undefined
+            }
+          />
+        ) : pestana === "lugares" ? (
           <div role="tabpanel" className="mt-3">
-            <p className="text-meta text-inkSoft">Los distritos con más alertas en la última entrega de Geobosques. Cada uno abre con su imagen de 30 m más clara de este mes y la de hace un año.</p>
+            <div className="grid grid-cols-3 gap-1" role="group" aria-label="Qué lugares ver">
+              {GRUPOS.map((g) => (
+                <button
+                  key={g.k}
+                  type="button"
+                  aria-pressed={grupo === g.k}
+                  onClick={() => setGrupo(g.k)}
+                  className={cn("min-h-11 rounded-lg border px-1 text-meta font-semibold transition-colors duration-rapido", grupo === g.k ? "border-granate bg-granate-50 text-ink" : "border-line text-inkSoft hover:text-ink")}
+                >
+                  {g.texto}
+                </button>
+              ))}
+            </div>
+            <p className="mt-2 text-meta text-inkSoft">{GRUPOS.find((g) => g.k === grupo)!.que}</p>
             <ol className="mt-2 divide-y divide-line border-y border-line">
-              {lugares.map((l, i) => (
+              {lugares.filter((l) => (l.grupo ?? "bosque") === grupo).map((l, i) => (
                 <li key={l.ubigeo}>
                   <button
                     type="button"
@@ -555,14 +617,21 @@ export default function VisorSateliteCliente({
                       <span className="block truncate text-dato font-semibold text-ink">{l.nombre}</span>
                       <span className="block truncate text-meta text-inkSoft">{l.donde}</span>
                     </span>
-                    <span className="shrink-0 text-dato font-semibold tabular-nums text-[rgb(var(--nat-perdida-3))]">{l.alertas.toLocaleString("es-PE")}</span>
+                    <span className={cn("shrink-0 text-dato font-semibold tabular-nums", l.grupo === "mineria" ? "text-[rgb(var(--nat-oro))]" : "text-[rgb(var(--nat-perdida-3))]")}>{l.cifra ?? l.alertas.toLocaleString("es-PE")}</span>
                   </button>
                 </li>
               ))}
             </ol>
-            <button type="button" onClick={verPais} className="mt-2 inline-flex min-h-11 items-center gap-1.5 text-dato font-semibold text-granate hover:underline">
-              <Crosshair size={15} aria-hidden /> Ver todo el Perú
-            </button>
+            <div className="mt-2 flex flex-wrap gap-x-4">
+              <button type="button" onClick={verPais} className="inline-flex min-h-11 items-center gap-1.5 text-dato font-semibold text-granate hover:underline">
+                <Crosshair size={15} aria-hidden /> Ver todo el Perú
+              </button>
+              {lugar ? (
+                <button type="button" onClick={() => setPestana("aqui")} className="inline-flex min-h-11 items-center gap-1.5 text-dato font-semibold text-granate hover:underline">
+                  <Info size={15} aria-hidden /> Qué hay en {lugar.nombre}
+                </button>
+              ) : null}
+            </div>
             {antes ? (
               <button
                 type="button"
