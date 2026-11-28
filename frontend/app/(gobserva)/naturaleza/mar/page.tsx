@@ -3,6 +3,7 @@ import siluetaJson from "@/data/naturaleza/silueta.json";
 import Link from "next/link";
 import { IconoPixel } from "@/components/naturaleza/IconoPixel";
 import type { NombreIconoPixel } from "@/components/naturaleza/iconosPixel";
+import AppMar, { type DatosMar } from "@/components/naturaleza/app/AppMar";
 import { Cifra, PieProcedencia } from "@/components/naturaleza/app/Cifra";
 import { Caja, Chip, Fecha, Tablero } from "@/components/naturaleza/app/ui";
 import { RecordarVista } from "@/components/naturaleza/app/Volver";
@@ -28,9 +29,9 @@ const py = (lat: number) => (silueta.norte - lat) * silueta.escala;
 
 type Vista = "resumen" | "barcos" | "manchas" | "areas" | "pesca" | "temperatura" | "leer";
 const VISTAS: { clave: Vista; texto: string; icono: NombreIconoPixel }[] = [
-  { clave: "resumen", texto: "Resumen", icono: "explorar" },
-  { clave: "barcos", texto: "Barcos de pesca", icono: "lugar" },
-  { clave: "manchas", texto: "Posibles manchas de petróleo", icono: "alerta" },
+  { clave: "resumen", texto: "El mapa del mar", icono: "satelite" },
+  { clave: "barcos", texto: "Barcos, en tabla", icono: "lugar" },
+  { clave: "manchas", texto: "Manchas, en tabla", icono: "alerta" },
   { clave: "areas", texto: "Áreas marinas protegidas", icono: "areas" },
   { clave: "pesca", texto: "Anchoveta por puerto", icono: "ave" },
   { clave: "temperatura", texto: "Temperatura del mar", icono: "incendios" },
@@ -76,8 +77,13 @@ function MapaMar({ className }: { className?: string }) {
  */
 export default function Mar({ searchParams }: { searchParams?: { ver?: string; lab?: string; anio?: string } }) {
   const base = baseProducto("naturaleza");
-  const vista: Vista = VISTAS.some((v) => v.clave === searchParams?.ver) ? (searchParams!.ver as Vista) : "resumen";
-  const ruta = (v: Vista, extra = "") => rutaEn(base, v === "resumen" ? "/mar" : `/mar?ver=${v}${extra}`);
+  // El mapa es la entrada: «/mar», «?ver=barcos» y «?ver=manchas» abren la app de mapa en esa pestaña. Las tablas y lo que
+  // no es de mapa (anchoveta, temperatura, cómo leerlo) van en páginas de tablero: «?ver=barcos-tabla», «?ver=pesca»…
+  const ver = searchParams?.ver ?? "";
+  const enMapa = ver === "" || ver === "resumen" || ver === "barcos" || ver === "manchas" || ver === "mapa";
+  const alias: Record<string, Vista> = { "barcos-tabla": "barcos", "manchas-tabla": "manchas" };
+  const vista: Vista = alias[ver] ?? (VISTAS.some((v) => v.clave === ver) ? (ver as Vista) : "resumen");
+  const ruta = (v: Vista, extra = "") => rutaEn(base, v === "resumen" ? "/mar" : `/mar?ver=${v === "barcos" ? "barcos-tabla" : v === "manchas" ? "manchas-tabla" : v}${extra}`);
   const m = mar.manchas;
   const areas = anp.areas.filter((a) => AREAS_MARINAS.test(a.nombre)).sort((x, y) => y.hectareas - x.hectareas);
   const haMarinas = areas.reduce((s, a) => s + a.hectareas, 0);
@@ -103,6 +109,35 @@ export default function Mar({ searchParams }: { searchParams?: { ver?: string; l
   const meses = barcos.franja_mensual.map((x) => ({ mes: x.mes, horas: Object.values(x.horas).reduce((t, v) => t + v, 0) }));
   const maxMes = Math.max(1, ...meses.map((x) => x.horas));
   const radarAnio = barcos.radar.dentro.find((x) => x.anio === anioBarcos);
+
+  if (enMapa) {
+    const dia = new Date(Date.now() - 5 * 3600_000 - 3 * 86_400_000).toISOString().slice(0, 10);
+    const ultimoBarcos = barcos.franja[barcos.franja.length - 2];
+    const chn = ultimoBarcos.banderas.find((x) => x.bandera === "CHN");
+    const datos: DatosMar = {
+      limite: { anillo: mar.limite.anillo, km2: mar.limite.km2 },
+      celdas: barcos.celdas,
+      manchas: { total: m.total, desde: m.desde.slice(0, 4), puntos: m.puntos, recientes: m.recientes.map((x) => ({ ...x, fechaCorta: fechaCorta(x.fecha) })) },
+      barcos: barcos.franja.map((x) => ({
+        anio: x.anio,
+        afuera: x.banderas.map((b) => ({ nombre: nombreBandera(b.bandera), horas: b.horas, barcos: b.barcos })),
+        adentro: (barcos.dentro.find((d) => d.anio === x.anio)?.banderas ?? []).map((b) => ({ nombre: nombreBandera(b.bandera), horas: b.horas, barcos: b.barcos })),
+        radar: barcos.radar.dentro.find((d) => d.anio === x.anio)?.detecciones ?? null,
+      })),
+      franjaMillas: barcos.franja_millas,
+      areas: areas.map((a) => ({ codigo: a.codigo, nombre: a.nombre, ha: hectareas(a.hectareas), centro: a.centro as [number, number] })),
+      diaNasa: dia,
+      diaNasaCorto: fechaCorta(dia),
+      cifras: [
+        { valor: chn ? numero(chn.barcos) : "Sin dato", etiqueta: `barcos de China pescaron junto a las 200 millas en ${ultimoBarcos.anio}`, tono: "fuego" },
+        { valor: numero(m.total), etiqueta: `posibles manchas de petróleo desde ${m.desde.slice(0, 4)}` },
+        { valor: numero(areas.length), etiqueta: "áreas protegidas de mar y costa", tono: "acento" },
+      ],
+      atribucion: { texto: barcos.atribucion, url: barcos.fuente.url },
+      consultado: fechaCorta(barcos.consultado),
+    };
+    return <AppMar datos={datos} base={base} pestanaInicial={ver === "barcos" || ver === "manchas" ? ver : "resumen"} />;
+  }
 
   return (
     <Tablero

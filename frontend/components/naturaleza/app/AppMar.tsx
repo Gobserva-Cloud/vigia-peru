@@ -1,0 +1,345 @@
+"use client";
+
+import "leaflet/dist/leaflet.css";
+import { useEffect, useMemo, useRef, useState } from "react";
+import type * as Leaflet from "leaflet";
+import { rutaEn } from "@/lib/gobserva";
+import { cn } from "@/lib/utils";
+import { GIBS } from "../fechasSatelite";
+import { IconoPixel } from "../IconoPixel";
+import { SERNANP, SERNANP_BORDES, capaArcgis } from "../mapa/capas";
+import { Espacio, FilaLugar, InterruptorCapa, PanelApp } from "./Espacio";
+import { useMapaBase, volar } from "./useMapaBase";
+
+/**
+ * Mar (Gobserva Naturaleza, 2026-11-28; el usuario: «¿no hay mapa ni nada?»): el mar del Perú como app de mapa, igual que
+ * Minería o Deforestación. Sobre la imagen del satélite: el límite de las 200 millas, la pesca del último año pintada por
+ * celdas (Perú, China y las demás banderas, de Global Fishing Watch), las posibles manchas de petróleo (Cerulean), las
+ * áreas protegidas y dos capas diarias de la NASA (temperatura del mar y clorofila). A la derecha, el panel con pestañas.
+ */
+
+const COLOR = { PER: [70, 200, 120], CHN: [255, 84, 64], OTR: [250, 200, 70] } as const;
+const NOMBRE_GRUPO = { PER: "Perú", CHN: "China", OTR: "Otras banderas" } as const;
+type Grupo = keyof typeof COLOR;
+
+export interface DatosMar {
+  limite: { anillo: number[]; km2: number };
+  celdas: { desde: string; hasta: string; grados: number; filas: [number, number, number, Grupo][] };
+  manchas: { total: number; desde: string; puntos: [number, number, number, number][]; recientes: { id: number; fecha: string; fechaCorta: string; km2: number; lon: number; lat: number; url: string }[] };
+  barcos: { anio: number; afuera: { nombre: string; horas: number; barcos: number }[]; adentro: { nombre: string; horas: number; barcos: number }[]; radar: number | null }[];
+  franjaMillas: number;
+  areas: { codigo: string; nombre: string; ha: string; centro: [number, number] }[];
+  /** El día de las capas diarias de la NASA (AAAA-MM-DD). */
+  diaNasa: string;
+  diaNasaCorto: string;
+  cifras: { valor: string; etiqueta: string; tono?: "acento" | "fuego" | "oro" }[];
+  atribucion: { texto: string; url: string };
+  consultado: string;
+}
+
+const LUGARES: { nombre: string; detalle: string; punto: [number, number]; zoom: number }[] = [
+  { nombre: "Todo el mar del Perú", detalle: "Las 200 millas, de Tumbes a Tacna", punto: [-80.5, -11.5], zoom: 5 },
+  { nombre: "Frente a Paita y Talara", detalle: "Pesca de pota y zona petrolera del norte", punto: [-82.2, -5.2], zoom: 7 },
+  { nombre: "El borde de las 200 millas", detalle: "Donde pesca la flota de altura, frente a Chimbote", punto: [-83.8, -9.5], zoom: 7 },
+  { nombre: "Frente al Callao", detalle: "El puerto más grande del país", punto: [-78.3, -12.1], zoom: 8 },
+  { nombre: "Dorsal de Nasca", detalle: "La reserva marina más grande del Perú", punto: [-79.3, -17.2], zoom: 7 },
+];
+
+const n = (v: number) => v.toLocaleString("es-PE");
+
+export default function AppMar({ datos, base, pestanaInicial }: { datos: DatosMar; base: string; pestanaInicial: string }) {
+  const div = useRef<HTMLDivElement>(null);
+  const mb = useMapaBase(div, { encuadre: [[-20.5, -87], [-2.5, -70]], maxZoom: 11 });
+  const [pestana, setPestana] = useState(pestanaInicial);
+  const [capas, setCapas] = useState({ pesca: true, manchas: true, limite: true, areas: true, temperatura: false, clorofila: false });
+  const [grupos, setGrupos] = useState<Record<Grupo, boolean>>({ PER: true, CHN: true, OTR: true });
+  const [anio, setAnio] = useState(datos.barcos[datos.barcos.length - 2]?.anio ?? datos.barcos[0].anio);
+  const [lugar, setLugar] = useState(0);
+  const [leyenda, setLeyenda] = useState(true);
+  const s = useRef<Record<string, Leaflet.Layer>>({});
+
+  const maxHoras = useMemo(() => Math.max(1, ...datos.celdas.filas.map((c) => c[2])), [datos.celdas.filas]);
+
+  useEffect(() => {
+    if (!mb) return;
+    const { L, mapa } = mb;
+    const poner = (clave: string, activa: boolean, crear: () => Leaflet.Layer) => {
+      if (activa && !s.current[clave]) s.current[clave] = crear().addTo(mapa);
+      if (!activa && s.current[clave]) {
+        s.current[clave].remove();
+        delete s.current[clave];
+      }
+    };
+    const a = datos.limite.anillo;
+    poner("limite", capas.limite, () => {
+      const linea: [number, number][] = [];
+      for (let i = 0; i < a.length; i += 2) linea.push([a[i + 1], a[i]]);
+      return L.polyline(linea, { color: "rgb(255 255 255)", weight: 1.6, opacity: 0.85, dashArray: "6 5", pane: "bordes", interactive: false });
+    });
+    poner("areas", capas.areas, () => capaArcgis(L, SERNANP, SERNANP_BORDES, { pane: "bordes", maxZoom: 16, opacity: 0.9, attribution: "Áreas protegidas: SERNANP" }));
+    poner("temperatura", capas.temperatura, () =>
+      L.tileLayer(`${GIBS}/GHRSST_L4_MUR_Sea_Surface_Temperature/default/${datos.diaNasa}/GoogleMapsCompatible_Level7/{z}/{y}/{x}.png`, { pane: "imagen", maxNativeZoom: 7, maxZoom: 11, opacity: 0.85, attribution: "Temperatura del mar: NASA GHRSST MUR" }),
+    );
+    poner("clorofila", capas.clorofila, () =>
+      L.tileLayer(`${GIBS}/OCI_PACE_Chlorophyll_a/default/${datos.diaNasa}/GoogleMapsCompatible_Level7/{z}/{y}/{x}.png`, { pane: "imagen", maxNativeZoom: 7, maxZoom: 11, opacity: 0.9, attribution: "Clorofila: NASA PACE" }),
+    );
+    poner("manchas", capas.manchas, () => {
+      const grupo = L.layerGroup();
+      const ultimo = Math.max(...datos.manchas.puntos.map((p) => p[3]));
+      for (const [lon, lat, km2, a2] of datos.manchas.puntos) {
+        L.circleMarker([lat, lon], { pane: "puntos", radius: 4 + Math.sqrt(km2) * 0.9, color: "rgb(255 255 255)", weight: 1.2, fillColor: a2 === ultimo ? "rgb(255 60 90)" : "rgb(190 120 255)", fillOpacity: 0.9 })
+          .bindPopup(`<p class="nat-popup-t">Posible mancha de petróleo</p><p class="nat-popup-d">${a2}. Unos ${km2.toLocaleString("es-PE", { maximumFractionDigits: 1 })} km². La ve un modelo en una imagen de radar: no es un derrame confirmado.</p>`, { className: "nat-popup" })
+          .addTo(grupo);
+      }
+      return grupo;
+    });
+  }, [mb, capas, datos]);
+
+  // La pesca por celdas: se rehace al cambiar qué banderas se ven.
+  useEffect(() => {
+    if (!mb) return;
+    const { L, mapa } = mb;
+    s.current.pesca?.remove();
+    delete s.current.pesca;
+    if (!capas.pesca) return;
+    const grupo = L.layerGroup();
+    const m = datos.celdas.grados / 2;
+    const lienzo = L.canvas({ pane: "capas" });
+    for (const [lon, lat, horas, g] of datos.celdas.filas) {
+      if (!grupos[g]) continue;
+      const [r, v, b] = COLOR[g];
+      L.rectangle([[lat - m, lon - m], [lat + m, lon + m]], { renderer: lienzo, stroke: false, fillColor: `rgb(${r} ${v} ${b})`, fillOpacity: 0.3 + 0.62 * (Math.log(1 + horas) / Math.log(1 + maxHoras)), interactive: false }).addTo(grupo);
+    }
+    s.current.pesca = grupo.addTo(mapa);
+  }, [mb, capas.pesca, grupos, datos.celdas, maxHoras]);
+
+  const ir = (i: number) => {
+    setLugar(i);
+    volar(mb, { punto: LUGARES[i].punto, zoom: LUGARES[i].zoom });
+  };
+  const b = datos.barcos.find((x) => x.anio === anio) ?? datos.barcos[datos.barcos.length - 1];
+  const maxAfuera = Math.max(1, ...b.afuera.map((x) => x.horas));
+  const maxAdentro = Math.max(1, ...b.adentro.map((x) => x.horas));
+
+  const mapa = (
+    <div className="nat-visor nat-app-mapa absolute inset-0 scroll-mt-16">
+      <div ref={div} className="absolute inset-0" role="region" aria-label="Mapa del mar del Perú" />
+      {!mb && <div aria-hidden className="absolute inset-0 animate-pulse bg-paperDeep" />}
+      <div className="nat-app-ctrl pointer-events-auto absolute left-3 top-3 z-[500] max-w-[17rem] rounded-xl">
+        <button type="button" aria-expanded={leyenda} onClick={() => setLeyenda((v) => !v)} className="flex min-h-10 w-full items-center gap-2 px-3 text-micro font-semibold text-ink">
+          <IconoPixel nombre="alerta" tamano={12} className="text-granate" /> Qué se ve
+          <span aria-hidden className={cn("ml-auto text-mute transition-transform", leyenda && "rotate-180")}>▾</span>
+        </button>
+        <div className={cn("px-3 pb-3", !leyenda && "hidden")}>
+          <ul className="space-y-1.5 text-micro text-ink">
+            {capas.pesca
+              ? (Object.keys(COLOR) as Grupo[]).map((g) => (
+                  <li key={g}>
+                    <button type="button" aria-pressed={grupos[g]} onClick={() => setGrupos((x) => ({ ...x, [g]: !x[g] }))} className={cn("flex min-h-8 w-full items-center gap-2 rounded-md text-left", !grupos[g] && "opacity-45")}>
+                      <span aria-hidden className="h-3.5 w-3.5 shrink-0 rounded-[2px] border border-black/50" style={{ background: `rgb(${COLOR[g].join(" ")})` }} />
+                      Pesca de barcos de {NOMBRE_GRUPO[g] === "Otras banderas" ? "otras banderas" : NOMBRE_GRUPO[g]}
+                    </button>
+                  </li>
+                ))
+              : null}
+            {capas.manchas ? (
+              <li className="flex items-center gap-2">
+                <span aria-hidden className="h-3.5 w-3.5 shrink-0 rounded-full border border-white bg-[rgb(255_60_90)]" /> Posible mancha de petróleo, este año
+              </li>
+            ) : null}
+            {capas.manchas ? (
+              <li className="flex items-center gap-2">
+                <span aria-hidden className="h-3.5 w-3.5 shrink-0 rounded-full border border-white bg-[rgb(190_120_255)]" /> Posible mancha, años anteriores
+              </li>
+            ) : null}
+            {capas.limite ? (
+              <li className="flex items-center gap-2">
+                <span aria-hidden className="h-0 w-3.5 shrink-0 border-t-2 border-dashed border-ink" /> Límite de las 200 millas
+              </li>
+            ) : null}
+            {capas.areas ? (
+              <li className="flex items-center gap-2">
+                <span aria-hidden className="h-3.5 w-3.5 shrink-0 rounded-[2px] border-2 border-[rgb(120_230_150)]" /> Área protegida
+              </li>
+            ) : null}
+          </ul>
+          <p className="mt-2 border-t border-line pt-2 text-micro leading-snug text-inkSoft">Más intenso, más horas de pesca en el último año. Toca una bandera para ocultarla.</p>
+        </div>
+      </div>
+    </div>
+  );
+
+  const resumen = (
+    <div className="space-y-4">
+      <p className="text-meta leading-relaxed text-inkSoft">
+        Cada cuadro de color es un pedazo de mar de unos 11 km donde un barco pescó en el último año. En rojo, la flota china: se concentra justo afuera de la línea punteada, que marca las 200 millas del Perú.
+      </p>
+      <section aria-labelledby="mar-lugares">
+        <h2 id="mar-lugares" className="font-display text-bloque font-bold text-ink">
+          Dónde mirar
+        </h2>
+        <div className="mt-2 -mx-3">
+          {LUGARES.map((l, i) => (
+            <FilaLugar key={l.nombre} titulo={l.nombre} detalle={l.detalle} activa={lugar === i} onClick={() => ir(i)} />
+          ))}
+        </div>
+      </section>
+      <p className="rounded-xl bg-paperSoft p-3 text-micro leading-relaxed text-inkSoft">
+        Pescar afuera de las 200 millas es legal: son aguas internacionales. El dato muestra presión junto al límite, no una infracción. Un barco puede apagar su señal y no salir aquí.
+      </p>
+    </div>
+  );
+
+  const barcos = (
+    <div className="space-y-4">
+      <div role="group" aria-label="Año" className="-mx-1 flex gap-1 overflow-x-auto px-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        {datos.barcos.map((x) => (
+          <button key={x.anio} type="button" aria-pressed={x.anio === anio} onClick={() => setAnio(x.anio)} className={cn("min-h-10 shrink-0 rounded-xl px-3 font-mono text-meta font-semibold", x.anio === anio ? "bg-granate text-paper" : "border border-line bg-paperSoft text-ink hover:border-granate/60")}>
+            {x.anio}
+          </button>
+        ))}
+      </div>
+      {(
+        [
+          ["Justo afuera de las 200 millas", `En la franja de alta mar pegada al límite, hasta ${datos.franjaMillas} millas mar adentro.`, b.afuera, maxAfuera, "fuego"],
+          ["Dentro de las 200 millas", "Sólo los barcos que transmiten su posición. La mayor parte de la flota peruana usa otro sistema y aquí se ve poco.", b.adentro, maxAdentro, "granate"],
+        ] as const
+      ).map(([titulo, texto, lista, max, tono]) => (
+        <section key={titulo}>
+          <h2 className="font-display text-bloque font-bold text-ink">{titulo}</h2>
+          <p className="mt-0.5 text-micro leading-relaxed text-inkSoft">{texto}</p>
+          <ol className="mt-2 space-y-2">
+            {/* recorte: las cinco banderas con más horas; la tabla de descargas las trae todas. */}
+            {lista.slice(0, 5).map((x) => (
+              <li key={x.nombre}>
+                <div className="flex items-baseline justify-between gap-3 text-meta">
+                  <span className="font-semibold text-ink">{x.nombre}</span>
+                  <span className="shrink-0 font-mono text-micro tabular-nums text-inkSoft">
+                    {n(x.horas)} h, {n(x.barcos)} {x.barcos === 1 ? "barco" : "barcos"}
+                  </span>
+                </div>
+                <span aria-hidden className="mt-1 block h-2 overflow-hidden rounded-sm bg-paperDeep">
+                  <span className={cn("block h-full", tono === "fuego" ? "bg-[rgb(var(--nat-fuego))]" : "bg-granate")} style={{ width: `${Math.max(1, (x.horas / max) * 100)}%` }} />
+                </span>
+              </li>
+            ))}
+          </ol>
+        </section>
+      ))}
+      {b.radar != null ? (
+        <p className="rounded-xl bg-paperSoft p-3 text-meta leading-relaxed text-inkSoft">
+          <b className="font-semibold text-ink">{n(b.radar)} veces</b> en {b.anio} el radar vio un barco que no transmitía su posición dentro de las 200 millas.
+        </p>
+      ) : null}
+      <a href={rutaEn(base, "/mar?ver=barcos-tabla")} className="nat-boton flex min-h-11 items-center justify-center gap-2 rounded-xl border border-line bg-paper px-4 text-dato font-semibold text-ink hover:border-granate">
+        Todas las banderas, en tabla <IconoPixel nombre="flecha" tamano={11} className="text-granate" />
+      </a>
+      <a href={datos.atribucion.url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-9 items-center gap-1.5 text-micro font-semibold text-granate hover:underline">
+        {datos.atribucion.texto} <IconoPixel nombre="flecha" tamano={10} />
+      </a>
+    </div>
+  );
+
+  const manchas = (
+    <div>
+      <p className="rounded-xl border border-[rgb(var(--nat-fuego)/0.4)] bg-[rgb(var(--nat-fuego)/0.08)] p-3 text-meta leading-relaxed text-ink">
+        <b className="font-semibold">Son posibles manchas, no derrames confirmados.</b> Las detecta un modelo en imágenes de radar. Aquí no se dice de qué barco o instalación vendrían.
+      </p>
+      <p className="mt-3 text-meta leading-relaxed text-inkSoft">
+        {n(datos.manchas.total)} desde {datos.manchas.desde}. Las más recientes; toca una para ir a ella:
+      </p>
+      <div className="mt-2 -mx-3">
+        {datos.manchas.recientes.map((x) => (
+          <FilaLugar key={x.id} titulo={x.fechaCorta} detalle={`${Math.abs(x.lat).toFixed(2)}° S, ${Math.abs(x.lon).toFixed(2)}° O`} cifra={`${x.km2.toLocaleString("es-PE", { maximumFractionDigits: 1 })} km²`} tono="fuego" onClick={() => volar(mb, { punto: [x.lon, x.lat], zoom: 9 })} />
+        ))}
+      </div>
+      <a href={rutaEn(base, "/mar?ver=manchas-tabla")} className="nat-boton mt-3 flex min-h-11 items-center justify-center gap-2 rounded-xl border border-line bg-paper px-4 text-dato font-semibold text-ink hover:border-granate">
+        Por año y las más grandes <IconoPixel nombre="flecha" tamano={11} className="text-granate" />
+      </a>
+    </div>
+  );
+
+  const panelAreas = (
+    <div>
+      <p className="text-meta leading-relaxed text-inkSoft">Las áreas protegidas de mar y costa. Toca una para verla en el mapa; su ficha tiene el detalle.</p>
+      <div className="mt-2 -mx-3">
+        {datos.areas.map((a) => (
+          <FilaLugar key={a.codigo} titulo={a.nombre} cifra={a.ha} onClick={() => volar(mb, { punto: a.centro, zoom: 8 })} />
+        ))}
+      </div>
+      <a href={rutaEn(base, "/mar?ver=areas")} className="nat-boton mt-3 flex min-h-11 items-center justify-center gap-2 rounded-xl border border-line bg-paper px-4 text-dato font-semibold text-ink hover:border-granate">
+        Sus fichas <IconoPixel nombre="flecha" tamano={11} className="text-granate" />
+      </a>
+    </div>
+  );
+
+  const panelCapas = (
+    <div className="space-y-3">
+      <div className="-mx-3 space-y-0.5">
+        <InterruptorCapa activa={capas.pesca} alCambiar={(v) => setCapas((c) => ({ ...c, pesca: v }))} color="rgb(255 84 64)" nombre="Pesca del último año" texto={`Global Fishing Watch: horas de pesca por celda, del ${datos.celdas.desde} al ${datos.celdas.hasta}.`} />
+        <InterruptorCapa activa={capas.manchas} alCambiar={(v) => setCapas((c) => ({ ...c, manchas: v }))} color="rgb(255 60 90)" nombre="Posibles manchas de petróleo" texto="SkyTruth Cerulean, en imágenes de radar Sentinel-1." />
+        <InterruptorCapa activa={capas.limite} alCambiar={(v) => setCapas((c) => ({ ...c, limite: v }))} color="rgb(255 255 255)" nombre="Límite de las 200 millas" texto="Marine Regions (VLIZ). Referencial: no tiene valor legal." />
+        <InterruptorCapa activa={capas.areas} alCambiar={(v) => setCapas((c) => ({ ...c, areas: v }))} color="rgb(120 230 150)" nombre="Áreas protegidas" texto="SERNANP, sólo el borde." />
+        <InterruptorCapa
+          activa={capas.temperatura}
+          alCambiar={(v) => setCapas((c) => ({ ...c, temperatura: v, clorofila: v ? false : c.clorofila }))}
+          color="rgb(255 150 60)"
+          nombre="Temperatura del mar"
+          texto={`NASA, del ${datos.diaNasaCorto}. Del azul (frío) al rojo (caliente). El agua fría de la costa es la corriente de Humboldt.`}
+        />
+        <InterruptorCapa
+          activa={capas.clorofila}
+          alCambiar={(v) => setCapas((c) => ({ ...c, clorofila: v, temperatura: v ? false : c.temperatura }))}
+          color="rgb(90 200 120)"
+          nombre="Clorofila"
+          texto={`NASA PACE, del ${datos.diaNasaCorto}. Donde hay más, hay más alimento para los peces. Tiene huecos donde hubo nubes.`}
+        />
+      </div>
+    </div>
+  );
+
+  const mas = (
+    <div className="space-y-2">
+      <p className="text-meta leading-relaxed text-inkSoft">Lo que no va en el mapa, cada cosa en su página.</p>
+      {(
+        [
+          ["/mar?ver=pesca", "Anchoveta por puerto", "Cuántas toneladas se descargan en cada puerto"],
+          ["/mar?ver=temperatura", "Temperatura del mar desde 1970", "Medida en la orilla; se ven los años de El Niño"],
+          ["/mar?ver=barcos-tabla", "Barcos, en tabla", "Todas las banderas, año por año"],
+          ["/mar?ver=manchas-tabla", "Manchas, en tabla", "Por año y las más grandes"],
+          ["/mar?ver=leer", "Cómo leerlo y qué falta", "Lo que estos datos dicen y lo que no"],
+        ] as const
+      ).map(([ruta, titulo, texto]) => (
+        <a key={ruta} href={rutaEn(base, ruta)} className="nat-boton group flex min-h-14 items-center gap-3 rounded-xl border border-line bg-paperSoft px-3.5 py-2.5 hover:border-granate/50">
+          <span className="min-w-0 flex-1">
+            <span className="block text-dato font-semibold text-ink">{titulo}</span>
+            <span className="block text-micro text-inkSoft">{texto}</span>
+          </span>
+          <IconoPixel nombre="flecha" tamano={12} className="shrink-0 text-granate transition-transform group-hover:translate-x-1" />
+        </a>
+      ))}
+    </div>
+  );
+
+  const panel = (
+    <PanelApp
+      icono="satelite"
+      titulo="Mar"
+      bajada="Quién pesca, qué se protege y qué ve el radar en las 200 millas del Perú."
+      cifras={datos.cifras}
+      activa={pestana}
+      alCambiar={setPestana}
+      pestanas={[
+        { clave: "resumen", texto: "Resumen", contenido: resumen },
+        { clave: "barcos", texto: "Barcos", contenido: barcos },
+        { clave: "manchas", texto: "Manchas", contenido: manchas },
+        { clave: "areas", texto: "Áreas", contenido: panelAreas },
+        { clave: "capas", texto: "Capas", contenido: panelCapas },
+        { clave: "mas", texto: "Más", contenido: mas },
+      ]}
+      pie={<>Global Fishing Watch (CC BY-NC), SkyTruth Cerulean, SERNANP, Marine Regions y NASA. Consultado el {datos.consultado}.</>}
+    />
+  );
+
+  return <Espacio mapa={mapa} panel={panel} />;
+}

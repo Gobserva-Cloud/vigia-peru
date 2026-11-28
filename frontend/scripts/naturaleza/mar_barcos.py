@@ -95,6 +95,24 @@ def mensual(token: str, zona: dict, desde: str, hasta: str) -> list[dict]:
     return [{"mes": m, "horas": {k: round(v) for k, v in sorted(b.items(), key=lambda x: -x[1]) if v >= 1}} for m, b in sorted(meses.items())]
 
 
+def celdas(token: str, zona: dict, desde: str, hasta: str) -> list[list]:
+    """La pesca en el mapa: una celda de 0,1° por fila, [lon, lat, horas, grupo]. Los grupos: PER, CHN y OTR (las demás
+    banderas juntas). Las celdas con menos de 5 horas en el año no se guardan."""
+    params = {"spatial-resolution": "LOW", "temporal-resolution": "ENTIRE", "group-by": "FLAG", "datasets[0]": ESFUERZO, "date-range": f"{desde},{hasta}", "format": "JSON"}
+    r_ = requests.post(API, params=params, json={"geojson": zona}, headers={"Authorization": f"Bearer {token}", "User-Agent": AGENTE}, timeout=300)
+    if r_.status_code != 200:
+        raise SystemExit(f"Global Fishing Watch respondió {r_.status_code} en las celdas: {r_.text[:200]}")
+    time.sleep(1.2)
+    suma: dict[tuple, float] = defaultdict(float)
+    for e in r_.json().get("entries") or []:
+        for filas in e.values():
+            for f in filas:
+                bandera = (f.get("flag") or "").strip()
+                grupo = bandera if bandera in ("PER", "CHN") else "OTR"
+                suma[(round(f["lon"], 1), round(f["lat"], 1), grupo)] += f.get("hours") or 0
+    return [[lon, lat, round(h), g] for (lon, lat, g), h in suma.items() if h >= 5]
+
+
 def radar(token: str, zona: dict, anios: list[int], fin: str) -> list[dict]:
     salida = []
     for a in anios:
@@ -127,6 +145,7 @@ def main() -> None:
         "dentro": dentro,
         "franja": afuera,
         "franja_mensual": mensual(token, franja, desde_mes, fin),
+        "celdas": {"desde": desde_mes, "hasta": fin, "grados": 0.1, "filas": celdas(token, peru, desde_mes, fin) + celdas(token, franja, desde_mes, fin)},
         "radar": {"dentro": radar(token, peru, anios[-4:], fin), "franja": radar(token, franja, anios[-4:], fin)},
     }
     if not any(a["banderas"] for a in datos["franja"]):

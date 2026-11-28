@@ -70,6 +70,8 @@ export interface BarcosMar {
   dentro: { anio: number; banderas: { bandera: string; horas: number; barcos: number }[] }[];
   franja: { anio: number; banderas: { bandera: string; horas: number; barcos: number }[] }[];
   franja_mensual: { mes: string; horas: Record<string, number> }[];
+  /** La pesca en el mapa: una celda por fila, [lon, lat, horas, grupo], con grupo PER, CHN u OTR. */
+  celdas: { desde: string; hasta: string; grados: number; filas: [number, number, number, "PER" | "CHN" | "OTR"][] };
   radar: { dentro: { anio: number; detecciones: number }[]; franja: { anio: number; detecciones: number }[] };
 }
 
