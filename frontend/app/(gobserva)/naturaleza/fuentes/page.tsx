@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
+import { Capitulo } from "@/components/naturaleza/Capitulo";
 import { ArrowUpRight } from "lucide-react";
-import { Migas } from "@/components/patrones/Migas";
 import { rutaEn, urlCanonica } from "@/lib/gobserva";
 import { baseProducto } from "@/lib/gobserva-servidor";
 import { alertas, diaMes, perdida } from "@/lib/naturaleza-datos";
@@ -46,7 +46,7 @@ export default function FuentesNaturaleza() {
         {
           nombre: "NASA GIBS (Worldview)",
           url: "https://www.earthdata.nasa.gov/data/tools/worldview",
-          que: "El mosaico Blue Marble; la imagen de cada día desde 2000 (MODIS, 250 m, y VIIRS, 375 m); HLS, Sentinel-2 y Landsat armonizados (30 m), desde 2015; y los mosaicos anuales de Landsat (WELD, 30 m) de 1985, 1990 y 2000. Qué días pasó cada satélite sobre un lugar, y con cuánta nube, lo dice el catálogo CMR de la NASA.",
+          que: "El mosaico Blue Marble; la imagen de cada día desde 2000 (MODIS, 250 m, y VIIRS, 375 m); HLS, Landsat y Sentinel-2 armonizados (30 m), desde 2013; y los mosaicos anuales de Landsat (WELD, 30 m) de 1985, 1990 y 2000. Qué días pasó cada satélite sobre un lugar, y con cuánta nube, lo dice el catálogo CMR de la NASA.",
           fecha: "Diaria; los mosaicos Landsat, de 1985 a 2000.",
           licencia: "Datos abiertos de la NASA; Sentinel-2 es del programa Copernicus de la Unión Europea.",
         },
@@ -122,12 +122,18 @@ export default function FuentesNaturaleza() {
   ];
   return (
     <div className="container-page pb-12 pt-5 sm:pt-8">
-      <Migas items={[{ etiqueta: "Inicio", href: rutaEn(base, "/") }, { etiqueta: "Fuentes" }]} />
-      <h1 className="mt-4 font-display text-seccion font-bold leading-tight text-ink">Fuentes</h1>
-      <p className="mt-1 max-w-[70ch] text-dato leading-relaxed text-inkSoft">
-        Cada mapa, capa y cifra de Gobserva Naturaleza sale de una fuente abierta, con su fecha. No usamos nada que pida una cuenta o una clave. Gobserva no es
+      <Capitulo
+        migas={[{ etiqueta: "Inicio", href: rutaEn(base, "/") }, { etiqueta: "Fuentes" }]}
+        icono="fuentes"
+        titulo="Todo se puede verificar."
+        escena="obi"
+        bajada={
+          <>
+            Cada mapa, capa y cifra de Gobserva Naturaleza sale de una fuente abierta, con su fecha. No usamos nada que pida una cuenta o una clave. Gobserva no es
         una entidad del Estado: ordena datos públicos y enlaza siempre a la fuente. {perdida.nota}
-      </p>
+          </>
+        }
+      />
       {grupos.map((g) => (
         <section key={g.titulo} aria-label={g.titulo} className="mt-8">
           <h2 className="font-display text-bloque font-bold text-ink">{g.titulo}</h2>

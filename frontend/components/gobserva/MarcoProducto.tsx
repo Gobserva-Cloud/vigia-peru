@@ -34,6 +34,7 @@ export function MarcoProducto({
   menu,
   accion,
   fuentes,
+  cabecera,
   children,
 }: {
   producto: Producto;
@@ -43,6 +44,8 @@ export function MarcoProducto({
   accion: EnlaceProducto;
   /** De dónde salen los datos, para el pie: «Autoridad Nacional del Servicio Civil (SERVIR)». */
   fuentes: { nombre: string; url: string }[];
+  /** Una cabecera propia del producto en lugar de la de siempre (Naturaleza: la cápsula de vidrio). Sin el riel del celular. */
+  cabecera?: ReactNode;
   children: ReactNode;
 }) {
   // Salud se ve como app para todos (PRODUCTOS_APP_ABIERTA); Empleo y Licitaciones, sólo con la sesión abierta.
@@ -66,7 +69,7 @@ export function MarcoProducto({
   // Un menú de seis secciones o más (Licitaciones, Salud) no entra junto a la marca hasta los 1280 px (medido a 1024).
   const largo = menu.length > 5;
   return (
-    <div data-producto={producto} className="flex min-h-screen flex-col">
+    <div data-producto={producto} className="flex min-h-screen flex-col bg-fondo">
       <ProgresoNavegacion />
       <a
         href="#contenido"
@@ -74,6 +77,8 @@ export function MarcoProducto({
       >
         Saltar al contenido
       </a>
+      {cabecera ?? (
+        <>
       <header className="sticky top-0 z-40 border-b border-line bg-paper/90 backdrop-blur-xl">
         <div className="container-page flex h-16 items-center justify-between gap-3">
           <Link href={rutaEn(base, "/")} aria-label={`${p.titulo}, inicio`} className="min-w-0 shrink-0 rounded-lg transition-opacity duration-rapido hover:opacity-85">
@@ -107,6 +112,8 @@ export function MarcoProducto({
         <RielProducto base={base} menu={menu} accion={accionVisible} titulo={p.titulo} largo={largo} />
       </header>
       <div aria-hidden className={cn("h-11", largo ? "xl:hidden" : "lg:hidden")} />
+        </>
+      )}
 
       <main id="contenido" tabIndex={-1} className="flex-1 focus:outline-none">
         {children}

@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import { headers } from "next/headers";
 import { MarcoProducto } from "@/components/gobserva/MarcoProducto";
+import { CabeceraNaturaleza } from "@/components/naturaleza/CabeceraNaturaleza";
+import { alertas, fechaCorta } from "@/lib/naturaleza-datos";
 import { PRODUCTOS } from "@/lib/gobserva";
 import { metadatosApp } from "@/lib/gobserva-pwa";
 import { baseProducto } from "@/lib/gobserva-servidor";
@@ -33,6 +36,9 @@ const FUENTES = [
  */
 export default function LayoutNaturaleza({ children }: { children: ReactNode }) {
   const base = baseProducto("naturaleza");
+  // La primera carga: si es la portada, la cabecera nace de vidrio (sobre la imagen del satélite).
+  const ruta = headers().get("x-gobserva-ruta")?.split("?")[0] ?? "";
+  const portada = (ruta.replace(/\/+$/, "") || "/") === "/";
   return (
     <MarcoProducto
       producto="naturaleza"
@@ -49,6 +55,7 @@ export default function LayoutNaturaleza({ children }: { children: ReactNode }) 
       ]}
       accion={{ ruta: "/satelite", etiqueta: "Ver el satélite" }}
       fuentes={FUENTES}
+      cabecera={<CabeceraNaturaleza base={base} actualizado={fechaCorta(alertas.consultado)} portada={portada} />}
     >
       {children}
     </MarcoProducto>

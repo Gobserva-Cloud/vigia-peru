@@ -28,9 +28,9 @@ colors:
   obras-dia: "#A9480C"
   car: "#FFD23F"
   car-dia: "#7A5A00"
-  naturaleza: "#5BCB78"
-  naturaleza-dia: "#1E6B3B"
-  naturaleza-banda-dia: "#0C2716"
+  naturaleza: "#61F28C"
+  naturaleza-dia: "#176B3A"
+  naturaleza-banda-dia: "#10271C"
   riesgo-alto: "#FF5A4D"
   riesgo-medio: "#FFB020"
   verificado: "#3DDC97"
@@ -299,8 +299,16 @@ El Perú en un `<canvas>`: cada cuadro es bosque en tres verdes o suelo; adentro
 ### Barra de cuadros
 Diez cuadros de 10 px con 1 px de hueco: los llenos en tierra (o fuego), los vacíos en filete. Por año, columnas de cuadros de 7 px apilados con 2 px de aire; el año en curso en ámbar. Siempre con la cifra escrita al lado o en una tabla para lectores de pantalla.
 
-### Comparador de la portada (Naturaleza)
-La portada abre a todo lo ancho con el mismo pedazo de selva en dos fechas (mosaico Landsat de 2000 y 30 m de este mes), en teselas de NASA GIBS que cubren la caja y se ven en píxeles nítidos. Una línea blanca y un asa de 48 px (negro al 60 %, borde blanco, a un 28 % del alto para no chocar con el texto) hacen de cortina; con teclado, flechas sobre el asa. En la computadora el titular va en un panel del color del papel al 95 %, con filete y una sombra con desplazamiento; en el celular, debajo de la imagen.
+### Naturaleza, «Nature Intelligence» (2026-11-27)
+Naturaleza tiene su propia base, encima del mundo Píxel: de noche «Dark Nature» (Forest Black `#07130E` de fondo, Deep Forest `#10271C` en paneles, tinta con un dejo de menta) y de día «Light Editorial» (`#F4F6F2` de fondo, tinta `#17211B`); el acento es Pixel Green `#61F28C` de noche e Institutional Green `#176B3A` de día, y el verde neón va sólo en lo que se toca, en las cifras clave y en lo destacado. Lo que va sobre imagen de satélite (la cabecera de vidrio, el héroe) lleva `.nat-noche`: los tonos de la noche también de día. Los colores fijos sobre oscuro son tokens (`--nat-pixel`, `--nat-negro`, `--nat-brasa`, `--nat-pepita`), nunca hex en una clase.
+
+- **Cabecera** (`CabeceraNaturaleza`): una cápsula que flota a 8 a 12 px del borde, de 56 px de alto y hasta 1680 px de ancho. Sobre la imagen de la portada es vidrio oscuro (negro bosque al 36 %, desenfoque de 18 px, filete blanco al 14 %); al pasar el héroe, y en las demás páginas, papel al 90 % con filete y sombra. Las ocho secciones del brief con su ícono en pixel art (desde 1440 px; entre 1280 y 1439, sólo el nombre), un subrayado de cuadros de 4 px que crece a pasos (a la mitad al pasar, entero en la actual), la fecha de los datos en mono con un cuadro que late (desde 1600 px), el día y la noche y el menú completo: un panel sólido con las diez puertas (también el visor y la minería), cada una con su ícono en una placa de 44 px y una línea de qué hay adentro. Debajo de 1280 px el menú es el único camino.
+- **Héroe** (`HeroeSatelite`): el corredor minero de La Pampa a toda la pantalla (100svh en la computadora, entre 46 y 66 rem; 58svh en el celular, con el texto debajo), en teselas de NASA GIBS de zoom 11 en el celular y 12 desde 1024 px, suavizadas (la foto nunca se pixela). Cortina con línea blanca de 1 px y asa redonda de 56 px (vidrio oscuro, borde blanco, flechas en cuadros); al llegar se mueve sola una vez y una onda verde la señala hasta que alguien la toca; con ratón, un clic en la imagen la trae. Los dos años arriba, en mono de 22 px, con su origen debajo («Landsat, mosaico del año», «Sentinel-2, 14 nov.»). La imagen se acerca muy despacio (7 % en 40 s). El titular en dos tiempos, el segundo en Pixel Green; las cifras cuentan hasta su valor si están a la vista. La línea del tiempo tiene todos los años con imagen, con el hueco de 2000 a 2014 punteado; «Reproducir» los pasa a pantalla completa, uno cada 1,5 s. Resumen ambiental en vidrio a la derecha (desde 1280 px), mini mapa del Perú y pantalla completa. Velos sólo para leer: arriba, a la izquierda y abajo.
+- **Íconos y criaturas**: íconos de 12 × 12 de un color (`IconoPixel`, `scripts/pixel/iconos_naturaleza.py`) en el menú, las puertas, las cifras y los botones; criaturas de paleta fija y cuadros (`CriaturaPixel`, `scripts/pixel/criaturas.py`): jaguar, oso de anteojos, guacamayo, gallito de las rocas, delfín rosado, el árbol, los Andes, el río, las aves y Obi, el satélite que observa. Van en los bordes (franjas de 64 a 112 px al pie de un capítulo, aves que cruzan el cielo del héroe), nunca sobre una cifra ni encima del texto.
+- **Puertas de la portada** (`Explora`): grilla editorial de 12 columnas (la de biodiversidad alta, de dos filas), foto real de Wikimedia Commons de licencia libre con su crédito debajo de la grilla, velo hacia abajo, ícono en una placa de vidrio, la cifra viva en mono Pixel Green y una mira de cuatro esquinas que se cierra al pasar. «Quién incumple» va sin foto, en papel, con la balanza en cuadros.
+- **Capítulos** (`Capitulo`): las páginas interiores abren con las migas, el ícono en una placa del acento, el título del brief en `cartel` («Cada cambio deja una huella.», «Cuando el bosque arde.»…), la bajada y hasta tres cifras en una grilla con filete, con la fuente en mono; al pie, una franja punteada con su escena en pixel art.
+- **Botones**: se hunden un píxel al apretarlos (`.nat-boton`); las flechas son cuadros y avanzan 4 px al pasar.
+- **Carga**: el jaguar que camina en su sitio sobre una línea punteada y tres cuadros que se encienden por turno.
 
 ### Escena del río (Naturaleza, minería)
 Pixel art en un `<canvas>` de 160 × 54 cuadros: cielo, cerros, árboles de copa redonda en tres verdes, la orilla y el río, con dragas (el sprite `draga`) que navegan de a un cuadro y echan humo, y ondas que se prenden a pasos. Un control de año (2018 a hoy) con botón de reproducir convierte hasta la mitad de los árboles en montículos de tierra con pozas turquesa (`--nat-poza`) y enturbia el río aguas abajo (`--nat-lodo`), en proporción a las hectáreas de minería acumuladas de Amazon Mining Watch. Es una ilustración y lo dice en su pie. Con movimiento reducido no se mueve sola. La minería en el mapa de cuadros usa el tono «oro» (`--nat-oro`) y una vista recortada del sureste, con cuadros más grandes.

@@ -36,7 +36,9 @@ PRODUCTOS = {
     "car": dict(nombre="amarillo", noche="#FFD23F", dia="#7A5A00", banda="#2B2200", banda_acento="#FFE27A"),
     # Gobserva Naturaleza (2026-11-27, el dueño eligió «verde bosque»): el verde de la copa de los árboles, a 27° del neón
     # de Vigía y a 20° del menta de «verificado», más apagado que los dos; de día, el verde hondo del monte.
-    "naturaleza": dict(nombre="verde bosque", noche="#5BCB78", dia="#1E6B3B", banda="#0C2716", banda_acento="#94E5A8"),
+    # 2026-11-27, el brief «Nature Intelligence»: Pixel Green de noche, Institutional Green de día, Deep Forest y Soft Mint
+    # en las bandas.
+    "naturaleza": dict(nombre="verde bosque", noche="#61F28C", dia="#176B3A", banda="#10271C", banda_acento="#A5E8B6"),
 }
 
 # Vigía: verde neón, el de una pantalla de vigilancia (el cursor de «vigía_»). Se probaron el fucsia (de noche se

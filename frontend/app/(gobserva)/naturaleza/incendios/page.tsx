@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
+import { Capitulo } from "@/components/naturaleza/Capitulo";
 import Link from "next/link";
 import { Satellite } from "lucide-react";
-import { Migas } from "@/components/patrones/Migas";
 import { MapaPixeles } from "@/components/naturaleza/MapaPixeles";
 import { BarraCuadros, FuenteDato, Pestanas } from "@/components/naturaleza/comun";
 import { rutaEn, urlCanonica } from "@/lib/gobserva";
@@ -48,12 +48,20 @@ export default function Incendios({ searchParams }: { searchParams?: Params }) {
 
   return (
     <div className="container-page pb-12 pt-5 sm:pt-8">
-      <Migas items={[{ etiqueta: "Inicio", href: rutaEn(base, "/") }, { etiqueta: "Incendios" }]} />
-      <h1 className="mt-3 font-display text-cifra font-bold leading-tight text-ink sm:text-titulo">Incendios y focos de calor</h1>
-      <p className="mt-1 max-w-[70ch] text-dato leading-relaxed text-inkSoft">
-        En los últimos 7 días los satélites de la NASA vieron <b className="font-semibold text-ink">{numero(i.total_7d)} focos de calor</b> en el Perú,{" "}
+      <Capitulo
+        migas={[{ etiqueta: "Inicio", href: rutaEn(base, "/") }, { etiqueta: "Incendios" }]}
+        icono="incendios"
+        titulo="Cuando el bosque arde."
+        cifras={[{ valor: numero(i.total_24h), etiqueta: "focos de calor en 24 horas", tono: "fuego" }, { valor: numero(i.total_7d), etiqueta: "en los últimos 7 días" }, { valor: numero(i.dentro_de_anp_7d), etiqueta: "dentro de áreas protegidas" }]}
+        pie={<>NASA FIRMS, satélites VIIRS.</>}
+        escena="fuego"
+        bajada={
+          <>
+            En los últimos 7 días los satélites de la NASA vieron <b className="font-semibold text-ink">{numero(i.total_7d)} focos de calor</b> en el Perú,{" "}
         {numero(i.total_24h)} en las últimas 24 horas y {numero(i.dentro_de_anp_7d)} dentro de áreas protegidas. {i.nota}
-      </p>
+          </>
+        }
+      />
 
       <MapaPixeles
         className="mt-5"

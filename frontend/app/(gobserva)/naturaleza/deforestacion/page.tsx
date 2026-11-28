@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
+import { Capitulo } from "@/components/naturaleza/Capitulo";
 import Link from "next/link";
 import { Satellite, X } from "lucide-react";
-import { Migas } from "@/components/patrones/Migas";
 import { Paginacion } from "@/components/gobserva/ui/Paginacion";
 import { MapaPixeles } from "@/components/naturaleza/MapaPixeles";
 import { BarraCuadros, FuenteDato, Pestanas } from "@/components/naturaleza/comun";
@@ -57,12 +57,20 @@ export default function Deforestacion({ searchParams }: { searchParams?: Params 
 
   return (
     <div className="container-page pb-12 pt-5 sm:pt-8">
-      <Migas items={[{ etiqueta: "Inicio", href: rutaEn(base, "/") }, { etiqueta: "Deforestación" }]} />
-      <h1 className="mt-3 font-display text-cifra font-bold leading-tight text-ink sm:text-titulo">Deforestación</h1>
-      <p className="mt-1 max-w-[70ch] text-dato leading-relaxed text-inkSoft">
-        En {a.anio}, Geobosques marcó <b className="font-semibold text-ink">{numero(a.alertas)} alertas</b> de pérdida de bosque hasta el {diaMes(a.hasta)}. Cada
+      <Capitulo
+        migas={[{ etiqueta: "Inicio", href: rutaEn(base, "/") }, { etiqueta: "Deforestación" }]}
+        icono="deforestacion"
+        titulo="Cada cambio deja una huella."
+        cifras={[{ valor: numero(a.alertas), etiqueta: `alertas de pérdida de bosque en ${a.anio}` }, { valor: numero(u.alertas), etiqueta: `en la última entrega, ${rangoFechas(u.desde, u.hasta)}` }]}
+        pie={<>Geobosques, Ministerio del Ambiente. Datos al {diaMes(u.hasta)}.</>}
+        escena="arboles"
+        bajada={
+          <>
+            En {a.anio}, Geobosques marcó <b className="font-semibold text-ink">{numero(a.alertas)} alertas</b> de pérdida de bosque hasta el {diaMes(a.hasta)}. Cada
         alerta es un punto donde el satélite vio desaparecer el bosque; no es una medida de hectáreas.
-      </p>
+          </>
+        }
+      />
 
       <div className="mt-5">
         <Pestanas

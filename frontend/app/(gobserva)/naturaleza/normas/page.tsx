@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
+import { Capitulo } from "@/components/naturaleza/Capitulo";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
-import { Migas } from "@/components/patrones/Migas";
 import { Paginacion } from "@/components/gobserva/ui/Paginacion";
 import { FuenteDato, Pestanas } from "@/components/naturaleza/comun";
 import { rutaEn, urlCanonica } from "@/lib/gobserva";
@@ -69,9 +69,17 @@ export default function NormasYMetas({ searchParams }: { searchParams?: Params }
 
   return (
     <div className="container-page pb-12 pt-5 sm:pt-8">
-      <Migas items={[{ etiqueta: "Inicio", href: rutaEn(base, "/") }, { etiqueta: "Normas y metas" }]} />
-      <h1 className="mt-3 font-display text-cifra font-bold leading-tight text-ink sm:text-titulo">Normas y metas</h1>
-      <p className="mt-1 max-w-[70ch] text-dato leading-relaxed text-inkSoft">Lo que el Perú prometió, lo que publica cada día sobre el ambiente y las leyes que protegen el bosque.</p>
+      <Capitulo
+        migas={[{ etiqueta: "Inicio", href: rutaEn(base, "/") }, { etiqueta: "Normas y metas" }]}
+        icono="normas"
+        titulo="Los compromisos también se pueden observar."
+        escena="delfin"
+        bajada={
+          <>
+            Lo que el Perú prometió, lo que publica cada día sobre el ambiente y las leyes que protegen el bosque.
+          </>
+        }
+      />
 
       <div className="mt-5">
         <Pestanas

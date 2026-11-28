@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
+import { Capitulo } from "@/components/naturaleza/Capitulo";
 import Link from "next/link";
 import { Satellite } from "lucide-react";
-import { Migas } from "@/components/patrones/Migas";
 import { Paginacion } from "@/components/gobserva/ui/Paginacion";
 import { BarraCuadros, FuenteDato, Pestanas, hectareas } from "@/components/naturaleza/comun";
 import { rutaEn, urlCanonica } from "@/lib/gobserva";
@@ -59,13 +59,21 @@ export default function AreasProtegidas({ searchParams }: { searchParams?: Param
 
   return (
     <div className="container-page pb-12 pt-5 sm:pt-8">
-      <Migas items={[{ etiqueta: "Inicio", href: rutaEn(base, "/") }, { etiqueta: "Áreas protegidas" }]} />
-      <h1 className="mt-3 font-display text-cifra font-bold leading-tight text-ink sm:text-titulo">Áreas protegidas</h1>
-      <p className="mt-1 max-w-[70ch] text-dato leading-relaxed text-inkSoft">
-        El Perú tiene {numero(t.areas)} áreas protegidas que cubren {hectareas(hectareasTotales)}. En {d.anio}, el SERNANP detectó{" "}
+      <Capitulo
+        migas={[{ etiqueta: "Inicio", href: rutaEn(base, "/") }, { etiqueta: "Áreas protegidas" }]}
+        icono="areas"
+        titulo="Los territorios que debemos proteger."
+        cifras={[{ valor: numero(t.areas), etiqueta: "áreas protegidas" }, { valor: hectareas(d.ha), etiqueta: `de bosque perdido adentro en ${d.anio}` }, { valor: numero(t.mineria_ilegal.dentro_de_anp), etiqueta: "sitios de minería ilegal adentro" }]}
+        pie={<>SERNANP. Datos al {diaMes(d.hasta)}.</>}
+        escena="oso"
+        bajada={
+          <>
+            El Perú tiene {numero(t.areas)} áreas protegidas que cubren {hectareas(hectareasTotales)}. En {d.anio}, el SERNANP detectó{" "}
         <b className="font-semibold text-ink">{hectareas(d.ha)} deforestadas dentro de {numero(d.areas_con_hallazgos)} de ellas</b>, hasta el {diaMes(d.hasta)}, y tiene
         registrados {numero(t.mineria_ilegal.sitios)} sitios de minería ilegal, {numero(t.mineria_ilegal.dentro_de_anp)} adentro.
-      </p>
+          </>
+        }
+      />
 
       <section aria-labelledby="causas-t" className="mt-6 max-w-2xl">
         <h2 id="causas-t" className="font-display text-bloque font-bold text-ink">Por qué se perdió el bosque adentro, en {d.anio}</h2>

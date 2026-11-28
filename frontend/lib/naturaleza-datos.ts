@@ -111,6 +111,12 @@ export function rangoFechas(desde: string, hasta: string): string {
   return m1 === m2 ? `del ${d1} al ${diaMes(hasta)}` : `del ${diaMes(desde)} al ${diaMes(hasta)}`;
 }
 
+/** «2026-11-27» → «27 nov. 2026» (la fecha corta de la cabecera y de las fuentes). */
+export function fechaCorta(iso: string): string {
+  const [a, m, d] = iso.slice(0, 10).split("-").map(Number);
+  return `${d} ${MESES_CORTOS[m - 1].toLowerCase()}. ${a}`;
+}
+
 export function nombreMes(mes: number): string {
   return MESES[mes - 1];
 }

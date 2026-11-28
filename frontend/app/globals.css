@@ -1131,60 +1131,60 @@ html[data-modo="dia"] [data-producto="car"] :is(.bg-ink, .bg-granate-deep, .sobr
   --px-fondo: 43 34 0;
 }
 [data-producto="naturaleza"] {
-  --granate: 91 203 120;
-  --granate-50: 16 26 21;
-  --granate-soft: 21 38 28;
-  --granate-200: 40 83 53;
-  --granate-300: 62 135 82;
-  --granate-400: 77 169 101;
-  --granate-500: 157 224 174;
-  --granate-700: 64 142 84;
-  --granate-deep: 78 175 103;
-  --granate-900: 14 23 19;
-  --maiz: 91 203 120;
-  --maiz-soft: 21 38 28;
-  --marca-acento: 91 203 120;
-  --acento: 91 203 120;
-  --acento-soft: 17 30 23;
-  --acento-borde: 40 83 53;
+  --granate: 97 242 140;
+  --granate-50: 16 29 22;
+  --granate-soft: 21 42 30;
+  --granate-200: 42 97 60;
+  --granate-300: 66 160 95;
+  --granate-400: 82 201 118;
+  --granate-500: 160 247 186;
+  --granate-700: 68 169 98;
+  --granate-deep: 83 208 120;
+  --granate-900: 14 24 20;
+  --maiz: 97 242 140;
+  --maiz-soft: 21 42 30;
+  --marca-acento: 97 242 140;
+  --acento: 97 242 140;
+  --acento-soft: 18 33 25;
+  --acento-borde: 42 97 60;
 }
 [data-producto="naturaleza"] .sobre-oscuro {
-  --granate: 30 107 59;
-  --granate-soft: 219 231 224;
+  --granate: 23 107 58;
+  --granate-soft: 218 231 223;
   --granate-50: 239 245 241;
-  --granate-deep: 8 17 13;
+  --granate-deep: 9 19 14;
 }
 html[data-modo="dia"][data-producto="naturaleza"],
 html[data-modo="dia"] [data-producto="naturaleza"] {
-  --granate: 30 107 59;
-  --granate-50: 242 246 243;
-  --granate-soft: 221 233 226;
-  --granate-200: 165 196 177;
-  --granate-300: 116 163 133;
-  --granate-400: 71 134 94;
-  --granate-500: 22 80 44;
-  --granate-700: 25 88 48;
-  --granate-deep: 23 83 46;
-  --granate-900: 12 39 22;
-  --maiz: 30 107 59;
-  --maiz-soft: 221 233 226;
-  --marca-acento: 30 107 59;
-  --marca-pupila: 12 39 22;
-  --acento: 30 107 59;
-  --acento-soft: 237 243 239;
-  --acento-borde: 154 188 167;
+  --granate: 23 107 58;
+  --granate-50: 241 246 243;
+  --granate-soft: 220 233 225;
+  --granate-200: 162 196 176;
+  --granate-300: 111 163 133;
+  --granate-400: 65 134 93;
+  --granate-500: 17 80 44;
+  --granate-700: 19 88 48;
+  --granate-deep: 18 83 45;
+  --granate-900: 16 39 28;
+  --maiz: 23 107 58;
+  --maiz-soft: 220 233 225;
+  --marca-acento: 23 107 58;
+  --marca-pupila: 16 39 28;
+  --acento: 23 107 58;
+  --acento-soft: 236 243 239;
+  --acento-borde: 151 188 166;
 }
 html[data-modo="dia"][data-producto="naturaleza"] :is(.bg-ink, .bg-granate-deep, .sobre-oscuro),
 html[data-modo="dia"] [data-producto="naturaleza"] :is(.bg-ink, .bg-granate-deep, .sobre-oscuro) {
-  --ink: 12 39 22;
-  --granate-deep: 12 39 22;
-  --granate-900: 12 39 22;
-  --maiz: 148 229 168;
-  --maiz-soft: 207 243 216;
-  --marca-acento: 148 229 168;
-  --marca-nota: 194 201 197;
-  --sobre-maiz: 12 39 22;
-  --px-fondo: 12 39 22;
+  --ink: 16 39 28;
+  --granate-deep: 16 39 28;
+  --granate-900: 16 39 28;
+  --maiz: 165 232 182;
+  --maiz-soft: 214 245 222;
+  --marca-acento: 165 232 182;
+  --marca-nota: 195 201 198;
+  --sobre-maiz: 16 39 28;
+  --px-fondo: 16 39 28;
 }
 [data-producto="vigia"] {
   --granate: 57 255 20;
@@ -1264,6 +1264,36 @@ html[data-modo="dia"] [data-producto="vigia"] [data-intencion="participar"] {
 }
 /* ── Color por producto: fin ── */
 
+/* Gobserva Naturaleza (2026-11-27, el brief «Nature Intelligence»): su propia base. De noche, «Dark Nature»: Forest Black
+   (#07130E) de fondo, Deep Forest (#10271C) en los paneles; de día, «Light Editorial»: #F4F6F2 de fondo y tinta #17211B. */
+[data-producto="naturaleza"] {
+  --fondo: 7 19 14;
+  --paper: 9 23 17;
+  --paper-soft: 16 39 28;
+  --paper-deep: 13 31 22;
+  --paper-edge: 46 80 60;
+  --line: 30 56 42;
+  --lienzo: 5 14 10;
+  --caja: 9 23 17;
+  --ink: 232 242 235;
+  --ink-soft: 190 211 197;
+  --mute: 138 168 150;
+}
+html[data-modo="dia"][data-producto="naturaleza"],
+html[data-modo="dia"] [data-producto="naturaleza"] {
+  --fondo: 244 246 242;
+  --paper: 255 255 255;
+  --paper-soft: 240 244 238;
+  --paper-deep: 232 237 229;
+  --paper-edge: 186 199 186;
+  --line: 218 226 216;
+  --lienzo: 244 246 242;
+  --caja: 255 255 255;
+  --ink: 23 33 27;
+  --ink-soft: 56 72 62;
+  --mute: 84 100 90;
+}
+
 /* Gobserva Naturaleza (2026-11-27): los colores del mapa en cuadros (components/naturaleza/MapaPixeles.tsx). El bosque en
    tres verdes según cuánto del cuadro es bosque; lo perdido en tierra; la alerta nueva, encendida. Bosque y pérdida se
    separan también por luz, no sólo por tono (al menos 2,5:1, para quien no distingue el rojo del verde): de noche el bosque
@@ -1304,6 +1334,123 @@ html[data-modo="dia"] [data-producto="naturaleza"] {
   --nat-poza: 60 150 138;
   --nat-oro: 150 104 8;
 }
+
+/* Las criaturas en pixel art (CriaturaPixel): cada cuadro se muestra 1/N de la vuelta, a pasos. Con movimiento reducido,
+   sólo el primero, quieto. `nat-camina` las lleva de un lado al otro de su franja; `nat-vuela`, en diagonal suave. */
+.nat-cuadro { animation-timing-function: steps(1, end); animation-iteration-count: infinite; }
+.nat-cuadro-2 { animation-name: nat-cuadro-2; }
+.nat-cuadro-3 { animation-name: nat-cuadro-3; }
+.nat-cuadro-4 { animation-name: nat-cuadro-4; }
+@keyframes nat-cuadro-2 { 0% { visibility: visible; } 50% { visibility: hidden; } 100% { visibility: hidden; } }
+@keyframes nat-cuadro-3 { 0% { visibility: visible; } 33.333% { visibility: hidden; } 100% { visibility: hidden; } }
+@keyframes nat-cuadro-4 { 0% { visibility: visible; } 25% { visibility: hidden; } 100% { visibility: hidden; } }
+.nat-camina { animation: nat-camina var(--nat-vuelta, 24s) steps(96, end) infinite; }
+@keyframes nat-camina { from { transform: translateX(var(--nat-desde, -15%)); } to { transform: translateX(var(--nat-hasta, 110%)); } }
+.nat-vuela { animation: nat-vuela var(--nat-vuelta, 18s) steps(72, end) infinite; }
+@keyframes nat-vuela { 0% { transform: translate(-10vw, 0); } 50% { transform: translate(50vw, -2.5rem); } 100% { transform: translate(110vw, 0.5rem); } }
+.nat-flota { animation: nat-flota 2.4s steps(4, end) infinite alternate; }
+@keyframes nat-flota { from { transform: translateY(0); } to { transform: translateY(-6px); } }
+/* La entrada del héroe: el titular aparece por partes y la imagen respira con un zoom muy lento. */
+.nat-entra { animation: nat-entra 0.9s cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: var(--nat-retraso, 0ms); }
+@keyframes nat-entra { from { opacity: 0; transform: translateY(14px); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
+.nat-respira { animation: nat-respira 40s ease-in-out infinite alternate; transform-origin: 60% 50%; }
+@keyframes nat-respira { from { transform: scale(1); } to { transform: scale(1.07); } }
+@media (prefers-reduced-motion: reduce) {
+  .nat-cuadro { animation: none; }
+  .nat-cuadro-oculto { visibility: hidden; }
+  .nat-camina, .nat-vuela, .nat-flota, .nat-respira { animation: none; }
+  .nat-entra { animation: none; }
+}
+
+/* El héroe de la portada de Naturaleza (HeroeSatelite): siempre sobre imagen de satélite, así que su acento es el verde
+   claro de la noche en los dos modos, y sus paneles, vidrio oscuro. */
+.nat-heroe { --heroe-acento: 97 242 140; --heroe-sobre-acento: 7 19 14; }
+/* Los colores fijos de lo que va sobre la imagen o sobre el bosque oscuro (iguales de día y de noche): Pixel Green, Forest
+   Black, la brasa y la pepita de oro sobre oscuro. */
+[data-producto="naturaleza"] {
+  --nat-pixel: 97 242 140;
+  --nat-negro: 7 19 14;
+  --nat-brasa: 255 148 102;
+  --nat-pepita: 244 201 78;
+}
+
+/* Lo que va sobre la imagen del satélite (la cabecera de vidrio, el héroe): siempre los tonos de la noche, también de día. */
+.nat-noche {
+  color-scheme: dark;
+  --paper: 9 23 17;
+  --paper-soft: 30 52 40;
+  --paper-deep: 13 31 22;
+  --line: 74 100 84;
+  --ink: 240 247 242;
+  --ink-soft: 214 228 219;
+  --mute: 170 192 178;
+  --granate: 97 242 140;
+  --granate-50: 16 29 22;
+  --granate-700: 68 169 98;
+  --marca-texto: 240 247 242;
+  --marca-acento: 97 242 140;
+}
+
+/* La cabecera: una cápsula que flota. Sólida (el papel, casi opaco) en las páginas; de vidrio oscuro sobre la imagen. */
+.nat-capsula {
+  background: rgb(var(--paper) / 0.9);
+  border: 1px solid rgb(var(--line));
+  box-shadow: 0 12px 32px -20px rgb(0 0 0 / 0.55);
+  -webkit-backdrop-filter: blur(18px) saturate(1.3);
+  backdrop-filter: blur(18px) saturate(1.3);
+  transition: background-color 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+}
+.nat-capsula[data-sobre="imagen"] {
+  background: rgb(6 14 10 / 0.36);
+  border-color: rgb(255 255 255 / 0.14);
+  box-shadow: none;
+}
+/* El subrayado del menú: una fila de cuadros que crece a pasos, como un sprite. */
+.nat-enlace { position: relative; }
+.nat-enlace::after {
+  content: "";
+  position: absolute;
+  left: 0.5rem;
+  right: 0.5rem;
+  bottom: 3px;
+  height: 2px;
+  background: repeating-linear-gradient(90deg, rgb(var(--granate)) 0 4px, transparent 4px 6px);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.3s steps(6, end);
+}
+.nat-enlace:hover::after,
+.nat-enlace:focus-visible::after { transform: scaleX(0.5); }
+.nat-enlace[aria-current="page"]::after { transform: scaleX(1); }
+/* Los botones de Naturaleza: se hunden un píxel al apretarlos, como una tecla. */
+.nat-boton { transition: transform 0.12s ease, filter 0.15s ease, background-color 0.15s ease, border-color 0.15s ease; }
+.nat-boton:hover { filter: brightness(1.06); }
+.nat-boton:active { transform: translateY(1px) scale(0.985); }
+/* El asa de la cortina: crece al pasar; una onda le avisa que se arrastra hasta que alguien la toca. */
+.nat-asa { transition: transform 0.15s ease, background-color 0.15s ease; }
+.nat-asa:hover { transform: translate(-50%, -50%) scale(1.07); }
+.nat-asa:active { transform: translate(-50%, -50%) scale(0.96); }
+.nat-asa-onda { animation: nat-onda 2.2s cubic-bezier(0.2, 0.7, 0.3, 1) infinite; }
+@keyframes nat-onda { from { transform: scale(1); opacity: 0.9; } to { transform: scale(1.9); opacity: 0; } }
+.nat-ping { animation: nat-ping 2s cubic-bezier(0, 0, 0.2, 1) infinite; }
+@keyframes nat-ping { 75%, 100% { transform: scale(2.2); opacity: 0; } }
+/* Las llamas de la franja de Incendios: crecen y se achican a pasos. */
+.nat-chispa { animation: nat-chispa 0.9s steps(2, jump-none) infinite alternate; transform-origin: 50% 100%; }
+@keyframes nat-chispa { from { transform: scale(1, 1); } to { transform: scale(0.92, 1.12); } }
+/* Cargando: tres cuadros que se encienden por turno. */
+.nat-cargando i { display: block; width: 5px; height: 5px; background: rgb(var(--heroe-acento, var(--granate))); animation: nat-cargando 0.9s steps(1, end) infinite; }
+.nat-cargando i:nth-child(2) { animation-delay: 0.3s; }
+.nat-cargando i:nth-child(3) { animation-delay: 0.6s; }
+@keyframes nat-cargando { 0% { opacity: 1; } 33% { opacity: 0.2; } }
+/* El punto de «datos al»: un cuadro que late. */
+@keyframes nat-latido { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+.nat-latido { animation: nat-latido 1.6s steps(2, jump-none) infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .nat-latido, .nat-asa-onda, .nat-ping, .nat-cargando i, .nat-chispa { animation: none; }
+  .nat-boton, .nat-asa { transition: none; }
+  .nat-enlace::after { transition: none; }
+}
+.nat-heroe .nat-vidrio { background: rgb(6 14 10 / 0.58); border: 1px solid rgb(255 255 255 / 0.12); backdrop-filter: blur(14px) saturate(1.2); -webkit-backdrop-filter: blur(14px) saturate(1.2); }
 
 /* El visor satelital de Naturaleza (VisorSateliteCliente): los controles de Leaflet con los colores del producto, de 44 px. */
 .nat-visor .leaflet-container { background: rgb(var(--paper-deep)); font: inherit; }

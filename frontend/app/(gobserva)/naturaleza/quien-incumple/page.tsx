@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
+import { Capitulo } from "@/components/naturaleza/Capitulo";
 import { Search } from "lucide-react";
-import { Migas } from "@/components/patrones/Migas";
 import { Paginacion } from "@/components/gobserva/ui/Paginacion";
 import { BarraCuadros, FuenteDato, Pestanas } from "@/components/naturaleza/comun";
 import { rutaEn, urlCanonica } from "@/lib/gobserva";
@@ -106,12 +106,18 @@ export default function QuienIncumple({ searchParams }: { searchParams?: Params 
 
   return (
     <div className="container-page pb-12 pt-5 sm:pt-8">
-      <Migas items={[{ etiqueta: "Inicio", href: rutaEn(base, "/") }, { etiqueta: "Quién incumple" }]} />
-      <h1 className="mt-3 font-display text-cifra font-bold leading-tight text-ink sm:text-titulo">Quién incumple</h1>
-      <p className="mt-1 max-w-[70ch] text-dato leading-relaxed text-inkSoft">
-        Las sanciones que publican el OSINFOR, el SERFOR y el OEFA por talar sin permiso, no cumplir un plan de manejo o contaminar. Sólo nombramos
+      <Capitulo
+        migas={[{ etiqueta: "Inicio", href: rutaEn(base, "/") }, { etiqueta: "Quién incumple" }]}
+        icono="quien"
+        titulo="La evidencia importa."
+        escena="gallito"
+        bajada={
+          <>
+            Las sanciones que publican el OSINFOR, el SERFOR y el OEFA por talar sin permiso, no cumplir un plan de manejo o contaminar. Sólo nombramos
         empresas, comunidades, asociaciones y municipios; las personas naturales sancionadas se cuentan, sin nombre.
-      </p>
+          </>
+        }
+      />
 
       <ul className="mt-5 grid gap-3 sm:grid-cols-3">
         {resumen.map((r) => (
