@@ -35,6 +35,7 @@ export function MarcoProducto({
   accion,
   fuentes,
   cabecera,
+  pie = true,
   children,
 }: {
   producto: Producto;
@@ -46,6 +47,8 @@ export function MarcoProducto({
   fuentes: { nombre: string; url: string }[];
   /** Una cabecera propia del producto en lugar de la de siempre (Naturaleza: la cápsula de vidrio). Sin el riel del celular. */
   cabecera?: ReactNode;
+  /** Sin el pie (las apps de Naturaleza: el espacio de trabajo llena la pantalla; la portada lo pone ella con PieProducto). */
+  pie?: boolean;
   children: ReactNode;
 }) {
   // Salud se ve como app para todos (PRODUCTOS_APP_ABIERTA); Empleo y Licitaciones, sólo con la sesión abierta.
@@ -61,7 +64,6 @@ export function MarcoProducto({
     );
   }
   const p = PRODUCTOS[producto];
-  const otros = otrosProductos(producto);
   // Con la sesión abierta, una acción para crear la cuenta («Crear cuenta», «Recibir alertas» → /entrar) sobra: la
   // cabecera ya dice «Mi cuenta».
   const conSesion = cookies().get(COOKIE_SESION)?.value === "1";
@@ -119,66 +121,75 @@ export function MarcoProducto({
         {children}
       </main>
 
-      <footer className="sobre-oscuro mt-16 bg-ink text-paper">
-        <div className="container-page grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
-          <div className="space-y-3">
-            <MarcaGobserva producto={producto} />
-            <p className="max-w-[40ch] text-dato leading-relaxed text-paper/75">
-              {p.lema} Un producto de Gobserva: lo de todos, a la vista de todos.
-            </p>
-          </div>
-          <div>
-            <p className="text-dato font-semibold text-paper">Productos</p>
-            <ul className="mt-3 space-y-2 text-dato">
-              {otros.map((o) => (
-                <li key={o.clave}>
-                  <a href={`https://${o.host}`} className="text-paper/85 underline-offset-2 hover:text-paper hover:underline">
-                    {o.titulo}
-                  </a>
-                </li>
-              ))}
-              <li>
-                <a href="https://vigia.gobserva.cloud" className="text-paper/85 underline-offset-2 hover:text-paper hover:underline">
-                  Vigía, la vigilancia cívica (gratis)
-                </a>
-              </li>
-              <li>
-                <a href="https://gobserva.cloud" className="text-paper/85 underline-offset-2 hover:text-paper hover:underline">
-                  Gobserva
-                </a>
-              </li>
-            </ul>
-          </div>
-          <div>
-            <p className="text-dato font-semibold text-paper">De dónde salen los datos</p>
-            <ul className="mt-3 space-y-2 text-dato">
-              {fuentes.map((f) => (
-                <li key={f.url}>
-                  <a href={f.url} target="_blank" rel="noopener noreferrer" className="text-paper/85 underline-offset-2 hover:text-paper hover:underline">
-                    {/* La flecha sigue al texto (en un nombre de dos líneas va al final, no suelta a la derecha). */}
-                    {f.nombre}
-                    <ArrowUpRight size={13} aria-hidden className="ml-1 inline align-middle" />
-                    <span className="sr-only"> (se abre en otra pestaña)</span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div>
-            <p className="text-dato font-semibold text-paper">Contacto</p>
-            <a href={`mailto:${CORREO_GOBSERVA}`} className="mt-3 inline-flex min-h-11 items-center font-mono text-dato text-paper/85 underline-offset-2 hover:text-paper hover:underline">
-              {CORREO_GOBSERVA}
-            </a>
-            <p className="mt-3 text-meta leading-relaxed text-paper/60">
-              Gobserva no es una entidad del Estado ni intermedia postulaciones ni contrataciones: ordena datos públicos y
-              enlaza siempre a la fuente oficial.
-            </p>
-          </div>
-        </div>
-        <div className="border-t border-paper/10">
-          <p className={cn("container-page py-4 text-meta text-paper/55")}>© {new Date().getFullYear()} Gobserva. Datos públicos del Estado peruano.</p>
-        </div>
-      </footer>
+      {pie && <PieProducto producto={producto} fuentes={fuentes} />}
     </div>
+  );
+}
+
+/** El pie de un producto: la marca y su lema, los demás productos, de dónde salen los datos y el contacto. */
+export function PieProducto({ producto, fuentes, className }: { producto: Producto; fuentes: { nombre: string; url: string }[]; className?: string }) {
+  const p = PRODUCTOS[producto];
+  const otros = otrosProductos(producto);
+  return (
+    <footer className={cn("sobre-oscuro mt-16 bg-ink text-paper", className)}>
+      <div className="container-page grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
+        <div className="space-y-3">
+          <MarcaGobserva producto={producto} />
+          <p className="max-w-[40ch] text-dato leading-relaxed text-paper/75">
+            {p.lema} Un producto de Gobserva: lo de todos, a la vista de todos.
+          </p>
+        </div>
+        <div>
+          <p className="text-dato font-semibold text-paper">Productos</p>
+          <ul className="mt-3 space-y-2 text-dato">
+            {otros.map((o) => (
+              <li key={o.clave}>
+                <a href={`https://${o.host}`} className="text-paper/85 underline-offset-2 hover:text-paper hover:underline">
+                  {o.titulo}
+                </a>
+              </li>
+            ))}
+            <li>
+              <a href="https://vigia.gobserva.cloud" className="text-paper/85 underline-offset-2 hover:text-paper hover:underline">
+                Vigía, la vigilancia cívica (gratis)
+              </a>
+            </li>
+            <li>
+              <a href="https://gobserva.cloud" className="text-paper/85 underline-offset-2 hover:text-paper hover:underline">
+                Gobserva
+              </a>
+            </li>
+          </ul>
+        </div>
+        <div>
+          <p className="text-dato font-semibold text-paper">De dónde salen los datos</p>
+          <ul className="mt-3 space-y-2 text-dato">
+            {fuentes.map((f) => (
+              <li key={f.url}>
+                <a href={f.url} target="_blank" rel="noopener noreferrer" className="text-paper/85 underline-offset-2 hover:text-paper hover:underline">
+                  {/* La flecha sigue al texto (en un nombre de dos líneas va al final, no suelta a la derecha). */}
+                  {f.nombre}
+                  <ArrowUpRight size={13} aria-hidden className="ml-1 inline align-middle" />
+                  <span className="sr-only"> (se abre en otra pestaña)</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div>
+          <p className="text-dato font-semibold text-paper">Contacto</p>
+          <a href={`mailto:${CORREO_GOBSERVA}`} className="mt-3 inline-flex min-h-11 items-center font-mono text-dato text-paper/85 underline-offset-2 hover:text-paper hover:underline">
+            {CORREO_GOBSERVA}
+          </a>
+          <p className="mt-3 text-meta leading-relaxed text-paper/60">
+            Gobserva no es una entidad del Estado ni intermedia postulaciones ni contrataciones: ordena datos públicos y
+            enlaza siempre a la fuente oficial.
+          </p>
+        </div>
+      </div>
+      <div className="border-t border-paper/10">
+        <p className={cn("container-page py-4 text-meta text-paper/55")}>© {new Date().getFullYear()} Gobserva. Datos públicos del Estado peruano.</p>
+      </div>
+    </footer>
   );
 }

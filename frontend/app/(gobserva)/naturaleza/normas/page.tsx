@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
-import { Capitulo } from "@/components/naturaleza/Capitulo";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { Paginacion } from "@/components/gobserva/ui/Paginacion";
-import { FuenteDato, Pestanas } from "@/components/naturaleza/comun";
+import { IconoPixel } from "@/components/naturaleza/IconoPixel";
+import type { NombreIconoPixel } from "@/components/naturaleza/iconosPixel";
+import { Caja, Chip, CifraCaja, Fecha, Tablero, type Tono } from "@/components/naturaleza/app/ui";
 import { rutaEn, urlCanonica } from "@/lib/gobserva";
 import { baseProducto } from "@/lib/gobserva-servidor";
 import { numero } from "@/lib/formato";
-import { alertas, diaMes } from "@/lib/naturaleza-datos";
-import { metas, normas } from "@/lib/naturaleza-resumen";
+import { alertas, diaMes, fechaCorta } from "@/lib/naturaleza-datos";
+import { metas, normas, type Ley, type Norma } from "@/lib/naturaleza-resumen";
+import { cn } from "@/lib/utils";
 
 type Params = { ver?: string; entidad?: string; todas?: string; pagina?: string };
 
@@ -20,27 +21,98 @@ export const metadata: Metadata = {
 
 export const revalidate = 3600;
 const TAMANO = 10;
-const POR_CUADRO = 5; // MtCO2e por cuadro en la comparación de emisiones
+const POR_CUADRO = 5; // millones de toneladas de CO2e por cuadro en el medidor
 
 const fecha = (iso: string) => `${diaMes(iso)} de ${iso.slice(0, 4)}`;
 
-/** Una fila de cuadros: cada uno, POR_CUADRO MtCO2e; los primeros `tierra`, en el color de la pérdida de bosque. */
-function Cuadros({ total, tierra = 0, tono }: { total: number; tierra?: number; tono: string }) {
-  const n = Math.round(total / POR_CUADRO);
+/** El ícono de una ley clave, por su tema. */
+function iconoLey(l: Ley): NombreIconoPixel {
+  const n = l.nombre.toLowerCase();
+  if (n.includes("áreas naturales")) return "areas";
+  if (n.includes("reglamento")) return "normas";
+  if (n.includes("forestal")) return "deforestacion";
+  if (n.includes("cambio climático")) return "hoja";
+  return "quien";
+}
+
+/** El tipo de una ley («Ley», «Decreto Supremo») y su número, para destacarlo. */
+function partesLey(numeroLey: string): { tipo: string; num: string } {
+  const m = numeroLey.match(/^(.*?)\s+([\d-]+(?:-[A-Z]+)?)$/);
+  return m ? { tipo: m[1], num: m[2] } : { tipo: "", num: numeroLey };
+}
+
+/** El tono del rótulo de una norma: las de más rango, en el acento. */
+function tonoNorma(tipo: string): Tono {
+  return /^(Ley|Decreto Supremo|Resolución Suprema)/.test(tipo) ? "acento" : "neutro";
+}
+
+/**
+ * El medidor en cuadros de las emisiones: cada cuadro, POR_CUADRO millones de toneladas, en una grilla fija de 50 para que
+ * las dos filas se comparen a la misma escala. Lo emitido: lo del uso de la tierra y los bosques en tierra, lo demás en la
+ * tinta. La meta: en el acento, y lo que falta recortar con borde punteado.
+ */
+function Medidor({ emitido, tierra, meta }: { emitido: number; tierra: number; meta: number }) {
+  const total = 50;
+  const e = Math.round(emitido / POR_CUADRO);
   const t = Math.round(tierra / POR_CUADRO);
-  return (
-    <span aria-hidden className="flex flex-wrap gap-[3px]">
-      {Array.from({ length: n }, (_, i) => (
-        <span key={i} className="h-3.5 w-3.5" style={{ background: `rgb(var(${i < t ? "--nat-perdida-2" : tono}))` }} />
+  const m = Math.round(meta / POR_CUADRO);
+  const fila = (n: number, color: (i: number) => string) => (
+    <span aria-hidden className="grid grid-cols-[repeat(25,minmax(0,1fr))] gap-[3px] sm:grid-cols-[repeat(50,minmax(0,1fr))]">
+      {Array.from({ length: total }, (_, i) => (
+        <span key={i} className={cn("aspect-square rounded-[2px]", i >= n && "invisible")} style={{ background: color(i) }} />
       ))}
     </span>
+  );
+  return (
+    <div className="space-y-4">
+      <div>
+        <p className="flex flex-wrap items-baseline justify-between gap-2 text-meta">
+          <span className="font-semibold text-ink">Lo que emitió en {metas.emisiones.ultimo_anio}</span>
+          <span className="font-mono tabular-nums text-inkSoft">{numero(Math.round(emitido))} Mt</span>
+        </p>
+        <div className="mt-2">{fila(e, (i) => (i < t ? "rgb(var(--nat-perdida-2))" : "rgb(var(--ink-soft) / 0.55)"))}</div>
+      </div>
+      <div>
+        <p className="flex flex-wrap items-baseline justify-between gap-2 text-meta">
+          <span className="font-semibold text-ink">La meta para {metas.ndc.vigente.meta.anio}</span>
+          <span className="font-mono tabular-nums text-granate">{numero(meta)} Mt</span>
+        </p>
+        <span aria-hidden className="mt-2 grid grid-cols-[repeat(25,minmax(0,1fr))] gap-[3px] sm:grid-cols-[repeat(50,minmax(0,1fr))]">
+          {Array.from({ length: total }, (_, i) => (
+            <span
+              key={i}
+              className={cn("aspect-square rounded-[2px]", i < m ? "bg-granate" : i < e ? "border border-dashed border-granate/60" : "invisible")}
+            />
+          ))}
+        </span>
+      </div>
+      <ul className="flex flex-wrap gap-x-5 gap-y-2 text-micro text-inkSoft">
+        <li className="flex items-center gap-1.5">
+          <span aria-hidden className="h-2.5 w-2.5 rounded-[2px] bg-[rgb(var(--nat-perdida-2))]" /> Uso de la tierra y bosques
+        </li>
+        <li className="flex items-center gap-1.5">
+          <span aria-hidden className="h-2.5 w-2.5 rounded-[2px] bg-[rgb(var(--ink-soft)/0.55)]" /> Energía, industria y lo demás
+        </li>
+        <li className="flex items-center gap-1.5">
+          <span aria-hidden className="h-2.5 w-2.5 rounded-[2px] bg-granate" /> La meta
+        </li>
+        <li className="flex items-center gap-1.5">
+          <span aria-hidden className="h-2.5 w-2.5 rounded-[2px] border border-dashed border-granate/60" /> Lo que falta recortar
+        </li>
+      </ul>
+      <p className="text-micro text-mute">Cada cuadro, {POR_CUADRO} millones de toneladas de CO2 equivalente (Mt).</p>
+    </div>
   );
 }
 
 /**
- * Normas y metas (Gobserva Naturaleza): «Metas», lo que el Perú prometió (NDC, deforestación neta cero, neutralidad) frente a
- * lo que emite; «Normas», las del sector ambiente publicadas en El Peruano (sin designaciones ni renuncias, salvo que se
- * pidan), de diez en diez y por entidad; «Leyes», las leyes clave del bosque y el clima.
+ * Normas y metas (Gobserva Naturaleza), rehecha como app el 2026-11-27 (el usuario: «¿por qué sigue habiendo texto plano con
+ * fondo plano?… idea cards, box»). En la barra lateral, el título, las cifras y las tres vistas; a la derecha, en cajas:
+ *   Metas   La meta ante la ONU (NDC 3.0) frente a lo que el Perú emite, en un medidor en cuadros; cómo cambió desde 2020; la
+ *           deforestación neta cero y la neutralidad de CO2.
+ *   Normas  Las del sector ambiente publicadas en El Peruano (sin designaciones ni renuncias, salvo que se pidan), en tarjetas
+ *           agrupadas por día, de diez en diez y por entidad.
+ *   Leyes   Las leyes clave del bosque y el clima, en tarjetas por orden de fecha.
  */
 export default function NormasYMetas({ searchParams }: { searchParams?: Params }) {
   const base = baseProducto("naturaleza");
@@ -57,6 +129,7 @@ export default function NormasYMetas({ searchParams }: { searchParams?: Params }
 
   const todas = searchParams?.todas === "1";
   const base_ = normas.normas.filter((x) => todas || !x.personal);
+  const sinPersonales = normas.normas.filter((x) => !x.personal).length;
   const entidades = [...new Set(base_.map((x) => x.entidad))]
     .map((e) => ({ e, n: base_.filter((x) => x.entidad === e).length }))
     .sort((a, b) => b.n - a.n)
@@ -66,121 +139,236 @@ export default function NormasYMetas({ searchParams }: { searchParams?: Params }
   const paginas = Math.max(1, Math.ceil(lista.length / TAMANO));
   const pag = Math.min(Math.max(1, Number(searchParams?.pagina) || 1), paginas);
   const visibles = lista.slice((pag - 1) * TAMANO, pag * TAMANO);
+  // Las de la página, agrupadas por día (vienen de la más nueva a la más vieja).
+  const porDia: { fecha: string; normas: Norma[] }[] = [];
+  for (const x of visibles) {
+    const ultimo = porDia[porDia.length - 1];
+    if (ultimo?.fecha === x.fecha) ultimo.normas.push(x);
+    else porDia.push({ fecha: x.fecha, normas: [x] });
+  }
+  const leyes = [...metas.leyes].sort((a, b) => a.fecha.localeCompare(b.fecha));
+
+  const filtroEntidades =
+    ver === "normas" ? (
+      <div className="space-y-3">
+        <div>
+          <p className="mb-1.5 px-1 text-micro font-semibold text-inkSoft">Entidad</p>
+          <div role="group" aria-label="Entidad" className="flex flex-wrap gap-1.5">
+            {[{ e: "", n: base_.length }, ...entidades].map((x) => {
+              const activa = (entidad ?? "") === x.e;
+              return (
+                <Link
+                  key={x.e || "todas"}
+                  href={url({ ver: "normas", entidad: x.e || undefined, todas: todas ? "1" : undefined })}
+                  scroll={false}
+                  aria-current={activa ? "true" : undefined}
+                  className={cn(
+                    "inline-flex min-h-9 items-center gap-1.5 rounded-lg border px-2.5 text-meta transition-colors duration-rapido",
+                    activa ? "border-granate/50 bg-granate-50 font-semibold text-ink" : "border-line text-inkSoft hover:border-granate/50 hover:text-ink",
+                  )}
+                >
+                  {x.e || "Todas"}
+                  <span className={cn("rounded px-1 font-mono text-micro tabular-nums", activa ? "bg-granate text-paper" : "bg-paperDeep text-inkSoft")}>{numero(x.n)}</span>
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+        <Link
+          href={todas ? url({ ver: "normas", entidad: entidad ?? undefined }) : url({ ver: "normas", entidad: entidad ?? undefined, todas: "1" })}
+          className="flex min-h-11 items-center gap-2.5 rounded-xl border border-line px-3 text-meta text-inkSoft transition-colors duration-rapido hover:border-granate/50 hover:text-ink"
+        >
+          <span aria-hidden className={cn("grid h-4 w-4 shrink-0 place-items-center rounded-[4px] border", todas ? "border-granate" : "border-paperEdge")}>
+            {todas ? <span className="h-2 w-2 bg-granate" /> : null}
+          </span>
+          Ver también designaciones, renuncias y viajes
+        </Link>
+      </div>
+    ) : null;
+
+  const pie =
+    ver === "metas" ? (
+      <>
+        <a href={n.fuente.url} target="_blank" rel="noopener noreferrer" className="font-semibold text-granate hover:underline">
+          Climate Watch (WRI)
+        </a>
+        , CC BY 4.0. Consultado el {fechaCorta(metas.consultado)}.
+      </>
+    ) : ver === "normas" ? (
+      <>
+        <a href={normas.fuente.url} target="_blank" rel="noopener noreferrer" className="font-semibold text-granate hover:underline">
+          El Peruano
+        </a>
+        , del {fechaCorta(normas.desde)} al {fechaCorta(normas.actualizado)}.
+      </>
+    ) : (
+      <>El Peruano, gob.pe y el archivo del Congreso.</>
+    );
 
   return (
-    <div className="container-page pb-12 pt-5 sm:pt-8">
-      <Capitulo
-        migas={[{ etiqueta: "Inicio", href: rutaEn(base, "/") }, { etiqueta: "Normas y metas" }]}
-        icono="normas"
-        titulo="Los compromisos también se pueden observar."
-        escena="delfin"
-        bajada={
-          <>
-            Lo que el Perú prometió, lo que publica cada día sobre el ambiente y las leyes que protegen el bosque.
-          </>
-        }
-      />
-
-      <div className="mt-5">
-        <Pestanas
-          etiqueta="Qué ver"
-          activa={ver}
-          items={[
-            { clave: "metas", texto: "Lo que el Perú prometió", href: ruta },
-            { clave: "normas", texto: "Normas recientes", href: url({ ver: "normas" }) },
-            { clave: "leyes", texto: "Leyes clave", href: url({ ver: "leyes" }) },
-          ]}
-        />
-      </div>
-
+    <Tablero
+      icono="normas"
+      titulo="Normas y metas"
+      bajada="Lo que el Perú prometió, lo que publica cada día sobre el ambiente y las leyes que protegen el bosque."
+      cifras={[
+        { valor: `${numero(meta)} Mt`, etiqueta: `la meta de CO2 para ${n.vigente.meta.anio}`, tono: "acento" },
+        { valor: `${numero(Math.round(em.total))} Mt`, etiqueta: `lo que emitió en ${em.ultimo_anio}`, tono: "perdida" },
+        { valor: numero(sinPersonales), etiqueta: `normas ambientales desde el ${diaMes(normas.desde)}` },
+      ]}
+      nav={[
+        { href: ruta, texto: "Lo que el Perú prometió", icono: "explorar", cuenta: n.neutralidad_co2 ? 3 : 2, activa: ver === "metas" },
+        { href: url({ ver: "normas" }), texto: "Normas recientes", icono: "normas", cuenta: numero(sinPersonales), activa: ver === "normas" },
+        { href: url({ ver: "leyes" }), texto: "Leyes clave", icono: "quien", cuenta: metas.leyes.length, activa: ver === "leyes" },
+      ]}
+      lateral={filtroEntidades}
+      pie={pie}
+    >
       {ver === "metas" ? (
-        <div className="mt-6 grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-          <section aria-labelledby="ndc-t">
-            <h2 id="ndc-t" className="font-display text-seccion font-bold leading-tight text-ink">
-              No pasar de {numero(meta)} millones de toneladas de CO2 en {n.vigente.meta.anio}
-            </h2>
-            <p className="mt-2 max-w-[60ch] text-dato leading-relaxed text-inkSoft">
-              {n.vigente.texto} Es su compromiso ante la ONU ({n.vigente.nombre}, presentada el {fecha(n.vigente.presentada)}). {n.cambio}
-            </p>
-            <figure className="mt-5">
-              <div className="grid gap-4">
-                <div>
-                  <p className="text-meta font-semibold text-ink">
-                    Lo que emitió en {em.ultimo_anio}: {numero(Math.round(em.total))} millones de toneladas
-                  </p>
-                  <div className="mt-1.5">
-                    <Cuadros total={em.total} tierra={em.uscuss} tono="--nat-borde" />
-                  </div>
-                </div>
-                <div>
-                  <p className="text-meta font-semibold text-ink">
-                    La meta para {n.vigente.meta.anio}: {numero(meta)}
-                  </p>
-                  <div className="mt-1.5">
-                    <Cuadros total={meta} tono="--nat-bosque-3" />
-                  </div>
-                </div>
+        <div className="space-y-5">
+          <Caja
+            icono="explorar"
+            titulo={`No pasar de ${numero(meta)} millones de toneladas de CO2 en ${n.vigente.meta.anio}`}
+            meta={`${n.vigente.nombre}, presentada a la ONU el ${fecha(n.vigente.presentada)}. Periodo ${n.vigente.periodo.replace(/\D+/, " a ")}.`}
+          >
+            <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_17rem]">
+              <div className="min-w-0">
+                <Medidor emitido={em.total} tierra={em.uscuss} meta={meta} />
+                <p className="mt-5 max-w-[72ch] rounded-xl border border-line bg-paperSoft p-4 text-dato leading-relaxed text-ink">{n.vigente.texto}</p>
+                <p className="mt-2 text-micro leading-relaxed text-mute">Las emisiones son una estimación internacional (Climate Watch), no el inventario oficial del Perú.</p>
               </div>
-              <figcaption className="mt-3 max-w-[60ch] text-meta leading-relaxed text-inkSoft">
-                Cada cuadro, {POR_CUADRO} millones de toneladas. En tierra, lo que sale de cambiar el uso de la tierra y de los bosques: el {em.uscuss_pct} % de lo que
-                emite el Perú. Para llegar a la meta tendría que emitir un {recorte} % menos. Las emisiones son una estimación internacional (Climate Watch), no
-                el inventario oficial.
-              </figcaption>
-            </figure>
-          </section>
+              <div className="grid content-start gap-3 sm:grid-cols-3 xl:grid-cols-1">
+                <CifraCaja valor={`${recorte} %`} etiqueta="menos de lo que emite hoy, para cumplir" tono="acento" icono="flecha" className="bg-paperSoft" />
+                <CifraCaja valor={`${em.uscuss_pct} %`} etiqueta="de lo que emite sale del uso de la tierra y los bosques" tono="perdida" icono="deforestacion" className="bg-paperSoft" />
+                <CifraCaja valor={`${numero(Math.round(em.total - meta))} Mt`} etiqueta="por recortar de aquí a la meta" icono="alerta" tono="fuego" className="bg-paperSoft" />
+              </div>
+            </div>
+          </Caja>
 
-          <section aria-labelledby="bosque-t">
-            <h2 id="bosque-t" className="font-display text-seccion font-bold leading-tight text-ink">
-              Deforestación neta cero
-            </h2>
-            <p className="mt-2 max-w-[60ch] text-dato leading-relaxed text-inkSoft">{n.bosques?.texto}</p>
-            <p className="mt-3 max-w-[60ch] text-dato leading-relaxed text-ink">
-              En {alertas.anio.anio}, Geobosques ya va {numero(alertas.anio.alertas)} alertas de pérdida de bosque, hasta el {diaMes(alertas.anio.hasta)}.
-            </p>
-            <Link href={rutaEn(base, "/deforestacion")} className="mt-2 inline-flex min-h-11 items-center gap-1.5 text-dato font-semibold text-granate hover:underline">
-              Dónde se pierde <ArrowRight size={15} aria-hidden />
-            </Link>
+          <Caja icono="normas" titulo="Cómo cambió la meta" meta={n.cambio}>
+            <ol className="grid gap-3 md:grid-cols-2">
+              <li className="rounded-xl border border-line bg-paperSoft p-4">
+                <div className="flex flex-wrap items-center gap-2">
+                  <Chip>{n.anterior.nombre}</Chip>
+                  <Fecha>{fechaCorta(n.anterior.presentada)}</Fecha>
+                </div>
+                <p className="mt-3 font-display text-cifra font-bold leading-none tabular-nums text-ink">
+                  {n.anterior.meta.incondicional_mtco2e.toLocaleString("es-PE")} <span className="text-dato font-semibold text-inkSoft">Mt en {n.anterior.meta.anio}</span>
+                </p>
+                <p className="mt-1 text-meta text-inkSoft">con su propio esfuerzo</p>
+                <p className="mt-3 border-t border-line pt-3 text-meta text-inkSoft">
+                  <b className="font-semibold tabular-nums text-ink">{n.anterior.meta.condicional_mtco2e.toLocaleString("es-PE")} Mt</b> sólo si había apoyo internacional
+                </p>
+              </li>
+              <li className="rounded-xl border border-granate/40 bg-granate-50 p-4">
+                <div className="flex flex-wrap items-center gap-2">
+                  <Chip tono="acento">{n.vigente.nombre}, vigente</Chip>
+                  <Fecha>{fechaCorta(n.vigente.presentada)}</Fecha>
+                </div>
+                <p className="mt-3 font-display text-cifra font-bold leading-none tabular-nums text-granate">
+                  {numero(meta)} <span className="text-dato font-semibold text-inkSoft">Mt en {n.vigente.meta.anio}</span>
+                </p>
+                <p className="mt-1 text-meta text-inkSoft">sin condiciones</p>
+                <p className="mt-3 border-t border-granate/25 pt-3 text-meta text-inkSoft">La misma cifra, ahora obligatoria y para {n.vigente.meta.anio}.</p>
+              </li>
+            </ol>
+          </Caja>
+
+          <div className="grid gap-5 lg:grid-cols-2">
+            <Caja icono="deforestacion" tono="perdida" titulo="Deforestación neta cero" meta="La promesa de 2010 (Acuerdo de Copenhague)">
+              <p className="text-dato leading-relaxed text-inkSoft">{n.bosques?.texto}</p>
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-paperSoft p-4">
+                <div>
+                  <p className="font-display text-cifra font-bold leading-none tabular-nums text-[rgb(var(--nat-perdida-3))]">{numero(alertas.anio.alertas)}</p>
+                  <p className="mt-1.5 text-meta text-inkSoft">
+                    alertas de pérdida de bosque en {alertas.anio.anio}, hasta el {diaMes(alertas.anio.hasta)}
+                  </p>
+                </div>
+                <Link href={rutaEn(base, "/deforestacion")} className="nat-boton group inline-flex min-h-11 items-center gap-2 rounded-xl bg-granate px-4 text-dato font-bold text-paper">
+                  Dónde se pierde <IconoPixel nombre="flecha" tamano={12} className="transition-transform duration-rapido group-hover:translate-x-0.5" />
+                </Link>
+              </div>
+            </Caja>
             {n.neutralidad_co2 ? (
-              <>
-                <h3 className="mt-6 text-bloque font-bold text-ink">Cero emisiones netas de CO2 en {n.neutralidad_co2.anio}</h3>
-                <p className="mt-1 max-w-[60ch] text-dato leading-relaxed text-inkSoft">{n.neutralidad_co2.texto}</p>
-              </>
+              <Caja icono="hoja" titulo={`Cero emisiones netas de CO2 en ${n.neutralidad_co2.anio}`} meta="Estrategia Nacional ante el Cambio Climático al 2050">
+                <p className="text-dato leading-relaxed text-inkSoft">{n.neutralidad_co2.texto}</p>
+                {n.neutralidad_co2.presupuesto_carbono_mtco2 ? (
+                  <div className="mt-4 rounded-xl border border-line bg-paperSoft p-4">
+                    <p className="font-display text-cifra font-bold leading-none tabular-nums text-ink">{numero(n.neutralidad_co2.presupuesto_carbono_mtco2)} Mt</p>
+                    <p className="mt-1.5 text-meta text-inkSoft">de CO2: el presupuesto de carbono de la estrategia</p>
+                  </div>
+                ) : null}
+              </Caja>
             ) : null}
-            <FuenteDato className="mt-6" nombre={n.fuente.nombre} url={n.fuente.url} />
-          </section>
+          </div>
+
+          <Caja icono="fuentes" tono="neutro" titulo="De dónde sale" nivel={3} cuerpo="px-4 pb-4 pt-3 sm:px-5">
+            <ul className="grid gap-2 sm:grid-cols-2">
+              {[n.fuente, em.fuente].map((f) => (
+                <li key={f.url}>
+                  <a href={f.url} target="_blank" rel="noopener noreferrer" className="group flex min-h-11 items-center gap-2 rounded-xl border border-line px-3 py-2 text-meta text-ink hover:border-granate/50">
+                    <span className="min-w-0 flex-1">{f.nombre}</span>
+                    <IconoPixel nombre="flecha" tamano={11} className="shrink-0 text-granate transition-transform duration-rapido group-hover:translate-x-0.5" />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </Caja>
         </div>
       ) : ver === "normas" ? (
-        <>
-          <div role="group" aria-label="Entidad" className="mt-4 flex flex-wrap gap-2">
-            {[{ e: "", n: base_.length }, ...entidades].map((x) => (
-              <Link
-                key={x.e || "todas"}
-                href={url({ ver: "normas", entidad: x.e || undefined, todas: todas ? "1" : undefined })}
-                scroll={false}
-                aria-current={(entidad ?? "") === x.e ? "true" : undefined}
-                className={`inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3.5 text-dato ${(entidad ?? "") === x.e ? "border-granate bg-granate/10 font-semibold text-ink" : "border-line text-inkSoft hover:border-granate/60"}`}
-              >
-                {x.e || "Todas"} <span className="tabular-nums text-mute">{numero(x.n)}</span>
-              </Link>
-            ))}
+        <div className="space-y-5">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <h2 className="font-display text-titulo font-bold leading-tight tracking-[-0.02em] text-ink">{entidad ?? "Normas recientes"}</h2>
+              <p className="mt-1 text-meta text-inkSoft">
+                {numero(lista.length)} normas en El Peruano desde el {fecha(normas.desde)}
+                {todas ? ", con designaciones, renuncias y viajes" : ""}.
+              </p>
+            </div>
           </div>
-          <ol className="mt-4 divide-y divide-line border-y border-line">
-            {visibles.map((x) => (
-              <li key={x.url}>
-                <a href={x.url} target="_blank" rel="noopener noreferrer" className="group grid gap-1 py-3 sm:grid-cols-[8.5rem_minmax(0,1fr)] sm:gap-4">
-                  <span className="text-meta tabular-nums text-inkSoft">{fecha(x.fecha)}</span>
-                  <span className="min-w-0">
-                    <span className="block text-cuerpo leading-snug text-ink group-hover:text-granate">{x.sumilla}</span>
-                    <span className="mt-0.5 block text-meta text-inkSoft">
-                      {x.tipo} {x.numero}, {x.entidad}
-                      <ArrowUpRight size={12} aria-hidden className="ml-0.5 inline align-[-1px]" />
+          <ol className="space-y-5">
+            {porDia.map((d) => (
+              <li key={d.fecha} className="grid gap-3 sm:grid-cols-[5.5rem_minmax(0,1fr)] sm:gap-4">
+                <div>
+                  <p className="flex w-fit items-baseline gap-2 rounded-xl border border-line bg-paper px-3 py-2 sm:sticky sm:top-24 sm:w-full sm:flex-col sm:items-start sm:gap-0.5">
+                    <span className="sr-only">{fecha(d.fecha)}: </span>
+                    <span aria-hidden className="font-display text-cifra font-bold leading-none tabular-nums text-ink">{Number(d.fecha.slice(8, 10))}</span>
+                    <span aria-hidden className="font-mono text-micro text-inkSoft">{fechaCorta(d.fecha).split(" ").slice(1).join(" ")}</span>
+                    <span className="text-micro text-mute">
+                      {d.normas.length} {d.normas.length === 1 ? "norma" : "normas"}
                     </span>
-                  </span>
-                </a>
+                  </p>
+                </div>
+                <ul className="min-w-0 space-y-3">
+                  {d.normas.map((x) => (
+                    <li key={x.url}>
+                      <a
+                        href={x.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="nat-boton group grid gap-3 rounded-2xl border border-line bg-paper p-4 transition-colors duration-rapido hover:border-granate/50 md:grid-cols-[minmax(0,1fr)_12rem] md:gap-5"
+                      >
+                        <span className="min-w-0">
+                          <span className="flex flex-wrap items-center gap-2">
+                            <Chip tono={tonoNorma(x.tipo)}>{x.tipo}</Chip>
+                            <span className="font-mono text-micro font-semibold text-inkSoft">{x.numero}</span>
+                            {x.personal ? <Chip>Designación, renuncia o viaje</Chip> : null}
+                          </span>
+                          <span className="mt-2.5 block text-cuerpo leading-snug text-ink group-hover:text-granate">{x.sumilla}</span>
+                        </span>
+                        <span className="flex items-center justify-between gap-3 border-t border-line pt-3 md:flex-col md:items-end md:justify-center md:border-l md:border-t-0 md:pl-5 md:pt-0">
+                          <span className="text-meta font-semibold leading-snug text-ink md:text-right">{x.entidad}</span>
+                          <span className="inline-flex shrink-0 items-center gap-1.5 text-meta font-semibold text-granate">
+                            Leer en El Peruano <IconoPixel nombre="flecha" tamano={10} className="transition-transform duration-rapido group-hover:translate-x-0.5" />
+                          </span>
+                        </span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
               </li>
             ))}
           </ol>
-          <div className="mt-2">
+          <div className="rounded-2xl border border-line bg-paper px-4 py-2">
             <Paginacion
               pagina={pag}
               paginas={paginas}
@@ -190,36 +378,73 @@ export default function NormasYMetas({ searchParams }: { searchParams?: Params }
               href={(p) => url({ ver: "normas", entidad: entidad ?? undefined, todas: todas ? "1" : undefined, pagina: p > 1 ? String(p) : undefined })}
             />
           </div>
-          <p className="mt-3 text-meta text-inkSoft">
-            Desde el {fecha(normas.desde)}.{" "}
-            {todas ? (
-              <Link href={url({ ver: "normas", entidad: entidad ?? undefined })} className="font-semibold text-granate hover:underline">
-                Quitar designaciones, renuncias y viajes
-              </Link>
-            ) : (
-              <Link href={url({ ver: "normas", entidad: entidad ?? undefined, todas: "1" })} className="font-semibold text-granate hover:underline">
-                Ver también designaciones, renuncias y viajes
-              </Link>
-            )}
-          </p>
-          <FuenteDato className="mt-2" nombre={normas.fuente.nombre} url={normas.fuente.url} fecha={fecha(normas.actualizado)} />
-        </>
+        </div>
       ) : (
-        <>
-          <ol className="mt-4 divide-y divide-line border-y border-line">
-            {metas.leyes.map((l) => (
-              <li key={l.numero} className="py-4">
-                <a href={l.url} target="_blank" rel="noopener noreferrer" className="group inline-flex items-center gap-1 text-cuerpo font-semibold text-ink hover:text-granate">
-                  {l.numero}: {l.nombre} <ArrowUpRight size={14} aria-hidden />
-                </a>
-                <p className="mt-0.5 text-meta text-inkSoft">{fecha(l.fecha)}</p>
-                <p className="mt-1 max-w-[70ch] text-dato leading-relaxed text-inkSoft">{l.que_dice}</p>
-              </li>
-            ))}
+        <div className="space-y-5">
+          <div>
+            <h2 className="font-display text-titulo font-bold leading-tight tracking-[-0.02em] text-ink">Las leyes que protegen el bosque</h2>
+            <p className="mt-1 text-meta text-inkSoft">
+              {leyes.length} normas clave, de {leyes[0]?.fecha.slice(0, 4)} a {leyes[leyes.length - 1]?.fecha.slice(0, 4)}, por orden de fecha.
+            </p>
+          </div>
+          <div className="rounded-2xl border border-line bg-paper px-4 py-5 sm:px-6">
+            <ol aria-label="Línea del tiempo de las leyes" className="relative flex justify-between gap-2">
+              <span aria-hidden className="absolute inset-x-6 top-[0.4rem] h-0.5 bg-[repeating-linear-gradient(90deg,rgb(var(--line))_0_6px,transparent_6px_10px)]" />
+              {leyes.map((l, i) => (
+                <li key={l.numero} className="relative flex min-w-0 flex-1 flex-col items-center text-center">
+                  <span aria-hidden className={cn("h-3.5 w-3.5 border-2 border-paper", i === leyes.length - 1 ? "bg-granate" : "bg-inkSoft")} />
+                  <span className="mt-2 font-mono text-dato font-bold tabular-nums text-ink">{l.fecha.slice(0, 4)}</span>
+                  <span className="mt-0.5 hidden max-w-[11rem] text-micro leading-snug text-inkSoft sm:block">{l.nombre.replace(/\s*\(.*\)$/, "")}</span>
+                </li>
+              ))}
+            </ol>
+          </div>
+          <ol className="grid gap-4 md:grid-cols-2 2xl:grid-cols-3">
+            {leyes.map((l, i) => {
+              const { tipo, num } = partesLey(l.numero);
+              const ancha = i === leyes.length - 1 && leyes.length % 2 === 1;
+              return (
+                <li key={l.numero} className={cn("min-w-0", ancha && "md:col-span-2 2xl:col-span-1")}>
+                  <article className="flex h-full flex-col rounded-2xl border border-line bg-paper">
+                    <header className="flex items-start gap-3 border-b border-line p-4">
+                      <span aria-hidden className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-granate-50 text-granate">
+                        <IconoPixel nombre={iconoLey(l)} tamano={22} />
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <p className="text-micro font-semibold text-inkSoft">{tipo}</p>
+                        <p className="font-mono text-bloque font-bold leading-tight text-ink">{num}</p>
+                      </div>
+                      <span className="shrink-0 rounded-lg bg-paperSoft px-2 py-1 font-mono text-dato font-bold tabular-nums text-ink">{l.fecha.slice(0, 4)}</span>
+                    </header>
+                    <div className="flex flex-1 flex-col p-4">
+                      <h3 className="font-display text-bloque font-bold leading-snug text-ink">{l.nombre}</h3>
+                      <div className="mt-2 flex flex-wrap items-center gap-2">
+                        <Fecha>{fecha(l.fecha)}</Fecha>
+                        {i === leyes.length - 1 ? <Chip tono="acento">La más reciente</Chip> : null}
+                      </div>
+                      <p className="mt-3 flex-1 text-dato leading-relaxed text-inkSoft">{l.que_dice}</p>
+                      <a
+                        href={l.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="nat-boton group mt-4 flex min-h-11 items-center justify-between gap-2 rounded-xl border border-line px-3 text-meta font-semibold text-ink hover:border-granate/50"
+                      >
+                        <span className="min-w-0 truncate">Leer la norma{l.fuente_url ? <span className="font-normal text-inkSoft">, en {l.fuente_url}</span> : null}</span>
+                        <IconoPixel nombre="flecha" tamano={11} className="shrink-0 text-granate transition-transform duration-rapido group-hover:translate-x-0.5" />
+                      </a>
+                    </div>
+                  </article>
+                </li>
+              );
+            })}
           </ol>
-          <FuenteDato className="mt-3" nombre="El Peruano, gob.pe y el archivo del Congreso" url="https://busquedas.elperuano.pe" />
-        </>
+          <Caja icono="fuentes" tono="neutro" titulo="De dónde sale" nivel={3} cuerpo="px-4 pb-4 pt-3 sm:px-5">
+            <p className="text-meta leading-relaxed text-inkSoft">
+              Cada ley enlaza a su texto publicado: El Peruano, gob.pe o el archivo del Congreso. El resumen de qué hace es nuestro; manda siempre el texto oficial.
+            </p>
+          </Caja>
+        </div>
       )}
-    </div>
+    </Tablero>
   );
 }

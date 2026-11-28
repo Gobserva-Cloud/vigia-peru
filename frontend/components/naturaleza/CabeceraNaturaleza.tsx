@@ -27,21 +27,21 @@ interface Seccion {
 }
 
 const MENU: Seccion[] = [
-  { ruta: "/", etiqueta: "Explorar", icono: "explorar", texto: "El Perú desde el satélite y lo que cambia" },
+  { ruta: "/satelite", etiqueta: "Satélite", icono: "satelite", texto: "Cualquier lugar del Perú, de 1985 a hoy" },
   { ruta: "/flora-y-fauna", etiqueta: "Flora y fauna", icono: "flora", texto: "Sus especies y las que están en peligro" },
-  { ruta: "/deforestacion", etiqueta: "Deforestación", icono: "deforestacion", texto: "Las alertas de cada semana, por región" },
+  { ruta: "/deforestacion", etiqueta: "Deforestación", icono: "deforestacion", texto: "Las alertas de cada semana, en el mapa" },
+  { ruta: "/mineria-ilegal", etiqueta: "Minería", icono: "mineria", texto: "El mapa de la minería, año por año" },
   { ruta: "/areas-protegidas", etiqueta: "Áreas protegidas", icono: "areas", texto: "Lo que pasa dentro de cada una" },
   { ruta: "/incendios", etiqueta: "Incendios", icono: "incendios", texto: "Los focos de calor de los últimos días" },
   { ruta: "/quien-incumple", etiqueta: "Quién incumple", icono: "quien", texto: "Las empresas sancionadas, con su resolución" },
   { ruta: "/normas", etiqueta: "Normas y metas", icono: "normas", texto: "Lo que el país prometió y lo que publica" },
+];
+// En el menú completo, además: la portada y las fuentes.
+const EXTRA: Seccion[] = [
+  { ruta: "/", etiqueta: "Inicio", icono: "explorar", texto: "El Perú desde el satélite y lo que cambia" },
   { ruta: "/fuentes", etiqueta: "Fuentes", icono: "fuentes", texto: "De dónde sale cada dato y cada imagen" },
 ];
-// En el menú completo, además: el visor (lo primero que se busca) y la minería ilegal.
-const EXTRA: Seccion[] = [
-  { ruta: "/satelite", etiqueta: "Visor satelital", icono: "satelite", texto: "Cualquier lugar del Perú, de 1985 a hoy" },
-  { ruta: "/mineria-ilegal", etiqueta: "Minería ilegal", icono: "mineria", texto: "El oro que se come la selva" },
-];
-const COMPLETO = [MENU[0], EXTRA[0], MENU[1], MENU[2], EXTRA[1], ...MENU.slice(3)];
+const COMPLETO = [EXTRA[0], ...MENU, EXTRA[1]];
 
 function useCamino(): string | null {
   const pathname = usePathname();

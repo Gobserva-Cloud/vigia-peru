@@ -1454,6 +1454,29 @@ html[data-modo="dia"] [data-producto="naturaleza"] {
 
 /* El visor satelital de Naturaleza (VisorSateliteCliente): los controles de Leaflet con los colores del producto, de 44 px. */
 .nat-visor .leaflet-container { background: rgb(var(--paper-deep)); font: inherit; }
+/* Las apps de Naturaleza (2026-11-27): los controles que flotan sobre el mapa (leyenda, línea de años) en papel casi
+   opaco con filete; los globos de Leaflet con los colores del modo. */
+.nat-app-ctrl {
+  background: rgb(var(--paper) / 0.94);
+  border: 1px solid rgb(var(--line));
+  box-shadow: 0 10px 28px -16px rgb(0 0 0 / 0.55);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+.nat-app-mapa .leaflet-top.leaflet-right { margin-top: 0.25rem; }
+/* La atribución, en una línea (en el celular ocupaba cinco y tapaba la línea de años); completa al pasar. */
+.nat-app-mapa .leaflet-control-attribution { max-width: min(36rem, calc(100vw - 2rem)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nat-app-mapa .leaflet-control-attribution:hover { white-space: normal; }
+.nat-popup .leaflet-popup-content-wrapper { background: rgb(var(--paper)); color: rgb(var(--ink)); border: 1px solid rgb(var(--line)); border-radius: 12px; box-shadow: 0 14px 30px -16px rgb(0 0 0 / 0.6); }
+.nat-popup .leaflet-popup-content { margin: 12px 14px; font: inherit; min-width: 12rem; }
+.nat-popup .leaflet-popup-tip { background: rgb(var(--paper)); border: 1px solid rgb(var(--line)); }
+.nat-popup a.leaflet-popup-close-button { color: rgb(var(--ink-soft)); width: 32px; height: 32px; font-size: 20px; line-height: 30px; }
+.nat-popup-t { font-family: var(--font-display), system-ui, sans-serif; font-weight: 700; font-size: 15px; line-height: 1.3; margin: 0 1.25rem 0.25rem 0; }
+.nat-popup-d { font-size: 13px; line-height: 1.45; color: rgb(var(--ink-soft)); margin: 0.15rem 0 0; }
+.nat-popup-m { font-family: var(--font-mono), ui-monospace, monospace; font-size: 12px; color: rgb(var(--mute)); }
+.nat-popup .leaflet-popup-content p { margin: 0.15rem 0 0; }
+.nat-popup .leaflet-popup-content p.nat-popup-t { margin: 0 1.25rem 0.25rem 0; }
+.nat-popup-a { display: inline-flex; min-height: 2.25rem; align-items: center; margin-top: 0.4rem; font-size: 13px; font-weight: 600; color: rgb(var(--granate)) !important; }
 .nat-visor .leaflet-bar { border: 1px solid rgb(var(--line)); box-shadow: none; border-radius: 8px; overflow: hidden; }
 .nat-visor .leaflet-bar a { width: 44px; height: 44px; line-height: 44px; font-size: 20px; background: rgb(var(--paper)); color: rgb(var(--ink)); border-bottom-color: rgb(var(--line)); }
 .nat-visor .leaflet-bar a:hover { background: rgb(var(--paper-soft)); color: rgb(var(--ink)); }

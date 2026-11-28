@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
-import { Capitulo } from "@/components/naturaleza/Capitulo";
 import { Search } from "lucide-react";
 import { Paginacion } from "@/components/gobserva/ui/Paginacion";
-import { BarraCuadros, FuenteDato, Pestanas } from "@/components/naturaleza/comun";
+import { IconoPixel } from "@/components/naturaleza/IconoPixel";
+import type { NombreIconoPixel } from "@/components/naturaleza/iconosPixel";
+import { Caja, Chip, Fecha, Tablero, type Tono } from "@/components/naturaleza/app/ui";
 import { rutaEn, urlCanonica } from "@/lib/gobserva";
 import { baseProducto } from "@/lib/gobserva-servidor";
 import { numero } from "@/lib/formato";
-import { diaMes } from "@/lib/naturaleza-datos";
+import { diaMes, fechaCorta } from "@/lib/naturaleza-datos";
 import { sanciones } from "@/lib/naturaleza-resumen";
 
 type Params = { ver?: string; q?: string; pagina?: string };
@@ -28,10 +29,26 @@ const fecha = (iso: string | null) => (iso ? `${diaMes(iso)} de ${iso.slice(0, 4
 const uit = (n: number | null) => (n != null && n > 0 ? `${n.toLocaleString("es-PE", { maximumFractionDigits: 2 })} UIT` : null);
 const normal = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
+/** El tono de la medida: la caducidad (se pierde el permiso) y la multa pesan más que una amonestación. */
+const tonoMedida = (m: string | null): Tono => (!m ? "neutro" : /caducidad|paraliz|clausur/i.test(m) ? "fuego" : /multa/i.test(m) ? "oro" : "neutro");
+
+interface Tarjeta {
+  clave: string;
+  nombre: string;
+  /** La cifra al margen: la multa o el total. */
+  cifra: string | null;
+  cifraEtiqueta?: string;
+  chips: { texto: string; tono?: Tono }[];
+  fecha?: string | null;
+  lineas: { etiqueta: string; texto: string; mono?: boolean }[];
+  fuentes?: { nombre: string; n: number }[];
+}
+
 /**
- * Quién incumple (Gobserva Naturaleza): las sanciones de OSINFOR (títulos habilitantes forestales), del registro nacional
- * de infractores del SERFOR y del OEFA (contaminación; su último corte es de 2024), y las que más se repiten entre las tres.
- * Sólo se nombran personas jurídicas; las personas naturales sólo se cuentan. Búsqueda por nombre o RUC y listas de diez.
+ * Quién incumple (Gobserva Naturaleza), rehecha como app el 2026-11-27 (el usuario: «¿por qué sigue habiendo texto plano
+ * con fondo plano?»): a la izquierda las tres fuentes con su cifra, las vistas con su cuenta y el buscador; a la derecha,
+ * qué sanciona cada una y dónde (en cajas con barras) y las sanciones como tarjetas, de diez en diez. Sólo se nombran
+ * personas jurídicas; las personas naturales sólo se cuentan. Búsqueda por nombre o RUC.
  */
 export default function QuienIncumple({ searchParams }: { searchParams?: Params }) {
   const base = baseProducto("naturaleza");
@@ -46,181 +63,332 @@ export default function QuienIncumple({ searchParams }: { searchParams?: Params 
   const { osinfor: o, serfor: s, oefa: e } = sanciones;
   const coincide = (nombre: string, ruc?: string | null) => !q || normal(nombre).includes(normal(q)) || (!!ruc && ruc.includes(q));
 
-  type Fila = { clave: string; nombre: string; detalle: string; dato: string | null; extra: string | null };
-  let filas: Fila[] = [];
+  const deBosques = o.empresas.filter((x) => coincide(x.nombre, x.ruc));
+  const deForestal = s.empresas.filter((x) => coincide(x.nombre, x.ruc));
+  const deContaminacion = e.empresas.filter((x) => coincide(x.nombre, x.ruc));
+  const deRepiten = [...sanciones.ranking, ...sanciones.ranking_forestal.filter((r) => !sanciones.ranking.some((x) => x.nombre === r.nombre))]
+    .filter((x) => coincide(x.nombre, x.ruc))
+    .sort((a, b) => b.total - a.total);
+
+  let tarjetas: Tarjeta[] = [];
   if (ver === "bosques") {
-    filas = o.empresas
-      .filter((x) => coincide(x.nombre, x.ruc))
-      .map((x, i) => ({
-        clave: `${x.resolucion}-${i}`,
-        nombre: x.nombre,
-        detalle: [x.titulo, x.departamento, x.anio].filter(Boolean).join(". "),
-        dato: [x.medida, uit(x.multa_uit)].filter(Boolean).join(", ") || null,
-        extra: [x.infraccion ? `Infracción: ${x.infraccion}` : null, x.resolucion ? `Resolución ${x.resolucion}` : null].filter(Boolean).join(". ") || null,
-      }));
+    tarjetas = deBosques.map((x, i) => ({
+      clave: `${x.resolucion}-${i}`,
+      nombre: x.nombre,
+      cifra: uit(x.multa_uit),
+      cifraEtiqueta: x.multa_uit ? "de multa" : undefined,
+      chips: [
+        ...(x.medida ? [{ texto: x.medida, tono: tonoMedida(x.medida) }] : []),
+        ...(x.titulo ? [{ texto: x.titulo }] : []),
+        ...(x.departamento ? [{ texto: x.departamento }] : []),
+      ],
+      fecha: x.anio ? String(x.anio) : null,
+      lineas: [
+        ...(x.infraccion ? [{ etiqueta: "Infracción", texto: x.infraccion }] : []),
+        ...(x.resolucion ? [{ etiqueta: "Resolución", texto: x.resolucion, mono: true }] : []),
+      ],
+    }));
   } else if (ver === "forestal") {
-    filas = s.empresas
-      .filter((x) => coincide(x.nombre, x.ruc))
-      .map((x, i) => ({
-        clave: `${x.resolucion}-${i}`,
-        nombre: x.nombre,
-        detalle: [x.ruc ? `RUC ${x.ruc}` : null, x.ambito, fecha(x.fecha)].filter(Boolean).join(". "),
-        dato: x.organo,
-        extra: x.resolucion,
-      }));
+    tarjetas = deForestal.map((x, i) => ({
+      clave: `${x.resolucion}-${i}`,
+      nombre: x.nombre,
+      cifra: null,
+      chips: [...(x.organo ? [{ texto: x.organo, tono: "acento" as Tono }] : []), ...(x.ambito ? [{ texto: x.ambito }] : [])],
+      fecha: x.fecha ? fechaCorta(x.fecha) : null,
+      lineas: [...(x.ruc ? [{ etiqueta: "RUC", texto: x.ruc, mono: true }] : []), ...(x.resolucion ? [{ etiqueta: "Resolución", texto: x.resolucion, mono: true }] : [])],
+    }));
   } else if (ver === "contaminacion") {
-    filas = e.empresas
-      .filter((x) => coincide(x.nombre, x.ruc))
-      .map((x, i) => ({
-        clave: `${x.resolucion}-${i}`,
-        nombre: x.nombre,
-        detalle: [x.sector, x.departamento, fecha(x.fecha)].filter(Boolean).join(". "),
-        dato: [uit(x.multa_uit), x.infracciones > 1 ? `${x.infracciones} infracciones` : null].filter(Boolean).join(", ") || x.medida,
-        extra: [x.infraccion, x.resolucion ? `Resolución ${x.resolucion}` : null].filter(Boolean).join(". ") || null,
-      }));
+    tarjetas = deContaminacion.map((x, i) => ({
+      clave: `${x.resolucion}-${i}`,
+      nombre: x.nombre,
+      cifra: uit(x.multa_uit),
+      cifraEtiqueta: x.multa_uit ? "de multa" : undefined,
+      chips: [
+        ...(x.medida ? [{ texto: x.medida, tono: tonoMedida(x.medida) }] : []),
+        ...(x.sector ? [{ texto: x.sector }] : []),
+        ...(x.departamento ? [{ texto: x.departamento }] : []),
+        ...(x.infracciones > 1 ? [{ texto: `${x.infracciones} infracciones`, tono: "fuego" as Tono }] : []),
+      ],
+      fecha: x.fecha ? fechaCorta(x.fecha) : null,
+      lineas: [
+        ...(x.infraccion ? [{ etiqueta: "Infracción", texto: x.infraccion }] : []),
+        ...(x.ruc ? [{ etiqueta: "RUC", texto: x.ruc, mono: true }] : []),
+        ...(x.resolucion ? [{ etiqueta: "Resolución", texto: x.resolucion, mono: true }] : []),
+      ],
+    }));
   } else {
-    filas = [...sanciones.ranking, ...sanciones.ranking_forestal.filter((r) => !sanciones.ranking.some((x) => x.nombre === r.nombre))]
-      .filter((x) => coincide(x.nombre, x.ruc))
-      .sort((a, b) => b.total - a.total)
-      .map((x) => ({
-        clave: x.nombre,
-        nombre: x.nombre,
-        detalle: [x.ruc ? `RUC ${x.ruc}` : null, [x.osinfor && `OSINFOR ${x.osinfor}`, x.serfor && `SERFOR ${x.serfor}`, x.oefa && `OEFA ${x.oefa}`].filter(Boolean).join(", ")]
-          .filter(Boolean)
-          .join(". "),
-        dato: `${numero(x.total)} sanciones`,
-        extra: null,
-      }));
+    tarjetas = deRepiten.map((x) => ({
+      clave: x.nombre,
+      nombre: x.nombre,
+      cifra: numero(x.total),
+      cifraEtiqueta: x.total === 1 ? "sanción" : "sanciones",
+      chips: [],
+      lineas: x.ruc ? [{ etiqueta: "RUC", texto: x.ruc, mono: true }] : [],
+      fuentes: [
+        { nombre: "OSINFOR", n: x.osinfor },
+        { nombre: "SERFOR", n: x.serfor },
+        { nombre: "OEFA", n: x.oefa },
+      ],
+    }));
   }
-  const paginas = Math.max(1, Math.ceil(filas.length / TAMANO));
+  const paginas = Math.max(1, Math.ceil(tarjetas.length / TAMANO));
   const pag = Math.min(pagina, paginas);
-  const visibles = filas.slice((pag - 1) * TAMANO, pag * TAMANO);
+  const visibles = tarjetas.slice((pag - 1) * TAMANO, pag * TAMANO);
 
-  const resumen = [
-    { nombre: "OSINFOR", que: "Concesiones y permisos forestales", n: o.total, corte: o.corte, antiguo: false },
-    { nombre: "SERFOR", que: "Registro nacional de infractores forestales", n: s.total, corte: s.corte, antiguo: false },
-    { nombre: "OEFA", que: "Contaminación y daño ambiental", n: e.total, corte: e.corte, antiguo: !!e.antiguo },
+  const vistas: { clave: Vista; texto: string; icono: NombreIconoPixel; n: number; titulo: string; que: string }[] = [
+    { clave: "bosques", texto: "Bosques (OSINFOR)", icono: "deforestacion", n: deBosques.length, titulo: "Bosques: las sanciones del OSINFOR", que: "Concesiones, permisos y predios forestales que no cumplieron su plan de manejo o talaron sin permiso." },
+    { clave: "forestal", texto: "Infractores (SERFOR)", icono: "normas", n: deForestal.length, titulo: "El registro de infractores del SERFOR", que: "Sanciones forestales y de fauna de los gobiernos regionales, el SERFOR, el SERNANP y el OSINFOR." },
+    { clave: "contaminacion", texto: "Contaminación (OEFA)", icono: "alerta", n: deContaminacion.length, titulo: "Contaminación: las sanciones del OEFA", que: "Empresas que contaminaron o no cumplieron sus compromisos ambientales." },
+    { clave: "repiten", texto: "Los que más se repiten", icono: "quien", n: deRepiten.length, titulo: "Los que más se repiten", que: "Las sanciones de las tres fuentes a la misma empresa, sumadas por su RUC o su nombre." },
   ];
-  const maxDep = Math.max(1, ...o.por_departamento.map((d) => d.n));
+  const activa = vistas.find((v) => v.clave === ver)!;
   const fuenteActiva = ver === "bosques" ? o : ver === "forestal" ? s : ver === "contaminacion" ? e : null;
+  const naturales = o.sanciones_a_personas_naturales + s.sanciones_a_personas_naturales + e.sanciones_a_personas_naturales;
 
-  return (
-    <div className="container-page pb-12 pt-5 sm:pt-8">
-      <Capitulo
-        migas={[{ etiqueta: "Inicio", href: rutaEn(base, "/") }, { etiqueta: "Quién incumple" }]}
-        icono="quien"
-        titulo="La evidencia importa."
-        escena="gallito"
-        bajada={
-          <>
-            Las sanciones que publican el OSINFOR, el SERFOR y el OEFA por talar sin permiso, no cumplir un plan de manejo o contaminar. Sólo nombramos
-        empresas, comunidades, asociaciones y municipios; las personas naturales sancionadas se cuentan, sin nombre.
-          </>
-        }
-      />
-
-      <ul className="mt-5 grid gap-3 sm:grid-cols-3">
-        {resumen.map((r) => (
-          <li key={r.nombre} className="border-t border-line pt-3">
-            <p className="text-meta font-semibold text-inkSoft">
-              {r.nombre}: {r.que}
-            </p>
-            <p className="mt-1 font-display text-cifra font-bold tabular-nums leading-none text-ink">{numero(r.n)}</p>
-            <p className={`mt-1 text-meta ${r.antiguo ? "font-semibold text-ink" : "text-inkSoft"}`}>
-              {r.antiguo ? "Datos viejos: " : "Hasta el "}
-              {fecha(r.corte)}
-            </p>
+  const barras = (filas: { nombre: string; n: number }[], tono: "perdida" | "fuego" | "oro" | "acento" = "perdida") => {
+    const max = Math.max(1, ...filas.map((f) => f.n));
+    const color = tono === "fuego" ? "bg-[rgb(var(--nat-fuego))]" : tono === "oro" ? "bg-[rgb(var(--nat-oro))]" : tono === "acento" ? "bg-granate" : "bg-[rgb(var(--nat-perdida-2))]";
+    return (
+      <ul className="space-y-2.5">
+        {filas.map((f) => (
+          <li key={f.nombre}>
+            <div className="flex items-baseline justify-between gap-3 text-meta">
+              <span className="min-w-0 truncate text-ink">{f.nombre}</span>
+              <span className="shrink-0 font-semibold tabular-nums text-ink">{numero(f.n)}</span>
+            </div>
+            <span aria-hidden className="mt-1 block h-2 overflow-hidden rounded-sm bg-paperDeep">
+              <span className={`block h-full rounded-sm ${color}`} style={{ width: `${Math.max(2, Math.round((f.n / max) * 100))}%` }} />
+            </span>
           </li>
         ))}
       </ul>
+    );
+  };
 
-      <div className="mt-8">
-        <Pestanas
-          etiqueta="Qué sanciones ver"
-          activa={ver}
-          items={[
-            { clave: "bosques", texto: "Bosques (OSINFOR)", href: url({ q: q || undefined }) },
-            { clave: "forestal", texto: "Infractores (SERFOR)", href: url({ ver: "forestal", q: q || undefined }) },
-            { clave: "contaminacion", texto: "Contaminación (OEFA)", href: url({ ver: "contaminacion", q: q || undefined }) },
-            { clave: "repiten", texto: "Los que más se repiten", href: url({ ver: "repiten", q: q || undefined }) },
-          ]}
-        />
+  // Qué sanciona cada fuente y dónde: sólo sin búsqueda (con búsqueda, lo que importa son las tarjetas).
+  const contexto =
+    q || ver === "repiten" ? null : ver === "bosques" ? (
+      <div className="grid gap-4 xl:grid-cols-3">
+        <Caja titulo="Dónde sanciona más" icono="lugar" tono="perdida" meta="Sanciones por departamento">
+          {barras(o.por_departamento.slice(0, 6).map((d) => ({ nombre: d.departamento, n: d.n })))}
+        </Caja>
+        <Caja titulo="A qué permisos" icono="deforestacion" tono="perdida" meta="Por tipo de título habilitante">
+          {barras(o.por_titulo.slice(0, 6).map((d) => ({ nombre: d.titulo, n: d.n })), "acento")}
+        </Caja>
+        <Caja titulo="Con qué sanción" icono="quien" tono="oro" meta={`${numero(Math.round(o.multa_total_uit))} UIT en multas`}>
+          {barras(o.por_tipo.map((d) => ({ nombre: d.tipo, n: d.n })), "oro")}
+          <p className="mt-4 rounded-xl bg-paperSoft p-3 text-micro leading-relaxed text-inkSoft">
+            {numero(o.caducidades)} terminaron con la caducidad del permiso o la concesión. Muchas sancionadas son comunidades nativas: la sanción recae en el titular del
+            permiso, aunque la tala la haya hecho otro.
+          </p>
+        </Caja>
       </div>
+    ) : ver === "forestal" ? (
+      <div className="grid gap-4 lg:grid-cols-2">
+        <Caja titulo="Quién sancionó" icono="normas" meta="Por órgano que impuso la sanción">
+          {barras(s.por_organo.slice(0, 6).map((d) => ({ nombre: d.organo, n: d.n })), "acento")}
+        </Caja>
+        <Caja titulo="Dónde" icono="lugar" tono="perdida" meta="Por oficina o gobierno regional">
+          {barras(s.por_ambito.slice(0, 6).map((d) => ({ nombre: d.ambito, n: d.n })))}
+        </Caja>
+      </div>
+    ) : (
+      <div className="grid gap-4 xl:grid-cols-3">
+        <Caja titulo="Por sector" icono="alerta" tono="fuego" meta="Infracciones y multas por sector" className="xl:col-span-2">
+          <ul className="grid gap-x-6 gap-y-3 sm:grid-cols-2">
+            {e.sectores.slice(0, 6).map((x) => {
+              const max = Math.max(1, ...e.sectores.map((y) => y.infracciones));
+              return (
+                <li key={x.sector} className="rounded-xl border border-line p-3">
+                  <div className="flex items-baseline justify-between gap-2">
+                    <span className="min-w-0 truncate text-dato font-semibold text-ink">{x.sector}</span>
+                    <span className="shrink-0 font-mono text-micro text-inkSoft">{numero(Math.round(x.multa_uit))} UIT</span>
+                  </div>
+                  <span aria-hidden className="mt-2 block h-2 overflow-hidden rounded-sm bg-paperDeep">
+                    <span className="block h-full rounded-sm bg-[rgb(var(--nat-fuego))]" style={{ width: `${Math.max(2, Math.round((x.infracciones / max) * 100))}%` }} />
+                  </span>
+                  <p className="mt-1.5 text-micro text-inkSoft">
+                    {numero(x.infracciones)} infracciones en {numero(x.resoluciones)} resoluciones
+                  </p>
+                </li>
+              );
+            })}
+          </ul>
+        </Caja>
+        <Caja titulo="Dónde" icono="lugar" tono="fuego" meta="Infracciones por departamento">
+          {barras(e.por_departamento.slice(0, 6).map((d) => ({ nombre: d.departamento, n: d.n })), "fuego")}
+        </Caja>
+      </div>
+    );
 
-      <form action={ruta} method="get" role="search" className="mt-4 flex max-w-xl gap-2">
-        {ver !== "bosques" ? <input type="hidden" name="ver" value={ver} /> : null}
-        <label className="min-w-0 flex-1">
-          <span className="sr-only">Buscar por nombre o RUC</span>
-          <input
-            type="search"
-            name="q"
-            defaultValue={q}
-            placeholder="Nombre de la empresa o RUC"
-            className="h-12 w-full rounded-lg border border-line bg-paper px-3 text-destacado text-ink placeholder:text-mute focus:border-granate focus:outline-none"
-          />
-        </label>
-        <button type="submit" className="inline-flex h-12 items-center gap-1.5 rounded-lg bg-granate px-4 text-dato font-bold text-paper hover:bg-granate-700">
-          <Search size={16} aria-hidden /> Buscar
-        </button>
-      </form>
+  return (
+    <Tablero
+      icono="quien"
+      titulo="Quién incumple"
+      bajada="Las sanciones del OSINFOR, el SERFOR y el OEFA a empresas, comunidades y municipios."
+      cifras={[
+        { valor: numero(o.total), etiqueta: `OSINFOR, hasta el ${fechaCorta(o.corte)}`, tono: "perdida" },
+        { valor: numero(s.total), etiqueta: `SERFOR, hasta el ${fechaCorta(s.corte)}`, tono: "acento" },
+        { valor: numero(e.total), etiqueta: `OEFA, infracciones; datos viejos: ${fechaCorta(e.corte)}`, tono: "fuego" },
+      ]}
+      navTitulo="Qué sanciones ver"
+      nav={vistas.map((v) => ({
+        href: url({ ver: v.clave === "bosques" ? undefined : v.clave, q: q || undefined }),
+        texto: v.texto,
+        icono: v.icono,
+        cuenta: numero(v.n),
+        activa: v.clave === ver,
+      }))}
+      lateral={
+        <div className="space-y-3">
+          <form action={ruta} method="get" role="search" className="rounded-xl border border-line bg-paperSoft p-3">
+            {ver !== "bosques" ? <input type="hidden" name="ver" value={ver} /> : null}
+            <label htmlFor="q-sanciones" className="block text-micro font-semibold text-inkSoft">
+              Buscar una empresa
+            </label>
+            <div className="mt-1.5 flex gap-1.5">
+              <input
+                id="q-sanciones"
+                type="search"
+                name="q"
+                defaultValue={q}
+                placeholder="Nombre o RUC"
+                className="h-11 min-w-0 flex-1 rounded-lg border border-line bg-paper px-3 text-destacado text-ink placeholder:text-mute focus:border-granate focus:outline-none"
+              />
+              <button type="submit" aria-label="Buscar" className="nat-boton grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-granate text-paper">
+                <Search size={17} aria-hidden />
+              </button>
+            </div>
+            {q ? (
+              <a href={url({ ver: ver === "bosques" ? undefined : ver })} className="mt-2 inline-flex min-h-9 items-center text-micro font-semibold text-granate hover:underline">
+                Quitar la búsqueda «{q}»
+              </a>
+            ) : null}
+          </form>
+          <div className="flex gap-2.5 rounded-xl border border-line p-3">
+            <IconoPixel nombre="alerta" tamano={15} className="mt-0.5 text-granate" />
+            <p className="text-micro leading-relaxed text-inkSoft">
+              Sólo nombramos personas jurídicas. Otras {numero(naturales)} sanciones a personas naturales se cuentan, sin nombre.
+            </p>
+          </div>
+        </div>
+      }
+      pie={
+        fuenteActiva ? (
+          <>
+            <a href={fuenteActiva.url} target="_blank" rel="noopener noreferrer" className="font-semibold text-granate hover:underline">
+              {fuenteActiva.nombre}
+            </a>
+            . Corte del {fecha(fuenteActiva.corte)}.
+          </>
+        ) : (
+          <>OSINFOR, SERFOR y OEFA, en la Plataforma Nacional de Datos Abiertos.</>
+        )
+      }
+    >
+      {/* En el celular, las sanciones antes que el resumen de dónde y qué (en la computadora, el resumen arriba). */}
+      <div className="flex flex-col gap-5">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div className="min-w-0">
+            <h2 className="font-display text-titulo font-bold leading-tight tracking-[-0.02em] text-ink">{activa.titulo}</h2>
+            <p className="mt-1 max-w-[70ch] text-meta leading-relaxed text-inkSoft">{activa.que}</p>
+          </div>
+          {fuenteActiva?.antiguo ? <Chip tono="fuego">Datos viejos: el último corte es del {fecha(fuenteActiva.corte)}</Chip> : null}
+        </div>
 
-      {ver === "bosques" && !q ? (
-        <div className="mt-5 grid gap-6 lg:grid-cols-2">
-          <div>
-            <h2 className="font-display text-bloque font-bold text-ink">Dónde sanciona más el OSINFOR</h2>
-            <ul className="mt-2 grid gap-1.5">
-              {o.por_departamento.slice(0, 6).map((d) => (
-                <li key={d.departamento} className="grid grid-cols-[8rem_auto_minmax(0,1fr)] items-center gap-3 text-meta">
-                  <span className="truncate text-inkSoft">{d.departamento}</span>
-                  <BarraCuadros valor={d.n} maximo={maxDep} />
-                  <span className="tabular-nums text-ink">{numero(d.n)}</span>
+        {contexto ? <div className="order-2 lg:order-none">{contexto}</div> : null}
+
+        <Caja
+          className="order-1 lg:order-none"
+          titulo={q ? `Resultados para «${q}»` : ver === "repiten" ? "Las que suman más sanciones" : "Las más recientes"}
+          icono={q ? "explorar" : activa.icono}
+          meta={
+            ver === "repiten"
+              ? `Las ${numero(tarjetas.length)} con más sanciones sumando las tres listas`
+              : q
+                ? `${numero(tarjetas.length)} de las ${numero(fuenteActiva === o ? o.empresas.length : fuenteActiva === s ? s.empresas.length : e.empresas.length)} sanciones más recientes a personas jurídicas`
+                : `Las ${numero(tarjetas.length)} sanciones más recientes a personas jurídicas, de diez en diez`
+          }
+          cuerpo="p-3 sm:p-4"
+        >
+          {visibles.length ? (
+            <ol className="grid gap-3 xl:grid-cols-2">
+              {visibles.map((t, i) => (
+                <li key={t.clave} className="flex min-w-0 flex-col rounded-xl border border-line bg-paper p-4 transition-colors duration-rapido hover:border-granate/40">
+                  <div className="flex items-start gap-3">
+                    <span aria-hidden className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-paperSoft font-mono text-micro font-semibold tabular-nums text-inkSoft">
+                      {(pag - 1) * TAMANO + i + 1}
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <h3 className="font-display text-cuerpo font-bold leading-snug text-ink">{t.nombre}</h3>
+                      {t.chips.length || t.fecha ? (
+                        <div className="mt-2 flex flex-wrap gap-1.5">
+                          {t.chips.map((c) => (
+                            <Chip key={c.texto} tono={c.tono}>
+                              {c.texto}
+                            </Chip>
+                          ))}
+                          {t.fecha ? <Fecha>{t.fecha}</Fecha> : null}
+                        </div>
+                      ) : null}
+                    </div>
+                    {t.cifra ? (
+                      <div className="shrink-0 text-right">
+                        <p className="font-display text-bloque font-bold leading-none tabular-nums text-ink">{t.cifra}</p>
+                        {t.cifraEtiqueta ? <p className="mt-1 text-micro text-inkSoft">{t.cifraEtiqueta}</p> : null}
+                      </div>
+                    ) : null}
+                  </div>
+                  {t.fuentes ? (
+                    <div className="mt-3 grid grid-cols-3 gap-1.5 sm:pl-11">
+                      {t.fuentes.map((f) => (
+                        <div key={f.nombre} className={`rounded-lg border px-2.5 py-1.5 ${f.n ? "border-granate/30 bg-granate-50" : "border-line"}`}>
+                          <p className={`font-display text-dato font-bold tabular-nums ${f.n ? "text-ink" : "text-mute"}`}>{numero(f.n)}</p>
+                          <p className="text-micro text-inkSoft">{f.nombre}</p>
+                        </div>
+                      ))}
+                    </div>
+                  ) : null}
+                  {t.lineas.length ? (
+                    <dl className="mt-3 space-y-1.5 border-t border-line pt-3 sm:pl-11">
+                      {t.lineas.map((l) => (
+                        <div key={l.etiqueta} className="grid gap-x-3 sm:grid-cols-[6rem_minmax(0,1fr)]">
+                          <dt className="text-micro font-semibold text-inkSoft">{l.etiqueta}</dt>
+                          <dd className={`min-w-0 break-words text-meta leading-snug ${l.mono ? "font-mono text-micro text-ink" : "text-ink"}`}>{l.texto}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                  ) : null}
                 </li>
               ))}
-            </ul>
-          </div>
-          <p className="max-w-[60ch] text-meta leading-relaxed text-inkSoft">
-            De sus {numero(o.total)} sanciones, {numero(o.por_tipo.find((t) => t.tipo === "Multa")?.n ?? 0)} son multas (en total{" "}
-            {numero(Math.round(o.multa_total_uit))} UIT) y {numero(o.caducidades)} terminaron con la caducidad del permiso o la concesión.{" "}
-            {numero(o.sanciones_a_personas_naturales)} fueron a personas naturales, que no nombramos. Muchas de las sancionadas son comunidades nativas: la
-            sanción recae en el titular del permiso, aunque la tala la haya hecho otro.
-          </p>
-        </div>
-      ) : null}
-
-      <ol className="mt-5 divide-y divide-line border-y border-line">
-        {visibles.map((f) => (
-          <li key={f.clave} className="grid gap-x-4 gap-y-0.5 py-3 sm:grid-cols-[minmax(0,1fr)_auto]">
-            <div className="min-w-0">
-              <p className="text-cuerpo font-semibold text-ink">{f.nombre}</p>
-              <p className="text-meta text-inkSoft">{f.detalle}</p>
-              {f.extra ? <p className="mt-0.5 text-meta text-mute">{f.extra}</p> : null}
+            </ol>
+          ) : (
+            <div className="flex flex-col items-center gap-2 rounded-xl border border-dashed border-line px-4 py-10 text-center">
+              <IconoPixel nombre="explorar" tamano={24} className="text-mute" />
+              <p className="text-dato font-semibold text-ink">No hay sanciones a una persona jurídica con ese nombre o RUC en esta lista.</p>
+              <p className="text-meta text-inkSoft">Prueba en otra lista de la izquierda o con menos palabras.</p>
             </div>
-            {f.dato ? <p className="text-dato font-semibold tabular-nums text-ink sm:text-right">{f.dato}</p> : null}
-          </li>
-        ))}
-        {!visibles.length ? <li className="py-6 text-dato text-inkSoft">No hay sanciones a una persona jurídica con ese nombre o RUC en esta lista.</li> : null}
-      </ol>
-      <div className="mt-2">
-        <Paginacion
-          pagina={pag}
-          paginas={paginas}
-          total={filas.length}
-          tamano={TAMANO}
-          nombre={ver === "repiten" ? "sancionados" : "sanciones"}
-          href={(n) => url({ ver: ver === "bosques" ? undefined : ver, q: q || undefined, pagina: n > 1 ? String(n) : undefined })}
-        />
-      </div>
-      {fuenteActiva ? (
-        <>
-          <FuenteDato className="mt-4" nombre={fuenteActiva.nombre} url={fuenteActiva.url} fecha={fecha(fuenteActiva.corte)} />
-          <p className="mt-1 max-w-[70ch] text-meta text-inkSoft">
-            {fuenteActiva.nota} Aquí, las {numero(fuenteActiva === o ? o.empresas.length : fuenteActiva === s ? s.empresas.length : e.empresas.length)} más recientes a
-            personas jurídicas.
+          )}
+          <div className="mt-3 border-t border-line px-1 pt-3">
+            <Paginacion
+              pagina={pag}
+              paginas={paginas}
+              total={tarjetas.length}
+              tamano={TAMANO}
+              nombre={ver === "repiten" ? "sancionados" : "sanciones"}
+              href={(n) => url({ ver: ver === "bosques" ? undefined : ver, q: q || undefined, pagina: n > 1 ? String(n) : undefined })}
+            />
+          </div>
+        </Caja>
+
+        <Caja titulo="Sobre estos datos" icono="fuentes" tono="neutro" nivel={3} className="order-3 lg:order-none">
+          <p className="max-w-[80ch] text-meta leading-relaxed text-inkSoft">
+            {fuenteActiva ? `${fuenteActiva.nota} ` : ""}
+            {sanciones.nota} Una sanción es una decisión administrativa: puede haber sido apelada o anulada después. El detalle de cada caso está en la
+            resolución de la entidad.
           </p>
-        </>
-      ) : (
-        <p className="mt-4 max-w-[70ch] text-meta text-inkSoft">Suma las sanciones de las tres fuentes a la misma empresa, por su RUC o su nombre. {sanciones.nota}</p>
-      )}
-    </div>
+        </Caja>
+      </div>
+    </Tablero>
   );
 }

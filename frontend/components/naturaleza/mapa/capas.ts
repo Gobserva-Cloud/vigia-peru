@@ -1,0 +1,161 @@
+import type * as Leaflet from "leaflet";
+import { GIBS } from "../fechasSatelite";
+
+/**
+ * Las capas de Leaflet que comparten el visor satelital y las apps de Gobserva Naturaleza (minería, deforestación,
+ * incendios, áreas protegidas): el mosaico de fondo de NASA GIBS, las capas de ArcGIS que dibuja el servidor (Geobosques,
+ * SERNANP), las de GFW que se decodifican en el navegador y los colores de globals.css. Sólo para el navegador.
+ */
+
+export const MOSAICO = `${GIBS}/BlueMarble_ShadedRelief_Bathymetry/default/GoogleMapsCompatible_Level8/{z}/{y}/{x}.jpg`;
+export const GEOBOSQUES = "https://gis.bosques.gob.pe/server/rest/services/Interoperabilidad/alertas_tempranas_pt_2026/MapServer";
+/**
+ * Las alertas de Geobosques con nuestros colores (el servidor las dibuja): el año en naranja y la última entrega en
+ * amarillo. Lejos, puntos de un píxel y transparentes (a escala de país, cuadros grandes tapaban regiones enteras);
+ * cerca, cuadros de 3 px.
+ */
+export function capasGeobosques(z: number): string {
+  const tam = z >= 11 ? 2.25 : z >= 9 ? 1.5 : 0.75;
+  const alfa = z >= 9 ? 235 : 150;
+  return (
+    "&dynamicLayers=" +
+    encodeURIComponent(
+      JSON.stringify(
+        [
+          [1, [255, 140, 40, alfa]],
+          [0, [255, 226, 60, 255]],
+        ].map(([id, color]) => ({
+          id,
+          source: { type: "mapLayer", mapLayerId: id },
+          drawingInfo: { renderer: { type: "simple", symbol: { type: "esriSMS", style: "esriSMSSquare", color, size: tam, outline: { color: [0, 0, 0, 0], width: 0 } } } },
+        })),
+      ),
+    )
+  );
+}
+export const SERNANP = "https://geoservicios.sernanp.gob.pe/arcgis/rest/services/servicios_ogc/peru_sernanp_0102/MapServer";
+/**
+ * Las áreas protegidas sólo con su borde (el servidor de SERNANP las rellena con el color de cada categoría, y ese relleno
+ * tapaba la imagen del satélite: parecía una mancha amarilla en todas las fechas). Nacionales en verde, transitorias,
+ * regionales y privadas en verde claro, con línea punteada las privadas.
+ */
+export const SERNANP_BORDES =
+  "&dynamicLayers=" +
+  encodeURIComponent(
+    JSON.stringify(
+      [
+        [0, [120, 230, 150, 255], "esriSLSSolid", 1.5],
+        [1, [190, 240, 160, 255], "esriSLSDash", 1.2],
+        [2, [190, 240, 160, 255], "esriSLSSolid", 1.2],
+        [3, [190, 240, 160, 255], "esriSLSDot", 1],
+      ].map(([id, color, estilo, ancho]) => ({
+        id,
+        source: { type: "mapLayer", mapLayerId: id },
+        drawingInfo: {
+          renderer: { type: "simple", symbol: { type: "esriSFS", style: "esriSFSNull", color: [0, 0, 0, 0], outline: { type: "esriSLS", style: estilo, color, width: ancho } } },
+        },
+      })),
+    ),
+  );
+export const GFW_ALERTAS = "https://tiles.globalforestwatch.org/gfw_integrated_alerts/latest/default/{z}/{x}/{y}.png";
+export const GFW_PERDIDA = "https://tiles.globalforestwatch.org/umd_tree_cover_loss/latest/dynamic/{z}/{x}/{y}.png";
+export const PERU: Leaflet.LatLngBoundsExpression = [[-18.4, -81.4], [0.1, -68.6]];
+/** Un color de globals.css (--nat-*), leído del marco del producto (data-producto), donde viven esas variables. */
+export function rgbVar(nombre: string): [number, number, number] {
+  const el = document.querySelector("[data-producto='naturaleza']") ?? document.documentElement;
+  const v = getComputedStyle(el).getPropertyValue(nombre).trim().split(/\s+/).map(Number);
+  return [v[0] || 0, v[1] || 0, v[2] || 0];
+}
+
+/** Una capa de teselas que pide cada tesela al `export` de un MapServer de ArcGIS (Geobosques, SERNANP). */
+export function capaArcgis(L: typeof Leaflet, base: string, extra: string | ((z: number) => string), opciones: Leaflet.TileLayerOptions): Leaflet.TileLayer {
+  const retina = typeof window !== "undefined" && window.devicePixelRatio > 1;
+  const Capa = L.TileLayer.extend({
+    getTileUrl(c: Leaflet.Coords) {
+      const o = Math.PI * 6378137;
+      const s = (2 * o) / 2 ** c.z;
+      const x0 = -o + c.x * s;
+      const y1 = o - c.y * s;
+      const lado = retina ? 512 : 256;
+      const mas = typeof extra === "function" ? extra(c.z) : extra;
+      return `${base}/export?bbox=${x0},${y1 - s},${x0 + s},${y1}&bboxSR=3857&imageSR=3857&size=${lado},${lado}&dpi=${retina ? 192 : 96}&format=png32&transparent=true&f=image${mas}`;
+    },
+  });
+  return new (Capa as unknown as new (u: string, o: Leaflet.TileLayerOptions) => Leaflet.TileLayer)("", opciones);
+}
+
+export type TeselaCruda = HTMLCanvasElement & { _crudo?: Uint8ClampedArray; _z?: number };
+
+/**
+ * Una capa de GFW que se decodifica en el navegador: baja la tesela (con CORS), guarda sus bytes y la pinta con `pintar`.
+ * `repintar()` vuelve a pintar las teselas ya bajadas (al cambiar el año o la ventana) sin pedirlas otra vez.
+ */
+export type Pintor = (crudo: Uint8ClampedArray, salida: ImageData, z: number) => void;
+
+export function capaDecodificada(
+  L: typeof Leaflet,
+  url: string,
+  pintar: Pintor,
+  opciones: Leaflet.GridLayerOptions,
+  /** Si se sabe qué teselas existen (las propias, con su índice), las demás no se piden. */
+  existe?: (z: number, x: number, y: number) => boolean,
+) {
+  const Capa = L.GridLayer.extend({
+    createTile(c: Leaflet.Coords, listo: (e: Error | null, t: HTMLElement) => void) {
+      const tesela = document.createElement("canvas") as TeselaCruda;
+      tesela._z = c.z;
+      if (existe && !existe(c.z, c.x, c.y)) {
+        tesela.width = tesela.height = 1;
+        window.setTimeout(() => listo(null, tesela), 0);
+        return tesela;
+      }
+      const img = new Image();
+      img.crossOrigin = "anonymous";
+      img.onload = () => {
+        tesela.width = img.width;
+        tesela.height = img.height;
+        const ctx = tesela.getContext("2d", { willReadFrequently: true });
+        if (!ctx) return listo(null, tesela);
+        ctx.drawImage(img, 0, 0);
+        tesela._crudo = new Uint8ClampedArray(ctx.getImageData(0, 0, img.width, img.height).data);
+        pintarTesela(tesela, pintar);
+        listo(null, tesela);
+      };
+      img.onerror = () => listo(null, tesela);
+      img.src = url.replace("{z}", String(c.z)).replace("{x}", String(c.x)).replace("{y}", String(c.y));
+      return tesela;
+    },
+  });
+  const capa = new (Capa as unknown as new (o: Leaflet.GridLayerOptions) => Leaflet.GridLayer)(opciones);
+  const repintar = () => {
+    const teselas = (capa as unknown as { _tiles: Record<string, { el: TeselaCruda }> })._tiles ?? {};
+    for (const t of Object.values(teselas)) pintarTesela(t.el, pintar);
+  };
+  /** Los bytes de la tesela bajo un punto (rojo, verde, azul, alfa), si ya se bajó: para decir qué hay donde se tocó. */
+  const leer = (mapa: Leaflet.Map, punto: Leaflet.LatLng): [number, number, number, number] | null => {
+    const interno = capa as unknown as { _tiles: Record<string, { el: TeselaCruda; coords: Leaflet.Coords }>; _tileZoom?: number };
+    const z = interno._tileZoom;
+    if (z == null) return null;
+    const p = mapa.project(punto, z);
+    const tam = 256;
+    const tx = Math.floor(p.x / tam);
+    const ty = Math.floor(p.y / tam);
+    const t = interno._tiles[`${tx}:${ty}:${z}`]?.el;
+    if (!t?._crudo || t.width < 2) return null;
+    const escala = t.width / tam;
+    const px = Math.floor((p.x - tx * tam) * escala);
+    const py = Math.floor((p.y - ty * tam) * escala);
+    const k = (py * t.width + px) * 4;
+    return [t._crudo[k], t._crudo[k + 1], t._crudo[k + 2], t._crudo[k + 3]];
+  };
+  return { capa, repintar, leer };
+}
+
+export function pintarTesela(t: TeselaCruda, pintar: Pintor) {
+  if (!t._crudo) return;
+  const ctx = t.getContext("2d");
+  if (!ctx) return;
+  const salida = ctx.createImageData(t.width, t.height);
+  pintar(t._crudo, salida, t._z ?? 10);
+  ctx.putImageData(salida, 0, 0);
+}

@@ -1,11 +1,15 @@
 import type { Metadata } from "next";
-import { Capitulo } from "@/components/naturaleza/Capitulo";
-import { ArrowUpRight } from "lucide-react";
-import { rutaEn, urlCanonica } from "@/lib/gobserva";
-import { baseProducto } from "@/lib/gobserva-servidor";
+import { PieProducto } from "@/components/gobserva/MarcoProducto";
+import { FUENTES_NATURALEZA } from "@/lib/naturaleza-fuentes";
+import { IconoPixel } from "@/components/naturaleza/IconoPixel";
+import type { NombreIconoPixel } from "@/components/naturaleza/iconosPixel";
+import { Caja, Tablero } from "@/components/naturaleza/app/ui";
+import { urlCanonica } from "@/lib/gobserva";
 import { alertas, diaMes, perdida } from "@/lib/naturaleza-datos";
 import { anp, incendios, metas, normas, sanciones } from "@/lib/naturaleza-resumen";
 import { especies } from "@/lib/naturaleza-especies";
+import { mineria } from "@/lib/naturaleza-mineria";
+import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "Fuentes",
@@ -17,11 +21,16 @@ export const revalidate = 3600;
 
 const fecha = (iso: string) => `${diaMes(iso)} de ${iso.slice(0, 4)}`;
 
-/** De dónde sale cada cosa (Gobserva Naturaleza): qué usamos de cada fuente, hasta qué fecha y con qué licencia. */
+/**
+ * De dónde sale cada cosa (Gobserva Naturaleza; en cajas desde el 2026-11-27, el usuario: «¿por qué sigue habiendo texto
+ * plano con fondo plano?»): en la barra, el índice de los temas; a la derecha, cada tema en su caja y cada fuente en una
+ * tarjeta con qué usamos, hasta qué fecha y con qué licencia.
+ */
 export default function FuentesNaturaleza() {
-  const base = baseProducto("naturaleza");
-  const grupos: { titulo: string; fuentes: { nombre: string; url: string; que: string; fecha: string; licencia: string }[] }[] = [
+  const grupos: { id: string; icono: NombreIconoPixel; titulo: string; fuentes: { nombre: string; url: string; que: string; fecha: string; licencia: string }[] }[] = [
     {
+      id: "bosques",
+      icono: "deforestacion",
       titulo: "Bosques y deforestación",
       fuentes: [
         {
@@ -41,6 +50,8 @@ export default function FuentesNaturaleza() {
       ],
     },
     {
+      id: "satelite",
+      icono: "satelite",
       titulo: "Imagen de satélite",
       fuentes: [
         {
@@ -60,6 +71,8 @@ export default function FuentesNaturaleza() {
       ],
     },
     {
+      id: "flora",
+      icono: "flora",
       titulo: "Flora y fauna",
       fuentes: [
         {
@@ -79,6 +92,8 @@ export default function FuentesNaturaleza() {
       ],
     },
     {
+      id: "areas",
+      icono: "areas",
       titulo: "Áreas protegidas",
       fuentes: [
         {
@@ -91,6 +106,29 @@ export default function FuentesNaturaleza() {
       ],
     },
     {
+      id: "mineria",
+      icono: "mineria",
+      titulo: "Minería",
+      fuentes: [
+        {
+          nombre: mineria.amw.fuente.nombre,
+          url: mineria.amw.fuente.url,
+          que: `Las cicatrices de minería en la Amazonía peruana, año por año, para el mapa de minería. ${mineria.amw.nota}`,
+          fecha: `Consultado el ${fecha(mineria.consultado)}.`,
+          licencia: "CC BY 4.0.",
+        },
+        {
+          nombre: mineria.reinfo.fuente.nombre,
+          url: mineria.reinfo.fuente.url,
+          que: "Cuántos mineros están inscritos en el proceso de formalización, por departamento. Sólo los conteos: no mostramos nombres.",
+          fecha: mineria.reinfo.actualizado ? `Actualizado el ${fecha(mineria.reinfo.actualizado)}.` : `Consultado el ${fecha(mineria.consultado)}.`,
+          licencia: "Servicio abierto del Estado: lo citamos y enlazamos.",
+        },
+      ],
+    },
+    {
+      id: "sanciones",
+      icono: "quien",
       titulo: "Sanciones",
       fuentes: [sanciones.osinfor, sanciones.serfor, sanciones.oefa].map((f) => ({
         nombre: f.nombre,
@@ -101,6 +139,8 @@ export default function FuentesNaturaleza() {
       })),
     },
     {
+      id: "normas",
+      icono: "normas",
       titulo: "Normas y metas",
       fuentes: [
         {
@@ -120,39 +160,58 @@ export default function FuentesNaturaleza() {
       ],
     },
   ];
+  const total = grupos.reduce((n, g) => n + g.fuentes.length, 0);
   return (
-    <div className="container-page pb-12 pt-5 sm:pt-8">
-      <Capitulo
-        migas={[{ etiqueta: "Inicio", href: rutaEn(base, "/") }, { etiqueta: "Fuentes" }]}
+    <>
+      <Tablero
         icono="fuentes"
-        titulo="Todo se puede verificar."
-        escena="obi"
-        bajada={
-          <>
-            Cada mapa, capa y cifra de Gobserva Naturaleza sale de una fuente abierta, con su fecha. No usamos nada que pida una cuenta o una clave. Gobserva no es
-        una entidad del Estado: ordena datos públicos y enlaza siempre a la fuente. {perdida.nota}
-          </>
+        titulo="Fuentes"
+        bajada="Cada mapa, capa y cifra de Gobserva Naturaleza sale de una fuente abierta, con su fecha y su licencia."
+        cifras={[
+          { valor: total, etiqueta: "fuentes abiertas", tono: "acento" },
+          { valor: 0, etiqueta: "piden una cuenta o una clave" },
+        ]}
+        navTitulo="Temas"
+        nav={grupos.map((g) => ({ href: `#${g.id}`, texto: g.titulo, icono: g.icono, cuenta: g.fuentes.length }))}
+        lateral={
+          <div className="rounded-xl border border-line bg-paperSoft p-3 text-micro leading-relaxed text-inkSoft">
+            Gobserva no es una entidad del Estado: ordena datos públicos y enlaza siempre a la fuente. {perdida.nota}
+          </div>
         }
-      />
-      {grupos.map((g) => (
-        <section key={g.titulo} aria-label={g.titulo} className="mt-8">
-          <h2 className="font-display text-bloque font-bold text-ink">{g.titulo}</h2>
-          <ul className="mt-3 divide-y divide-line border-y border-line">
-            {g.fuentes.map((f) => (
-              <li key={f.nombre} className="grid gap-1 py-3 md:grid-cols-[minmax(0,18rem)_minmax(0,1fr)] md:gap-6">
-                <a href={f.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-start gap-1 text-dato font-semibold text-granate hover:underline">
-                  {f.nombre} <ArrowUpRight size={13} aria-hidden className="mt-1 shrink-0" />
-                </a>
-                <div className="min-w-0 text-meta leading-relaxed text-inkSoft">
-                  <p className="text-dato text-ink">{f.que}</p>
-                  <p>{f.fecha}</p>
-                  <p>{f.licencia}</p>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ))}
-    </div>
+      >
+        <div className="space-y-5">
+          {grupos.map((g) => (
+            <Caja key={g.id} id={g.id} icono={g.icono} titulo={g.titulo} meta={g.fuentes.length === 1 ? "1 fuente" : `${g.fuentes.length} fuentes`} className="scroll-mt-24">
+              <ul className="grid gap-3 lg:grid-cols-2">
+                {g.fuentes.map((f, i) => (
+                  <li
+                    key={f.nombre}
+                    className={cn("flex min-w-0 flex-col rounded-xl border border-line bg-paperSoft p-4", i === g.fuentes.length - 1 && g.fuentes.length % 2 === 1 && "lg:col-span-2")}
+                  >
+                    <a href={f.url} target="_blank" rel="noopener noreferrer" className="group inline-flex items-start gap-2 text-cuerpo font-semibold leading-snug text-ink hover:text-granate">
+                      <span className="min-w-0">{f.nombre}</span>
+                      <IconoPixel nombre="flecha" tamano={11} className="mt-1.5 shrink-0 text-granate transition-transform duration-rapido group-hover:translate-x-0.5" />
+                      <span className="sr-only"> (se abre en otra pestaña)</span>
+                    </a>
+                    <p className="mt-2 flex-1 text-dato leading-relaxed text-inkSoft">{f.que}</p>
+                    <dl className="mt-3 grid gap-2 border-t border-line pt-3 sm:grid-cols-2">
+                      <div className="min-w-0">
+                        <dt className="text-micro font-semibold text-inkSoft">Fecha</dt>
+                        <dd className="mt-0.5 font-mono text-micro leading-relaxed text-ink">{f.fecha}</dd>
+                      </div>
+                      <div className="min-w-0">
+                        <dt className="text-micro font-semibold text-inkSoft">Licencia</dt>
+                        <dd className="mt-0.5 text-micro leading-relaxed text-ink">{f.licencia}</dd>
+                      </div>
+                    </dl>
+                  </li>
+                ))}
+              </ul>
+            </Caja>
+          ))}
+        </div>
+      </Tablero>
+      <PieProducto producto="naturaleza" fuentes={FUENTES_NATURALEZA} />
+    </>
   );
 }

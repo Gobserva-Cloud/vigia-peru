@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import { MarcoProducto } from "@/components/gobserva/MarcoProducto";
 import { CabeceraNaturaleza } from "@/components/naturaleza/CabeceraNaturaleza";
 import { alertas, fechaCorta } from "@/lib/naturaleza-datos";
+import { FUENTES_NATURALEZA } from "@/lib/naturaleza-fuentes";
 import { PRODUCTOS } from "@/lib/gobserva";
 import { metadatosApp } from "@/lib/gobserva-pwa";
 import { baseProducto } from "@/lib/gobserva-servidor";
@@ -16,18 +17,6 @@ export const metadata: Metadata = {
   ...metadatosApp("naturaleza"),
 };
 
-/** Las fuentes del pie: de dónde sale cada capa y cada cifra. */
-const FUENTES = [
-  { nombre: "Geobosques, Ministerio del Ambiente", url: "https://geobosques.minam.gob.pe/geobosque/view/index.php" },
-  { nombre: "Servicio Nacional de Áreas Naturales Protegidas (SERNANP)", url: "https://geo.sernanp.gob.pe/visorsernanp/" },
-  { nombre: "NASA GIBS y NASA FIRMS", url: "https://www.earthdata.nasa.gov/data/tools/worldview" },
-  { nombre: "Global Forest Watch", url: "https://www.globalforestwatch.org/map/country/PER/" },
-  { nombre: "Amazon Mining Watch", url: "https://amazonminingwatch.org" },
-  { nombre: "iNaturalist", url: "https://www.inaturalist.org/places/peru" },
-  { nombre: "INGEMMET (REINFO)", url: "https://geocatmin.ingemmet.gob.pe/geocatmin/" },
-  { nombre: "OSINFOR, SERFOR y OEFA (Plataforma Nacional de Datos Abiertos)", url: "https://www.datosabiertos.gob.pe/" },
-  { nombre: "El Peruano, normas legales", url: "https://busquedas.elperuano.pe/" },
-];
 
 /**
  * Gobserva Naturaleza (naturaleza.gobserva.cloud, 2026-11-27): abierto y sin cuenta. El bosque que se pierde (alertas de
@@ -54,7 +43,8 @@ export default function LayoutNaturaleza({ children }: { children: ReactNode }) 
         { ruta: "/normas", etiqueta: "Normas" },
       ]}
       accion={{ ruta: "/satelite", etiqueta: "Ver el satélite" }}
-      fuentes={FUENTES}
+      fuentes={FUENTES_NATURALEZA}
+      pie={false}
       cabecera={<CabeceraNaturaleza base={base} actualizado={fechaCorta(alertas.consultado)} portada={portada} />}
     >
       {children}

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Migas } from "@/components/patrones/Migas";
 import { VisorSatelite } from "@/components/naturaleza/VisorSatelite";
+import { IconoPixel } from "@/components/naturaleza/IconoPixel";
 import { rutaEn, urlCanonica } from "@/lib/gobserva";
 import { baseProducto } from "@/lib/gobserva-servidor";
 import { alertas } from "@/lib/naturaleza-datos";
@@ -38,16 +39,27 @@ export default function Satelite({ searchParams }: { searchParams?: { lugar?: st
   // Un área protegida (?anp=pn04): se encuadra su caja y se encienden sus límites.
   const area = searchParams?.anp ? anp.areas.find((a) => a.codigo === searchParams.anp) : undefined;
   return (
-    <div className="container-page pb-10 pt-4 sm:pt-6">
-      <Migas items={[{ etiqueta: "Inicio", href: rutaEn(base, "/") }, { etiqueta: "Satélite" }]} />
-      <h1 className="mt-3 font-display text-cifra font-bold leading-tight text-ink sm:text-titulo">El Perú desde el satélite</h1>
-      <p className="mt-1 max-w-[70ch] text-dato leading-relaxed text-inkSoft">
-        Elige un lugar y, en «Fechas», míralo mes a mes, año a año desde 2016 o como era en 1985, 1990 y 2000; ponlo junto a hoy con la cortina. En
-        «Capas», las alertas de pérdida de bosque, 25 años de deforestación, las áreas protegidas y los focos de calor.
-      </p>
-      <div className="mt-4">
-        <VisorSatelite lugares={lugares} focos={focos} ayer={ayerEnLima()} inicial={lugar} capaInicial={capa} zona={area?.bbox} />
-      </div>
-    </div>
+    <VisorSatelite
+      lugares={lugares}
+      focos={focos}
+      ayer={ayerEnLima()}
+      inicial={lugar}
+      capaInicial={capa}
+      zona={area?.bbox}
+      encabezado={
+        <header className="mb-4 border-b border-line pb-4">
+          <Migas items={[{ etiqueta: "Inicio", href: rutaEn(base, "/") }, { etiqueta: "Satélite" }]} />
+          <div className="mt-2 flex items-start gap-3">
+            <span aria-hidden className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-granate-50 text-granate">
+              <IconoPixel nombre="satelite" tamano={20} />
+            </span>
+            <div className="min-w-0">
+              <h1 className="font-display text-cifra font-bold leading-tight tracking-[-0.02em] text-ink">El Perú desde el satélite</h1>
+              <p className="mt-0.5 text-meta leading-snug text-inkSoft">Cualquier lugar, de 1985 a hoy. Compara fechas con la cortina y prende las capas.</p>
+            </div>
+          </div>
+        </header>
+      }
+    />
   );
 }

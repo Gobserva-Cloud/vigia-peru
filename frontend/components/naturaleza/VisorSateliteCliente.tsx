@@ -1,11 +1,12 @@
 "use client";
 
 import "leaflet/dist/leaflet.css";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type * as Leaflet from "leaflet";
 import { CalendarDays, Check, Columns2, Crosshair, Layers, Link2, MapPin, Pause, Play } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { GIBS, etiquetaCorta, etiquetaImagen, leerImagen, nativo, textoImagen, urlImagen, type Imagen } from "./fechasSatelite";
+import { etiquetaCorta, etiquetaImagen, leerImagen, nativo, textoImagen, urlImagen, type Imagen } from "./fechasSatelite";
+import { GEOBOSQUES, GFW_ALERTAS, GFW_PERDIDA, MOSAICO, PERU, SERNANP, SERNANP_BORDES, capaArcgis, capaDecodificada, capasGeobosques, rgbVar } from "./mapa/capas";
 import { PanelFechas } from "./PanelFechas";
 
 /**
@@ -41,59 +42,6 @@ export interface LugarVisor {
 
 type Capas = { geobosques: boolean; integradas: boolean; perdida: boolean; anp: boolean; focos: boolean; nombres: boolean };
 
-const MOSAICO = `${GIBS}/BlueMarble_ShadedRelief_Bathymetry/default/GoogleMapsCompatible_Level8/{z}/{y}/{x}.jpg`;
-const GEOBOSQUES = "https://gis.bosques.gob.pe/server/rest/services/Interoperabilidad/alertas_tempranas_pt_2026/MapServer";
-/**
- * Las alertas de Geobosques con nuestros colores (el servidor las dibuja): el año en naranja y la última entrega en
- * amarillo. Lejos, puntos de un píxel y transparentes (a escala de país, cuadros grandes tapaban regiones enteras);
- * cerca, cuadros de 3 px.
- */
-function capasGeobosques(z: number): string {
-  const tam = z >= 11 ? 2.25 : z >= 9 ? 1.5 : 0.75;
-  const alfa = z >= 9 ? 235 : 150;
-  return (
-    "&dynamicLayers=" +
-    encodeURIComponent(
-      JSON.stringify(
-        [
-          [1, [255, 140, 40, alfa]],
-          [0, [255, 226, 60, 255]],
-        ].map(([id, color]) => ({
-          id,
-          source: { type: "mapLayer", mapLayerId: id },
-          drawingInfo: { renderer: { type: "simple", symbol: { type: "esriSMS", style: "esriSMSSquare", color, size: tam, outline: { color: [0, 0, 0, 0], width: 0 } } } },
-        })),
-      ),
-    )
-  );
-}
-const SERNANP = "https://geoservicios.sernanp.gob.pe/arcgis/rest/services/servicios_ogc/peru_sernanp_0102/MapServer";
-/**
- * Las áreas protegidas sólo con su borde (el servidor de SERNANP las rellena con el color de cada categoría, y ese relleno
- * tapaba la imagen del satélite: parecía una mancha amarilla en todas las fechas). Nacionales en verde, transitorias,
- * regionales y privadas en verde claro, con línea punteada las privadas.
- */
-const SERNANP_BORDES =
-  "&dynamicLayers=" +
-  encodeURIComponent(
-    JSON.stringify(
-      [
-        [0, [120, 230, 150, 255], "esriSLSSolid", 1.5],
-        [1, [190, 240, 160, 255], "esriSLSDash", 1.2],
-        [2, [190, 240, 160, 255], "esriSLSSolid", 1.2],
-        [3, [190, 240, 160, 255], "esriSLSDot", 1],
-      ].map(([id, color, estilo, ancho]) => ({
-        id,
-        source: { type: "mapLayer", mapLayerId: id },
-        drawingInfo: {
-          renderer: { type: "simple", symbol: { type: "esriSFS", style: "esriSFSNull", color: [0, 0, 0, 0], outline: { type: "esriSLS", style: estilo, color, width: ancho } } },
-        },
-      })),
-    ),
-  );
-const GFW_ALERTAS = "https://tiles.globalforestwatch.org/gfw_integrated_alerts/latest/default/{z}/{x}/{y}.png";
-const GFW_PERDIDA = "https://tiles.globalforestwatch.org/umd_tree_cover_loss/latest/dynamic/{z}/{x}/{y}.png";
-const PERU: Leaflet.LatLngBoundsExpression = [[-18.4, -81.4], [0.1, -68.6]];
 const DIA0 = Date.UTC(2014, 11, 31);
 const DIA_MS = 86_400_000;
 const PRIMER_ANIO = 2001;
@@ -105,77 +53,6 @@ const VENTANAS = [
   { dias: 90, texto: "90 días" },
 ];
 
-/** Un color de globals.css (--nat-*), leído del marco del producto (data-producto), donde viven esas variables. */
-function rgbVar(nombre: string): [number, number, number] {
-  const el = document.querySelector("[data-producto='naturaleza']") ?? document.documentElement;
-  const v = getComputedStyle(el).getPropertyValue(nombre).trim().split(/\s+/).map(Number);
-  return [v[0] || 0, v[1] || 0, v[2] || 0];
-}
-
-/** Una capa de teselas que pide cada tesela al `export` de un MapServer de ArcGIS (Geobosques, SERNANP). */
-function capaArcgis(L: typeof Leaflet, base: string, extra: string | ((z: number) => string), opciones: Leaflet.TileLayerOptions): Leaflet.TileLayer {
-  const retina = typeof window !== "undefined" && window.devicePixelRatio > 1;
-  const Capa = L.TileLayer.extend({
-    getTileUrl(c: Leaflet.Coords) {
-      const o = Math.PI * 6378137;
-      const s = (2 * o) / 2 ** c.z;
-      const x0 = -o + c.x * s;
-      const y1 = o - c.y * s;
-      const lado = retina ? 512 : 256;
-      const mas = typeof extra === "function" ? extra(c.z) : extra;
-      return `${base}/export?bbox=${x0},${y1 - s},${x0 + s},${y1}&bboxSR=3857&imageSR=3857&size=${lado},${lado}&dpi=${retina ? 192 : 96}&format=png32&transparent=true&f=image${mas}`;
-    },
-  });
-  return new (Capa as unknown as new (u: string, o: Leaflet.TileLayerOptions) => Leaflet.TileLayer)("", opciones);
-}
-
-type TeselaCruda = HTMLCanvasElement & { _crudo?: Uint8ClampedArray; _z?: number };
-
-/**
- * Una capa de GFW que se decodifica en el navegador: baja la tesela (con CORS), guarda sus bytes y la pinta con `pintar`.
- * `repintar()` vuelve a pintar las teselas ya bajadas (al cambiar el año o la ventana) sin pedirlas otra vez.
- */
-type Pintor = (crudo: Uint8ClampedArray, salida: ImageData, z: number) => void;
-
-function capaDecodificada(L: typeof Leaflet, url: string, pintar: Pintor, opciones: Leaflet.GridLayerOptions) {
-  const Capa = L.GridLayer.extend({
-    createTile(c: Leaflet.Coords, listo: (e: Error | null, t: HTMLElement) => void) {
-      const tesela = document.createElement("canvas") as TeselaCruda;
-      tesela._z = c.z;
-      const img = new Image();
-      img.crossOrigin = "anonymous";
-      img.onload = () => {
-        tesela.width = img.width;
-        tesela.height = img.height;
-        const ctx = tesela.getContext("2d", { willReadFrequently: true });
-        if (!ctx) return listo(null, tesela);
-        ctx.drawImage(img, 0, 0);
-        tesela._crudo = new Uint8ClampedArray(ctx.getImageData(0, 0, img.width, img.height).data);
-        pintarTesela(tesela, pintar);
-        listo(null, tesela);
-      };
-      img.onerror = () => listo(null, tesela);
-      img.src = url.replace("{z}", String(c.z)).replace("{x}", String(c.x)).replace("{y}", String(c.y));
-      return tesela;
-    },
-  });
-  const capa = new (Capa as unknown as new (o: Leaflet.GridLayerOptions) => Leaflet.GridLayer)(opciones);
-  const repintar = () => {
-    const teselas = (capa as unknown as { _tiles: Record<string, { el: TeselaCruda }> })._tiles ?? {};
-    for (const t of Object.values(teselas)) pintarTesela(t.el, pintar);
-  };
-  return { capa, repintar };
-}
-
-function pintarTesela(t: TeselaCruda, pintar: Pintor) {
-  if (!t._crudo) return;
-  const ctx = t.getContext("2d");
-  if (!ctx) return;
-  const salida = ctx.createImageData(t.width, t.height);
-  pintar(t._crudo, salida, t._z ?? 10);
-  ctx.putImageData(salida, 0, 0);
-}
-
 export default function VisorSateliteCliente({
   lugares,
   focos,
@@ -183,6 +60,7 @@ export default function VisorSateliteCliente({
   inicial,
   capaInicial,
   zona,
+  encabezado,
 }: {
   lugares: LugarVisor[];
   focos: [number, number][];
@@ -193,6 +71,8 @@ export default function VisorSateliteCliente({
   capaInicial?: keyof Capas;
   /** Una caja que se encuadra al abrir (un área protegida): oeste, sur, este, norte. */
   zona?: [number, number, number, number];
+  /** El título de la app, arriba del panel. */
+  encabezado?: ReactNode;
 }) {
   const div = useRef<HTMLDivElement>(null);
   const marco = useRef<HTMLDivElement>(null);
@@ -560,10 +440,10 @@ export default function VisorSateliteCliente({
   );
 
   return (
-    <div className="nat-visor grid gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
-      <div className="min-w-0">
-        <div ref={marco} className="relative min-w-0 overflow-hidden rounded-xl border border-line">
-          <div ref={div} className="h-[62vh] min-h-[22rem] w-full bg-paperDeep lg:h-[calc(100vh-11rem)]" />
+    <div className="nat-visor nat-app-mapa lg:grid lg:h-[calc(100dvh-4.25rem)] lg:grid-cols-[minmax(0,1fr)_minmax(23rem,27rem)] lg:overflow-hidden">
+      <div className="flex min-w-0 flex-col lg:h-full lg:min-h-0">
+        <div ref={marco} className="relative min-w-0 overflow-hidden lg:min-h-0 lg:flex-1">
+          <div ref={div} className="h-[58svh] min-h-[22rem] w-full bg-paperDeep lg:h-full" />
           {viendoCortina && antes ? (
             <>
               <div aria-hidden className="pointer-events-none absolute inset-y-0 z-[450] w-0.5 bg-white/90" style={{ left: `${cortina}%` }} />
@@ -601,12 +481,12 @@ export default function VisorSateliteCliente({
         </div>
         {viendoCortina ? (
           // La cortina también con teclado (y para quien no arrastra el asa): fuera del mapa, para no tapar los créditos.
-          <label className="mt-1 block">
+          <label className="block border-t border-line bg-paper px-3">
             <span className="sr-only">Mover la cortina: a la izquierda, antes; a la derecha, ahora</span>
             <input type="range" min={0} max={100} value={cortina} onChange={(e) => setCortina(Number(e.target.value))} className="h-11 w-full accent-[rgb(var(--granate))]" />
           </label>
         ) : null}
-        <div className="mt-1 flex flex-wrap justify-end gap-2">
+        <div className="flex flex-wrap justify-end gap-2 border-t border-line bg-paper px-3 py-2">
           {/* Las alertas tapan la imagen al comparar: se apagan y prenden aquí mismo, sin ir a «Capas». */}
           <button
             type="button"
@@ -629,7 +509,8 @@ export default function VisorSateliteCliente({
       </div>
 
       {/* En la computadora el panel se desplaza por dentro, a la altura del mapa: elegir una fecha no saca el mapa de la vista. */}
-      <div className="min-w-0 lg:max-h-[calc(100vh-11rem)] lg:overflow-y-auto lg:pr-1">
+      <div className="min-w-0 border-line bg-paper px-4 py-4 sm:px-5 lg:overflow-y-auto lg:border-l">
+        {encabezado}
         <div role="tablist" aria-label="Panel del visor" className="grid grid-cols-3 gap-1 rounded-lg border border-line p-1">
           {(
             [

@@ -113,17 +113,20 @@ export function BarrasAnios({ valores, unidad, ultimoParcial }: { valores: { ani
         <span>{valores[Math.floor(valores.length / 2)]?.anio}</span>
         <span>{valores[valores.length - 1]?.anio}</span>
       </div>
-      <table className="sr-only">
-        <caption>{unidad} por año</caption>
-        <tbody>
-          {valores.map((v) => (
-            <tr key={v.anio}>
-              <th scope="row">{v.anio}</th>
-              <td>{v.valor}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      {/* La tabla va dentro de un div oculto: una <table> con sr-only no respeta el alto de 1 px y estiraba la página. */}
+      <div className="sr-only">
+        <table>
+          <caption>{unidad} por año</caption>
+          <tbody>
+            {valores.map((v) => (
+              <tr key={v.anio}>
+                <th scope="row">{v.anio}</th>
+                <td>{v.valor}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
       {ultimoParcial ? <figcaption className="mt-1 text-meta text-inkSoft">{ultimoParcial}</figcaption> : null}
     </figure>
   );

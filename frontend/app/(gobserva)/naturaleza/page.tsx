@@ -1,5 +1,7 @@
 import type { CSSProperties } from "react";
 import type { Metadata } from "next";
+import { PieProducto } from "@/components/gobserva/MarcoProducto";
+import { FUENTES_NATURALEZA } from "@/lib/naturaleza-fuentes";
 import Link from "next/link";
 import { CriaturaPixel } from "@/components/naturaleza/CriaturaPixel";
 import { TarjetaEspecie } from "@/components/naturaleza/Especie";
@@ -101,6 +103,7 @@ export default function PortadaNaturaleza() {
   ];
 
   return (
+    <>
     <div className="pb-8">
       <HeroeSatelite
         lugar={portada.lugar}
@@ -250,5 +253,7 @@ export default function PortadaNaturaleza() {
         </div>
       </section>
     </div>
+    <PieProducto producto="naturaleza" fuentes={FUENTES_NATURALEZA} />
+    </>
   );
 }
