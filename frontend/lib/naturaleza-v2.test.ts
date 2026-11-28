@@ -78,11 +78,12 @@ test("geometría: el límite de un área decide, no su rectángulo", () => {
 });
 
 // --- Privacidad -----------------------------------------------------------------------------------------------------
-// Sólo dos campos pueden llevar el nombre de una persona: el congresista en una votación (acto público) y el autor de una
-// foto (su licencia obliga a nombrarlo). Cualquier otro campo con forma de dato personal hace fallar el despliegue.
+// Sólo tres campos pueden llevar el nombre de una persona: el congresista en una votación (acto público), el autor de una
+// foto (su licencia obliga a nombrarlo) y «persona», que siempre va con un apellido tapado. Cualquier otro campo con forma de dato personal hace fallar el despliegue.
 
 const CAMPO_PROHIBIDO = /^(dni|doc|documento|doc_identidad|nro_?doc|numero_documento|tipo_?doc|representante|representante_legal|apoderado|titular_persona|nombres?_persona|apellidos?|direccion|domicilio|telefono|celular|correo|email)$/i;
-const CAMPO_CON_NOMBRE_PERMITIDO = /^(congresista|autor)$/;
+// «persona» es el nombre con un apellido tapado (minería y política); su forma la cuida naturaleza-datos.test.ts.
+const CAMPO_CON_NOMBRE_PERMITIDO = /^(congresista|autor|persona)$/;
 // Donde hay números largos que no son documentos: enlaces, identificadores de foto u observación, y capas en base64.
 const CAMPO_SIN_REVISAR = /^(url|pagina|foto|medio|grande|chico|json|csv|url_ley|texto_oficial|wikipedia|servicio|capa|celdas|bosque|departamento|camino|id|archivo)$/;
 

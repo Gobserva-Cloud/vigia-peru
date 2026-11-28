@@ -99,14 +99,18 @@ test("la tabla de hectáreas perdidas cuadra con sus años y sus sumas", () => {
   p.anios.forEach((a, i) => assert.equal(p.departamentos.reduce((s, d) => s + d.ha[i], 0), p.pais.ha[i], `país ${a}`));
 });
 
-test("los aportes de inscritos del REINFO no dejan reconocer a nadie", () => {
-  const f = (leer("mineria.json") as { financia?: Record<string, unknown> & { minimo: number; organizaciones: Record<string, unknown>[]; por_departamento: Record<string, unknown>[] } }).financia;
+test("minería y política: toda persona va con un apellido tapado y sin documento; las empresas, con RUC 20", () => {
+  const f = (leer("mineria.json") as { financia?: Record<string, any> }).financia; // eslint-disable-line @typescript-eslint/no-explicit-any
   if (!f) return;
-  assert.ok(f.minimo >= 3, "mínimo de aportantes");
-  for (const o of f.organizaciones) {
-    assert.deepEqual(Object.keys(o).sort(), ["aportantes", "aportes", "monto", "organizacion", "procesos"], "campos de más en una organización");
-    assert.ok((o.aportantes as number) >= f.minimo, `${o.organizacion}: menos de ${f.minimo} aportantes`);
+  for (const a of f.lista_aportes) {
+    assert.deepEqual(Object.keys(a).sort(), ["fecha", "monto", "organizacion", "persona", "proceso", "region", "tipo"], "campos de más en un aporte");
+    assert.match(a.persona, /^\S.* ••• \S/, `un aportante sin el apellido materno tapado`);
   }
-  for (const d of f.por_departamento) assert.ok((d.aportantes as number) >= f.minimo, `${d.nombre}: menos de ${f.minimo} aportantes`);
-  assert.doesNotMatch(JSON.stringify(f), /[0-9]{8}/, "hay algo con forma de DNI o RUC");
+  for (const c of f.lista_candidatos) {
+    assert.deepEqual(Object.keys(c).sort(), ["aporto", "ingresos", "organizacion", "persona", "proceso", "region"], "campos de más en un candidato");
+    assert.match(c.persona, /^\S.* ••• \S/, `un candidato sin el apellido materno tapado`);
+  }
+  for (const e of f.empresas) assert.match(e.ruc, /^20[0-9]{9}$/, "una empresa sin RUC 20");
+  // Nada con forma de DNI: en los textos (no en los montos ni en las fechas) no hay ocho cifras seguidas.
+  assert.doesNotMatch(JSON.stringify({ ...f, empresas: [] }, (_k, v) => (typeof v === "number" ? 0 : v)), /[0-9]{8}/, "hay algo con forma de DNI o RUC");
 });

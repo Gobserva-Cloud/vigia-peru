@@ -50,18 +50,45 @@ export interface Mineria {
   financia?: {
     fuentes: Fuente[];
     consultado: string;
+    minimo: number;
     inscritos_personas: number;
+    inscritos_empresas: number;
+    procesos: string[];
+    /** Todo lo declarado a la ONPE en esos procesos (sin repetidos), para saber qué parte es del REINFO. */
+    contexto: { aportes: number; monto: number; aportantes: number; organizaciones: number };
     aportantes: number;
     aportes: number;
     monto: number;
-    procesos: string[];
-    minimo: number;
+    aporte_mayor: number;
     organizaciones_total: number;
     organizaciones: { organizacion: string; procesos: string[]; aportantes: number; aportes: number; monto: number }[];
     otras: { organizaciones: number; monto: number };
     por_departamento: { nombre: string; aportantes: number; monto: number }[];
-    por_anio?: { anio: number; aportantes: number; aportes: number; monto: number }[];
-    otros_anios?: { aportes: number; monto: number };
+    por_anio: { anio: number; aportantes: number; aportes: number; monto: number }[];
+    otros_anios: { aportes: number; monto: number };
+    por_proceso: { proceso: string; aportantes: number; aportes: number; monto: number }[];
+    otros_procesos: { aportes: number; monto: number };
+    por_tipo: { tipo: string; aportantes: number; aportes: number; monto: number }[];
+    por_rango: { rango: string; aportantes: number; aportes: number; monto: number }[];
+    /** Personas del REINFO que fueron candidatas. */
+    candidatos: {
+      total: number;
+      candidaturas: number;
+      /** Cuántos candidatos hay en total en lo declarado a la ONPE. */
+      de: number;
+      tambien_aportaron: number;
+      organizaciones_total: number;
+      organizaciones: { organizacion: string; candidatos: number }[];
+      otras: { organizaciones: number; candidaturas: number };
+      por_departamento: { nombre: string; candidatos: number }[];
+      por_proceso: { proceso: string; candidatos: number }[];
+    };
+    /** Cada aporte, con la persona como en Vigía: apellido paterno, el materno tapado («•••») y los nombres. Sin documento. */
+    lista_aportes: { persona: string; organizacion: string; fecha: string; monto: number; tipo: string; proceso: string; region: string }[];
+    /** Cada candidatura, igual. `aporto`: si esa persona también figura como aportante. */
+    lista_candidatos: { persona: string; organizacion: string; proceso: string; region: string; ingresos: number; aporto: boolean }[];
+    /** Empresas del REINFO que figuran como aportantes (personas jurídicas, con su RUC 20). */
+    empresas: { razon_social: string; ruc: string; organizacion: string; fecha: string; monto: number; tipo: string; procesos: string[]; departamento: string }[];
   };
 }
 
