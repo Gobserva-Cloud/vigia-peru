@@ -27,7 +27,10 @@ export type ClaveProcedencia =
   | "sanciones-oefa"
   | "normas"
   | "metas"
-  | "votaciones";
+  | "votaciones"
+  | "mar-manchas"
+  | "mar-anchoveta"
+  | "mar-temperatura";
 
 export interface Procedencia {
   clave: ClaveProcedencia;
@@ -50,7 +53,7 @@ type J = Record<string, any>; // eslint-disable-line @typescript-eslint/no-expli
 
 /** Arma la lista a partir de los archivos ya leídos: `datos.alertas` es alertas.json, `datos.perdida_ha` es perdida_ha.json… */
 export function procedencias(datos: Record<string, J>): Procedencia[] {
-  const { alertas, perdida_ha, caminos, incendios, mineria, anp, especies, sanciones, normas, metas, votaciones } = datos;
+  const { alertas, perdida_ha, caminos, incendios, mineria, anp, especies, sanciones, normas, metas, votaciones, mar } = datos;
   const dia = (s: unknown) => String(s ?? "").slice(0, 10);
   const lista: Procedencia[] = [
     { clave: "alertas", que: "Alertas de pérdida de bosque", fuente: alertas.fuente.nombre, url: alertas.fuente.url, corte: dia(alertas.anio.hasta), generado: dia(alertas.consultado), frecuencia: "mensual" },
@@ -71,6 +74,13 @@ export function procedencias(datos: Record<string, J>): Procedencia[] {
     { clave: "metas", que: "Metas climáticas y emisiones", fuente: metas.fuente.nombre, url: metas.fuente.url, corte: dia(metas.actualizado), generado: dia(metas.consultado), frecuencia: "anual" },
     { clave: "votaciones", que: "Votaciones del Congreso", fuente: "Congreso de la República, actas del Pleno", url: "https://www.congreso.gob.pe/", corte: dia(votaciones.consultado), generado: dia(votaciones.consultado), frecuencia: "fija" },
   ];
+  if (mar) {
+    lista.push(
+      { clave: "mar-manchas", que: "Posibles manchas de petróleo en el mar", fuente: mar.manchas.fuente.nombre, url: mar.manchas.fuente.url, corte: dia(mar.manchas.hasta), generado: dia(mar.consultado), frecuencia: "mensual" },
+      { clave: "mar-anchoveta", que: "Anchoveta descargada por puerto", fuente: mar.anchoveta.fuente.nombre, url: mar.anchoveta.fuente.url, corte: dia(mar.anchoveta.corte ?? mar.consultado), generado: dia(mar.consultado), frecuencia: "anual" },
+      { clave: "mar-temperatura", que: "Temperatura del mar en la orilla", fuente: mar.temperatura.fuente.nombre, url: mar.temperatura.fuente.url, corte: dia(mar.temperatura.hasta), generado: dia(mar.consultado), frecuencia: "mensual" },
+    );
+  }
   if (mineria.financia) {
     lista.push({ clave: "aportes", que: "Aportes a la política de personas del REINFO", fuente: "REINFO (INGEMMET y MINEM) y ONPE Claridad", url: mineria.financia.fuentes[1].url, corte: dia(mineria.financia.consultado), generado: dia(mineria.financia.consultado), frecuencia: "anual" });
   }

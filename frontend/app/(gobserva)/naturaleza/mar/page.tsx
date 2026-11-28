@@ -1,0 +1,328 @@
+import type { Metadata } from "next";
+import siluetaJson from "@/data/naturaleza/silueta.json";
+import Link from "next/link";
+import { IconoPixel } from "@/components/naturaleza/IconoPixel";
+import type { NombreIconoPixel } from "@/components/naturaleza/iconosPixel";
+import { Cifra, PieProcedencia } from "@/components/naturaleza/app/Cifra";
+import { Caja, Chip, Fecha, Tablero } from "@/components/naturaleza/app/ui";
+import { RecordarVista } from "@/components/naturaleza/app/Volver";
+import { TablaDatos, hectareas } from "@/components/naturaleza/comun";
+import { rutaEn, urlCanonica } from "@/lib/gobserva";
+import { baseProducto } from "@/lib/gobserva-servidor";
+import { numero } from "@/lib/formato";
+import { fechaCorta } from "@/lib/naturaleza-datos";
+import { AREAS_MARINAS, mar } from "@/lib/naturaleza-mar";
+import { anp } from "@/lib/naturaleza-resumen";
+
+export const metadata: Metadata = {
+  title: "El mar del Perú: posibles manchas de petróleo, pesca y temperatura",
+  description: "El mar peruano en datos abiertos: las 200 millas, las posibles manchas de petróleo que ve el radar, las áreas marinas protegidas, la anchoveta descargada en cada puerto y la temperatura del mar desde 1970.",
+  alternates: { canonical: urlCanonica("naturaleza", "/mar") },
+};
+
+export const revalidate = 3600;
+
+const silueta = siluetaJson as unknown as { oeste: number; norte: number; escala: number; camino: string };
+const px = (lon: number) => (lon - silueta.oeste) * silueta.escala;
+const py = (lat: number) => (silueta.norte - lat) * silueta.escala;
+
+type Vista = "resumen" | "manchas" | "areas" | "pesca" | "temperatura" | "leer";
+const VISTAS: { clave: Vista; texto: string; icono: NombreIconoPixel }[] = [
+  { clave: "resumen", texto: "Resumen", icono: "explorar" },
+  { clave: "manchas", texto: "Posibles manchas de petróleo", icono: "alerta" },
+  { clave: "areas", texto: "Áreas marinas protegidas", icono: "areas" },
+  { clave: "pesca", texto: "Anchoveta por puerto", icono: "ave" },
+  { clave: "temperatura", texto: "Temperatura del mar", icono: "incendios" },
+  { clave: "leer", texto: "Cómo leerlo y qué falta", icono: "fuentes" },
+];
+
+/** El mar en un dibujo: la costa, el límite de las 200 millas y un cuadro por cada posible mancha. */
+function MapaMar({ className }: { className?: string }) {
+  const a = mar.limite.anillo;
+  let camino = "";
+  let minX = Infinity;
+  let minY = Infinity;
+  let maxX = -Infinity;
+  let maxY = -Infinity;
+  for (let i = 0; i < a.length; i += 2) {
+    const x = px(a[i]);
+    const y = py(a[i + 1]);
+    camino += `${i ? "L" : "M"}${x.toFixed(1)} ${y.toFixed(1)}`;
+    minX = Math.min(minX, x);
+    minY = Math.min(minY, y);
+    maxX = Math.max(maxX, x);
+    maxY = Math.max(maxY, y);
+  }
+  const ultimo = Math.max(...mar.manchas.puntos.map((p) => p[3]));
+  return (
+    <svg viewBox={`${minX - 3} ${minY - 3} ${maxX - minX + 6} ${maxY - minY + 6}`} className={className} role="img" aria-label={`Mapa del mar del Perú con ${mar.manchas.total} posibles manchas de petróleo dentro de las 200 millas`}>
+      <path d={`${camino}Z`} fill="rgb(var(--granate) / 0.07)" stroke="rgb(var(--granate) / 0.55)" strokeWidth={0.5} strokeDasharray="2 1.5" />
+      <path d={silueta.camino} fill="rgb(var(--paper-deep))" stroke="rgb(var(--line))" strokeWidth={0.5} />
+      <g shapeRendering="crispEdges">
+        {mar.manchas.puntos.map(([lon, lat, km2, anio], i) => {
+          const lado = 1.6 + Math.sqrt(km2) * 0.45;
+          return <rect key={i} x={px(lon) - lado / 2} y={py(lat) - lado / 2} width={lado} height={lado} fill={anio === ultimo ? "rgb(var(--nat-fuego))" : "rgb(var(--nat-oro))"} stroke="rgb(var(--ink))" strokeWidth={0.2} />;
+        })}
+      </g>
+    </svg>
+  );
+}
+
+/**
+ * Mar (Gobserva Naturaleza, 2026-11-28): una miniapp con barra lateral y una vista por pantalla. Todo sale de fuentes
+ * abiertas y sin clave. Las manchas son «posibles»: las ve un modelo en imágenes de radar y no son derrames confirmados;
+ * el sitio no dice qué barco o instalación sería el origen. Los barcos por AIS no están: su fuente pide clave.
+ */
+export default function Mar({ searchParams }: { searchParams?: { ver?: string; lab?: string } }) {
+  const base = baseProducto("naturaleza");
+  const vista: Vista = VISTAS.some((v) => v.clave === searchParams?.ver) ? (searchParams!.ver as Vista) : "resumen";
+  const ruta = (v: Vista, extra = "") => rutaEn(base, v === "resumen" ? "/mar" : `/mar?ver=${v}${extra}`);
+  const m = mar.manchas;
+  const areas = anp.areas.filter((a) => AREAS_MARINAS.test(a.nombre)).sort((x, y) => y.hectareas - x.hectareas);
+  const haMarinas = areas.reduce((s, a) => s + a.hectareas, 0);
+  const pesca = mar.anchoveta;
+  const anioPesca = pesca.por_anio[pesca.por_anio.length - 1];
+  const maxPuerto = Math.max(1, ...pesca.puertos.map((p) => p.total));
+  const labs = mar.temperatura.laboratorios;
+  const lab = labs.find((l) => l.laboratorio === searchParams?.lab) ?? labs.find((l) => l.laboratorio === "Paita") ?? labs[0];
+  const temps = lab.anios;
+  const minT = Math.min(...temps.map((t) => t.c));
+  const maxT = Math.max(...temps.map((t) => t.c));
+  const caliente = [...temps].sort((x, y) => y.c - x.c)[0];
+  const ultimoAnio = m.por_anio[m.por_anio.length - 1];
+  const maxAnio = Math.max(1, ...m.por_anio.map((x) => x.n));
+
+  return (
+    <Tablero
+      icono="satelite"
+      titulo="Mar"
+      bajada="Las 200 millas del Perú: lo que el radar ve, lo que se protege y lo que se pesca."
+      cifras={[
+        { valor: `${numero(Math.round(mar.limite.km2 / 1000))} mil km²`, etiqueta: "de mar hasta las 200 millas", tono: "acento" },
+        { valor: numero(m.total), etiqueta: `posibles manchas de petróleo desde ${m.desde.slice(0, 4)}`, tono: "fuego" },
+        { valor: numero(areas.length), etiqueta: "áreas protegidas de mar y costa" },
+        { valor: `${numero(Math.round(anioPesca.tm / 1000))} mil t`, etiqueta: `de anchoveta descargada en ${anioPesca.anio}` },
+      ]}
+      navTitulo="Qué ver"
+      nav={VISTAS.map((v) => ({ href: ruta(v.clave), texto: v.texto, icono: v.icono, activa: v.clave === vista, cuenta: v.clave === "manchas" ? m.total : v.clave === "areas" ? areas.length : v.clave === "pesca" ? pesca.puertos.length : v.clave === "temperatura" ? labs.length : undefined }))}
+      pie={<>Una mancha en el radar no es un derrame confirmado. Este sitio no señala a ningún barco ni empresa como origen.</>}
+    >
+      <RecordarVista />
+
+      {vista === "resumen" ? (
+        <div className="grid gap-4 xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+          <Caja icono="satelite" titulo="El mar, de un vistazo" meta="La línea punteada es el límite de las 200 millas. Cada cuadro, una posible mancha de petróleo; en rojo, las de este año.">
+            <MapaMar className="mx-auto h-[24rem] w-auto max-w-full xl:h-[30rem]" />
+            <p className="mt-2 text-micro leading-relaxed text-mute">{mar.limite.nota} Límite: Marine Regions (VLIZ), CC BY.</p>
+          </Caja>
+          <div className="min-w-0 space-y-4">
+            <div className="grid grid-cols-2 gap-3">
+              <Cifra base={base} procedencia="mar-manchas" icono="alerta" tono="fuego" valor={numero(ultimoAnio.n)} etiqueta={`posibles manchas en ${ultimoAnio.anio}`} />
+              <Cifra base={base} procedencia="areas" icono="areas" tono="acento" valor={hectareas(haMarinas)} etiqueta="en áreas protegidas de mar y costa" />
+              <Cifra base={base} procedencia="mar-anchoveta" icono="ave" valor={`${numero(anioPesca.tm)} t`} etiqueta={`de anchoveta descargada en ${anioPesca.anio}`} />
+              <Cifra base={base} procedencia="mar-temperatura" icono="incendios" valor={`${caliente.c.toLocaleString("es-PE", { maximumFractionDigits: 1 })} °C`} etiqueta={`promedio de ${caliente.anio} en ${lab.laboratorio}, su año más caliente`} />
+            </div>
+            <Caja icono="explorar" titulo="Sigue por aquí">
+              <ul className="grid gap-2 sm:grid-cols-2">
+                {VISTAS.slice(1).map((v) => (
+                  <li key={v.clave}>
+                    <Link href={ruta(v.clave)} className="nat-boton group flex min-h-12 items-center gap-3 rounded-xl border border-line bg-paperSoft px-3 py-2 hover:border-granate/50">
+                      <IconoPixel nombre={v.icono} tamano={16} className="shrink-0 text-granate" />
+                      <span className="min-w-0 flex-1 text-dato font-semibold text-ink">{v.texto}</span>
+                      <IconoPixel nombre="flecha" tamano={11} className="shrink-0 text-granate transition-transform group-hover:translate-x-1" />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </Caja>
+          </div>
+        </div>
+      ) : null}
+
+      {vista === "manchas" ? (
+        <div className="grid gap-4 xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+          <Caja icono="alerta" tono="fuego" titulo="Dónde" meta={`${numero(m.total)} posibles manchas del ${fechaCorta(m.desde)} al ${fechaCorta(m.hasta)}. El tamaño del cuadro, su superficie.`}>
+            <MapaMar className="mx-auto h-[22rem] w-auto max-w-full xl:h-[28rem]" />
+            <div className="mt-3 flex h-24 items-end gap-2" aria-hidden>
+              {m.por_anio.map((x) => (
+                <div key={x.anio} className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1">
+                  <span className="font-mono text-micro tabular-nums text-inkSoft">{x.n}</span>
+                  <span className="block w-full rounded-t-sm bg-[rgb(var(--nat-fuego)/0.75)]" style={{ height: `${Math.max(4, (x.n / maxAnio) * 70)}%` }} />
+                  <span className="font-mono text-micro tabular-nums text-ink">{x.anio}</span>
+                </div>
+              ))}
+            </div>
+            <TablaDatos titulo="Posibles manchas de petróleo por año" columnas={["Año", "Posibles manchas", "km² en total"]} filas={m.por_anio.map((x) => [x.anio, x.n, x.km2])} />
+            <PieProcedencia clave="mar-manchas" base={base} valor={`${numero(m.total)} posibles manchas`} className="mt-2" />
+          </Caja>
+          <div className="min-w-0 space-y-4">
+            <p className="rounded-2xl border border-[rgb(var(--nat-fuego)/0.4)] bg-[rgb(var(--nat-fuego)/0.08)] px-4 py-3 text-meta leading-relaxed text-ink">
+              <b className="font-semibold">Son posibles manchas, no derrames confirmados.</b> Las detecta un modelo en imágenes de radar. Que haya más cada año puede deberse a que hay más satélites mirando, no a que haya más petróleo.
+            </p>
+            <Caja icono="alerta" titulo="Las más recientes" meta="Cada una abre su ficha en Cerulean, con la imagen de radar." cuerpo="p-2">
+              <ul>
+                {m.recientes.map((x) => (
+                  <li key={x.id}>
+                    <a href={x.url} target="_blank" rel="noopener noreferrer" className="group flex min-h-12 items-center gap-3 rounded-xl px-3 py-1.5 hover:bg-paperSoft">
+                      <Fecha>{fechaCorta(x.fecha)}</Fecha>
+                      <span className="min-w-0 flex-1 truncate font-mono text-micro text-inkSoft">
+                        {Math.abs(x.lat).toFixed(2)}° S, {Math.abs(x.lon).toFixed(2)}° O
+                      </span>
+                      <span className="shrink-0 font-mono text-rotulo tabular-nums text-ink">{x.km2.toLocaleString("es-PE", { maximumFractionDigits: 1 })} km²</span>
+                      <IconoPixel nombre="flecha" tamano={11} className="shrink-0 text-mute group-hover:text-granate" />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </Caja>
+            <Caja icono="alerta" titulo="Las más grandes" meta={`Desde ${m.desde.slice(0, 4)}, por superficie.`} cuerpo="p-2">
+              <ul>
+                {/* recorte: las cinco mayores; la tabla de descargas las trae todas. */}
+                {m.mayores.slice(0, 5).map((x) => (
+                  <li key={x.id}>
+                    <a href={x.url} target="_blank" rel="noopener noreferrer" className="group flex min-h-12 items-center gap-3 rounded-xl px-3 py-1.5 hover:bg-paperSoft">
+                      <Fecha>{fechaCorta(x.fecha)}</Fecha>
+                      <span className="min-w-0 flex-1 truncate font-mono text-micro text-inkSoft">
+                        {Math.abs(x.lat).toFixed(2)}° S, {Math.abs(x.lon).toFixed(2)}° O
+                      </span>
+                      <span className="shrink-0 font-mono text-rotulo font-bold tabular-nums text-ink">{x.km2.toLocaleString("es-PE", { maximumFractionDigits: 1 })} km²</span>
+                      <IconoPixel nombre="flecha" tamano={11} className="shrink-0 text-mute group-hover:text-granate" />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </Caja>
+          </div>
+        </div>
+      ) : null}
+
+      {vista === "areas" ? (
+        <Caja icono="areas" titulo="Áreas protegidas de mar y costa" meta={`${numero(areas.length)} áreas del SERNANP, ${hectareas(haMarinas)} en total. Cada una abre su ficha.`} cuerpo="p-2">
+          <ul>
+            {areas.map((a) => (
+              <li key={a.codigo}>
+                <Link href={rutaEn(base, `/areas-protegidas/${a.codigo}?desde=mar`)} className="group flex min-h-14 items-center gap-3 rounded-xl px-3 py-2 hover:bg-paperSoft">
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-dato font-semibold text-ink group-hover:text-granate">{a.nombre}</span>
+                    <span className="block text-micro text-inkSoft">
+                      {a.departamentos.join(", ")}
+                      {a.fecha_norma ? `. Desde ${a.fecha_norma.slice(0, 4)}` : ""}
+                    </span>
+                  </span>
+                  <Chip tono="acento">{hectareas(a.hectareas)}</Chip>
+                  <IconoPixel nombre="flecha" tamano={11} className="shrink-0 text-mute group-hover:text-granate" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <div className="px-3 pt-2">
+            <p className="text-micro leading-relaxed text-mute">
+              Juntas cubren el {((haMarinas / 100 / mar.limite.km2) * 100).toLocaleString("es-PE", { maximumFractionDigits: 1 })} % del mar hasta las 200 millas (algunas incluyen tierra, así que es un máximo).
+            </p>
+            <PieProcedencia clave="areas" base={base} className="mt-1" />
+          </div>
+        </Caja>
+      ) : null}
+
+      {vista === "pesca" ? (
+        <Caja icono="ave" titulo={`Anchoveta descargada por puerto, ${anioPesca.anio}`} meta={`${numero(anioPesca.tm)} toneladas en ${numero(pesca.puertos.length)} puertos${pesca.corte ? `, hasta el ${fechaCorta(pesca.corte)}` : ""}.`}>
+          <ol className="space-y-2.5">
+            {/* recorte: los diez puertos con más descarga; la tabla de abajo los trae todos. */}
+            {pesca.puertos.slice(0, 10).map((p, i) => (
+              <li key={p.puerto}>
+                <div className="flex items-baseline justify-between gap-3">
+                  <span className="min-w-0 truncate text-dato font-semibold text-ink">
+                    <span className="mr-2 font-mono text-micro font-normal text-mute">{i + 1}</span>
+                    {p.puerto}
+                    {p.localidad ? <span className="font-normal text-inkSoft">, {p.localidad.split(" - ")[0]}</span> : null}
+                  </span>
+                  <span className="shrink-0 font-mono text-rotulo tabular-nums text-ink">{numero(p.total)} t</span>
+                </div>
+                <span aria-hidden className="mt-1 block h-2 overflow-hidden rounded-sm bg-paperDeep">
+                  <span className="block h-full bg-granate" style={{ width: `${Math.max(1.5, (p.total / maxPuerto) * 100)}%` }} />
+                </span>
+              </li>
+            ))}
+          </ol>
+          <TablaDatos titulo="Toneladas de anchoveta descargadas por puerto" columnas={["Puerto", "Localidad", "Toneladas"]} filas={pesca.puertos.map((p) => [p.puerto, p.localidad ?? "Sin dato", p.total])} />
+          <p className="mt-2 text-micro leading-relaxed text-mute">La anchoveta es la pesca más grande del Perú y casi toda va a harina y aceite. Aquí sólo están los totales por puerto: ni embarcaciones ni armadores.</p>
+          <PieProcedencia clave="mar-anchoveta" base={base} valor={`${numero(anioPesca.tm)} toneladas`} className="mt-1" />
+        </Caja>
+      ) : null}
+
+      {vista === "temperatura" ? (
+        <Caja icono="incendios" titulo={`Temperatura del mar en ${lab.laboratorio}`} meta={`Promedio de cada año, medido en la orilla por el IMARPE. ${lab.normal_1991_2020 ? `Lo normal (1991 a 2020): ${lab.normal_1991_2020.toLocaleString("es-PE", { maximumFractionDigits: 1 })} °C.` : ""}`}>
+          <nav aria-label="Laboratorio costero" className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            {labs.map((l) => (
+              <Link
+                key={l.laboratorio}
+                href={ruta("temperatura", `&lab=${encodeURIComponent(l.laboratorio)}`)}
+                aria-current={l.laboratorio === lab.laboratorio ? "page" : undefined}
+                className={`inline-flex min-h-10 shrink-0 items-center whitespace-nowrap rounded-xl px-3 text-meta font-semibold ${l.laboratorio === lab.laboratorio ? "bg-granate text-paper" : "border border-line bg-paperSoft text-ink hover:border-granate/60"}`}
+              >
+                {l.laboratorio}
+              </Link>
+            ))}
+          </nav>
+          <div className="mt-2 flex h-40 items-end gap-px" aria-hidden>
+            {temps.map((t) => {
+              const sobre = lab.normal_1991_2020 != null && t.c > lab.normal_1991_2020 + 1;
+              return <span key={t.anio} title={`${t.anio}: ${t.c} °C`} className={`block min-w-0 flex-1 rounded-t-[2px] ${sobre ? "bg-[rgb(var(--nat-fuego))]" : "bg-granate/60"}`} style={{ height: `${12 + ((t.c - minT) / Math.max(0.1, maxT - minT)) * 88}%` }} />;
+            })}
+          </div>
+          <div className="mt-1 flex justify-between font-mono text-micro tabular-nums text-mute" aria-hidden>
+            <span>{temps[0].anio}</span>
+            <span>{temps[temps.length - 1].anio}</span>
+          </div>
+          <p className="mt-2 text-meta leading-relaxed text-inkSoft">
+            El año más caliente fue {caliente.anio}, con {caliente.c.toLocaleString("es-PE", { maximumFractionDigits: 1 })} °C. En rojo, los años con más de un grado sobre lo normal: suelen ser años de El Niño. La última medición es del{" "}
+            {fechaCorta(lab.ultima.fecha)}: {lab.ultima.c.toLocaleString("es-PE", { maximumFractionDigits: 1 })} °C.
+          </p>
+          <TablaDatos titulo={`Temperatura superficial del mar en ${lab.laboratorio}, promedio anual`} columnas={["Año", "°C"]} filas={temps.map((t) => [t.anio, t.c])} />
+          <p className="mt-2 text-micro leading-relaxed text-mute">{mar.temperatura.nota}</p>
+          <PieProcedencia clave="mar-temperatura" base={base} className="mt-1" />
+        </Caja>
+      ) : null}
+
+      {vista === "leer" ? (
+        <div className="grid gap-4 lg:grid-cols-2">
+          <Caja icono="fuentes" titulo="Cómo leerlo">
+            <ul className="space-y-2.5 text-meta leading-relaxed text-inkSoft">
+              <li>
+                <b className="font-semibold text-ink">Posibles manchas.</b> {m.nota}
+              </li>
+              <li>
+                <b className="font-semibold text-ink">Las 200 millas.</b> El límite es de Marine Regions y es referencial: no tiene valor legal.
+              </li>
+              <li>
+                <b className="font-semibold text-ink">Anchoveta.</b> {pesca.nota}
+              </li>
+              <li>
+                <b className="font-semibold text-ink">Temperatura.</b> Se mide en la orilla, en pocos puntos. No es la temperatura de todo el mar.
+              </li>
+            </ul>
+          </Caja>
+          <Caja icono="alerta" titulo="Lo que todavía no está, y por qué">
+            <ul className="space-y-2.5 text-meta leading-relaxed text-inkSoft">
+              <li>
+                <b className="font-semibold text-ink">Barcos cerca de la costa.</b> Las señales de los barcos son públicas, pero el dato ordenado lo publica Global Fishing Watch, que pide una clave y sólo permite uso no comercial. Está por decidirse.
+              </li>
+              <li>
+                <b className="font-semibold text-ink">Derrames confirmados.</b> El OEFA no publica un registro abierto de emergencias y derrames.
+              </li>
+              <li>
+                <b className="font-semibold text-ink">Basura marina y microplásticos.</b> No hay un conjunto de datos abierto para el Perú.
+              </li>
+              <li>
+                <b className="font-semibold text-ink">Estado de las playas.</b> DIGESA lo publica, pero sin documentación: falta confirmar cómo se lee antes de mostrarlo.
+              </li>
+            </ul>
+            <Link href={rutaEn(base, "/fuentes#frescura")} className="mt-3 inline-flex min-h-9 items-center gap-1.5 text-meta font-semibold text-granate hover:underline">
+              Las fuentes y su fecha <IconoPixel nombre="flecha" tamano={10} />
+            </Link>
+          </Caja>
+        </div>
+      ) : null}
+    </Tablero>
+  );
+}

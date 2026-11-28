@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 
 export const revalidate = 3600;
 
-const ICONO: Record<Conjunto["tema"], NombreIconoPixel> = { Bosques: "deforestacion", Minería: "mineria", "Áreas protegidas": "areas", "Flora y fauna": "flora", Incendios: "incendios", Sanciones: "quien", "Leyes y Congreso": "normas" };
+const ICONO: Record<Conjunto["tema"], NombreIconoPixel> = { Mar: "satelite", Bosques: "deforestacion", Minería: "mineria", "Áreas protegidas": "areas", "Flora y fauna": "flora", Incendios: "incendios", Sanciones: "quien", "Leyes y Congreso": "normas" };
 const ancla = (t: string) => t.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").replace(/[^a-z]+/g, "-");
 
 /**

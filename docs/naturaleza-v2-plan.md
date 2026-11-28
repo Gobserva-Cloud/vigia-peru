@@ -205,3 +205,29 @@ En paralelo, desde la Fase 1: el pipeline programado de GitLab que corre los scr
 8. **Sedes de gob.pe**: usar sólo la primera página de cada entidad, o pedir permiso para la segunda.
 
 Siguen abiertas las cuatro del encargo: cortafuegos del MCP, datos en base de datos o en archivos, revisión legal de las leyes y traducciones.
+
+---
+
+## 8. Tema nuevo: Mar (pedido el 28 de noviembre, evaluado el mismo día)
+
+Barcos cerca de la costa, contaminación del mar y áreas marinas. Verificado con peticiones reales, sin cuentas ni claves.
+
+| Qué | Fuente y URL verificada | Licencia o condiciones | Cuenta o clave | Clasificación |
+|---|---|---|---|---|
+| Temperatura del mar y clorofila, a diario | NASA GIBS: `GHRSST_L4_MUR_Sea_Surface_Temperature`, su capa de anomalías y `OCI_PACE_Chlorophyll_a` (teselas probadas, al 27 y 28 de noviembre) | Datos abiertos de la NASA | No | **Lista.** Son capas para el visor satelital, que ya usa GIBS. |
+| Áreas marinas protegidas | SERNANP, el mismo servicio de siempre: Dorsal de Nasca, Paracas, San Fernando, Mar Tropical de Grau, Islas y Puntas Guaneras | Las del sitio | No | **Lista.** Ya están en `anp.json`. |
+| Las 200 millas | Marine Regions (VLIZ), WFS `geo.vliz.be/geoserver/MarineRegions/wfs`, capa `eez`, Perú: 854 698 km² | CC BY; «sin valor legal» | No | **Lista**, rotulada «referencial». |
+| Las 5 millas de la pesca artesanal | MINAM, `geoservidorperu.minam.gob.pe/.../ServicioGeoMAR/MapServer` capa 13 | No encontrada. Es una franja geométrica, no el límite legal de PRODUCE | No | **Con trabajo**: sirve de referencia, con ese aviso. |
+| Descargas de anchoveta por puerto | PRODUCE en datosabiertos.gob.pe, CSV de 2023 al segundo trimestre de 2026 | ODC-BY | No | **Lista.** |
+| Temperatura del mar en la costa, desde 1970 | IMARPE en datosabiertos.gob.pe, CSV diario por laboratorio costero | ODC-BY | No | **Lista.** |
+| Estado sanitario de playas | DIGESA, `veranosaludable.minsa.gob.pe/mapPlayas.php`: 340 playas con su última inspección | No encontrada; no es una API documentada | No | **Con trabajo**: hay que confirmar qué valor es «saludable» y mostrar siempre la fecha. |
+| Barcos pesqueros del Perú (SISESAT) | PRODUCE en datosabiertos.gob.pe, CSV de 6,95 GB, sólo 2023 | ODC-BY | No | **Con trabajo**: el identificador es por transmisión, no por nave: da densidad, no rutas. Un solo año. |
+| Posibles manchas de petróleo en el mar | SkyTruth Cerulean, API abierta `api.cerulean.skytruth.org`: 10 328 detecciones frente al Perú de 2022 a ayer | CC BY-SA 4.0 y uso limitado a conservación ambiental | No | **DECISIÓN** por licencia. Exige decir «posibles manchas», nunca «derrames confirmados»; el barco asociado es un candidato del modelo, no un culpable. |
+| Barcos por AIS, flotas extranjeras, barcos «oscuros» por radar | Global Fishing Watch, API v3 | CC BY-NC 4.0: sólo uso no comercial | **Sí**: token gratis con cuenta, que no puede ir en el navegador | **DECISIÓN** por clave y por licencia. Sin token sólo hay un histórico anual en Zenodo (esfuerzo pesquero 2012–2024, sin radar ni eventos). |
+| Derrames en puertos 2008–2017 | MTC-APN en datosabiertos.gob.pe, xlsx | ODC-BY | No | **Con trabajo**: histórico, sin abrir. |
+| Basura marina y microplásticos | Sin conjunto abierto | — | — | **No viable.** |
+| Registro de naves y estado de puertos (DICAPI) | Bloqueado o sin punto de datos | — | — | **No viable**; además expondría propietarios. |
+
+Las señales de los barcos (AIS) son públicas, pero el dato ordenado lo publica Global Fishing Watch con dos condiciones que chocan con las reglas del encargo: pide una clave y prohíbe el uso comercial. Si Gobserva vuelve a cobrar, habría que pedirles permiso.
+
+**Propuesta de sección «Mar» sin esperar decisiones:** capas de temperatura y clorofila en el satélite, las 200 millas y las 5 millas, las áreas marinas protegidas con su ficha, las descargas de anchoveta por puerto, la temperatura del mar desde 1970 y las playas de DIGESA. **Con decisión tuya:** las posibles manchas de petróleo (Cerulean) y los barcos (Global Fishing Watch).

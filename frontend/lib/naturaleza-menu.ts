@@ -42,6 +42,7 @@ export const GRUPOS_MENU: GrupoMenu[] = [
       { ruta: "/deforestacion/hectareas", etiqueta: "Bosque en hectáreas", icono: "deforestacion", texto: "Lo perdido cada año, de 2001 a 2024" },
       { ruta: "/mineria-ilegal", etiqueta: "Minería", icono: "mineria", texto: "El mapa de la minería, año por año" },
       { ruta: "/incendios", etiqueta: "Fuego", icono: "incendios", texto: "Los focos de calor de los últimos días" },
+      { ruta: "/mar", etiqueta: "Mar", icono: "satelite", texto: "Posibles manchas de petróleo, pesca y áreas marinas" },
       { ruta: "/flora-y-fauna", etiqueta: "Vida silvestre", icono: "flora", texto: "Sus especies y las que están en peligro" },
     ],
   },

@@ -8,6 +8,7 @@ import anp from "@/data/naturaleza/anp.json";
 import caminos from "@/data/naturaleza/caminos.json";
 import especies from "@/data/naturaleza/especies.json";
 import incendios from "@/data/naturaleza/incendios.json";
+import mar from "@/data/naturaleza/mar.json";
 import metas from "@/data/naturaleza/metas.json";
 import mineria from "@/data/naturaleza/mineria.json";
 import normas from "@/data/naturaleza/normas.json";
@@ -16,7 +17,7 @@ import sanciones from "@/data/naturaleza/sanciones.json";
 import votaciones from "@/data/naturaleza/votaciones.json";
 import { frescura, procedencias, type ClaveProcedencia, type Procedencia } from "./naturaleza-procedencia";
 
-export const PROCEDENCIAS: Procedencia[] = procedencias({ alertas, anp, caminos, especies, incendios, metas, mineria, normas, perdida_ha, sanciones, votaciones });
+export const PROCEDENCIAS: Procedencia[] = procedencias({ alertas, anp, caminos, especies, incendios, mar, metas, mineria, normas, perdida_ha, sanciones, votaciones });
 const POR_CLAVE = new Map(PROCEDENCIAS.map((p) => [p.clave, p]));
 
 /** Hoy en Lima (UTC−5), AAAA-MM-DD. */

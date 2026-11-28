@@ -14,6 +14,7 @@ import { alertas } from "./naturaleza-datos";
 import { sancionados } from "./naturaleza-empresas";
 import { especiesPorId, lugaresConsultado, lugaresDe } from "./naturaleza-especies";
 import { DEPARTAMENTOS } from "./naturaleza-regiones";
+import { mar } from "./naturaleza-mar";
 import { mineria } from "./naturaleza-mineria";
 import { anp, incendios, metas, normas, sanciones } from "./naturaleza-resumen";
 
@@ -22,7 +23,7 @@ type Celda = string | number | null | undefined;
 export interface Conjunto {
   clave: string;
   titulo: string;
-  tema: "Bosques" | "Minería" | "Áreas protegidas" | "Flora y fauna" | "Incendios" | "Sanciones" | "Leyes y Congreso";
+  tema: "Mar" | "Bosques" | "Minería" | "Áreas protegidas" | "Flora y fauna" | "Incendios" | "Sanciones" | "Leyes y Congreso";
   que: string;
   fuente: string;
   licencia: string;
@@ -135,6 +136,39 @@ export const CONJUNTOS: Conjunto[] = [
         },
       ]
     : []),
+  {
+    clave: "mar-posibles-manchas",
+    titulo: "Posibles manchas de petróleo en el mar del Perú",
+    tema: "Mar",
+    que: `Las posibles manchas que el modelo de Cerulean ve en imágenes de radar dentro de las 200 millas, con confianza de ${mar.manchas.confianza_minima} o más y un posible origen cerca. No son derrames confirmados. Un punto por mancha, con su superficie y su año.`,
+    fuente: "SkyTruth Cerulean",
+    licencia: "CC BY-SA 4.0",
+    fecha: mar.manchas.hasta,
+    columnas: ["longitud", "latitud", "km2", "anio"],
+    filas: () => mar.manchas.puntos.map(([lon, lat, km2, anio]) => [lon, lat, km2, anio]),
+  },
+  {
+    clave: "mar-anchoveta-por-puerto",
+    titulo: "Anchoveta descargada por puerto",
+    tema: "Mar",
+    que: "Las toneladas de anchoveta descargadas en cada puerto, por año. Sólo totales por puerto.",
+    fuente: "Ministerio de la Producción (PRODUCE)",
+    licencia: "ODC-BY (Plataforma Nacional de Datos Abiertos)",
+    fecha: mar.anchoveta.corte ?? mar.consultado,
+    columnas: ["puerto", "localidad", "ubigeo", "anio", "toneladas"],
+    filas: () => mar.anchoveta.puertos.flatMap((p) => Object.entries(p.tm).map(([anio, tm]) => [p.puerto, p.localidad, p.ubigeo, Number(anio), tm])),
+  },
+  {
+    clave: "mar-temperatura-por-anio",
+    titulo: "Temperatura del mar en la orilla, por año",
+    tema: "Mar",
+    que: "El promedio anual de la temperatura superficial del mar que el IMARPE mide cada día en sus laboratorios costeros. Sólo los años con 330 días medidos o más.",
+    fuente: "Instituto del Mar del Perú (IMARPE)",
+    licencia: "ODC-BY (Plataforma Nacional de Datos Abiertos)",
+    fecha: mar.temperatura.hasta,
+    columnas: ["laboratorio", "anio", "grados_c"],
+    filas: () => mar.temperatura.laboratorios.flatMap((l) => l.anios.map((t) => [l.laboratorio, t.anio, t.c])),
+  },
   {
     clave: "sitios-de-mineria-ilegal",
     titulo: "Sitios de minería ilegal en áreas protegidas",
