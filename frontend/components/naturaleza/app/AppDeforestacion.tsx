@@ -766,7 +766,7 @@ export default function AppDeforestacion({
         { clave: "mes", texto: "Por mes", contenido: porMes },
         { clave: "caminos", texto: "Caminos", contenido: panelCaminos },
         { clave: "capas", texto: "Capas", contenido: panelCapas },
-        { clave: "quien", texto: "Quién responde", contenido: <Responsables lista={RESPONSABLES.deforestacion} /> },
+        { clave: "quien", texto: "Quién responde", contenido: <Responsables lista={RESPONSABLES.deforestacion} votos={{ href: rutaEn(base, "/normas?ver=votos"), texto: "Cómo votó el Congreso el cambio a la Ley Forestal (Ley 31973)" }} /> },
       ]}
       pie={<>Geobosques (MINAM) y Global Forest Watch. Consultado el {fechaCorta(datos.consultado)}.</>}
     />

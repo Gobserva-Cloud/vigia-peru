@@ -59,6 +59,26 @@ const BANCADAS: Record<string, string> = {
 };
 const votaciones = votacionesJson as unknown as { consultado: string; leyes: LeyVotada[] };
 
+/** La matriz bancada × ley: la primera votación de cada ley en el Pleno, con voto nominal. */
+const matriz = (() => {
+  const columnas = votaciones.leyes
+    .map((l) => ({ l, v: l.votaciones.find((v) => v.organo === "Pleno" && v.votos?.length) }))
+    .filter((x): x is { l: LeyVotada; v: LeyVotada["votaciones"][number] } => !!x.v)
+    .map(({ l, v }) => ({ id: v.id, ley: l.ley, tema: l.titulo.toLowerCase().includes("forestal") ? "forestal" : "minería", anio: v.fecha.slice(0, 4), votos: v.votos ?? [] }));
+  const cuenta = new Map<string, number>();
+  for (const c of columnas) for (const x of c.votos) if (x.bancada) cuenta.set(x.bancada, (cuenta.get(x.bancada) ?? 0) + 1);
+  const filas = [...cuenta.entries()]
+    .sort((a, b) => b[1] - a[1])
+    .map(([sigla]) => ({
+      bancada: BANCADAS[sigla] ?? sigla,
+      celdas: columnas.map((c) => {
+        const suyos = c.votos.filter((x) => x.bancada === sigla);
+        return suyos.length ? { si: suyos.filter((x) => x.voto === "si").length, total: suyos.length } : null;
+      }),
+    }));
+  return { columnas, filas };
+})();
+
 const fecha = (iso: string) => `${diaMes(iso)} de ${iso.slice(0, 4)}`;
 
 /** El ícono de una ley clave, por su tema. */
@@ -268,6 +288,46 @@ export default function NormasYMetas({ searchParams }: { searchParams?: Params }
               La ley que cambió la Ley Forestal y las tres que alargaron el plazo de la formalización minera (REINFO), voto por voto, según las actas oficiales del Pleno.
             </p>
           </div>
+          <Caja icono="quien" titulo="Cada bancada, ley por ley" meta="Cuántos de los que votaron lo hicieron a favor, en la primera votación de cada ley en el Pleno." cuerpo="p-0">
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[34rem] border-collapse text-left">
+                <thead>
+                  <tr className="border-b border-line">
+                    <th scope="col" className="px-4 py-2.5 text-micro font-semibold text-inkSoft">Bancada</th>
+                    {matriz.columnas.map((c) => (
+                      <th key={c.id} scope="col" className="px-2 py-2.5 text-center">
+                        <span className="block font-mono text-rotulo font-bold text-ink">Ley {c.ley}</span>
+                        <span className="block text-micro font-normal text-inkSoft">{c.tema}, {c.anio}</span>
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {matriz.filas.map((f) => (
+                    <tr key={f.bancada} className="border-b border-line last:border-b-0">
+                      <th scope="row" className="px-4 py-2 text-meta font-semibold text-ink">{f.bancada}</th>
+                      {f.celdas.map((c, i) => (
+                        <td key={i} className="px-2 py-1.5 text-center">
+                          {c ? (
+                            <span
+                              className="inline-flex min-h-8 min-w-[4.5rem] items-center justify-center rounded-md px-2 font-mono text-rotulo font-semibold tabular-nums text-ink"
+                              style={{ background: c.si * 2 >= c.total ? `rgb(var(--granate) / ${0.12 + 0.4 * (c.si / c.total)})` : `rgb(var(--nat-fuego) / ${0.12 + 0.4 * (1 - c.si / c.total)})` }}
+                              title={`${c.si} a favor de ${c.total} que votaron`}
+                            >
+                              {c.si} de {c.total}
+                            </span>
+                          ) : (
+                            <span className="text-micro text-mute">Sin votos</span>
+                          )}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p className="border-t border-line px-4 py-2.5 text-micro leading-relaxed text-mute">En verde, la mayoría de la bancada votó a favor; en rojo, en contra o se abstuvo. Las bancadas cambian con los años: cada columna usa la de esa fecha.</p>
+          </Caja>
           {votaciones.leyes.map((l) => (
             <Caja
               key={l.ley}

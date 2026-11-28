@@ -75,11 +75,14 @@ function Tarjeta({ p, href, grande, className }: { p: PuertaFoto; href: string; 
 export function Explora({
   puertas,
   quien,
+  extras = [],
   base,
 }: {
   /** biodiversidad, deforestación, minería, incendios, áreas: en ese orden. */
   puertas: PuertaFoto[];
   quien: { ruta: string; cifra: string; texto: string };
+  /** Más puertas sin foto, de a dos por fila. */
+  extras?: { ruta: string; titulo: string; cifra: string; texto: string; icono: NombreIconoPixel }[];
   base: string;
 }) {
   const [bio, defo, mina, fuego, areas] = puertas;
@@ -121,6 +124,26 @@ export function Explora({
             </span>
           </span>
         </Link>
+
+        {/* Cómo votó el Congreso y los caminos en el bosque: dos puertas de datos, sin foto. */}
+        {extras.map((x) => (
+          <Link
+            key={x.ruta}
+            href={rutaEn(base, x.ruta)}
+            className="nat-boton group relative isolate col-span-2 flex items-center gap-4 overflow-hidden rounded-2xl border border-line bg-paper p-5 outline-none focus-visible:ring-2 focus-visible:ring-granate lg:col-span-6"
+          >
+            <Mira className="[--nat-mira:var(--granate)]" />
+            <span className="grid h-14 w-14 shrink-0 place-items-center rounded-xl bg-granate-50 text-granate">
+              <IconoPixel nombre={x.icono} tamano={28} />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block font-display text-bloque font-bold leading-tight text-ink">{x.titulo}</span>
+              <span className="mt-0.5 block font-mono text-dato font-semibold text-granate">{x.cifra}</span>
+              <span className="mt-0.5 block text-meta leading-snug text-inkSoft">{x.texto}</span>
+            </span>
+            <IconoPixel nombre="flecha" tamano={14} className="shrink-0 text-granate transition-transform duration-rapido group-hover:translate-x-1" />
+          </Link>
+        ))}
       </div>
       <p className="mt-4 text-micro leading-relaxed text-mute">
         Fotos de Wikimedia Commons:{" "}

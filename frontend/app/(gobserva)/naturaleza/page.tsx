@@ -1,5 +1,7 @@
 import type { CSSProperties } from "react";
 import type { Metadata } from "next";
+import caminosJson from "@/data/naturaleza/caminos.json";
+import votacionesJson from "@/data/naturaleza/votaciones.json";
 import { PieProducto } from "@/components/gobserva/MarcoProducto";
 import { FUENTES_NATURALEZA } from "@/lib/naturaleza-fuentes";
 import Link from "next/link";
@@ -131,6 +133,22 @@ export default function PortadaNaturaleza() {
       <Explora
         base={base}
         puertas={puertas}
+        extras={[
+          {
+            ruta: "/normas?ver=votos",
+            titulo: "Cómo votó el Congreso",
+            cifra: `${votacionesJson.leyes.length} leyes, voto por voto`,
+            texto: "El cambio a la Ley Forestal y las ampliaciones de la formalización minera, por bancada y por congresista.",
+            icono: "normas",
+          },
+          {
+            ruta: "/deforestacion",
+            titulo: "Caminos abiertos en el bosque",
+            cifra: `${numero(Math.round(caminosJson.anios.reduce((t, x) => t + x.km, 0)))} km desde ${caminosJson.anios[0].anio}`,
+            texto: "Los detecta el satélite. Por un camino nuevo suelen entrar la tala y los cultivos.",
+            icono: "deforestacion",
+          },
+        ]}
         quien={{
           ruta: "/quien-incumple",
           cifra: numero(totalSanciones),
