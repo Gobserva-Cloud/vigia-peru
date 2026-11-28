@@ -57,6 +57,9 @@ export default function Regiones({ searchParams }: { searchParams?: { orden?: st
           <Link href={rutaEn(base, "/regiones/comparar")} className="nat-boton flex min-h-11 items-center justify-between gap-2 rounded-xl bg-granate px-3 text-meta font-semibold text-paper">
             Comparar dos regiones <IconoPixel nombre="flecha" tamano={11} />
           </Link>
+          <Link href={rutaEn(base, "/distritos")} className="nat-boton flex min-h-11 items-center justify-between gap-2 rounded-xl border border-line px-3 text-meta font-semibold text-ink hover:bg-paperSoft">
+            Buscar un distrito <IconoPixel nombre="flecha" tamano={11} className="text-granate" />
+          </Link>
           <Link href={rutaEn(base, "/deforestacion/hectareas")} className="nat-boton flex min-h-11 items-center justify-between gap-2 rounded-xl border border-line px-3 text-meta font-semibold text-ink hover:bg-paperSoft">
             Bosque perdido en hectáreas <IconoPixel nombre="flecha" tamano={11} className="text-granate" />
           </Link>

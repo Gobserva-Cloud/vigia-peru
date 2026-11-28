@@ -6,6 +6,7 @@ import { Caja, Chip, Tablero } from "@/components/naturaleza/app/ui";
 import { rutaEn, urlCanonica } from "@/lib/gobserva";
 import { baseProducto } from "@/lib/gobserva-servidor";
 import { numero } from "@/lib/formato";
+import { perdidaHa } from "@/lib/naturaleza-bosque";
 import { alertas } from "@/lib/naturaleza-datos";
 import { especies } from "@/lib/naturaleza-especies";
 import { mineria } from "@/lib/naturaleza-mineria";
@@ -145,6 +146,36 @@ export default function Aprende() {
         "Compara con el mapa: ¿la ley toca un problema que viste en las actividades anteriores?",
       ],
       pregunta: "¿Qué información necesita un ciudadano para evaluar un voto? ¿Qué le preguntarías a tu representante?",
+    },
+    {
+      titulo: "De hectáreas a canchas de fútbol",
+      icono: "deforestacion",
+      para: "Matemática, Ciencia y tecnología",
+      minutos: 35,
+      ruta: "/deforestacion/hectareas",
+      boton: "Abrir el bosque en hectáreas",
+      pasos: [
+        `En ${perdidaHa.anios[perdidaHa.anios.length - 1]} el Perú perdió ${numero(perdidaHa.pais.ha[perdidaHa.pais.ha.length - 1])} hectáreas de bosque amazónico. Toca ese año en el gráfico.`,
+        "Una cancha mide 0,714 hectáreas. Calcula cuántas canchas son y compáralo con lo que dice la página.",
+        "Cambia a «Acumulado» y encuentra en qué año se pasó del primer millón de hectáreas.",
+        "Elige tu departamento (o el más cercano con selva) y busca su año más alto.",
+      ],
+      pregunta: "¿Qué pasó en el año más alto de la serie? ¿Por qué un solo año puede salirse tanto del promedio?",
+    },
+    {
+      titulo: "Dos regiones, una comparación justa",
+      icono: "lugar",
+      para: "Estadística, Ciencias sociales",
+      minutos: 40,
+      ruta: "/regiones/comparar",
+      boton: "Abrir el comparador",
+      pasos: [
+        "Elige dos regiones de la selva y mira las doce medidas.",
+        "Anota en cuáles gana cada una. ¿La que pierde más bosque es también la que tiene más bosque en pie?",
+        "Divide lo perdido entre el bosque que queda: ¿cuál pierde una parte mayor de lo suyo?",
+        "Copia la comparación y escribe un párrafo que la explique a alguien que no vio los números.",
+      ],
+      pregunta: "¿Es justo comparar una región grande con una chica sólo por sus totales? ¿Qué medida usarías tú?",
     },
   ];
 

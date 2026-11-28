@@ -36,6 +36,7 @@ const SECCIONES: [string, string, string][] = [
   ["Cómo votó el Congreso", "Las leyes forestal y mineras, voto por voto", "/normas?ver=votos"],
   ["Lo último", "Lo más reciente de cada fuente, para copiar", "/hoy"],
   ["Regiones", "Todo de cada región, en una ficha", "/regiones"],
+  ["Distritos", "Los distritos con alertas de bosque: busca el tuyo", "/distritos"],
   ["Comparar regiones", "Dos regiones lado a lado, con las mismas medidas", "/regiones/comparar"],
   ["Bosque perdido en hectáreas", "Año por año, de 2001 a 2024, por departamento", "/deforestacion/hectareas"],
   ["Datos para descargar", "Tablas en CSV y JSON", "/datos"],

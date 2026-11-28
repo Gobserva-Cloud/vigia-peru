@@ -41,7 +41,9 @@ const MENU: Seccion[] = [
 const EXTRA: Seccion[] = [
   { ruta: "/", etiqueta: "Inicio", icono: "explorar", texto: "El Perú desde el satélite y lo que cambia" },
   { ruta: "/hoy", etiqueta: "Lo último", icono: "alerta", texto: "Lo más reciente de cada fuente, con su fecha" },
-  { ruta: "/regiones", etiqueta: "Regiones", icono: "lugar", texto: "Todo de cada región, en una sola ficha" },
+  { ruta: "/regiones", etiqueta: "Regiones", icono: "lugar", texto: "Todo de cada región, y dos para comparar" },
+  { ruta: "/distritos", etiqueta: "Distritos", icono: "lugar", texto: "Busca el tuyo y mira qué hay alrededor" },
+  { ruta: "/deforestacion/hectareas", etiqueta: "Bosque en hectáreas", icono: "deforestacion", texto: "Lo perdido cada año, de 2001 a 2024" },
   { ruta: "/datos", etiqueta: "Datos para descargar", icono: "fuentes", texto: "Todo en CSV, con su fuente y cómo citar" },
   { ruta: "/aprende", etiqueta: "Para el aula", icono: "play", texto: "Actividades paso a paso y glosario" },
   { ruta: "/fuentes", etiqueta: "Fuentes", icono: "normas", texto: "De dónde sale cada dato y cada imagen" },

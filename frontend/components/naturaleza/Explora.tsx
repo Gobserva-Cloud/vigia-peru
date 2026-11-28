@@ -128,7 +128,7 @@ export function Explora({
         {/* Cómo votó el Congreso y los caminos en el bosque: dos puertas de datos, sin foto. */}
         {extras.map((x) => (
           <Link
-            key={x.ruta}
+            key={`${x.ruta}-${x.titulo}`}
             href={rutaEn(base, x.ruta)}
             className="nat-boton group relative isolate col-span-2 flex items-center gap-4 overflow-hidden rounded-2xl border border-line bg-paper p-5 outline-none focus-visible:ring-2 focus-visible:ring-granate lg:col-span-6"
           >

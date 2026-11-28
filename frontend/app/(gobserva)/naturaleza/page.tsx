@@ -1,3 +1,4 @@
+import { perdidaHa } from "@/lib/naturaleza-bosque";
 import type { CSSProperties } from "react";
 import type { Metadata } from "next";
 import caminosJson from "@/data/naturaleza/caminos.json";
@@ -157,6 +158,27 @@ export default function PortadaNaturaleza() {
             icono: "lugar",
           },
           {
+            ruta: "/deforestacion/hectareas",
+            titulo: "El bosque perdido, en hectáreas",
+            cifra: `${numero(perdidaHa.pais.ha[perdidaHa.pais.ha.length - 1])} ha en ${perdidaHa.anios[perdidaHa.anios.length - 1]}`,
+            texto: `Año por año desde ${perdidaHa.anios[0]}, del país y de cada departamento, para tocar.`,
+            icono: "deforestacion",
+          },
+          {
+            ruta: "/regiones/comparar",
+            titulo: "Compara dos regiones",
+            cifra: "12 medidas, lado a lado",
+            texto: "Bosque, minería, fuego, áreas protegidas y sanciones de dos regiones, con el resumen para copiar.",
+            icono: "explorar",
+          },
+          {
+            ruta: "/distritos",
+            titulo: "Busca tu distrito",
+            cifra: `${numero(alertas.anio.distritos.length)} distritos con alertas`,
+            texto: "Su puesto en el país, su imagen de satélite de 2000 y de hoy, y lo que hay a 25 km.",
+            icono: "lugar",
+          },
+          {
             ruta: "/deforestacion",
             titulo: "Caminos abiertos en el bosque",
             cifra: `${numero(Math.round(caminosJson.anios.reduce((t, x) => t + x.km, 0)))} km desde ${caminosJson.anios[0].anio}`,
@@ -173,7 +195,7 @@ export default function PortadaNaturaleza() {
           {
             ruta: "/aprende",
             titulo: "Para el aula",
-            cifra: "6 actividades y un glosario",
+            cifra: "8 actividades y un glosario",
             texto: "Clases listas con el satélite y los mapas, cada una con su pregunta para discutir.",
             icono: "play",
           },

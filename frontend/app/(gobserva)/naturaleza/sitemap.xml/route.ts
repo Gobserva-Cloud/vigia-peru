@@ -16,6 +16,7 @@ export function GET() {
     { ruta: "/normas", prioridad: 0.7 },
     { ruta: "/regiones", prioridad: 0.9 },
     { ruta: "/regiones/comparar", prioridad: 0.7 },
+    { ruta: "/distritos", prioridad: 0.8 },
     { ruta: "/deforestacion/hectareas", prioridad: 0.8 },
     { ruta: "/hoy", prioridad: 0.9 },
     { ruta: "/datos", prioridad: 0.8 },

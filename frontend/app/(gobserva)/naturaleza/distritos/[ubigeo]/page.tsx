@@ -87,8 +87,8 @@ export default function FichaDistrito({ params }: { params: { ubigeo: string } }
       <Migas
         items={[
           { etiqueta: "Inicio", href: rutaEn(base, "/") },
-          { etiqueta: "Regiones", href: rutaEn(base, "/regiones") },
-          { etiqueta: d.region, href: rutaEn(base, `/regiones/${d.ubigeoRegion}`) },
+          { etiqueta: "Distritos", href: rutaEn(base, "/distritos") },
+          { etiqueta: d.region, href: rutaEn(base, `/distritos?region=${d.ubigeoRegion}`) },
           { etiqueta: d.nombre },
         ]}
       />
