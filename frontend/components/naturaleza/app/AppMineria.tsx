@@ -37,8 +37,32 @@ export interface DatosMineria {
   areas: { codigo: string; nombre: string; sitios: number; activos: number; caja: [number, number, number, number] | null }[];
   sitios: { lon: number; lat: number; area: string | null; nombreArea: string | null; tipo: string; estado: string; lugar: string | null }[];
   reinfo: { total: number; actualizado: string | null };
+  /** Aportes a la política: personas del REINFO que aportaron a organizaciones políticas (ONPE). Sólo totales. */
+  financia: {
+    inscritos: number;
+    aportantes: number;
+    aportes: number;
+    monto: number;
+    consultado: string;
+    minimo: number;
+    total: number;
+    procesos: string[];
+    organizaciones: { nombre: string; procesos: string[]; aportantes: number; monto: number }[];
+    otras: { organizaciones: number; monto: number };
+    departamentos: { nombre: string; aportantes: number; monto: number }[];
+    fuentes: { nombre: string; url: string }[];
+  } | null;
   consultado: string;
 }
+
+const soles = new Intl.NumberFormat("es-PE", { style: "currency", currency: "PEN", maximumFractionDigits: 0 });
+const TIPO_PROCESO: Record<string, string> = { EG: "Generales", ERM: "Regionales y municipales", ECE: "Congresales 2020", EMC: "Municipales complementarias", IFA: "Informe anual" };
+/** «EG2021» → «Generales 2021», «IFA2022» → «Informe anual 2022». */
+const proceso = (codigo: string) => {
+  const m = /^([A-Z]+)(\d{4})$/.exec(codigo);
+  if (!m) return codigo;
+  return m[1] === "ECE" ? TIPO_PROCESO.ECE : `${TIPO_PROCESO[m[1]] ?? m[1]} ${m[2]}`;
+};
 
 const formato = new Intl.NumberFormat("es-PE");
 const ha = (n: number) => `${formato.format(Math.round(n))} ha`;
@@ -397,6 +421,100 @@ export default function AppMineria({ datos, base }: { datos: DatosMineria; base:
     </div>
   );
 
+  const f = datos.financia;
+  const financia = f ? (
+    <div className="space-y-4">
+      <p className="text-meta leading-relaxed text-inkSoft">
+        ¿Los mineros en formalización aportan a las campañas? Cruzamos el REINFO con los aportes que los partidos declaran a la ONPE. La respuesta corta: en lo declarado, muy poco.
+      </p>
+      <dl className="grid grid-cols-2 gap-2">
+        {[
+          [formato.format(f.aportantes), `de ${formato.format(f.inscritos)} personas del REINFO aportaron`],
+          [soles.format(f.monto), `en ${formato.format(f.aportes)} aportes declarados`],
+          [formato.format(f.total), "organizaciones políticas los recibieron"],
+          [`${((f.aportantes / Math.max(1, f.inscritos)) * 100).toLocaleString("es-PE", { maximumFractionDigits: 2 })} %`, "de los inscritos figura como aportante"],
+        ].map(([valor, etiqueta]) => (
+          <div key={etiqueta} className="rounded-xl border border-line bg-paperSoft px-3 py-2.5">
+            <dd className="font-display text-bloque font-bold leading-none tabular-nums text-ink">{valor}</dd>
+            <dt className="mt-1 text-micro leading-snug text-inkSoft">{etiqueta}</dt>
+          </div>
+        ))}
+      </dl>
+      <section aria-labelledby="m-fin-org">
+        <h2 id="m-fin-org" className="font-display text-bloque font-bold text-ink">
+          A quién aportaron
+        </h2>
+        <p className="mt-1 text-micro leading-relaxed text-inkSoft">Sólo se nombran las organizaciones con {f.minimo} aportantes o más.</p>
+        <ul className="mt-2 divide-y divide-paperDeep">
+          {f.organizaciones.map((o) => (
+            <li key={o.nombre} className="flex items-start gap-3 py-2">
+              <span className="min-w-0 flex-1">
+                <span className="block text-dato font-semibold text-ink [overflow-wrap:anywhere]">{o.nombre}</span>
+                <span className="block text-micro text-inkSoft">
+                  {o.aportantes} aportantes. {o.procesos.map(proceso).join(", ")}
+                </span>
+              </span>
+              <span className="shrink-0 text-dato font-semibold tabular-nums text-ink">{soles.format(o.monto)}</span>
+            </li>
+          ))}
+          {f.otras.organizaciones ? (
+            <li className="flex items-start gap-3 py-2">
+              <span className="min-w-0 flex-1">
+                <span className="block text-dato font-semibold text-ink">Otras {formato.format(f.otras.organizaciones)} organizaciones</span>
+                <span className="block text-micro text-inkSoft">Con uno o dos aportantes cada una: van juntas para no señalar a nadie.</span>
+              </span>
+              <span className="shrink-0 text-dato font-semibold tabular-nums text-ink">{soles.format(f.otras.monto)}</span>
+            </li>
+          ) : null}
+        </ul>
+      </section>
+      {f.departamentos.length ? (
+        <section aria-labelledby="m-fin-dep">
+          <h2 id="m-fin-dep" className="font-display text-bloque font-bold text-ink">
+            De dónde son
+          </h2>
+          <p className="mt-1 text-micro leading-relaxed text-inkSoft">El departamento donde cada uno tiene su inscripción minera.</p>
+          <ul className="mt-2 space-y-2">
+            {f.departamentos.map((d) => (
+              <li key={d.nombre}>
+                <div className="flex items-baseline justify-between gap-3 text-meta">
+                  <span className="font-semibold text-ink">{d.nombre}</span>
+                  <span className="shrink-0 tabular-nums text-inkSoft">
+                    {d.aportantes} aportantes, {soles.format(d.monto)}
+                  </span>
+                </div>
+                <span aria-hidden className="mt-1 block h-2 overflow-hidden rounded-sm bg-paperDeep">
+                  <span className="block h-full bg-[rgb(var(--nat-oro))]" style={{ width: `${(d.aportantes / Math.max(1, ...f.departamentos.map((x) => x.aportantes))) * 100}%` }} />
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+      <div className="rounded-xl bg-paperSoft p-3 text-micro leading-relaxed text-inkSoft">
+        <p>
+          <b className="font-semibold text-ink">Cómo leerlo.</b> Estar en el REINFO es estar en formalización: no prueba minería ilegal, y aportar a un partido es legal. El cruce sólo ve lo que
+          los partidos declararon a la ONPE ({f.procesos.map(proceso).join(", ")}); el dinero que no se declara no aparece aquí, y tampoco los aportes de empresas.
+        </p>
+        <p className="mt-1.5">
+          No mostramos nombres. Un mismo aporte declarado en la campaña y en el informe anual se cuenta una vez. Datos al {fechaCorta(f.consultado)}.
+        </p>
+        <p className="mt-1.5">
+          Fuentes:{" "}
+          {f.fuentes.map((x, i) => (
+            <span key={x.url}>
+              {i ? "; " : ""}
+              <a href={x.url} target="_blank" rel="noreferrer" className="font-semibold text-granate hover:underline">
+                {x.nombre}
+              </a>
+            </span>
+          ))}
+          .
+        </p>
+      </div>
+    </div>
+  ) : null;
+
   const lugares = (
     <div>
       <p className="text-meta leading-relaxed text-inkSoft">Los seis lugares con más minería vista por el satélite. Al elegir uno, el mapa va ahí con su imagen de 30 m más clara.</p>
@@ -504,6 +622,7 @@ export default function AppMineria({ datos, base }: { datos: DatosMineria; base:
         { clave: "lugares", texto: "Dónde", contenido: lugares },
         { clave: "areas", texto: "Áreas protegidas", contenido: areas },
         { clave: "capas", texto: "Capas", contenido: panelCapas },
+        ...(financia ? [{ clave: "aportes", texto: "Aportes", contenido: financia }] : []),
         { clave: "quien", texto: "Quién responde", contenido: <Responsables lista={RESPONSABLES.mineria} votos={{ href: rutaEn(base, "/normas?ver=votos&desde=mineria"), texto: "Cómo votó el Congreso las tres leyes que alargaron el plazo de la formalización minera" }} /> },
       ]}
       pie={<>Amazon Mining Watch, SERNANP e INGEMMET. Consultado el {fechaCorta(datos.consultado)}.</>}

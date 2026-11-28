@@ -98,3 +98,15 @@ test("la tabla de hectáreas perdidas cuadra con sus años y sus sumas", () => {
   }
   p.anios.forEach((a, i) => assert.equal(p.departamentos.reduce((s, d) => s + d.ha[i], 0), p.pais.ha[i], `país ${a}`));
 });
+
+test("los aportes de inscritos del REINFO no dejan reconocer a nadie", () => {
+  const f = (leer("mineria.json") as { financia?: Record<string, unknown> & { minimo: number; organizaciones: Record<string, unknown>[]; por_departamento: Record<string, unknown>[] } }).financia;
+  if (!f) return;
+  assert.ok(f.minimo >= 3, "mínimo de aportantes");
+  for (const o of f.organizaciones) {
+    assert.deepEqual(Object.keys(o).sort(), ["aportantes", "aportes", "monto", "organizacion", "procesos"], "campos de más en una organización");
+    assert.ok((o.aportantes as number) >= f.minimo, `${o.organizacion}: menos de ${f.minimo} aportantes`);
+  }
+  for (const d of f.por_departamento) assert.ok((d.aportantes as number) >= f.minimo, `${d.nombre}: menos de ${f.minimo} aportantes`);
+  assert.doesNotMatch(JSON.stringify(f), /[0-9]{8}/, "hay algo con forma de DNI o RUC");
+});

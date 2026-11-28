@@ -42,6 +42,25 @@ export interface Mineria {
     por_actividad: { tipo: string; n: number }[];
     por_persona: { tipo: string; n: number }[];
   };
+  /**
+   * Aportes a la política (2026-11-28, scripts/naturaleza/mineria_financia.py): personas del REINFO que aparecen como
+   * aportantes en ONPE Claridad. SOLO totales: ni nombres, ni DNI, ni RUC. Una organización o un departamento sólo se
+   * desglosa con `minimo` aportantes o más (con menos, la lista pública de la ONPE dejaría reconocer a la persona).
+   */
+  financia?: {
+    fuentes: Fuente[];
+    consultado: string;
+    inscritos_personas: number;
+    aportantes: number;
+    aportes: number;
+    monto: number;
+    procesos: string[];
+    minimo: number;
+    organizaciones_total: number;
+    organizaciones: { organizacion: string; procesos: string[]; aportantes: number; aportes: number; monto: number }[];
+    otras: { organizaciones: number; monto: number };
+    por_departamento: { nombre: string; aportantes: number; monto: number }[];
+  };
 }
 
 export const mineria = mineriaJson as unknown as Mineria;

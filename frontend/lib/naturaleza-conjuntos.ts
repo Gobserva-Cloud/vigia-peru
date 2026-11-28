@@ -117,6 +117,24 @@ export const CONJUNTOS: Conjunto[] = [
     columnas: ["ubigeo", "departamento", "ha"],
     filas: () => mineria.amw.por_departamento.map((d) => [d.ubigeo, d.nombre, d.ha]),
   },
+  ...(mineria.financia
+    ? [
+        {
+          clave: "aportes-politicos-reinfo",
+          titulo: "Aportes a organizaciones políticas de personas del REINFO",
+          tema: "Minería" as const,
+          que: `Cuántas personas inscritas en el REINFO figuran como aportantes en lo que los partidos declararon a la ONPE, por organización. Sólo totales, sin nombres; las organizaciones con menos de ${mineria.financia.minimo} aportantes van juntas en una fila.`,
+          fuente: "REINFO (INGEMMET y MINEM) y ONPE Claridad",
+          licencia: "Datos abiertos del Estado; aquí sólo conteos",
+          fecha: mineria.financia.consultado,
+          columnas: ["organizacion", "aportantes", "aportes", "monto_soles", "procesos"],
+          filas: () => [
+            ...mineria.financia!.organizaciones.map((o) => [o.organizacion, o.aportantes, o.aportes, o.monto, o.procesos.join(" ")]),
+            [`Otras ${mineria.financia!.otras.organizaciones} organizaciones`, null, null, mineria.financia!.otras.monto, null],
+          ],
+        },
+      ]
+    : []),
   {
     clave: "sitios-de-mineria-ilegal",
     titulo: "Sitios de minería ilegal en áreas protegidas",
