@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { numero } from "@/lib/formato";
 import { cn } from "@/lib/utils";
+import { TablaDatos } from "../comun";
 
 export interface SeriePerdida {
   clave: string;
@@ -141,6 +142,11 @@ export function PerdidaAnual({
           </span>
         </p>
       ) : null}
+      <TablaDatos
+        titulo={`Hectáreas de bosque perdidas en ${serie.nombre}, por año`}
+        columnas={otra ? ["Año", `${serie.nombre} (ha)`, `${otra.nombre} (ha)`] : ["Año", "Hectáreas", "Acumulado"]}
+        filas={anios.map((a, i) => (otra ? [a, serie.ha[i] ?? 0, otra.ha[i] ?? 0] : [a, serie.ha[i] ?? 0, acumular(serie.ha)[i] ?? 0]))}
+      />
       {serie.bosque ? (
         <p className="mt-2 text-micro leading-relaxed text-mute">
           En {anios[anios.length - 1]} quedaban {miles(serie.bosque)} ha de bosque húmedo amazónico en {serie.lugar ?? serie.nombre}; lo perdido desde {anios[0]} es el {((total / (serie.bosque + total)) * 100).toLocaleString("es-PE", { maximumFractionDigits: 1 })} % de lo que había.

@@ -113,22 +113,52 @@ export function BarrasAnios({ valores, unidad, ultimoParcial }: { valores: { ani
         <span>{valores[Math.floor(valores.length / 2)]?.anio}</span>
         <span>{valores[valores.length - 1]?.anio}</span>
       </div>
-      {/* La tabla va dentro de un div oculto: una <table> con sr-only no respeta el alto de 1 px y estiraba la página. */}
-      <div className="sr-only">
-        <table>
-          <caption>{unidad} por año</caption>
+      <TablaDatos titulo={`${unidad} por año`} columnas={["Año", unidad.charAt(0).toUpperCase() + unidad.slice(1)]} filas={valores.map((v) => [v.anio, v.valor])} />
+      {ultimoParcial ? <figcaption className="mt-1 text-meta text-inkSoft">{ultimoParcial}</figcaption> : null}
+    </figure>
+  );
+}
+
+/**
+ * «Ver como tabla» (v2, Fase 1): los mismos datos de un gráfico, en una tabla que se abre debajo. Para quien usa lector
+ * de pantalla, para copiar las cifras y para quien prefiere leer números. Server-safe.
+ */
+export function TablaDatos({ titulo, columnas, filas, className }: { titulo: string; columnas: string[]; filas: (string | number)[][]; className?: string }) {
+  return (
+    <details className={className ?? "mt-2"}>
+      <summary className="inline-flex min-h-9 cursor-pointer items-center text-micro font-semibold text-granate underline-offset-2 hover:underline">Ver como tabla</summary>
+      <div className="mt-1 max-h-72 overflow-auto rounded-xl border border-line">
+        <table className="w-full text-left text-meta">
+          <caption className="sr-only">{titulo}</caption>
+          <thead className="sticky top-0 bg-paperSoft text-micro text-inkSoft">
+            <tr>
+              {columnas.map((c) => (
+                <th key={c} scope="col" className="px-3 py-2 font-semibold">
+                  {c}
+                </th>
+              ))}
+            </tr>
+          </thead>
           <tbody>
-            {valores.map((v) => (
-              <tr key={v.anio}>
-                <th scope="row">{v.anio}</th>
-                <td>{v.valor}</td>
+            {filas.map((f, i) => (
+              <tr key={i} className="border-t border-line">
+                {f.map((v, k) =>
+                  k === 0 ? (
+                    <th key={k} scope="row" className="px-3 py-1.5 font-mono font-normal tabular-nums text-ink">
+                      {v}
+                    </th>
+                  ) : (
+                    <td key={k} className="px-3 py-1.5 font-mono tabular-nums text-ink">
+                      {typeof v === "number" ? v.toLocaleString("es-PE") : v}
+                    </td>
+                  ),
+                )}
               </tr>
             ))}
           </tbody>
         </table>
       </div>
-      {ultimoParcial ? <figcaption className="mt-1 text-meta text-inkSoft">{ultimoParcial}</figcaption> : null}
-    </figure>
+    </details>
   );
 }
 
