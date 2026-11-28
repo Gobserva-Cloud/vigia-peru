@@ -5,7 +5,7 @@ import votacionesJson from "@/data/naturaleza/votaciones.json";
 import { Migas } from "@/components/patrones/Migas";
 import { IconoPixel } from "@/components/naturaleza/IconoPixel";
 import { Caja, Chip, CifraCaja, Fecha } from "@/components/naturaleza/app/ui";
-import { VolverDesde } from "@/components/naturaleza/app/Volver";
+import { RecordarVista, VolverDesde } from "@/components/naturaleza/app/Volver";
 import { rutaEn, urlCanonica } from "@/lib/gobserva";
 import { baseProducto } from "@/lib/gobserva-servidor";
 import { diaMes } from "@/lib/naturaleza-datos";
@@ -58,6 +58,7 @@ export default function PaginaLey({ params }: { params: { clave: string } }) {
     <div className="container-page pb-14 pt-5 sm:pt-7">
       <Migas items={[{ etiqueta: "Inicio", href: rutaEn(base, "/") }, { etiqueta: "Normas y metas", href: rutaEn(base, "/normas?ver=leyes") }, { etiqueta: ley.numero }]} />
       <VolverDesde className="mt-3" />
+      <RecordarVista />
 
       <header className="mt-4 rounded-2xl border border-line bg-paper p-4 sm:p-6">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start">

@@ -7,6 +7,7 @@ import { MarcaGobserva } from "@/components/gobserva/MarcaGobserva";
 import { BotonModo } from "@/components/ui/BotonModo";
 import { rutaEn } from "@/lib/gobserva";
 import { cn } from "@/lib/utils";
+import { Buscador } from "./Buscador";
 import { IconoPixel } from "./IconoPixel";
 import type { NombreIconoPixel } from "./iconosPixel";
 
@@ -39,6 +40,7 @@ const MENU: Seccion[] = [
 // En el menú completo, además: la portada y las fuentes.
 const EXTRA: Seccion[] = [
   { ruta: "/", etiqueta: "Inicio", icono: "explorar", texto: "El Perú desde el satélite y lo que cambia" },
+  { ruta: "/regiones", etiqueta: "Regiones", icono: "lugar", texto: "Todo de cada región, en una sola ficha" },
   { ruta: "/datos", etiqueta: "Datos para descargar", icono: "fuentes", texto: "Todo en CSV, con su fuente y cómo citar" },
   { ruta: "/aprende", etiqueta: "Para el aula", icono: "play", texto: "Actividades paso a paso y glosario" },
   { ruta: "/fuentes", etiqueta: "Fuentes", icono: "normas", texto: "De dónde sale cada dato y cada imagen" },
@@ -157,6 +159,7 @@ export function CabeceraNaturaleza({ base, actualizado, portada }: { base: strin
             <span aria-hidden className="nat-latido h-1.5 w-1.5 bg-granate" />
             Actualizado el {actualizado}
           </span>
+          <Buscador base={base} />
           <BotonModo className="h-10 w-10 border-line bg-transparent hover:bg-paperSoft" />
           <button
             ref={boton}

@@ -1,0 +1,156 @@
+"use client";
+
+import { useEffect, useMemo, useRef, useState } from "react";
+import { cn } from "@/lib/utils";
+import { IconoPixel } from "./IconoPixel";
+import type { NombreIconoPixel } from "./iconosPixel";
+
+/**
+ * El buscador de Gobserva Naturaleza (2026-11-28, del análisis de navegación: no había cómo llegar a «Tambopata»,
+ * «Inambari» o «Ley 31973» sin saber en qué sección estaban). Un botón en la cabecera (o la tecla «/») abre una caja;
+ * escribe y salen regiones, áreas protegidas, distritos, leyes, secciones y tablas. Con flechas y Enter se elige.
+ * El índice (/buscar/indice, unos 700 nombres) se baja la primera vez que se abre.
+ */
+interface Hallazgo {
+  t: string;
+  n: string;
+  d: string;
+  r: string;
+}
+const TIPO: Record<string, { texto: string; icono: NombreIconoPixel }> = {
+  region: { texto: "Región", icono: "lugar" },
+  area: { texto: "Área protegida", icono: "areas" },
+  distrito: { texto: "Distrito", icono: "deforestacion" },
+  ley: { texto: "Ley", icono: "normas" },
+  seccion: { texto: "Sección", icono: "explorar" },
+  datos: { texto: "Datos", icono: "fuentes" },
+};
+const ORDEN = ["seccion", "region", "area", "ley", "distrito", "datos"];
+const limpio = (s: string) => s.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
+
+export function Buscador({ base }: { base: string }) {
+  const [abierto, setAbierto] = useState(false);
+  const [q, setQ] = useState("");
+  const [datos, setDatos] = useState<(Hallazgo & { k: string })[] | null>(null);
+  const [i, setI] = useState(0);
+  const campo = useRef<HTMLInputElement>(null);
+  const boton = useRef<HTMLButtonElement>(null);
+  const caja = useRef<HTMLDivElement>(null);
+
+  // «/» abre el buscador desde cualquier parte (si no se está escribiendo en otro campo).
+  useEffect(() => {
+    const tecla = (e: KeyboardEvent) => {
+      const el = e.target as HTMLElement | null;
+      if (e.key === "/" && !abierto && !(el && /INPUT|TEXTAREA|SELECT/.test(el.tagName))) {
+        e.preventDefault();
+        setAbierto(true);
+      }
+      if (e.key === "Escape" && abierto) {
+        setAbierto(false);
+        boton.current?.focus();
+      }
+    };
+    document.addEventListener("keydown", tecla);
+    return () => document.removeEventListener("keydown", tecla);
+  }, [abierto]);
+
+  useEffect(() => {
+    if (!abierto) return;
+    campo.current?.focus();
+    if (!datos) {
+      fetch(`${base}/buscar/indice`)
+        .then((r) => r.json())
+        .then((j: Hallazgo[]) => setDatos(j.map((x) => ({ ...x, k: limpio(`${x.n} ${x.d}`) }))))
+        .catch(() => setDatos([]));
+    }
+    const fuera = (e: PointerEvent) => {
+      if (!caja.current?.contains(e.target as Node) && !boton.current?.contains(e.target as Node)) setAbierto(false);
+    };
+    document.addEventListener("pointerdown", fuera);
+    return () => document.removeEventListener("pointerdown", fuera);
+  }, [abierto, datos, base]);
+
+  const hallazgos = useMemo(() => {
+    if (!datos) return [];
+    const palabras = limpio(q).split(/\s+/).filter(Boolean);
+    if (!palabras.length) return datos.filter((x) => x.t === "seccion").slice(0, 8);
+    return datos
+      .filter((x) => palabras.every((p) => x.k.includes(p)))
+      .map((x) => ({ x, peso: (limpio(x.n).split(/\s+/).some((w) => w.startsWith(palabras[0])) ? 0 : limpio(x.n).includes(palabras[0]) ? 1 : 2) * 10 + ORDEN.indexOf(x.t) }))
+      .sort((a, b) => a.peso - b.peso)
+      .slice(0, 10)
+      .map((y) => y.x);
+  }, [datos, q]);
+  useEffect(() => setI(0), [q]);
+
+  const ir = (h: Hallazgo) => {
+    window.location.href = `${base}${h.r}`;
+  };
+
+  return (
+    <>
+      <button
+        ref={boton}
+        type="button"
+        aria-expanded={abierto}
+        aria-label="Buscar una región, un área protegida, un distrito o una ley"
+        title="Buscar (tecla /)"
+        onClick={() => setAbierto((v) => !v)}
+        className="grid h-10 w-10 shrink-0 place-items-center rounded-xl text-ink transition-colors duration-rapido hover:bg-paperSoft"
+      >
+        <svg viewBox="0 0 12 12" width={18} height={18} shapeRendering="crispEdges" aria-hidden>
+          <path d="M3 0h4v1h-4zM2 1h1v1h-1zM7 1h1v1h-1zM1 2h1v4h-1zM8 2h1v4h-1zM2 6h1v1h-1zM7 6h1v1h-1zM3 7h4v1h-4zM8 7h1v1h-1zM9 8h1v1h-1zM10 9h1v1h-1zM11 10h1v2h-2v-1h1z" fill="currentColor" />
+        </svg>
+      </button>
+      {abierto ? (
+        <div ref={caja} role="dialog" aria-label="Buscar en Gobserva Naturaleza" className="pointer-events-auto absolute inset-x-2 top-[4.25rem] z-50 mx-auto max-w-2xl rounded-2xl border border-line bg-paper p-2 shadow-[0_24px_48px_-20px_rgb(0_0_0/0.6)] sm:inset-x-4">
+          <input
+            ref={campo}
+            type="search"
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "ArrowDown") {
+                e.preventDefault();
+                setI((v) => Math.min(hallazgos.length - 1, v + 1));
+              } else if (e.key === "ArrowUp") {
+                e.preventDefault();
+                setI((v) => Math.max(0, v - 1));
+              } else if (e.key === "Enter" && hallazgos[i]) ir(hallazgos[i]);
+            }}
+            placeholder="Tambopata, Ucayali, Inambari, Ley 31973…"
+            aria-label="Qué buscas"
+            aria-controls="nat-hallazgos"
+            className="h-12 w-full rounded-xl border border-line bg-paperSoft px-4 text-destacado text-ink outline-none placeholder:text-mute focus:border-granate"
+          />
+          <ul id="nat-hallazgos" role="listbox" aria-label="Resultados" className="mt-2 max-h-[60svh] overflow-y-auto">
+            {!datos ? (
+              <li className="px-3 py-3 text-meta text-inkSoft">Cargando los nombres…</li>
+            ) : hallazgos.length ? (
+              hallazgos.map((h, k) => {
+                const t = TIPO[h.t] ?? TIPO.seccion;
+                return (
+                  <li key={`${h.t}${h.r}${h.n}`} role="option" aria-selected={k === i}>
+                    <a href={`${base}${h.r}`} onMouseEnter={() => setI(k)} className={cn("flex min-h-12 items-center gap-3 rounded-xl px-3 py-2", k === i && "bg-granate-50")}>
+                      <span aria-hidden className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-line text-granate">
+                        <IconoPixel nombre={t.icono} tamano={16} />
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-dato font-semibold text-ink">{h.n}</span>
+                        <span className="block truncate text-micro text-inkSoft">{h.d}</span>
+                      </span>
+                      <span className="shrink-0 rounded-md bg-paperSoft px-1.5 py-0.5 text-micro font-semibold text-inkSoft">{t.texto}</span>
+                    </a>
+                  </li>
+                );
+              })
+            ) : (
+              <li className="px-3 py-3 text-meta text-inkSoft">Nada con «{q}». Prueba con el nombre de una región, un área protegida, un distrito o el número de una ley.</li>
+            )}
+          </ul>
+          <p className="mt-1 hidden border-t border-line px-3 pt-2 font-mono text-micro text-mute sm:block">Flechas para moverte, Enter para abrir, Esc para cerrar.</p>
+        </div>
+      ) : null}
+    </>
+  );
+}

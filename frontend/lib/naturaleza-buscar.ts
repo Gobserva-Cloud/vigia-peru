@@ -1,0 +1,50 @@
+/**
+ * El índice del buscador de Gobserva Naturaleza: todo lo que se puede abrir por su nombre (regiones, áreas protegidas,
+ * distritos con alertas, leyes, secciones y tablas de datos), cada cosa con su tipo, una línea de contexto y su ruta.
+ * Lo sirve /buscar/indice (el buscador de la cabecera lo baja al abrirse) y lo usa el MCP. Sólo servidor.
+ */
+import "server-only";
+import { hectareas } from "@/components/naturaleza/comun";
+import { CONJUNTOS } from "./naturaleza-conjuntos";
+import { alertas } from "./naturaleza-datos";
+import { LEYES_DETALLE } from "./naturaleza-leyes";
+import { regiones } from "./naturaleza-regiones";
+import { anp, metas } from "./naturaleza-resumen";
+
+export interface Hallazgo {
+  /** «region», «area», «distrito», «ley», «seccion», «datos». */
+  t: string;
+  /** El nombre. */
+  n: string;
+  /** Contexto en una línea. */
+  d: string;
+  /** La ruta dentro del producto. */
+  r: string;
+}
+
+const SECCIONES: [string, string, string][] = [
+  ["Satélite", "Cualquier lugar del Perú, de 1985 a hoy", "/satelite"],
+  ["Deforestación", "Alertas de pérdida de bosque en el mapa", "/deforestacion"],
+  ["Minería ilegal", "El mapa de la minería, año por año", "/mineria-ilegal"],
+  ["Áreas protegidas", "El mapa de las áreas y lo que pasa adentro", "/areas-protegidas"],
+  ["Incendios", "Los focos de calor de los últimos días", "/incendios"],
+  ["Flora y fauna", "Las especies del Perú, con fotos", "/flora-y-fauna"],
+  ["Quién incumple", "Las empresas sancionadas", "/quien-incumple"],
+  ["Normas y metas", "Lo que el país prometió y publica", "/normas"],
+  ["Cómo votó el Congreso", "Las leyes forestal y mineras, voto por voto", "/normas?ver=votos"],
+  ["Regiones", "Todo de cada región, en una ficha", "/regiones"],
+  ["Datos para descargar", "Tablas en CSV y JSON", "/datos"],
+  ["Para el aula", "Actividades y glosario", "/aprende"],
+  ["Fuentes", "De dónde sale cada dato", "/fuentes"],
+];
+
+export function indice(): Hallazgo[] {
+  return [
+    ...regiones().map((r) => ({ t: "region", n: r.nombre, d: `${r.alertas.toLocaleString("es-PE")} alertas de bosque, ${r.areas.length} áreas protegidas`, r: `/regiones/${r.ubigeo}` })),
+    ...anp.areas.map((a) => ({ t: "area", n: a.nombre, d: `${a.categoria}. ${a.departamentos.join(", ")}. ${hectareas(a.hectareas)}`, r: `/areas-protegidas/${a.codigo}` })),
+    ...alertas.anio.distritos.map((d) => ({ t: "distrito", n: d.distrito, d: `${[d.provincia, d.departamento].filter(Boolean).join(", ")}. ${d.alertas.toLocaleString("es-PE")} alertas`, r: `/deforestacion?departamento=${d.ubigeo.slice(0, 2)}&p=distritos` })),
+    ...LEYES_DETALLE.map((l) => ({ t: "ley", n: `${l.numero}: ${metas.leyes.find((x) => x.numero === l.numero)?.nombre ?? ""}`, d: l.en_breve, r: `/normas/ley/${l.clave}` })),
+    ...SECCIONES.map(([n, d, r]) => ({ t: "seccion", n, d, r })),
+    ...CONJUNTOS.map((c) => ({ t: "datos", n: c.titulo, d: `Tabla en CSV y JSON. ${c.fuente}`, r: `/datos#${c.tema.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").replace(/[^a-z]+/g, "-")}` })),
+  ];
+}

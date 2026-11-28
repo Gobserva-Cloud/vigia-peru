@@ -62,7 +62,14 @@ export default function Datos() {
         </Caja>
 
         <Caja icono="satelite" titulo="Para programas y agentes" meta="Lo mismo en JSON, con CORS abierto. Es la base para conectar un asistente (MCP).">
-          <ul className="grid gap-2 text-meta leading-relaxed text-inkSoft sm:grid-cols-2">
+          <ul className="grid gap-2 text-meta leading-relaxed text-inkSoft sm:grid-cols-3">
+            <li className="rounded-xl border border-granate/40 bg-granate-50 p-3">
+              <b className="block font-semibold text-ink">Servidor MCP</b>
+              Siete herramientas para un asistente: buscar, ficha de región, ficha de área, ley, votación y tablas.
+              <a href={rutaEn(base, "/mcp")} className="mt-1 block break-all font-mono text-micro text-granate hover:underline">
+                naturaleza.gobserva.cloud/mcp
+              </a>
+            </li>
             <li className="rounded-xl border border-line p-3">
               <b className="block font-semibold text-ink">El catálogo</b>
               Qué conjuntos hay, sus columnas y las leyes con su historia y sus votaciones.

@@ -142,6 +142,13 @@ export default function PortadaNaturaleza() {
             icono: "normas",
           },
           {
+            ruta: "/regiones",
+            titulo: "Tu región, en una ficha",
+            cifra: "25 regiones",
+            texto: "Bosque, minería, fuego, áreas protegidas y sanciones de cada región, juntos.",
+            icono: "lugar",
+          },
+          {
             ruta: "/deforestacion",
             titulo: "Caminos abiertos en el bosque",
             cifra: `${numero(Math.round(caminosJson.anios.reduce((t, x) => t + x.km, 0)))} km desde ${caminosJson.anios[0].anio}`,
@@ -161,6 +168,13 @@ export default function PortadaNaturaleza() {
             cifra: "6 actividades y un glosario",
             texto: "Clases listas con el satélite y los mapas, cada una con su pregunta para discutir.",
             icono: "play",
+          },
+          {
+            ruta: "/datos",
+            titulo: "Conecta tu asistente",
+            cifra: "Servidor MCP y API JSON",
+            texto: "Siete herramientas abiertas para que un asistente consulte estos datos y cite su fuente.",
+            icono: "satelite",
           },
         ]}
         quien={{

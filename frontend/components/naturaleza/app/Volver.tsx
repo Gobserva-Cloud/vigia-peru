@@ -22,6 +22,7 @@ const SECCIONES: Record<string, { texto: string; ruta: string }> = {
   normas: { texto: "Normas y metas", ruta: "/normas" },
   sanciones: { texto: "Quién incumple", ruta: "/quien-incumple" },
   aprende: { texto: "Para el aula", ruta: "/aprende" },
+  regiones: { texto: "la región", ruta: "/regiones" },
 };
 const CLAVE = "nat-vista:";
 
@@ -49,6 +50,19 @@ export function VolverDesde({ className }: { className?: string }) {
   );
 }
 
+/** La raíz de la sección de una ruta: «/regiones/17» y «/regiones» son la misma sección (con el prefijo de desarrollo). */
+function raiz(pathname: string): string {
+  const base = pathname.startsWith("/naturaleza") ? "/naturaleza" : "";
+  const primero = pathname.slice(base.length).split("/").filter(Boolean)[0];
+  return primero ? `${base}/${primero}` : base || "/";
+}
+
+/** Para las fichas (un área, una región, una ley): recuerda que estabas aquí, y «Volver a…» regresa a esta ficha. */
+export function RecordarVista() {
+  useEffect(() => guardarUrl({}), []);
+  return null;
+}
+
 /** Lee un parámetro de la URL (en el navegador, después de montar). */
 export function leerUrl(clave: string): string | null {
   if (typeof window === "undefined") return null;
@@ -67,7 +81,7 @@ export function guardarUrl(valores: Record<string, string | number | null | unde
   const vista = new URL(u.href);
   vista.searchParams.delete("desde");
   try {
-    sessionStorage.setItem(CLAVE + u.pathname.replace(/\/$/, ""), `${vista.pathname}${vista.search}`);
+    sessionStorage.setItem(CLAVE + raiz(u.pathname), `${vista.pathname}${vista.search}`);
   } catch {
     // Sin sesión no se recuerda; la URL sigue sirviendo.
   }
