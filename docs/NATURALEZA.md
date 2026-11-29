@@ -42,6 +42,9 @@ La navegación tiene cinco grupos. Ninguna dirección cambió respecto de la v1.
 | Minería | `/mineria-ilegal` | La minería vista por el satélite de 2018 a 2026 (al elegir un año, el fondo pasa a la imagen de ese año), sitios ilegales en áreas protegidas y la pestaña «Desde 1985». |
 | Fuego | `/incendios` | Focos de calor de 24 horas y 7 días, y la pestaña «Años» con la serie desde 2012. |
 | Mar | `/mar` | App de mapa: la pesca del último año por celdas (Perú, China y las demás banderas), posibles manchas de petróleo, las 200 millas, áreas marinas, temperatura y clorofila. Aparte, en tablas: barcos por bandera y año, manchas, anchoveta por puerto y temperatura del mar desde 1970. |
+| Petróleo y gas | `/petroleo` | App de mapa: los 31 lotes con contrato y el Oleoducto Norperuano, coloreados por lo que cruzan (comunidades adentro, área protegida). Cada lote elegido muestra su imagen de satélite de 2000 y de ahora. |
+| Concesiones forestales | `/concesiones-forestales` | App de mapa: las 1 776 concesiones por tipo (madera, otros productos, conservación, ecoturismo, reforestación, plantaciones), con filtro por tipo, las que se superponen a un área protegida y las que tienen comunidades adentro. Cada concesión elegida muestra su imagen de satélite. Sin titular: el registro no lo trae. |
+| Territorios indígenas | `/territorios-indigenas` | App de mapa: las 6 398 comunidades nativas y campesinas, los 74 pueblos y las reservas para pueblos en aislamiento. Una ficha por comunidad (`/territorios-indigenas/<id>`) con su imagen de satélite. Sólo nombres colectivos. |
 | Vida silvestre | `/flora-y-fauna` | Especies por grupo, amenazadas y endémicas. |
 
 ### Lugares
@@ -79,6 +82,8 @@ La navegación tiene cinco grupos. Ninguna dirección cambió respecto de la v1.
 
 - **Cifra con procedencia**: fecha de corte, «Al día» o «Con retraso», «Cómo se lee» y botón «Citar».
 - **«Ver como tabla»** bajo los gráficos.
+- **Imagen real con cada dato del mapa**: cada posible mancha de petróleo trae su imagen de radar; cada foco de calor, la imagen del satélite de ese día; cada sitio de minería, la imagen de 30 m más clara; cada lote, concesión, comunidad, región y provincia, su «antes y ahora».
+- **Tarjetas y ventanas**: las explicaciones van en tarjetas con jerarquía (`Puntos`) y el detalle largo en ventanas (`Ventana`), no en texto suelto.
 - **404 real** en rutas inexistentes y fichas con clave inválida.
 - **Buscador** en la cabecera (tecla `/`) y en la portada.
 - **Volver a donde estabas** (`?desde=`) y la vista en la dirección.
@@ -102,6 +107,9 @@ La navegación tiene cinco grupos. Ninguna dirección cambió respecto de la v1.
 | Posibles manchas de petróleo | 74 desde 2022 dentro de las 200 millas | SkyTruth Cerulean | 23 nov. 2026 |
 | Anchoveta | 827 457 t descargadas en 2026, en 15 puertos | PRODUCE | 20 ago. 2026 |
 | Temperatura del mar | Promedio anual en 8 laboratorios costeros, desde 1970 | IMARPE | 31 jul. 2026 |
+| Territorios indígenas | 6 398 comunidades (2 558 nativas), 74 pueblos, 14 reservas | Ministerio de Cultura | nov. 2026 |
+| Lotes de petróleo y gas | 31 con contrato; 131 comunidades con su centro dentro de 10 lotes; 8 sobre un área protegida; oleoducto de 1 099 km | Perupetro | nov. 2026 |
+| Concesiones forestales | 1 776, que suman 9 259 309 ha; 24 se superponen a un área protegida y 19 tienen comunidades adentro | SERFOR | 29 nov. 2026 |
 | Especies | 19 735 registradas; 138 con ficha y mapa | MINAM e iNaturalist | nov. 2026 |
 | Sanciones | 5 704 del OSINFOR, 6 281 del SERFOR y 14 937 del OEFA | Registros de cada entidad | 2026 (OEFA: abr. 2024) |
 | Normas y votaciones | 175 normas; 4 leyes con 10 votaciones | El Peruano y Congreso | nov. 2026 |
@@ -112,8 +120,9 @@ Los datos son archivos JSON en `frontend/data/naturaleza/`, generados por los sc
 
 ## 3. Para programas y asistentes
 
-- **Descargas** (`/datos`): 29 tablas, en CSV (`/datos/<clave>`) y JSON (`?formato=json`). Temas: Bosques, Minería, Mar, Áreas protegidas, Incendios, Sanciones, Flora y fauna, Leyes y Congreso.
-- **Servidor MCP** (`/mcp`), versión 1.3.0, 17 herramientas de sólo lectura: `buscar`, `lo_ultimo`, `que_hay_aqui`, `bosque_perdido`, `mar`, `mineria_y_politica`, `series_historicas`, `ficha_region`, `ficha_provincia`, `ficha_distrito`, `ficha_area_protegida`, `ficha_especie`, `sancionado`, `ley`, `votacion_congreso`, `tablas` y `consultar_tabla`.
+- **Descargas** (`/datos`): 45 tablas, en CSV (`/datos/<clave>`) y JSON (`?formato=json`). Temas: Bosques, Minería, Mar, Áreas protegidas, Incendios, Sanciones, Flora y fauna, Leyes y Congreso.
+- **Servidor MCP** (`/mcp`), versión 1.4.0, 18 herramientas de sólo lectura: `derechos_sobre_el_territorio` (comunidades, lotes y concesiones), `buscar`, `lo_ultimo`, `que_hay_aqui`, `bosque_perdido`, `mar`, `mineria_y_politica`, `series_historicas`, `ficha_region`, `ficha_provincia`, `ficha_distrito`, `ficha_area_protegida`, `ficha_especie`, `sancionado`, `ley`, `votacion_congreso`, `tablas` y `consultar_tabla`.
+- **Canal RSS** (`/hoy.xml`): «Lo último» en Atom, una entrada por tema con su fecha de corte y su fuente.
 - **Otros puntos de entrada**: `/satelite/aqui?lon=&lat=`, `/buscar/indice`, `/datos/catalogo`, `/sitemap.xml`.
 
 ---
@@ -131,11 +140,10 @@ Los datos son archivos JSON en `frontend/data/naturaleza/`, generados por los sc
 
 | Tema | Estado |
 |---|---|
-| Territorios indígenas | Fuente verificada (Ministerio de Cultura). Sin construir. |
-| Concesiones mineras, forestales y lotes | Fuentes verificadas. Sin construir. |
+| Concesiones mineras | Fuente verificada (INGEMMET, 68 mil polígonos sin paginar). Sin construir. Forestales y lotes ya están. |
 | Conflictos socioambientales | Sólo en PDF; falta decidir si se aprueba un lector de PDF. |
 | Plantilla común de fichas | Las fichas ya comparten cifras y navegación, pero no una plantilla única. |
-| Embeber, exportar imagen, RSS, OpenAPI, novedades | Sin empezar. |
+| Embeber, exportar imagen, OpenAPI, novedades | Sin empezar. El RSS de «Lo último» ya está; falta el de cada región. |
 | El sitio leyendo de la base D1 | Las tablas están cargadas; falta conectar el sitio. |
 | Cortafuegos del MCP | Sigue respondiendo sólo con la cabecera de prueba. |
 | Tarea programada de datos | Los scripts se corren a mano; las fuentes diarias se atrasan. |

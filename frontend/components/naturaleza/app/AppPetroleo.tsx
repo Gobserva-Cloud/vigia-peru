@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import type * as Leaflet from "leaflet";
 import { rutaEn } from "@/lib/gobserva";
 import { cn } from "@/lib/utils";
+import { AntesAhoraLugar } from "../AntesAhoraLugar";
 import { IconoPixel } from "../IconoPixel";
 import { SERNANP, SERNANP_BORDES, capaArcgis, esc } from "../mapa/capas";
 import { Espacio, FilaLugar, InterruptorCapa, PanelApp } from "./Espacio";
@@ -39,6 +40,8 @@ export interface DatosPetroleo {
   fuente: { nombre: string; url: string };
   nota: string;
   consultado: string;
+  /** El día de ayer en Lima, para buscar la imagen de satélite más clara. */
+  ayer: string;
 }
 
 const n = (v: number) => v.toLocaleString("es-PE");
@@ -170,6 +173,9 @@ export default function AppPetroleo({ datos, base }: { datos: DatosPetroleo; bas
         <button type="button" onClick={() => setElegido(null)} aria-label="Quitar la selección" className="grid h-9 w-9 shrink-0 place-items-center rounded-lg text-ink hover:bg-paper">
           <IconoPixel nombre="cerrar" tamano={13} />
         </button>
+      </div>
+      <div className="mt-2.5">
+        <AntesAhoraLugar key={el.lote} lon={el.lon} lat={el.lat} ayer={datos.ayer} nombre={`Lote ${el.lote}`} enlaceVisor={rutaEn(base, `/satelite?c=${el.lon.toFixed(3)},${el.lat.toFixed(3)},12&desde=petroleo`)} />
       </div>
       <dl className="mt-2.5 grid grid-cols-2 gap-2">
         {[

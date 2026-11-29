@@ -43,6 +43,7 @@ export const GRUPOS_MENU: GrupoMenu[] = [
       { ruta: "/mineria-ilegal", etiqueta: "Minería", icono: "mineria", texto: "El mapa de la minería, año por año" },
       { ruta: "/incendios", etiqueta: "Fuego", icono: "incendios", texto: "Los focos de calor de los últimos días" },
       { ruta: "/petroleo", etiqueta: "Petróleo y gas", icono: "mineria", texto: "Los lotes, el oleoducto y los territorios que cruzan" },
+      { ruta: "/concesiones-forestales", etiqueta: "Concesiones forestales", icono: "deforestacion", texto: "El bosque público dado en concesión, por tipo" },
       { ruta: "/mar", etiqueta: "Mar", icono: "satelite", texto: "Posibles manchas de petróleo, pesca y áreas marinas" },
       { ruta: "/flora-y-fauna", etiqueta: "Vida silvestre", icono: "flora", texto: "Sus especies y las que están en peligro" },
     ],

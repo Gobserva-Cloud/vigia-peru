@@ -1,5 +1,9 @@
 import { novedades } from "@/lib/naturaleza-hoy";
-import { mar } from "@/lib/naturaleza-mar";
+import { imagenRadar, mar } from "@/lib/naturaleza-mar";
+import { concesiones } from "@/lib/naturaleza-concesiones";
+import { territorios } from "@/lib/naturaleza-territorios";
+import petroleoJson from "@/data/naturaleza/petroleo.json";
+import { EnElMapa, type PuertaMapa } from "@/components/naturaleza/EnElMapa";
 import { ResumenFrescura } from "@/components/naturaleza/app/Cifra";
 import { perdidaHa } from "@/lib/naturaleza-bosque";
 import type { CSSProperties } from "react";
@@ -176,6 +180,8 @@ export default function PortadaNaturaleza() {
           ))}
         </ul>
       </section>
+
+      <EnElMapa puertas={enElMapa(base)} />
 
       <Explora
         base={base}
@@ -404,4 +410,55 @@ export default function PortadaNaturaleza() {
     <PieProducto producto="naturaleza" fuentes={FUENTES_NATURALEZA} />
     </>
   );
+}
+
+/** Las cuatro apps de mapa nuevas, cada una con la imagen de satélite de un lugar de sus propios datos. */
+function enElMapa(base: string): PuertaMapa[] {
+  const petroleo = petroleoJson as unknown as { totales: { lotes: number; comunidades: number; con_comunidades: number }; lotes: { lote: string; lon: number; lat: number }[] };
+  // La mancha más grande que tiene imagen de radar.
+  const mancha = [...mar.manchas.lista].sort((a, b) => b.km2 - a.km2).find((m) => imagenRadar(m));
+  const radar = mancha ? imagenRadar(mancha, 600) : null;
+  // La comunidad de polígono más grande, el lote con más comunidades adentro y la concesión más grande.
+  const comunidad = territorios.comunidades.reduce((a, b) => (b[8] > a[8] ? b : a));
+  const lote = petroleo.lotes[0];
+  const concesion = concesiones.concesiones[0];
+  const t = territorios.totales;
+  return [
+    {
+      href: rutaEn(base, "/mar?ver=manchas"),
+      titulo: "El mar, visto por radar",
+      icono: "satelite",
+      cifra: `${numero(mar.manchas.total)} posibles manchas de petróleo`,
+      texto: "Cada una con su imagen de radar, más los barcos de pesca dentro de las 200 millas.",
+      pie: mancha ? `Imagen de radar Sentinel-1 del ${fechaCorta(mancha.fecha)}: la mancha más grande, unos ${numero(Math.round(mancha.km2))} km².` : "Posibles manchas que ve un modelo en imágenes de radar.",
+      imagen: radar ? { url: radar } : { lon: -77.2, lat: -12.1 },
+    },
+    {
+      href: rutaEn(base, "/territorios-indigenas"),
+      titulo: "Territorios indígenas",
+      icono: "lugar",
+      cifra: `${numero(t.comunidades)} comunidades, ${numero(t.pueblos)} pueblos`,
+      texto: "Cada comunidad con su ficha: su pueblo, su superficie y lo que cae adentro.",
+      pie: `Mosaico Landsat de 2000 (NASA) sobre la comunidad ${comunidad[1]}.`,
+      imagen: { lon: comunidad[6], lat: comunidad[7] },
+    },
+    {
+      href: rutaEn(base, "/petroleo"),
+      titulo: "Petróleo y gas",
+      icono: "mineria",
+      cifra: `${numero(petroleo.totales.lotes)} lotes y el oleoducto`,
+      texto: `${numero(petroleo.totales.comunidades)} comunidades indígenas tienen su centro dentro de ${numero(petroleo.totales.con_comunidades)} lotes.`,
+      pie: `Mosaico Landsat de 2000 (NASA) sobre el Lote ${lote.lote}.`,
+      imagen: { lon: lote.lon, lat: lote.lat },
+    },
+    {
+      href: rutaEn(base, "/concesiones-forestales"),
+      titulo: "Concesiones forestales",
+      icono: "deforestacion",
+      cifra: `${numero(concesiones.totales.n)} concesiones: ${hectareas(concesiones.totales.ha)}`,
+      texto: "El bosque público dado para madera, otros productos, conservación o turismo.",
+      pie: "Mosaico Landsat de 2000 (NASA) sobre la concesión más grande del registro.",
+      imagen: { lon: concesion[7], lat: concesion[8] },
+    },
+  ];
 }

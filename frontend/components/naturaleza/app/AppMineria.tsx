@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 import { Responsables } from "./Responsables";
 import { ultimaClara, type Sensor } from "../fechasSatelite";
 import { IconoPixel } from "../IconoPixel";
-import { SERNANP, SERNANP_BORDES, capaArcgis, capaDecodificada, esc } from "../mapa/capas";
+import { SERNANP, SERNANP_BORDES, capaArcgis, capaDecodificada, esc, recorte } from "../mapa/capas";
 import { Espacio, FilaLugar, InterruptorCapa, PanelApp } from "./Espacio";
 import { MineriaHistoria, type SerieMineria } from "./MineriaHistoria";
 import { atenuarFondo, useMapaBase, volar } from "./useMapaBase";
@@ -203,9 +203,25 @@ export default function AppMineria({ datos, base }: { datos: DatosMineria; base:
           fillOpacity: 0.95,
         })
           .bindPopup(
-            `<p class="nat-popup-t">${esc(s.tipo || "Minería ilegal")}</p><p class="nat-popup-d">${esc(s.estado || "Sin estado")}${s.nombreArea ? ` en ${esc(s.nombreArea)}` : ""}</p>${s.lugar ? `<p class="nat-popup-d">${esc(s.lugar)}</p>` : ""}<p class="nat-popup-d nat-popup-m">SERNANP</p>`,
-            { className: "nat-popup" },
+            `<p class="nat-popup-t">${esc(s.tipo || "Minería ilegal")}</p><p class="nat-popup-d">${esc(s.estado || "Sin estado")}${s.nombreArea ? ` en ${esc(s.nombreArea)}` : ""}</p>${s.lugar ? `<p class="nat-popup-d">${esc(s.lugar)}</p>` : ""}<div data-imagen><div class="nat-popup-img" style="width:260px;height:150px"></div><p class="nat-popup-pie">Buscando la imagen de satélite más clara…</p></div><p class="nat-popup-d nat-popup-m">SERNANP</p>`,
+            { className: "nat-popup", maxWidth: 290, minWidth: 262 },
           )
+          .on("popupopen", (e) => {
+            // La imagen real del sitio: la de 30 m más clara de los últimos meses, centrada en el punto.
+            const caja = e.popup.getElement()?.querySelector<HTMLElement>("[data-imagen]");
+            if (!caja || caja.dataset.lista) return;
+            caja.dataset.lista = "1";
+            const ayer = new Date(Date.now() - 5 * 3600_000 - 86_400_000).toISOString().slice(0, 10);
+            ultimaClara(s.lon, s.lat, ayer, new AbortController().signal)
+              .then((x) => {
+                caja.innerHTML = x
+                  ? `${recorte((z, tx, ty) => `${GIBS}/HLS_${x.sensor}_Nadir_BRDF_Adjusted_Reflectance/default/${x.fecha}/GoogleMapsCompatible_Level12/${z}/${ty}/${tx}.png`, s.lon, s.lat, 12)}<p class="nat-popup-pie">Imagen del ${esc(fechaCorta(x.fecha))}, unos 10 km de ancho (NASA, 30 m). El suelo removido se ve claro; el agua de las pozas, turbia.</p>`
+                  : `<p class="nat-popup-pie">No hay una imagen de 30 m despejada de este punto en los últimos meses.</p>`;
+              })
+              .catch(() => {
+                caja.innerHTML = `<p class="nat-popup-pie">No se pudo cargar la imagen de satélite.</p>`;
+              });
+          })
           .addTo(grupo);
       }
       return grupo;

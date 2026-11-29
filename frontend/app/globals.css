@@ -1697,3 +1697,9 @@ html[data-modo="dia"] [data-producto="naturaleza"] {
   .cifras-franja > div:last-child:nth-child(odd) { grid-column: span 2; }
 }
 @container (max-width: 18rem) { .cifras-franja { grid-template-columns: minmax(0, 1fr) !important; } .cifras-franja > div:last-child:nth-child(odd) { grid-column: auto; } }
+
+/* La imagen de satélite dentro de la ventana de un dato del mapa (un foco, un sitio de minería): recorte centrado en el punto. */
+.nat-popup-img { position: relative; overflow: hidden; max-width: 100%; margin: 0.5rem 0 0.3rem; border-radius: 8px; border: 1px solid rgb(var(--line)); background: rgb(var(--paper-deep)); }
+.nat-popup-img img { position: absolute; width: 256px; height: 256px; max-width: none; }
+.nat-popup-img span { position: absolute; left: 50%; top: 50%; width: 22px; height: 22px; margin: -11px 0 0 -11px; border: 2px solid rgb(255 255 255); border-radius: 999px; box-shadow: 0 0 0 1px rgb(0 0 0 / 0.7), inset 0 0 0 1px rgb(0 0 0 / 0.7); }
+.nat-popup-pie { font-size: 12px; line-height: 1.4; color: rgb(var(--mute)); margin: 0; }

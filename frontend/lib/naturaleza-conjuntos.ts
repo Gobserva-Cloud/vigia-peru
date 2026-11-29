@@ -11,6 +11,7 @@ import especiesAnpJson from "@/data/naturaleza/anp_especies.json";
 import incendiosHistoriaJson from "@/data/naturaleza/incendios_historia.json";
 import mineriaHistoriaJson from "@/data/naturaleza/mineria_historia.json";
 import petroleoJson from "@/data/naturaleza/petroleo.json";
+import { concesiones, nombreTipo } from "./naturaleza-concesiones";
 import votacionesJson from "@/data/naturaleza/votaciones.json";
 import { perdidaHa } from "./naturaleza-bosque";
 import { alertas } from "./naturaleza-datos";
@@ -297,6 +298,17 @@ export const CONJUNTOS: Conjunto[] = [
     fecha: petroleo.consultado,
     columnas: ["lote", "operador", "contrato", "zona", "suscrito", "hectareas", "comunidades_nativas_adentro", "comunidades_campesinas_adentro", "areas_protegidas_superpuestas", "focos_7d_adentro"],
     filas: () => petroleo.lotes.map((l) => [l.lote, l.operador, l.contrato, l.zona, l.suscrito, l.ha, l.nativas, l.campesinas, l.areas.map((a) => a.nombre).join("; "), l.focos]),
+  },
+  {
+    clave: "concesiones-forestales",
+    titulo: "Concesiones forestales, y con qué se cruzan",
+    tema: "Bosques",
+    que: "Una concesión por fila: su tipo, el código de su contrato, su región, su superficie, el plazo, cuántas comunidades tienen su centro adentro y qué áreas protegidas se superponen. El registro no trae titular. Una concesión no es una falta.",
+    fuente: "SERFOR, geoportal",
+    licencia: "Dato público; sin licencia declarada",
+    fecha: concesiones.consultado,
+    columnas: ["id", "tipo", "contrato", "ubigeo_departamento", "departamento", "hectareas", "anio_inicio", "anio_fin", "longitud", "latitud", "comunidades_adentro", "areas_protegidas_superpuestas", "focos_7d_adentro"],
+    filas: () => concesiones.concesiones.map((f) => [f[0], nombreTipo(f[1]), f[2], f[3], f[3] ? DEPARTAMENTOS[f[3]] ?? null : null, f[4], f[5], f[6], f[7], f[8], f[9], f[10].map((c) => concesiones.areas.find((a) => a.codigo === c)?.nombre ?? c).join("; "), f[11]]),
   },
   {
     clave: "sitios-de-mineria-ilegal",

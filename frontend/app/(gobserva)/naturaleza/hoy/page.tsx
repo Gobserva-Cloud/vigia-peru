@@ -13,7 +13,7 @@ import { novedades, novedadesComoTexto } from "@/lib/naturaleza-hoy";
 export const metadata: Metadata = {
   title: "Lo último: bosque, fuego, minería y normas",
   description: "Lo más reciente de cada fuente de Gobserva Naturaleza en una página: alertas de bosque, focos de calor, minería, áreas protegidas, normas y sanciones, con su fecha y su fuente, listo para copiar.",
-  alternates: { canonical: urlCanonica("naturaleza", "/hoy") },
+  alternates: { canonical: urlCanonica("naturaleza", "/hoy"), types: { "application/atom+xml": urlCanonica("naturaleza", "/hoy.xml") } },
 };
 
 export const revalidate = 3600;
@@ -56,6 +56,11 @@ export default function Hoy({ searchParams }: { searchParams?: { ver?: string } 
           <div className="mt-2">
             <CopiarTexto texto={novedadesComoTexto("https://naturaleza.gobserva.cloud")} etiqueta="Copiar el resumen" />
           </div>
+          <p className="mt-3 border-t border-line pt-3 text-micro font-semibold text-inkSoft">Para seguirlo sin entrar</p>
+          <p className="mt-1 text-micro leading-relaxed text-inkSoft">Agrega este canal a tu lector de RSS: avisa cuando una fuente trae un dato nuevo.</p>
+          <a href={`${ruta}.xml`} className="nat-boton mt-2 inline-flex min-h-10 items-center gap-2 rounded-lg border border-line bg-paper px-3 text-meta font-semibold text-ink hover:border-granate/50">
+            Canal RSS de lo último
+          </a>
         </div>
       }
       pie={<>El dato más nuevo es del {fechaCorta(masNueva.fecha)}. Cada fuente publica a su ritmo: la fecha de cada caja dice hasta cuándo llega.</>}

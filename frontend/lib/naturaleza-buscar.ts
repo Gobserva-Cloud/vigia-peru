@@ -34,6 +34,7 @@ const SECCIONES: [string, string, string][] = [
   ["Áreas protegidas", "El mapa de las áreas y lo que pasa adentro", "/areas-protegidas"],
   ["Incendios", "Los focos de calor de los últimos días", "/incendios"],
   ["Petróleo y gas", "Los lotes con contrato, el oleoducto y con qué se cruzan", "/petroleo"],
+  ["Concesiones forestales", "El bosque público dado en concesión: madera, conservación, turismo", "/concesiones-forestales"],
   ["Mar", "Posibles manchas de petróleo, áreas marinas, anchoveta y temperatura", "/mar"],
   ["Flora y fauna", "Las especies del Perú, con fotos", "/flora-y-fauna"],
   ["Quién incumple", "Las empresas sancionadas", "/quien-incumple"],

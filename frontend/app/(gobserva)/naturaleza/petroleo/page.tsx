@@ -43,6 +43,7 @@ export default function PetroleoYGas() {
     fuente: petroleo.fuente,
     nota: "Información referencial, según Perupetro.",
     consultado: fechaCorta(petroleo.consultado),
+    ayer: new Date(Date.now() - 5 * 3600_000 - 86_400_000).toISOString().slice(0, 10),
   };
   return <AppPetroleo datos={datos} base={base} />;
 }

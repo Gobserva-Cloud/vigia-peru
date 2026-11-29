@@ -183,3 +183,22 @@ export function pintarTesela(t: TeselaCruda, pintar: Pintor) {
 export function esc(v: unknown): string {
   return String(v ?? "").replace(/[&<>"'`]/g, (c) => `&#${c.charCodeAt(0)};`);
 }
+
+/**
+ * El recorte de una imagen de satélite centrado en un punto, para la ventana de un dato del mapa: las teselas que hacen
+ * falta, puestas de modo que el punto quede en el medio, con un aro que lo marca. `urlDe` arma la dirección de cada tesela.
+ * Si una tesela no existe (el satélite no pasó, o aún no se publica), se esconde y queda el fondo.
+ */
+export function recorte(urlDe: (z: number, x: number, y: number) => string, lon: number, lat: number, z: number, ancho = 260, alto = 150): string {
+  const n = 2 ** z;
+  const px = ((lon + 180) / 360) * n * 256;
+  const r = (lat * Math.PI) / 180;
+  const py = ((1 - Math.asinh(Math.tan(r)) / Math.PI) / 2) * n * 256;
+  const x0 = px - ancho / 2;
+  const y0 = py - alto / 2;
+  let teselas = "";
+  for (let ty = Math.floor(y0 / 256); ty <= Math.floor((y0 + alto) / 256); ty++)
+    for (let tx = Math.floor(x0 / 256); tx <= Math.floor((x0 + ancho) / 256); tx++)
+      teselas += `<img alt="" loading="lazy" src="${esc(urlDe(z, tx, ty))}" style="left:${Math.round(tx * 256 - x0)}px;top:${Math.round(ty * 256 - y0)}px" onerror="this.style.visibility='hidden'">`;
+  return `<div class="nat-popup-img" style="width:${ancho}px;height:${alto}px">${teselas}<span aria-hidden="true"></span></div>`;
+}

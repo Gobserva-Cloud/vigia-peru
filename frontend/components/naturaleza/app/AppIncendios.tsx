@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 import { Responsables } from "./Responsables";
 import { IconoPixel } from "../IconoPixel";
 import { GIBS } from "../fechasSatelite";
-import { SERNANP, SERNANP_BORDES, capaArcgis, rgbVar, esc } from "../mapa/capas";
+import { SERNANP, SERNANP_BORDES, capaArcgis, rgbVar, esc, recorte } from "../mapa/capas";
 import { Espacio, FilaLugar, InterruptorCapa, PanelApp } from "./Espacio";
 import { HistoriaFocos, type SerieFocos } from "./HistoriaFocos";
 import { atenuarFondo, useMapaBase, volar } from "./useMapaBase";
@@ -111,7 +111,7 @@ export default function AppIncendios({ datos, base }: { datos: DatosIncendios; b
   const contenido = (f: FocoApp) => {
     const [lat, lon, frp, , conf, sat, dep, anp, d, hora] = f;
     const dondeAnp = anp ? datos.nombresAnp[anp] ?? anp : null;
-    return `<div class="nat-popup-t">${dondeAnp ? "Foco de calor en un área protegida" : "Foco de calor"}</div><div class="nat-popup-d">${esc(datos.dias[d]?.largo ?? "")}, ${esc(hora)} (hora de Lima)</div><div class="nat-popup-d">Satélite ${esc(sat)}, confianza ${CONFIANZA[conf]}</div><div class="nat-popup-d">Potencia: <b>${formato.format(frp)} MW</b></div><div class="nat-popup-d">${esc(dep ? datos.nombresDep[dep] ?? dep : "Sin departamento")}${dondeAnp ? `, dentro de ${esc(dondeAnp)}` : ""}</div><div class="nat-popup-d nat-popup-m">${lat.toFixed(4)}, ${lon.toFixed(4)}</div><a class="nat-popup-a" href="${rutaEn(base, `/satelite?c=${lon.toFixed(4)},${lat.toFixed(4)},12&capa=focos&desde=incendios`)}">Ver en el visor satelital</a>`;
+    return `<div class="nat-popup-t">${dondeAnp ? "Foco de calor en un área protegida" : "Foco de calor"}</div><div class="nat-popup-d">${esc(datos.dias[d]?.largo ?? "")}, ${esc(hora)} (hora de Lima)</div>${datos.dias[d]?.fecha ? `${recorte((z, x, y) => `${GIBS}/VIIRS_NOAA20_CorrectedReflectance_TrueColor/default/${datos.dias[d].fecha}/GoogleMapsCompatible_Level9/${z}/${y}/${x}.jpg`, lon, lat, 9)}<p class="nat-popup-pie">La imagen de ese día, unos 80 km de ancho (NASA, VIIRS). El humo se ve gris azulado. En negro: el satélite aún no publica esa pasada.</p>` : ""}<div class="nat-popup-d">Satélite ${esc(sat)}, confianza ${CONFIANZA[conf]}</div><div class="nat-popup-d">Potencia: <b>${formato.format(frp)} MW</b></div><div class="nat-popup-d">${esc(dep ? datos.nombresDep[dep] ?? dep : "Sin departamento")}${dondeAnp ? `, dentro de ${esc(dondeAnp)}` : ""}</div><div class="nat-popup-d nat-popup-m">${lat.toFixed(4)}, ${lon.toFixed(4)}</div><a class="nat-popup-a" href="${rutaEn(base, `/satelite?c=${lon.toFixed(4)},${lat.toFixed(4)},12&capa=focos&desde=incendios`)}">Ver en el visor satelital</a>`;
   };
 
   // Los focos, en canvas: se rehacen al cambiar los filtros.
@@ -141,7 +141,7 @@ export default function AppIncendios({ datos, base }: { datos: DatosIncendios; b
         fillColor: color,
         fillOpacity: edad === 0 ? 0.95 : edad === 1 ? 0.78 : 0.38,
       })
-        .bindPopup(() => contenido(f), { className: "nat-popup" })
+        .bindPopup(() => contenido(f), { className: "nat-popup", maxWidth: 290, minWidth: 262 })
         .addTo(grupo);
       circulos.push([grupo.getLayers()[grupo.getLayers().length - 1] as Leaflet.CircleMarker, f[2]]);
     }

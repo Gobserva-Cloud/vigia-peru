@@ -2,7 +2,11 @@ import especiesAnpJson from "@/data/naturaleza/anp_especies.json";
 import votacionesJson from "@/data/naturaleza/votaciones.json";
 import incendiosHistoriaJson from "@/data/naturaleza/incendios_historia.json";
 import mineriaHistoriaJson from "@/data/naturaleza/mineria_historia.json";
+import petroleoJson from "@/data/naturaleza/petroleo.json";
 import { aqui } from "@/lib/naturaleza-aqui";
+import { concesiones, nombreTipo } from "@/lib/naturaleza-concesiones";
+import { enAnillo } from "@/lib/naturaleza-geo";
+import { comunidades, territorios } from "@/lib/naturaleza-territorios";
 import { perdidaHa, resumenPerdida } from "@/lib/naturaleza-bosque";
 import { indice } from "@/lib/naturaleza-buscar";
 import { CATEGORIAS } from "@/lib/naturaleza-categorias";
@@ -21,7 +25,7 @@ import { anp, anpExtra, metas } from "@/lib/naturaleza-resumen";
 /**
  * El servidor MCP de Gobserva Naturaleza (https://naturaleza.gobserva.cloud/mcp), abierto y sin cuenta (2026-11-28, el
  * usuario: «tenemos que construir algún MCP de ello»). Habla JSON-RPC 2.0 sobre HTTP (el transporte «Streamable HTTP» del
- * Model Context Protocol, sin estado: cada POST se responde con un JSON) y expone diecisiete herramientas de sólo lectura sobre
+ * Model Context Protocol, sin estado: cada POST se responde con un JSON) y expone dieciocho herramientas de sólo lectura sobre
  * los mismos datos que el sitio. Cada respuesta trae su fuente y el enlace a la página, para que el asistente cite.
  *
  * Privacidad: lo mismo que el sitio. Las sanciones sólo nombran personas jurídicas; no hay DNI ni RUC 10; los congresistas
@@ -38,6 +42,10 @@ const votaciones = votacionesJson as unknown as {
 };
 
 type Args = Record<string, unknown>;
+const petroleo = petroleoJson as unknown as { consultado: string; fuente: { nombre: string; url: string }; nota: string; totales: Record<string, number>; lotes: { lote: string; operador: string | null; contrato: string | null; zona: string | null; suscrito: string | null; ha: number; nativas: number; campesinas: number; areas: { codigo: string; nombre: string }[]; anillos: number[][] }[]; oleoducto: { km: number; nativas_a_5km: number } };
+const loteCorto = (l: (typeof petroleo.lotes)[number]) => ({ lote: l.lote, operador: l.operador, contrato: l.contrato, zona: l.zona, suscrito: l.suscrito, hectareas: l.ha, comunidades_nativas_adentro: l.nativas, comunidades_campesinas_adentro: l.campesinas, areas_protegidas_superpuestas: l.areas.map((x) => x.nombre) });
+const areaDeConcesion = (c: string) => concesiones.areas.find((x) => x.codigo === c)?.nombre ?? c;
+const concesionCorta = (f: (typeof concesiones.concesiones)[number]) => ({ contrato: f[2], tipo: nombreTipo(f[1]), region: f[3] ? DEPARTAMENTOS[f[3]] ?? null : null, hectareas: f[4], inicio: f[5], fin: f[6], lat: f[8], lon: f[7], comunidades_adentro: f[9], areas_protegidas_superpuestas: f[10].map(areaDeConcesion) });
 const incendiosHistoria = incendiosHistoriaJson as unknown as { anios: number[]; pais: number[]; hasta: string; departamentos: { ubigeo: string; nombre: string; focos: number[] }[]; nota: string; fuente: { nombre: string; url: string } };
 const mineriaHistoria = mineriaHistoriaJson as unknown as { anios: number[]; pais: number[]; departamentos: { ubigeo: string; nombre: string; ha: number[] }[]; nota: string; fuente: { nombre: string; url: string } };
 // Lo que escribe quien llama se recorta a 120 caracteres: nadie busca con más, y así no se le hace trabajar de más al servidor.
@@ -262,12 +270,60 @@ const HERRAMIENTAS: { name: string; description: string; inputSchema: object; ru
       const lon = Number(a.lon);
       if (!Number.isFinite(lat) || !Number.isFinite(lon) || lon < -82 || lon > -68 || lat < -19 || lat > 0.5) return { error: "Da lat y lon en grados decimales dentro del Perú (lat entre -19 y 0, lon entre -82 y -68)." };
       const r = aqui(Math.round(lon * 100) / 100, Math.round(lat * 100) / 100);
+      const lote = petroleo.lotes.find((l) => l.anillos.some((an) => enAnillo(lon, lat, an)));
+      const concesion = concesiones.concesiones.find((f) => f[12].some((an) => enAnillo(lon, lat, an)));
       return {
         ...r,
+        lote_de_hidrocarburos: lote ? loteCorto(lote) : null,
+        concesion_forestal: concesion ? concesionCorta(concesion) : null,
         especies: r.especies.map((e) => ({ nombre: e.nombre, cientifico: e.cientifico, estado: e.estado, registros_cerca: e.n, url: `${H}/flora-y-fauna/${e.id}` })),
         urls: { satelite: `${H}/satelite?c=${r.lon},${r.lat},11`, region: r.region ? `${H}/regiones/${r.region.ubigeo}` : null, area_protegida: r.area ? `${H}/areas-protegidas/${r.area.codigo}` : null },
         nota: "El área protegida se decide por su límite oficial, simplificado a unos 220 m: a menos de esa distancia del borde puede fallar. Las alertas son puntos, no hectáreas. Las especies son registros de iNaturalist a unos 15 km.",
       };
+    },
+  },
+  {
+    name: "derechos_sobre_el_territorio",
+    description: "Quién tiene derechos sobre el suelo y con qué se cruzan: las comunidades indígenas (nativas y campesinas) con su pueblo, los lotes de petróleo y gas con su operador, y las concesiones forestales por tipo. Úsala para «¿qué comunidades hay en Ucayali?», «¿qué lotes petroleros tienen comunidades adentro?» o «¿cuánto bosque está concesionado para madera?». Un lote o una concesión no es una falta: el cruce dice dónde coinciden. Las concesiones no traen titular; de las comunidades sólo va el nombre colectivo.",
+    inputSchema: { type: "object", properties: { que: { type: "string", enum: ["comunidades", "lotes", "concesiones"], description: "Qué consultar." }, region: { type: "string", description: "Opcional: nombre o ubigeo de 2 dígitos de la región (para comunidades y concesiones)." }, nombre: { type: "string", description: "Opcional: nombre o parte del nombre de una comunidad o de un pueblo indígena, o el número de un lote." } }, required: ["que"] },
+    run: (a) => {
+      const que = String(a.que ?? "");
+      const q = limpio(String(a.nombre ?? ""));
+      const reg = String(a.region ?? "").trim();
+      const cod = reg ? (/^\d{2}$/.test(reg) ? reg : ubigeoDe(reg)) : null;
+      if (reg && !cod) return { error: "No reconozco esa región. Da su nombre o su ubigeo de 2 dígitos." };
+      if (que === "lotes") {
+        const lista = q ? petroleo.lotes.filter((l) => limpio(l.lote).includes(q) || limpio(l.operador ?? "").includes(q)) : petroleo.lotes;
+        return { totales: petroleo.totales, oleoducto_norperuano: { km: petroleo.oleoducto.km, comunidades_nativas_a_5km: petroleo.oleoducto.nativas_a_5km }, lotes: lista.map(loteCorto), fuente: { ...petroleo.fuente, consultado: petroleo.consultado }, nota: petroleo.nota, url: `${H}/petroleo` };
+      }
+      if (que === "concesiones") {
+        const lista = concesiones.concesiones.filter((f) => !cod || f[3] === cod);
+        return {
+          totales: cod ? { n: lista.length, ha: lista.reduce((s, f) => s + f[4], 0) } : concesiones.totales,
+          por_tipo: cod ? concesiones.por_tipo.map((t) => ({ tipo: t.nombre, n: lista.filter((f) => f[1] === t.clave).length, ha: lista.filter((f) => f[1] === t.clave).reduce((s, f) => s + f[4], 0) })).filter((t) => t.n) : concesiones.por_tipo.map((t) => ({ tipo: t.nombre, n: t.n, ha: t.ha, sobre_area_protegida: t.con_areas, con_comunidades_adentro: t.con_comunidades })),
+          por_region: cod ? undefined : concesiones.por_region.map((r) => ({ ubigeo: r.codigo, region: r.nombre, n: r.n, ha: r.ha })),
+          sobre_areas_protegidas: lista.filter((f) => f[10].length).slice(0, 30).map(concesionCorta),
+          las_mas_grandes: lista.slice(0, 10).map(concesionCorta),
+          fuente: { ...concesiones.fuente, consultado: concesiones.consultado },
+          nota: concesiones.nota,
+          url: `${H}/concesiones-forestales`,
+        };
+      }
+      if (que === "comunidades") {
+        const todas = comunidades();
+        const lista = todas.filter((c) => (!cod || c.ubigeo?.slice(0, 2) === cod) && (!q || limpio(c.nombre).includes(q) || limpio(c.pueblo ?? "").includes(q)));
+        const corta = (c: (typeof todas)[number]) => ({ nombre: c.nombre, tipo: c.tipo, pueblo: c.pueblo, region: c.region, con_titulo: c.titulada, hectareas: c.ha, focos_de_calor_7d_adentro: c.focos, sitios_de_mineria_ilegal_adentro: c.sitios, url: `${H}/territorios-indigenas/${c.id}` });
+        return {
+          totales: !cod && !q ? territorios.totales : { comunidades: lista.length, ha: lista.reduce((s, c) => s + c.ha, 0), nativas: lista.filter((c) => c.tipo === "nativa").length, campesinas: lista.filter((c) => c.tipo === "campesina").length },
+          pueblos: !cod && !q ? territorios.por_pueblo.slice(0, 30) : undefined,
+          comunidades: [...lista].sort((x, y) => y.focos + y.sitios - (x.focos + x.sitios) || y.ha - x.ha).slice(0, 25).map(corta),
+          mostradas: Math.min(25, lista.length),
+          fuente: { ...territorios.fuente, consultado: territorios.consultado },
+          nota: `${territorios.nota} Se muestran hasta 25: primero las que tienen focos de calor o minería adentro, luego las más grandes.`,
+          url: `${H}/territorios-indigenas`,
+        };
+      }
+      return { error: "Di qué consultar: comunidades, lotes o concesiones." };
     },
   },
   {
@@ -415,7 +471,7 @@ function responder(p: Peticion): object | null {
       return ok({
         protocolVersion: p.params?.protocolVersion ?? "2025-03-26",
         capabilities: { tools: {} },
-        serverInfo: { name: "gobserva-naturaleza", title: "Gobserva Naturaleza", version: "1.3.0" },
+        serverInfo: { name: "gobserva-naturaleza", title: "Gobserva Naturaleza", version: "1.4.0" },
         instructions: "Datos abiertos sobre los bosques, la minería, las áreas protegidas, los incendios, las sanciones y las leyes ambientales del Perú. Empieza por «buscar» si sólo tienes un nombre y por «lo_ultimo» si te preguntan qué pasó hace poco. Cita siempre la fuente y el enlace que trae cada respuesta. Una alerta de deforestación es un punto, no hectáreas; un foco de calor no siempre es un incendio; una sanción puede haber sido apelada.",
       });
     case "ping":
