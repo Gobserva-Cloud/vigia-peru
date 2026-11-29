@@ -20,6 +20,14 @@ export interface Mancha {
   lon: number;
   lat: number;
   url: string;
+  /** La hora (UTC) de la pasada del radar. */
+  hora?: string;
+  /** La escena Sentinel-1 en el catálogo abierto, si está. */
+  escena?: string | null;
+  /** El rectángulo de la imagen, en proporción 5 por 3: [oeste, sur, este, norte]. */
+  caja?: [number, number, number, number];
+  /** El contorno de la mancha: anillos planos lon, lat, lon, lat… */
+  contorno?: number[][];
 }
 
 export interface Mar {
@@ -36,6 +44,9 @@ export interface Mar {
     por_mes: { mes: string; n: number }[];
     recientes: Mancha[];
     mayores: Mancha[];
+    /** Todas, con su contorno y su imagen. */
+    lista: Mancha[];
+    imagen: { fuente: string; url: string; base: string };
     /** lon, lat, km², año. */
     puntos: [number, number, number, number][];
   };
@@ -55,6 +66,16 @@ export interface Mar {
 }
 
 export const mar = marJson as unknown as Mar;
+
+/**
+ * La imagen de radar de una mancha: un recorte de la escena Sentinel-1 de esa pasada (polarización VV, en grises), que
+ * sirve el catálogo abierto de Planetary Computer sin clave. En el radar, el agua lisa se ve oscura: el petróleo aplana las
+ * olas, y por eso la mancha sale como una sombra. Devuelve null si la escena no está en el catálogo.
+ */
+export function imagenRadar(m: Mancha, ancho = 600): string | null {
+  if (!m.escena || !m.caja) return null;
+  return `${mar.manchas.imagen.base}/${m.caja.join(",")}/${ancho}x${Math.round(ancho * 0.6)}.png?collection=sentinel-1-grd&item=${m.escena}&assets=vv&rescale=0,280&colormap_name=gray`;
+}
 
 /** Las áreas protegidas que son mar o costa (por su nombre oficial en el SERNANP). */
 export const AREAS_MARINAS = /Dorsal de Nasca|Paracas|San Fernando|Mar Tropical de Grau|Guaneras|Illescas|Manglares de Tumbes/i;

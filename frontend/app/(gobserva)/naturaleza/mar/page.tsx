@@ -5,6 +5,7 @@ import { IconoPixel } from "@/components/naturaleza/IconoPixel";
 import type { NombreIconoPixel } from "@/components/naturaleza/iconosPixel";
 import AppMar, { type DatosMar } from "@/components/naturaleza/app/AppMar";
 import { Cifra, PieProcedencia } from "@/components/naturaleza/app/Cifra";
+import { Ventana } from "@/components/naturaleza/app/Ventana";
 import { Caja, Chip, Fecha, Tablero, Puntos } from "@/components/naturaleza/app/ui";
 import { RecordarVista } from "@/components/naturaleza/app/Volver";
 import { TablaDatos, hectareas } from "@/components/naturaleza/comun";
@@ -12,7 +13,7 @@ import { rutaEn, urlCanonica } from "@/lib/gobserva";
 import { baseProducto } from "@/lib/gobserva-servidor";
 import { numero } from "@/lib/formato";
 import { fechaCorta } from "@/lib/naturaleza-datos";
-import { AREAS_MARINAS, barcos, mar, nombreBandera } from "@/lib/naturaleza-mar";
+import { AREAS_MARINAS, barcos, imagenRadar, mar, nombreBandera } from "@/lib/naturaleza-mar";
 import { anp } from "@/lib/naturaleza-resumen";
 
 export const metadata: Metadata = {
@@ -31,7 +32,7 @@ type Vista = "resumen" | "barcos" | "manchas" | "areas" | "pesca" | "temperatura
 const VISTAS: { clave: Vista; texto: string; icono: NombreIconoPixel }[] = [
   { clave: "resumen", texto: "El mapa del mar", icono: "satelite" },
   { clave: "barcos", texto: "Barcos, en tabla", icono: "lugar" },
-  { clave: "manchas", texto: "Manchas, en tabla", icono: "alerta" },
+  { clave: "manchas", texto: "Manchas: la galería", icono: "alerta" },
   { clave: "areas", texto: "Áreas marinas protegidas", icono: "areas" },
   { clave: "pesca", texto: "Anchoveta por puerto", icono: "ave" },
   { clave: "temperatura", texto: "Temperatura del mar", icono: "incendios" },
@@ -75,7 +76,7 @@ function MapaMar({ className }: { className?: string }) {
  * abiertas y sin clave. Las manchas son «posibles»: las ve un modelo en imágenes de radar y no son derrames confirmados;
  * el sitio no dice qué barco o instalación sería el origen. Los barcos por AIS no están: su fuente pide clave.
  */
-export default function Mar({ searchParams }: { searchParams?: { ver?: string; lab?: string; anio?: string } }) {
+export default function Mar({ searchParams }: { searchParams?: { ver?: string; lab?: string; anio?: string; pagina?: string; orden?: string } }) {
   const base = baseProducto("naturaleza");
   // El mapa es la entrada: «/mar», «?ver=barcos» y «?ver=manchas» abren la app de mapa en esa pestaña. Las tablas y lo que
   // no es de mapa (anchoveta, temperatura, cómo leerlo) van en páginas de tablero: «?ver=barcos-tabla», «?ver=pesca»…
@@ -98,6 +99,12 @@ export default function Mar({ searchParams }: { searchParams?: { ver?: string; l
   const caliente = [...temps].sort((x, y) => y.c - x.c)[0];
   const ultimoAnio = m.por_anio[m.por_anio.length - 1];
   const maxAnio = Math.max(1, ...m.por_anio.map((x) => x.n));
+  // La galería de manchas: de nueve en nueve, por fecha o por tamaño.
+  const ordenManchas = searchParams?.orden === "grandes" ? "grandes" : "";
+  const todasManchas = ordenManchas ? [...m.lista].sort((x, y) => y.km2 - x.km2) : m.lista;
+  const paginasManchas = Math.max(1, Math.ceil(todasManchas.length / 9));
+  const paginaManchas = Math.min(paginasManchas, Math.max(1, Number.parseInt(searchParams?.pagina ?? "1", 10) || 1));
+  const tramoManchas = todasManchas.slice((paginaManchas - 1) * 9, paginaManchas * 9);
   // Barcos: el último año completo (el penúltimo de la serie; el último va a medias) y sus banderas.
   const anioBarcos = /^\d{4}$/.test(searchParams?.anio ?? "") && barcos.franja.some((x) => x.anio === Number(searchParams!.anio)) ? Number(searchParams!.anio) : barcos.franja[barcos.franja.length - 2].anio;
   const afuera = barcos.franja.find((x) => x.anio === anioBarcos)!;
@@ -117,7 +124,13 @@ export default function Mar({ searchParams }: { searchParams?: { ver?: string; l
     const datos: DatosMar = {
       limite: { anillo: mar.limite.anillo, km2: mar.limite.km2 },
       celdas: barcos.celdas,
-      manchas: { total: m.total, desde: m.desde.slice(0, 4), puntos: m.puntos, recientes: m.recientes.map((x) => ({ ...x, fechaCorta: fechaCorta(x.fecha) })) },
+      manchas: {
+        total: m.total,
+        desde: m.desde.slice(0, 4),
+        conImagen: m.lista.filter((x) => x.escena).length,
+        fuenteImagen: m.imagen.fuente,
+        lista: m.lista.map((x) => ({ id: x.id, anio: Number(x.fecha.slice(0, 4)), fechaCorta: fechaCorta(x.fecha), km2: x.km2, lon: x.lon, lat: x.lat, url: x.url, imagen: imagenRadar(x, 600), contorno: x.contorno ?? [] })),
+      },
       barcos: barcos.franja.map((x) => ({
         anio: x.anio,
         afuera: x.banderas.map((b) => ({ nombre: nombreBandera(b.bandera), horas: b.horas, barcos: b.barcos })),
@@ -274,59 +287,98 @@ export default function Mar({ searchParams }: { searchParams?: { ver?: string; l
       ) : null}
 
       {vista === "manchas" ? (
-        <div className="grid gap-4 xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-          <Caja icono="alerta" tono="fuego" titulo="Dónde" meta={`${numero(m.total)} posibles manchas del ${fechaCorta(m.desde)} al ${fechaCorta(m.hasta)}. El tamaño del cuadro, su superficie.`}>
-            <MapaMar className="mx-auto h-[22rem] w-auto max-w-full xl:h-[28rem]" />
-            <div className="mt-3 flex h-24 items-end gap-2" aria-hidden>
+        <div className="space-y-4">
+          <div className="grid gap-3 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+            <p className="rounded-2xl border border-[rgb(var(--nat-fuego)/0.4)] bg-[rgb(var(--nat-fuego)/0.08)] px-4 py-3 text-meta leading-relaxed text-ink">
+              <b className="font-semibold">Cómo leer estas fotos.</b> Son imágenes de radar, no fotos de color. El mar con olas se ve gris; el agua lisa, oscura. El petróleo aplana las olas, y por eso una mancha sale como una sombra. Un punto muy
+              brillante es un barco o una plataforma. No son derrames confirmados: el viento en calma o las algas dan la misma sombra.
+            </p>
+            <div className="flex items-end gap-2 rounded-2xl border border-line bg-paper px-4 py-3" aria-hidden>
               {m.por_anio.map((x) => (
-                <div key={x.anio} className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1">
+                <div key={x.anio} className="flex h-20 min-w-0 flex-1 flex-col items-center justify-end gap-0.5">
                   <span className="font-mono text-micro tabular-nums text-inkSoft">{x.n}</span>
-                  <span className="block w-full rounded-t-sm bg-[rgb(var(--nat-fuego)/0.75)]" style={{ height: `${Math.max(4, (x.n / maxAnio) * 70)}%` }} />
+                  <span className="block w-full rounded-t-sm bg-[rgb(var(--nat-fuego)/0.75)]" style={{ height: `${Math.max(6, (x.n / maxAnio) * 60)}%` }} />
                   <span className="font-mono text-micro tabular-nums text-ink">{x.anio}</span>
                 </div>
               ))}
             </div>
-            <TablaDatos titulo="Posibles manchas de petróleo por año" columnas={["Año", "Posibles manchas", "km² en total"]} filas={m.por_anio.map((x) => [x.anio, x.n, x.km2])} />
-            <PieProcedencia clave="mar-manchas" base={base} valor={`${numero(m.total)} posibles manchas`} className="mt-2" />
-          </Caja>
-          <div className="min-w-0 space-y-4">
-            <p className="rounded-2xl border border-[rgb(var(--nat-fuego)/0.4)] bg-[rgb(var(--nat-fuego)/0.08)] px-4 py-3 text-meta leading-relaxed text-ink">
-              <b className="font-semibold">Son posibles manchas, no derrames confirmados.</b> Las detecta un modelo en imágenes de radar. Que haya más cada año puede deberse a que hay más satélites mirando, no a que haya más petróleo.
-            </p>
-            <Caja icono="alerta" titulo="Las más recientes" meta="Cada una abre su ficha en Cerulean, con la imagen de radar." cuerpo="p-2">
-              <ul>
-                {m.recientes.map((x) => (
-                  <li key={x.id}>
-                    <a href={x.url} target="_blank" rel="noopener noreferrer" className="group flex min-h-12 items-center gap-3 rounded-xl px-3 py-1.5 hover:bg-paperSoft">
-                      <Fecha>{fechaCorta(x.fecha)}</Fecha>
-                      <span className="min-w-0 flex-1 truncate font-mono text-micro text-inkSoft">
-                        {Math.abs(x.lat).toFixed(2)}° S, {Math.abs(x.lon).toFixed(2)}° O
-                      </span>
-                      <span className="shrink-0 font-mono text-rotulo tabular-nums text-ink">{x.km2.toLocaleString("es-PE", { maximumFractionDigits: 1 })} km²</span>
-                      <IconoPixel nombre="flecha" tamano={11} className="shrink-0 text-mute group-hover:text-granate" />
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </Caja>
-            <Caja icono="alerta" titulo="Las más grandes" meta={`Desde ${m.desde.slice(0, 4)}, por superficie.`} cuerpo="p-2">
-              <ul>
-                {/* recorte: las cinco mayores; la tabla de descargas las trae todas. */}
-                {m.mayores.slice(0, 5).map((x) => (
-                  <li key={x.id}>
-                    <a href={x.url} target="_blank" rel="noopener noreferrer" className="group flex min-h-12 items-center gap-3 rounded-xl px-3 py-1.5 hover:bg-paperSoft">
-                      <Fecha>{fechaCorta(x.fecha)}</Fecha>
-                      <span className="min-w-0 flex-1 truncate font-mono text-micro text-inkSoft">
-                        {Math.abs(x.lat).toFixed(2)}° S, {Math.abs(x.lon).toFixed(2)}° O
-                      </span>
-                      <span className="shrink-0 font-mono text-rotulo font-bold tabular-nums text-ink">{x.km2.toLocaleString("es-PE", { maximumFractionDigits: 1 })} km²</span>
-                      <IconoPixel nombre="flecha" tamano={11} className="shrink-0 text-mute group-hover:text-granate" />
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </Caja>
           </div>
+          <nav aria-label="Ordenar" className="flex flex-wrap gap-2">
+            {(
+              [
+                ["", "Las más recientes"],
+                ["grandes", "Las más grandes"],
+              ] as const
+            ).map(([o, t]) => (
+              <Link key={o} href={ruta("manchas", o ? `&orden=${o}` : "")} aria-current={ordenManchas === o ? "page" : undefined} className={`inline-flex min-h-10 items-center rounded-xl px-3 text-meta font-semibold ${ordenManchas === o ? "bg-granate text-paper" : "border border-line bg-paperSoft text-ink hover:border-granate/60"}`}>
+                {t}
+              </Link>
+            ))}
+            <span className="self-center font-mono text-micro text-inkSoft">
+              {numero(m.total)} posibles manchas, del {fechaCorta(m.desde)} al {fechaCorta(m.hasta)}. Página {paginaManchas} de {paginasManchas}.
+            </span>
+          </nav>
+          <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            {tramoManchas.map((x) => {
+              const chica = imagenRadar(x, 600);
+              const grande = imagenRadar(x, 1100);
+              return (
+                <li key={x.id} className="overflow-hidden rounded-2xl border border-line bg-paper">
+                  {chica ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={chica} alt={`Imagen de radar de la posible mancha del ${fechaCorta(x.fecha)}`} loading="lazy" width={600} height={360} className="block aspect-[5/3] w-full bg-[rgb(17_17_17)] object-cover" />
+                  ) : (
+                    <span className="grid aspect-[5/3] w-full place-items-center bg-paperDeep px-4 text-center text-micro text-inkSoft">La imagen de esta pasada no está en el catálogo abierto</span>
+                  )}
+                  <div className="p-3.5">
+                    <div className="flex items-baseline justify-between gap-3">
+                      <p className="font-display text-bloque font-bold text-ink">{fechaCorta(x.fecha)}</p>
+                      <p className="shrink-0 font-mono text-rotulo font-bold tabular-nums text-[rgb(var(--nat-fuego))]">{x.km2.toLocaleString("es-PE", { maximumFractionDigits: 1 })} km²</p>
+                    </div>
+                    <p className="font-mono text-micro text-inkSoft">
+                      {Math.abs(x.lat).toFixed(2)}° S, {Math.abs(x.lon).toFixed(2)}° O{x.hora ? `. ${x.hora} UTC` : ""}
+                    </p>
+                    <div className="mt-2 flex flex-wrap items-center gap-x-1 gap-y-1">
+                      {grande ? (
+                        <Ventana boton="Ampliar la imagen" titulo={`Posible mancha del ${fechaCorta(x.fecha)}`} icono="satelite">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img src={grande} alt={`Imagen de radar ampliada de la posible mancha del ${fechaCorta(x.fecha)}`} loading="lazy" width={1100} height={660} className="block aspect-[5/3] w-full rounded-xl bg-[rgb(17_17_17)] object-cover" />
+                          <p className="mt-3 text-meta leading-relaxed text-inkSoft">
+                            Unos {x.km2.toLocaleString("es-PE", { maximumFractionDigits: 1 })} km², a {Math.abs(x.lat).toFixed(2)}° S y {Math.abs(x.lon).toFixed(2)}° O. Lo oscuro es agua lisa; un punto brillante, un barco o una plataforma. No es un derrame
+                            confirmado.
+                          </p>
+                          <p className="mt-1 text-micro text-mute">Imagen: {m.imagen.fuente}.</p>
+                        </Ventana>
+                      ) : null}
+                      <Link href={rutaEn(base, `/satelite?c=${x.lon},${x.lat},10&desde=mar`)} className="inline-flex min-h-8 items-center rounded-md px-1.5 text-micro font-semibold text-granate underline-offset-2 hover:underline">
+                        En el satélite
+                      </Link>
+                      <a href={x.url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-8 items-center rounded-md px-1.5 text-micro font-semibold text-ink underline-offset-2 hover:underline">
+                        En Cerulean
+                      </a>
+                    </div>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+          <nav aria-label="Páginas" className="flex items-center justify-between gap-2">
+            {paginaManchas > 1 ? (
+              <Link href={ruta("manchas", `${ordenManchas ? `&orden=${ordenManchas}` : ""}&pagina=${paginaManchas - 1}`)} className="nat-boton inline-flex min-h-11 items-center gap-2 rounded-xl border border-line px-3 text-meta font-semibold text-ink hover:bg-paperSoft">
+                <IconoPixel nombre="flecha" tamano={11} className="rotate-180 text-granate" /> Anteriores
+              </Link>
+            ) : (
+              <span />
+            )}
+            {paginaManchas < paginasManchas ? (
+              <Link href={ruta("manchas", `${ordenManchas ? `&orden=${ordenManchas}` : ""}&pagina=${paginaManchas + 1}`)} className="nat-boton inline-flex min-h-11 items-center gap-2 rounded-xl border border-line px-3 text-meta font-semibold text-ink hover:bg-paperSoft">
+                Siguientes <IconoPixel nombre="flecha" tamano={11} className="text-granate" />
+              </Link>
+            ) : (
+              <span />
+            )}
+          </nav>
+          <PieProcedencia clave="mar-manchas" base={base} valor={`${numero(m.total)} posibles manchas`} />
         </div>
       ) : null}
 

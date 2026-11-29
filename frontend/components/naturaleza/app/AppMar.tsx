@@ -25,7 +25,7 @@ type Grupo = keyof typeof COLOR;
 export interface DatosMar {
   limite: { anillo: number[]; km2: number };
   celdas: { desde: string; hasta: string; grados: number; filas: [number, number, number, Grupo][] };
-  manchas: { total: number; desde: string; puntos: [number, number, number, number][]; recientes: { id: number; fecha: string; fechaCorta: string; km2: number; lon: number; lat: number; url: string }[] };
+  manchas: { total: number; desde: string; conImagen: number; fuenteImagen: string; lista: { id: number; anio: number; fechaCorta: string; km2: number; lon: number; lat: number; url: string; imagen: string | null; contorno: number[][] }[] };
   barcos: { anio: number; afuera: { nombre: string; horas: number; barcos: number }[]; adentro: { nombre: string; horas: number; barcos: number }[]; radar: number | null }[];
   franjaMillas: number;
   areas: { codigo: string; nombre: string; ha: string; centro: [number, number] }[];
@@ -85,11 +85,17 @@ export default function AppMar({ datos, base, pestanaInicial }: { datos: DatosMa
     );
     poner("manchas", capas.manchas, () => {
       const grupo = L.layerGroup();
-      const ultimo = Math.max(...datos.manchas.puntos.map((p) => p[3]));
-      for (const [lon, lat, km2, a2] of datos.manchas.puntos) {
-        L.circleMarker([lat, lon], { pane: "puntos", radius: 4 + Math.sqrt(km2) * 0.9, color: "rgb(255 255 255)", weight: 1.2, fillColor: a2 === ultimo ? "rgb(255 60 90)" : "rgb(190 120 255)", fillOpacity: 0.9 })
-          .bindPopup(`<p class="nat-popup-t">Posible mancha de petróleo</p><p class="nat-popup-d">${a2}. Unos ${km2.toLocaleString("es-PE", { maximumFractionDigits: 1 })} km². La ve un modelo en una imagen de radar: no es un derrame confirmado.</p>`, { className: "nat-popup" })
-          .addTo(grupo);
+      const ultimo = Math.max(...datos.manchas.lista.map((m) => m.anio));
+      for (const m of datos.manchas.lista) {
+        const color = m.anio === ultimo ? "rgb(255 60 90)" : "rgb(190 120 255)";
+        const ventana = `<p class="nat-popup-t">Posible mancha de petróleo</p>${m.imagen ? `<img src="${m.imagen}" alt="Imagen de radar de la posible mancha del ${m.fechaCorta}" loading="lazy" width="300" height="180" style="display:block;width:100%;height:auto;border-radius:8px;margin:6px 0;background:rgb(17,17,17)" />` : ""}<p class="nat-popup-d">${m.fechaCorta}. Unos ${m.km2.toLocaleString("es-PE", { maximumFractionDigits: 1 })} km².${m.imagen ? " En el radar, lo oscuro es agua lisa: el petróleo aplana las olas. Un punto brillante es un barco o una plataforma." : ""} No es un derrame confirmado.</p><a class="nat-popup-a" href="${m.url}" target="_blank" rel="noopener noreferrer">Verla en Cerulean</a>`;
+        // El contorno real de la mancha, y encima un punto para encontrarla de lejos.
+        for (const a2 of m.contorno) {
+          const linea: [number, number][] = [];
+          for (let k = 0; k < a2.length; k += 2) linea.push([a2[k + 1], a2[k]]);
+          L.polygon(linea, { pane: "bordes", color, weight: 1.6, fillColor: color, fillOpacity: 0.35 }).bindPopup(ventana, { className: "nat-popup", minWidth: 280, maxWidth: 320 }).addTo(grupo);
+        }
+        L.circleMarker([m.lat, m.lon], { pane: "puntos", radius: 4 + Math.sqrt(m.km2) * 0.9, color: "rgb(255 255 255)", weight: 1.2, fillColor: color, fillOpacity: 0.9 }).bindPopup(ventana, { className: "nat-popup", minWidth: 280, maxWidth: 320 }).addTo(grupo);
       }
       return grupo;
     });
@@ -243,19 +249,39 @@ export default function AppMar({ datos, base, pestanaInicial }: { datos: DatosMa
   const manchas = (
     <div>
       <p className="rounded-xl border border-[rgb(var(--nat-fuego)/0.4)] bg-[rgb(var(--nat-fuego)/0.08)] p-3 text-meta leading-relaxed text-ink">
-        <b className="font-semibold">Son posibles manchas, no derrames confirmados.</b> Las detecta un modelo en imágenes de radar. Aquí no se dice de qué barco o instalación vendrían.
+        <b className="font-semibold">Son posibles manchas, no derrames confirmados.</b> Cada foto es la imagen de radar de esa pasada: lo oscuro es agua lisa, porque el petróleo aplana las olas.
       </p>
       <p className="mt-3 text-meta leading-relaxed text-inkSoft">
-        {n(datos.manchas.total)} desde {datos.manchas.desde}. Las más recientes; toca una para ir a ella:
+        {n(datos.manchas.total)} desde {datos.manchas.desde}; {n(datos.manchas.conImagen)} con su imagen. Las más recientes:
       </p>
-      <div className="mt-2 -mx-3">
-        {datos.manchas.recientes.map((x) => (
-          <FilaLugar key={x.id} titulo={x.fechaCorta} detalle={`${Math.abs(x.lat).toFixed(2)}° S, ${Math.abs(x.lon).toFixed(2)}° O`} cifra={`${x.km2.toLocaleString("es-PE", { maximumFractionDigits: 1 })} km²`} tono="fuego" onClick={() => volar(mb, { punto: [x.lon, x.lat], zoom: 9 })} />
+      <ul className="mt-2 space-y-2.5">
+        {/* recorte: las seis más recientes; la galería las trae todas. */}
+        {datos.manchas.lista.slice(0, 6).map((x) => (
+          <li key={x.id} className="overflow-hidden rounded-xl border border-line bg-paperSoft">
+            <button type="button" onClick={() => volar(mb, { punto: [x.lon, x.lat], zoom: 10 })} className="group block w-full text-left">
+              {x.imagen ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={x.imagen} alt={`Imagen de radar de la posible mancha del ${x.fechaCorta}`} loading="lazy" width={600} height={360} className="block aspect-[5/3] w-full bg-[rgb(17_17_17)] object-cover" />
+              ) : (
+                <span className="grid aspect-[5/3] w-full place-items-center bg-paperDeep text-micro text-inkSoft">Sin imagen abierta de esta pasada</span>
+              )}
+              <span className="flex items-center justify-between gap-3 px-3 py-2">
+                <span className="min-w-0">
+                  <span className="block text-dato font-semibold text-ink group-hover:text-granate">{x.fechaCorta}</span>
+                  <span className="block font-mono text-micro text-inkSoft">
+                    {Math.abs(x.lat).toFixed(2)}° S, {Math.abs(x.lon).toFixed(2)}° O
+                  </span>
+                </span>
+                <span className="shrink-0 font-mono text-rotulo font-bold tabular-nums text-ink">{x.km2.toLocaleString("es-PE", { maximumFractionDigits: 1 })} km²</span>
+              </span>
+            </button>
+          </li>
         ))}
-      </div>
-      <a href={rutaEn(base, "/mar?ver=manchas-tabla")} className="nat-boton mt-3 flex min-h-11 items-center justify-center gap-2 rounded-xl border border-line bg-paper px-4 text-dato font-semibold text-ink hover:border-granate">
-        Por año y las más grandes <IconoPixel nombre="flecha" tamano={11} className="text-granate" />
+      </ul>
+      <a href={rutaEn(base, "/mar?ver=manchas-tabla")} className="nat-boton mt-3 flex min-h-11 items-center justify-center gap-2 rounded-xl bg-granate px-4 text-dato font-semibold text-paper">
+        La galería de las {n(datos.manchas.total)} manchas <IconoPixel nombre="flecha" tamano={11} />
       </a>
+      <p className="mt-2 text-micro leading-relaxed text-mute">Imágenes: {datos.manchas.fuenteImagen}.</p>
     </div>
   );
 
@@ -306,7 +332,7 @@ export default function AppMar({ datos, base, pestanaInicial }: { datos: DatosMa
           ["/mar?ver=pesca", "Anchoveta por puerto", "Cuántas toneladas se descargan en cada puerto"],
           ["/mar?ver=temperatura", "Temperatura del mar desde 1970", "Medida en la orilla; se ven los años de El Niño"],
           ["/mar?ver=barcos-tabla", "Barcos, en tabla", "Todas las banderas, año por año"],
-          ["/mar?ver=manchas-tabla", "Manchas, en tabla", "Por año y las más grandes"],
+          ["/mar?ver=manchas-tabla", "La galería de manchas", "Cada una con su imagen de radar"],
           ["/mar?ver=leer", "Cómo leerlo y qué falta", "Lo que estos datos dicen y lo que no"],
         ] as const
       ).map(([ruta, titulo, texto]) => (
