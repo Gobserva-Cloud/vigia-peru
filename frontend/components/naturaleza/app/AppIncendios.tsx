@@ -457,6 +457,7 @@ export default function AppIncendios({ datos, base }: { datos: DatosIncendios; b
 
   const panel = (
     <PanelApp
+      criatura="fuego"
       icono="incendios"
       titulo="Incendios"
       bajada={`Focos de calor que vieron los satélites hasta el ${datos.ultimo} (hora de Lima).`}
@@ -473,12 +474,11 @@ export default function AppIncendios({ datos, base }: { datos: DatosIncendios; b
         { clave: "intensos", texto: "Más intensos", contenido: masIntensos },
         { clave: "dias", texto: "Por día", contenido: porDia },
         ...(panelAnios ? [{ clave: "anios", texto: "Años", contenido: panelAnios }] : []),
-        { clave: "capas", texto: "Capas", contenido: panelCapas },
         { clave: "quien", texto: "Quién responde", contenido: <Responsables lista={RESPONSABLES.incendios} /> },
       ]}
       pie={<>NASA FIRMS y SERNANP. Consultado el {datos.consultado}.</>}
     />
   );
 
-  return <Espacio mapa={mapa} panel={panel} />;
+  return <Espacio mapa={mapa} capas={panelCapas} panel={panel} />;
 }

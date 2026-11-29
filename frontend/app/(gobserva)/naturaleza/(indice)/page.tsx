@@ -9,7 +9,7 @@ import { perdidaHa } from "@/lib/naturaleza-bosque";
 import type { CSSProperties } from "react";
 import type { Metadata } from "next";
 import votacionesJson from "@/data/naturaleza/votaciones.json";
-import { PieProducto } from "@/components/gobserva/MarcoProducto";
+import { PieNaturaleza } from "@/components/naturaleza/PieNaturaleza";
 import { FUENTES_NATURALEZA } from "@/lib/naturaleza-fuentes";
 import Link from "next/link";
 import { CriaturaPixel } from "@/components/naturaleza/CriaturaPixel";
@@ -407,7 +407,16 @@ export default function PortadaNaturaleza() {
         </div>
       </section>
     </div>
-    <PieProducto producto="naturaleza" fuentes={FUENTES_NATURALEZA} />
+    <PieNaturaleza
+      base={base}
+      fuentes={FUENTES_NATURALEZA}
+      cifras={[
+        { valor: numero(alertas.anio.alertas), texto: `alertas de pérdida de bosque en ${alertas.anio.anio}` },
+        { valor: hectareas(mineria.amw.ha), texto: "de minería vista por el satélite en la Amazonía" },
+        { valor: numero(incendios.total_7d), texto: "focos de calor en los últimos 7 días" },
+        { valor: numero(mar.manchas.total), texto: "posibles manchas de petróleo en el mar" },
+      ]}
+    />
     </>
   );
 }

@@ -76,8 +76,20 @@ export function useMapaBase(div: RefObject<HTMLDivElement>, opciones?: { encuadr
 }
 
 /** Lleva el mapa a una caja [oeste, sur, este, norte] o a un punto con su zoom, con un vuelo corto. */
-export function volar(base: MapaBase | null, a: { caja?: [number, number, number, number]; limites?: Leaflet.LatLngBounds; punto?: [number, number]; zoom?: number }) {
+export function volar(
+  base: MapaBase | null,
+  a: {
+    caja?: [number, number, number, number];
+    limites?: Leaflet.LatLngBounds;
+    punto?: [number, number];
+    zoom?: number;
+    /** La forma del lugar, para dibujarla un momento: líneas o anillos planos (lon, lat, lon, lat…). */
+    lineas?: number[][];
+    anillos?: number[][];
+  },
+) {
   if (!base) return;
+  destacar(base, a);
   const quieto = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const op = { duration: quieto ? 0 : 0.8, animate: !quieto };
   if (a.limites) base.mapa.flyToBounds(a.limites, { ...op, padding: [32, 32], maxZoom: a.zoom ?? 11 });
@@ -98,4 +110,49 @@ export function atenuarFondo(base: MapaBase | null, activa: boolean) {
     const pane = base.mapa.getPane(nombre);
     if (pane) pane.style.filter = filtro;
   }
+}
+
+/**
+ * La respuesta visible a «llévame ahí»: un aro que late en el destino y, si se conoce, la forma del lugar dibujada en
+ * blanco un momento (un tramo del oleoducto, un lote, una caja). Se borra sola; sólo hay un destello a la vez.
+ */
+const destellos = new WeakMap<Leaflet.Map, { capa: Leaflet.LayerGroup; reloj: number }>();
+export function destacar(base: MapaBase, a: { caja?: [number, number, number, number]; limites?: Leaflet.LatLngBounds; punto?: [number, number]; lineas?: number[][]; anillos?: number[][] }) {
+  const { L, mapa } = base;
+  const viejo = destellos.get(mapa);
+  if (viejo) {
+    window.clearTimeout(viejo.reloj);
+    viejo.capa.remove();
+  }
+  const grupo = L.layerGroup();
+  const pares = (plano: number[]) => {
+    const s: [number, number][] = [];
+    for (let i = 0; i < plano.length; i += 2) s.push([plano[i + 1], plano[i]]);
+    return s;
+  };
+  const trazo = { pane: "bordes", color: "rgb(255 255 255)", weight: 4, opacity: 1, fill: false, interactive: false, className: "nat-destello" };
+  for (const l of a.lineas ?? []) L.polyline(pares(l), trazo).addTo(grupo);
+  for (const an of a.anillos ?? []) L.polygon(pares(an), trazo).addTo(grupo);
+  const caja = a.limites ? ([a.limites.getWest(), a.limites.getSouth(), a.limites.getEast(), a.limites.getNorth()] as const) : a.caja;
+  if (caja && !a.anillos?.length && !a.lineas?.length) L.rectangle([[caja[1], caja[0]], [caja[3], caja[2]]], { ...trazo, weight: 2.5, dashArray: "6 6" }).addTo(grupo);
+  // El aro: en el punto, o en el medio de la forma.
+  let centro: [number, number] | null = a.punto ? [a.punto[1], a.punto[0]] : null;
+  if (!centro && a.lineas?.[0]?.length) {
+    const l = a.lineas[0];
+    const k = Math.floor(l.length / 4) * 2;
+    centro = [l[k + 1], l[k]];
+  }
+  if (!centro && caja) centro = [(caja[1] + caja[3]) / 2, (caja[0] + caja[2]) / 2];
+  if (centro && !a.anillos?.length) L.marker(centro, { pane: "puntos", interactive: false, keyboard: false, icon: L.divIcon({ className: "nat-pulso", iconSize: [44, 44], iconAnchor: [22, 22], html: "<span></span><span></span>" }) }).addTo(grupo);
+  grupo.addTo(mapa);
+  // La forma parpadea (el mapa dibuja en lienzo: no hay clase que animar, se cambia su trazo).
+  if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    let k = 0;
+    const late = window.setInterval(() => {
+      k++;
+      grupo.eachLayer((l) => (l as Leaflet.Path).setStyle?.({ opacity: k % 2 ? 0.25 : 1 }));
+      if (k >= 8 || !mapa.hasLayer(grupo)) window.clearInterval(late);
+    }, 380);
+  }
+  destellos.set(mapa, { capa: grupo, reloj: window.setTimeout(() => grupo.remove(), 4200) });
 }

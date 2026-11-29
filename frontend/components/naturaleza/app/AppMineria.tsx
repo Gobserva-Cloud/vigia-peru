@@ -676,6 +676,7 @@ export default function AppMineria({ datos, base }: { datos: DatosMineria; base:
 
   const panel = (
     <PanelApp
+      criatura="draga"
       icono="mineria"
       titulo="Minería ilegal"
       bajada="El oro que se come la Amazonía, visto por el satélite."
@@ -692,12 +693,11 @@ export default function AppMineria({ datos, base }: { datos: DatosMineria; base:
         { clave: "lugares", texto: "Dónde", contenido: lugares },
         ...(panelCatastro ? [{ clave: "concesiones", texto: "Concesiones", contenido: panelCatastro }] : []),
         { clave: "areas", texto: "Áreas protegidas", contenido: areas },
-        { clave: "capas", texto: "Capas", contenido: panelCapas },
         { clave: "quien", texto: "Quién responde", contenido: <Responsables lista={RESPONSABLES.mineria} votos={{ href: rutaEn(base, "/normas?ver=votos&desde=mineria"), texto: "Cómo votó el Congreso las tres leyes que alargaron el plazo de la formalización minera" }} /> },
       ]}
       pie={<>Amazon Mining Watch, SERNANP e INGEMMET. Consultado el {fechaCorta(datos.consultado)}.</>}
     />
   );
 
-  return <Espacio mapa={mapa} panel={panel} />;
+  return <Espacio mapa={mapa} capas={panelCapas} panel={panel} />;
 }

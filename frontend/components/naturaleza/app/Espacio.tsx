@@ -1,7 +1,9 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
+import { CriaturaPixel } from "../CriaturaPixel";
+import type { NombreCriatura } from "../criaturas";
 import { IconoPixel } from "../IconoPixel";
 import type { NombreIconoPixel } from "../iconosPixel";
 import { VolverDesde, guardarUrl, leerUrl } from "./Volver";
@@ -12,10 +14,62 @@ import { VolverDesde, guardarUrl, leerUrl } from "./Volver";
  * propio desplazamiento (la página no se mueve); en el celular, el mapa arriba y el panel debajo, con las pestañas pegadas
  * bajo la cabecera.
  */
-export function Espacio({ mapa, panel, className }: { mapa: ReactNode; panel: ReactNode; className?: string }) {
+export function Espacio({
+  mapa,
+  panel,
+  capas,
+  className,
+}: {
+  mapa: ReactNode;
+  panel: ReactNode;
+  /** Los interruptores de las capas: se abren con un botón dentro del mapa, no en una pestaña del panel. */
+  capas?: ReactNode;
+  className?: string;
+}) {
+  const caja = useRef<HTMLDivElement>(null);
+  const [verCapas, setVerCapas] = useState(false);
+  const [completa, setCompleta] = useState(false);
+  useEffect(() => {
+    const al = () => setCompleta(document.fullscreenElement === caja.current);
+    document.addEventListener("fullscreenchange", al);
+    return () => document.removeEventListener("fullscreenchange", al);
+  }, []);
+  // Escape cierra el cuadro de capas.
+  useEffect(() => {
+    if (!verCapas) return;
+    const al = (e: KeyboardEvent) => e.key === "Escape" && setVerCapas(false);
+    window.addEventListener("keydown", al);
+    return () => window.removeEventListener("keydown", al);
+  }, [verCapas]);
+  const pantalla = () => {
+    if (document.fullscreenElement) void document.exitFullscreen();
+    else void caja.current?.requestFullscreen?.().catch(() => undefined);
+  };
+  const boton = "nat-app-ctrl nat-mapa-boton pointer-events-auto grid h-10 w-10 place-items-center rounded-xl text-ink";
   return (
     <div className={cn("lg:grid lg:h-[calc(100dvh-4.25rem)] lg:grid-cols-[minmax(0,1fr)_minmax(23rem,27rem)] lg:overflow-hidden", className)}>
-      <div className="relative h-[58svh] min-h-[22rem] lg:h-full lg:min-h-0">{mapa}</div>
+      <div ref={caja} className="relative h-[58svh] min-h-[22rem] bg-paperDeep lg:h-full lg:min-h-0">
+        {mapa}
+        {/* Los botones del mapa, bajo el zoom: capas y pantalla completa. */}
+        <div className="pointer-events-none absolute right-3 top-[6.25rem] z-[600] flex flex-col items-end gap-2">
+          {capas ? (
+            <button type="button" aria-expanded={verCapas} aria-controls="nat-capas" aria-label={verCapas ? "Cerrar las capas" : "Capas del mapa"} title="Capas del mapa" onClick={() => setVerCapas((v) => !v)} className={cn(boton, verCapas && "nat-mapa-boton-activo")}>
+              <IconoPixel nombre={verCapas ? "cerrar" : "capas"} tamano={18} />
+            </button>
+          ) : null}
+          <button type="button" aria-pressed={completa} aria-label={completa ? "Salir de pantalla completa" : "Ver el mapa en pantalla completa"} title={completa ? "Salir de pantalla completa" : "Pantalla completa"} onClick={pantalla} className={cn(boton, completa && "nat-mapa-boton-activo")}>
+            <IconoPixel nombre="ampliar" tamano={18} />
+          </button>
+        </div>
+        {capas && verCapas ? (
+          <div id="nat-capas" role="region" aria-label="Capas del mapa" className="nat-app-ctrl nat-capas-cuadro pointer-events-auto absolute right-[4.25rem] top-[6.25rem] z-[600] w-[min(21rem,calc(100%-5.5rem))] rounded-2xl">
+            <p className="flex items-center gap-2 border-b border-line px-3.5 py-2.5 font-display text-dato font-bold text-ink">
+              <IconoPixel nombre="capas" tamano={14} className="text-granate" /> Capas del mapa
+            </p>
+            <div className="max-h-[min(60svh,26rem)] overflow-y-auto px-3.5 py-2">{capas}</div>
+          </div>
+        ) : null}
+      </div>
       {panel}
     </div>
   );
@@ -40,7 +94,10 @@ export function PanelApp({
   activa,
   alCambiar,
   pie,
+  criatura,
 }: {
+  /** El dibujo animado del tema, junto al título: el barco en el mar, el fuego en incendios, la draga en minería. */
+  criatura?: NombreCriatura;
   icono: NombreIconoPixel;
   titulo: string;
   bajada?: ReactNode;
@@ -79,6 +136,7 @@ export function PanelApp({
             <h1 className="font-display text-cifra font-bold leading-tight tracking-[-0.02em] text-ink">{titulo}</h1>
             {bajada ? <p className="mt-0.5 text-meta leading-snug text-inkSoft">{bajada}</p> : null}
           </div>
+          {criatura ? <CriaturaPixel nombre={criatura} escala={2} duracion={criatura === "fuego" ? 520 : 1400} className="ml-auto shrink-0 self-end" /> : null}
         </div>
         {cifras?.length ? (
           <dl className={cn("mt-4 grid gap-2", cifras.length === 3 ? "grid-cols-3" : cifras.length === 2 ? "grid-cols-2" : "grid-cols-1")}>
@@ -143,14 +201,25 @@ export function FilaLugar({
   tono?: "granate" | "oro" | "fuego" | "perdida";
 }) {
   const color = tono === "oro" ? "bg-[rgb(var(--nat-oro))]" : tono === "fuego" ? "bg-[rgb(var(--nat-fuego))]" : tono === "perdida" ? "bg-[rgb(var(--nat-perdida-2))]" : "bg-granate";
+  // Al tocarla se nota: la fila queda marcada un momento y su ícono dice que el mapa fue para allá.
+  const [tocada, setTocada] = useState(false);
+  useEffect(() => {
+    if (!tocada) return;
+    const t = window.setTimeout(() => setTocada(false), 1800);
+    return () => window.clearTimeout(t);
+  }, [tocada]);
   return (
     <button
       type="button"
-      onClick={onClick}
+      onClick={() => {
+        setTocada(true);
+        onClick();
+      }}
       aria-pressed={activa}
       className={cn(
-        "group flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-colors duration-rapido hover:bg-paperSoft",
-        activa && "bg-granate-50 ring-1 ring-inset ring-granate/40",
+        "nat-fila group flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-colors duration-rapido hover:bg-paperSoft active:bg-granate-50",
+        (activa || tocada) && "bg-granate-50 ring-1 ring-inset ring-granate/40",
+        tocada && "nat-fila-tocada",
       )}
     >
       <span className="min-w-0 flex-1">
@@ -163,7 +232,8 @@ export function FilaLugar({
         ) : null}
       </span>
       {cifra != null ? <span className="shrink-0 text-right text-dato font-semibold tabular-nums text-ink">{cifra}</span> : null}
-      <IconoPixel nombre="explorar" tamano={14} className="shrink-0 text-mute transition-colors group-hover:text-granate" />
+      <IconoPixel nombre={tocada ? "lugar" : "explorar"} tamano={14} className={cn("shrink-0 transition-colors group-hover:text-granate", tocada || activa ? "text-granate" : "text-mute")} />
+      {tocada ? <span className="sr-only" role="status">Mostrado en el mapa</span> : null}
     </button>
   );
 }

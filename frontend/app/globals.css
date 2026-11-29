@@ -1703,3 +1703,31 @@ html[data-modo="dia"] [data-producto="naturaleza"] {
 .nat-popup-img img { position: absolute; width: 256px; height: 256px; max-width: none; }
 .nat-popup-img span { position: absolute; left: 50%; top: 50%; width: 22px; height: 22px; margin: -11px 0 0 -11px; border: 2px solid rgb(255 255 255); border-radius: 999px; box-shadow: 0 0 0 1px rgb(0 0 0 / 0.7), inset 0 0 0 1px rgb(0 0 0 / 0.7); }
 .nat-popup-pie { font-size: 12px; line-height: 1.4; color: rgb(var(--mute)); margin: 0; }
+
+/* Los botones flotantes del mapa (capas, pantalla completa) y el cuadro de capas. */
+.nat-mapa-boton { transition: transform 0.12s ease-out, background-color 0.12s ease-out, color 0.12s ease-out; }
+.nat-mapa-boton:hover { color: rgb(var(--granate)); }
+.nat-mapa-boton:active { transform: scale(0.92); }
+.nat-mapa-boton-activo { background: rgb(var(--granate)) !important; color: rgb(var(--paper)) !important; }
+.nat-capas-cuadro { animation: nat-capas-entra 0.16s ease-out; transform-origin: top right; }
+@keyframes nat-capas-entra { from { opacity: 0; transform: scale(0.96) translateY(-4px); } to { opacity: 1; transform: none; } }
+
+/* La respuesta a un clic que lleva el mapa a un lugar: un aro que late y la forma que parpadea. */
+.nat-pulso { position: relative; pointer-events: none; }
+.nat-pulso span { position: absolute; inset: 0; border-radius: 999px; border: 3px solid rgb(255 255 255); box-shadow: 0 0 0 1.5px rgb(0 0 0 / 0.55), inset 0 0 0 1.5px rgb(0 0 0 / 0.55); animation: nat-pulso 1.4s ease-out 3; opacity: 0; }
+.nat-pulso span + span { animation-delay: 0.45s; }
+@keyframes nat-pulso { 0% { transform: scale(0.25); opacity: 1; } 100% { transform: scale(1.25); opacity: 0; } }
+.nat-destello { animation: nat-destello 0.7s ease-in-out 6 alternate; filter: drop-shadow(0 0 3px rgb(0 0 0 / 0.9)); }
+@keyframes nat-destello { from { stroke-opacity: 1; } to { stroke-opacity: 0.25; } }
+/* La fila que se acaba de tocar. */
+.nat-fila:active { transform: scale(0.99); }
+.nat-fila-tocada { animation: nat-fila-toque 0.45s ease-out; }
+@keyframes nat-fila-toque { from { box-shadow: 0 0 0 0 rgb(var(--granate) / 0.45); } to { box-shadow: 0 0 0 10px rgb(var(--granate) / 0); } }
+@media (prefers-reduced-motion: reduce) {
+  .nat-pulso span { animation: none; opacity: 1; transform: none; }
+  .nat-destello, .nat-fila-tocada, .nat-capas-cuadro { animation: none; }
+}
+
+/* La ventana de una imagen (VisorImagen): más ancha que la de texto, para mirar de cerca. */
+.nat-ventana-imagen { width: min(64rem, calc(100vw - 1rem)); max-height: min(92dvh, 56rem); }
+.nat-imagen-boton:focus-visible { outline: 2px solid rgb(var(--granate)); outline-offset: -2px; }

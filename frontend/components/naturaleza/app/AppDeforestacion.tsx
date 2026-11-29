@@ -805,6 +805,7 @@ export default function AppDeforestacion({
   const top = datos.departamentos[0];
   const panel = (
     <PanelApp
+      criatura="arbol"
       icono="deforestacion"
       titulo="Deforestación"
       bajada="Una alerta es un punto donde el satélite vio caer bosque este año: avisa pronto. La hectárea es la medida oficial de cada año: llega después. No son lo mismo."
@@ -821,12 +822,11 @@ export default function AppDeforestacion({
         { clave: "mes", texto: "Por mes", contenido: porMes },
         ...(panelPerdida ? [{ clave: "perdida", texto: "Bosque perdido", contenido: panelPerdida }] : []),
         { clave: "caminos", texto: "Caminos", contenido: panelCaminos },
-        { clave: "capas", texto: "Capas", contenido: panelCapas },
         { clave: "quien", texto: "Quién responde", contenido: <Responsables lista={RESPONSABLES.deforestacion} votos={{ href: rutaEn(base, "/normas?ver=votos&desde=deforestacion"), texto: "Cómo votó el Congreso el cambio a la Ley Forestal (Ley 31973)" }} /> },
       ]}
       pie={<>Geobosques (MINAM) y Global Forest Watch. Consultado el {fechaCorta(datos.consultado)}.</>}
     />
   );
 
-  return <Espacio mapa={mapa} panel={panel} />;
+  return <Espacio mapa={mapa} capas={panelCapas} panel={panel} />;
 }

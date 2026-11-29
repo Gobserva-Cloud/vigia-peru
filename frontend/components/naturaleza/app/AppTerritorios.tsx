@@ -279,7 +279,7 @@ export default function AppTerritorios({ datos, base }: { datos: DatosTerritorio
       </p>
       <div className="mt-2 -mx-3">
         {datos.reservas.map((r) => (
-          <FilaLugar key={r.nombre + r.categoria} titulo={r.nombre} detalle={`${r.categoria}. ${r.departamento}`} cifra={r.ha} onClick={() => volar(mb, { punto: [r.lon, r.lat], zoom: 8 })} />
+          <FilaLugar key={r.nombre + r.categoria} titulo={r.nombre} detalle={`${r.categoria}. ${r.departamento}`} cifra={r.ha} onClick={() => volar(mb, { punto: [r.lon, r.lat], zoom: 8, anillos: r.anillos })} />
         ))}
       </div>
     </div>
@@ -323,7 +323,7 @@ export default function AppTerritorios({ datos, base }: { datos: DatosTerritorio
           <h2 className="mt-4 font-display text-bloque font-bold text-ink">Los 10 vigentes con más bosque comprometido</h2>
           <div className="mt-2 -mx-3">
             {vigentes.map((f) => (
-              <FilaLugar key={f[0] + f[7]} titulo={f[0]} detalle={`${f[6]}${f[3] ? `, desde ${f[3]}` : ""}`} cifra={`${n(f[4])} ha`} barra={f[4] / Math.max(1, vigentes[0][4])} onClick={() => volar(mb, { punto: [f[7], f[8]], zoom: 10 })} />
+              <FilaLugar key={f[0] + f[7]} titulo={f[0]} detalle={`${f[6]}${f[3] ? `, desde ${f[3]}` : ""}`} cifra={`${n(f[4])} ha`} barra={f[4] / Math.max(1, vigentes[0][4])} onClick={() => volar(mb, { punto: [f[7], f[8]], zoom: 10, anillos: f[9] })} />
             ))}
           </div>
         </>
@@ -368,6 +368,7 @@ export default function AppTerritorios({ datos, base }: { datos: DatosTerritorio
   return (
     <Espacio
       mapa={mapa}
+      capas={panelCapas}
       panel={
         <PanelApp
           icono="lugar"
@@ -382,7 +383,6 @@ export default function AppTerritorios({ datos, base }: { datos: DatosTerritorio
             { clave: "reservas", texto: "Reservas", contenido: panelReservas },
             { clave: "convenios", texto: "Convenios de conservación", contenido: panelConvenios },
             { clave: "alerta", texto: "Fuego y minería", contenido: panelAlerta },
-            { clave: "capas", texto: "Capas", contenido: panelCapas },
           ]}
           pie={
             <>

@@ -55,6 +55,7 @@ export default function AppPetroleo({ datos, base }: { datos: DatosPetroleo; bas
   const [resaltar, setResaltar] = useState(true);
   const [elegido, setElegido] = useState<string | null>(null);
   const [leyenda, setLeyenda] = useState(true);
+  const [tramo, setTramo] = useState<number | null>(null);
   const s = useRef<Record<string, Leaflet.Layer>>({});
 
   useEffect(() => atenuarFondo(mb, resaltar), [mb, resaltar]);
@@ -126,7 +127,7 @@ export default function AppPetroleo({ datos, base }: { datos: DatosPetroleo; bas
 
   const ir = (l: LoteApp) => {
     setElegido(l.lote);
-    volar(mb, { punto: [l.lon, l.lat], zoom: 8 });
+    volar(mb, { punto: [l.lon, l.lat], zoom: 8, anillos: l.anillos });
   };
   const conComunidades = datos.lotes.filter((l) => l.nativas + l.campesinas > 0);
   const conAreas = datos.lotes.filter((l) => l.areas.length);
@@ -260,9 +261,11 @@ export default function AppPetroleo({ datos, base }: { datos: DatosPetroleo; bas
             titulo={t.tramo}
             detalle={t.desde && t.hasta ? `De ${t.desde} a ${t.hasta}` : undefined}
             cifra={`${n(t.km)} km`}
+            activa={tramo === i}
             onClick={() => {
               const a = t.lineas[0];
-              if (a?.length) volar(mb, { punto: [a[Math.floor(a.length / 4) * 2], a[Math.floor(a.length / 4) * 2 + 1]], zoom: 8 });
+              setTramo(i);
+              if (a?.length) volar(mb, { punto: [a[Math.floor(a.length / 4) * 2], a[Math.floor(a.length / 4) * 2 + 1]], zoom: 8, lineas: t.lineas });
             }}
           />
         ))}
@@ -295,6 +298,7 @@ export default function AppPetroleo({ datos, base }: { datos: DatosPetroleo; bas
   return (
     <Espacio
       mapa={mapa}
+      capas={panelCapas}
       panel={
         <PanelApp
           icono="mineria"
@@ -308,7 +312,6 @@ export default function AppPetroleo({ datos, base }: { datos: DatosPetroleo; bas
             { clave: "areas", texto: "Sobre áreas protegidas", contenido: panelAreas },
             { clave: "oleoducto", texto: "Oleoducto", contenido: panelOleoducto },
             { clave: "lotes", texto: "Todos los lotes", contenido: panelLotes },
-            { clave: "capas", texto: "Capas", contenido: panelCapas },
           ]}
           pie={
             <>

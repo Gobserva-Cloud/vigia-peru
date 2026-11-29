@@ -285,14 +285,14 @@ export function HeroeSatelite({
       </p>
       <h1 id="heroe-t" className="mt-5 font-display text-portada font-bold leading-[0.98] tracking-[-0.035em] text-white sm:text-vitrina lg:text-[clamp(3rem,4.25vw,5.4rem)] [@media(min-width:1024px)_and_(max-height:820px)]:text-[3rem]">
         <span className="nat-entra block" style={entra(220)}>
-          El bosque está cambiando.
+          La naturaleza del Perú, vigilada.
         </span>
         <span className="nat-entra block text-[rgb(var(--heroe-acento))]" style={entra(520)}>
-          Nosotros lo observamos.
+          Y a la vista de todos.
         </span>
       </h1>
       <p className="nat-entra mt-5 max-w-[44ch] text-destacado leading-relaxed text-white/85 lg:text-bloque" style={entra(800)}>
-        Escribe tu distrito, tu región o un área protegida y mira qué pasa ahí: bosque, minería, fuego y mar, de {anios[0].anio} a hoy, con datos abiertos.
+        Satélites, radares y registros del Estado en un solo mapa: el bosque que se tala, el oro que se saca, el fuego, el mar y quién tiene derechos sobre cada territorio. Escribe tu distrito y mira qué pasa ahí, de {anios[0].anio} a hoy.
       </p>
       <div className="nat-entra mt-7 flex flex-wrap gap-3" style={entra(960)}>
         <Link

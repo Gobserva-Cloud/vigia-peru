@@ -506,8 +506,10 @@ export default function AppAreas({ datos, base, inicial }: { datos: DatosAreas; 
   return (
     <Espacio
       mapa={mapa}
+      capas={panelCapas}
       panel={
         <PanelApp
+          criatura="condor"
           icono="areas"
           titulo="Áreas protegidas"
           bajada="Los parques, reservas y santuarios del Perú, y lo que pasa adentro."
@@ -522,7 +524,6 @@ export default function AppAreas({ datos, base, inicial }: { datos: DatosAreas; 
             { clave: "lista", texto: "Lista", contenido: listaPanel },
             { clave: "detalle", texto: area ? "Detalle" : "Detalle", contenido: detalle },
             { clave: "causas", texto: "Por qué se pierde", contenido: causas },
-            { clave: "capas", texto: "Capas", contenido: panelCapas },
             { clave: "quien", texto: "Quién responde", contenido: <Responsables lista={RESPONSABLES.areas} /> },
           ]}
           pie={

@@ -137,7 +137,7 @@ export default function AppConcesiones({ datos, base }: { datos: DatosConcesione
     setElegido(f[0]);
     const lons = f[12].flatMap((a) => a.filter((_, i) => i % 2 === 0));
     const lats = f[12].flatMap((a) => a.filter((_, i) => i % 2 === 1));
-    if (lons.length) volar(mb, { caja: [Math.min(...lons), Math.min(...lats), Math.max(...lons), Math.max(...lats)] });
+    if (lons.length) volar(mb, { caja: [Math.min(...lons), Math.min(...lats), Math.max(...lons), Math.max(...lats)], anillos: f[12] });
     else volar(mb, { punto: [f[7], f[8]], zoom: 10 });
   };
   const titulo = (f: Fila) => f[2] ?? `Concesión ${f[0]}`;
@@ -323,8 +323,10 @@ export default function AppConcesiones({ datos, base }: { datos: DatosConcesione
   return (
     <Espacio
       mapa={mapa}
+      capas={panelCapas}
       panel={
         <PanelApp
+          criatura="arbol"
           icono="deforestacion"
           titulo="Concesiones forestales"
           bajada="El bosque público que el Estado dio en concesión, y con qué se cruza."
@@ -336,7 +338,6 @@ export default function AppConcesiones({ datos, base }: { datos: DatosConcesione
             { clave: "areas", texto: "Sobre áreas protegidas", contenido: panelAreas },
             { clave: "comunidades", texto: "Con comunidades", contenido: panelComunidades },
             { clave: "regiones", texto: "Regiones", contenido: panelRegiones },
-            { clave: "capas", texto: "Capas", contenido: panelCapas },
           ]}
           pie={
             <>

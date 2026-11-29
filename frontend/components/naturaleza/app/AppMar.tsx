@@ -349,6 +349,7 @@ export default function AppMar({ datos, base, pestanaInicial }: { datos: DatosMa
 
   const panel = (
     <PanelApp
+      criatura="barco"
       icono="satelite"
       titulo="Mar"
       bajada="Quién pesca, qué se protege y qué ve el radar en las 200 millas del Perú."
@@ -360,12 +361,11 @@ export default function AppMar({ datos, base, pestanaInicial }: { datos: DatosMa
         { clave: "barcos", texto: "Barcos", contenido: barcos },
         { clave: "manchas", texto: "Manchas", contenido: manchas },
         { clave: "areas", texto: "Áreas", contenido: panelAreas },
-        { clave: "capas", texto: "Capas", contenido: panelCapas },
         { clave: "mas", texto: "Más", contenido: mas },
       ]}
       pie={<>Global Fishing Watch (CC BY-NC), SkyTruth Cerulean, SERNANP, Marine Regions y NASA. Consultado el {datos.consultado}.</>}
     />
   );
 
-  return <Espacio mapa={mapa} panel={panel} />;
+  return <Espacio mapa={mapa} capas={panelCapas} panel={panel} />;
 }

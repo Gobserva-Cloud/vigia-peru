@@ -1,3 +1,4 @@
+import { VisorImagen } from "@/components/naturaleza/app/VisorImagen";
 import type { Metadata } from "next";
 import siluetaJson from "@/data/naturaleza/silueta.json";
 import Link from "next/link";
@@ -5,7 +6,6 @@ import { IconoPixel } from "@/components/naturaleza/IconoPixel";
 import type { NombreIconoPixel } from "@/components/naturaleza/iconosPixel";
 import AppMar, { type DatosMar } from "@/components/naturaleza/app/AppMar";
 import { Cifra, PieProcedencia } from "@/components/naturaleza/app/Cifra";
-import { Ventana } from "@/components/naturaleza/app/Ventana";
 import { Caja, Chip, Fecha, Tablero, Puntos } from "@/components/naturaleza/app/ui";
 import { RecordarVista } from "@/components/naturaleza/app/Volver";
 import { TablaDatos, hectareas } from "@/components/naturaleza/comun";
@@ -324,9 +324,12 @@ export default function Mar({ searchParams }: { searchParams?: { ver?: string; l
               const grande = imagenRadar(x, 1100);
               return (
                 <li key={x.id} className="overflow-hidden rounded-2xl border border-line bg-paper">
-                  {chica ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={chica} alt={`Imagen de radar de la posible mancha del ${fechaCorta(x.fecha)}`} loading="lazy" width={600} height={360} className="block aspect-[5/3] w-full bg-[rgb(17_17_17)] object-cover" />
+                  {chica && grande ? (
+                    <VisorImagen chica={chica} grande={grande} ancho={1100} alto={660} claseMiniatura="aspect-[5/3] bg-[rgb(17_17_17)]" alt={`Imagen de radar de la posible mancha del ${fechaCorta(x.fecha)}`} titulo={`Posible mancha del ${fechaCorta(x.fecha)}`} nombre={`mancha-radar-${x.fecha}-${x.id}`}>
+                      <p className="text-meta leading-relaxed text-inkSoft">
+                        Unos {x.km2.toLocaleString("es-PE", { maximumFractionDigits: 1 })} km², a {Math.abs(x.lat).toFixed(2)}° S y {Math.abs(x.lon).toFixed(2)}° O. Lo oscuro es agua lisa; un punto brillante, un barco o una plataforma. No es un derrame confirmado. Imagen: {m.imagen.fuente}.
+                      </p>
+                    </VisorImagen>
                   ) : (
                     <span className="grid aspect-[5/3] w-full place-items-center bg-paperDeep px-4 text-center text-micro text-inkSoft">La imagen de esta pasada no está en el catálogo abierto</span>
                   )}
@@ -339,17 +342,6 @@ export default function Mar({ searchParams }: { searchParams?: { ver?: string; l
                       {Math.abs(x.lat).toFixed(2)}° S, {Math.abs(x.lon).toFixed(2)}° O{x.hora ? `. ${x.hora} UTC` : ""}
                     </p>
                     <div className="mt-2 flex flex-wrap items-center gap-x-1 gap-y-1">
-                      {grande ? (
-                        <Ventana boton="Ampliar la imagen" titulo={`Posible mancha del ${fechaCorta(x.fecha)}`} icono="satelite">
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img src={grande} alt={`Imagen de radar ampliada de la posible mancha del ${fechaCorta(x.fecha)}`} loading="lazy" width={1100} height={660} className="block aspect-[5/3] w-full rounded-xl bg-[rgb(17_17_17)] object-cover" />
-                          <p className="mt-3 text-meta leading-relaxed text-inkSoft">
-                            Unos {x.km2.toLocaleString("es-PE", { maximumFractionDigits: 1 })} km², a {Math.abs(x.lat).toFixed(2)}° S y {Math.abs(x.lon).toFixed(2)}° O. Lo oscuro es agua lisa; un punto brillante, un barco o una plataforma. No es un derrame
-                            confirmado.
-                          </p>
-                          <p className="mt-1 text-micro text-mute">Imagen: {m.imagen.fuente}.</p>
-                        </Ventana>
-                      ) : null}
                       <Link href={rutaEn(base, `/satelite?c=${x.lon},${x.lat},10&desde=mar`)} className="inline-flex min-h-8 items-center rounded-md px-1.5 text-micro font-semibold text-granate underline-offset-2 hover:underline">
                         En el satélite
                       </Link>
