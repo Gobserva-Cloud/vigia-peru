@@ -10,7 +10,7 @@ import { Responsables } from "./Responsables";
 import { ultimaClara, type Sensor } from "../fechasSatelite";
 import { IconoPixel } from "../IconoPixel";
 import { Capturable } from "./Capturable";
-import { SERNANP, SERNANP_BORDES, COLOR_TITULADA, COLOR_TRAMITE, INGEMMET, INGEMMET_CONCESIONES, capaArcgis, capaDecodificada, esc, recorte } from "../mapa/capas";
+import { SERNANP, SERNANP_BORDES, COLOR_TITULADA, COLOR_TRAMITE, INGEMMET, INGEMMET_CONCESIONES, capaArcgis, capaDecodificada, consultarCatastro, esc, recorte } from "../mapa/capas";
 import { Espacio, FilaLugar, InterruptorCapa, PanelApp } from "./Espacio";
 import { MineriaHistoria, type SerieMineria } from "./MineriaHistoria";
 import { atenuarFondo, useMapaBase, volar } from "./useMapaBase";
@@ -79,7 +79,30 @@ export default function AppMineria({ datos, base }: { datos: DatosMineria; base:
   useEffect(() => {
     if (!mb || !verCatastro) return;
     const capa = capaArcgis(mb.L, INGEMMET, INGEMMET_CONCESIONES, { pane: "capas", minZoom: 7, maxZoom: 16, opacity: 0.95, attribution: "Concesiones mineras: INGEMMET" }).addTo(mb.mapa);
+    // Tocar el mapa con las concesiones a la vista pregunta al catastro qué concesiones cubren ese punto.
+    const { L, mapa } = mb;
+    const alTocar = (e: Leaflet.LeafletMouseEvent) => {
+      if (mapa.getZoom() < 7) return;
+      const ventana = L.popup({ className: "nat-popup", maxWidth: 300, minWidth: 250 }).setLatLng(e.latlng).setContent('<p class="nat-popup-t">Consultando el catastro…</p>').openOn(mapa);
+      consultarCatastro(e.latlng.lng, e.latlng.lat)
+        .then((lista) => {
+          if (!lista.length) {
+            ventana.setContent('<p class="nat-popup-t">Sin concesión minera aquí</p><p class="nat-popup-d">El catastro del INGEMMET no tiene una concesión titulada ni un petitorio sobre este punto.</p>');
+            return;
+          }
+          const estado = (x: string) => (/TITUL/i.test(x) ? "Concesión titulada" : /TR[AÁ]MITE/i.test(x) ? "Petitorio en trámite" : /EXTIN/i.test(x) ? "Concesión extinguida" : x ? x.charAt(0) + x.slice(1).toLowerCase() : "Concesión");
+          // recorte: hasta cuatro concesiones sobre el mismo punto.
+          const filas = lista
+            .slice(0, 4)
+            .map((x) => `<div class="nat-popup-datos"><span><b>${esc(estado(x.estado))}</b>estado</span><span><b>${x.ha.toLocaleString("es-PE", { maximumFractionDigits: 0 })} ha</b>${x.sustancia === "M" ? "metálica" : x.sustancia === "N" ? "no metálica" : "sustancia sin dato"}</span><span><b>${x.anio ?? "Sin dato"}</b>año del pedido</span></div>`)
+            .join("");
+          ventana.setContent(`<p class="nat-popup-t">${lista.length === 1 ? "Una concesión minera cubre este punto" : `${lista.length} concesiones mineras cubren este punto`}</p>${filas}<p class="nat-popup-d">Una concesión es un derecho a explorar o explotar: no es una mina en operación.</p><p class="nat-popup-pie">Catastro del INGEMMET, consultado ahora. Aquí no se pide ni se muestra el nombre del titular.</p>`);
+        })
+        .catch(() => ventana.setContent('<p class="nat-popup-t">El catastro no respondió</p><p class="nat-popup-d">El servidor del INGEMMET tarda a veces. Toca otra vez en un momento.</p>'));
+    };
+    mapa.on("click", alTocar);
     return () => {
+      mapa.off("click", alTocar);
       capa.remove();
     };
   }, [mb, verCatastro]);
@@ -517,7 +540,7 @@ export default function AppMineria({ datos, base }: { datos: DatosMineria; base:
   const panelCatastro = cat ? (
     <div>
       <div className="-mx-3 mb-2">
-        <InterruptorCapa activa={verCatastro} alCambiar={setVerCatastro} color={`rgb(${COLOR_TITULADA.join(" ")})`} nombre="Ver las concesiones en el mapa" texto="Tituladas en amarillo y petitorios en trámite en celeste. Acércate para verlas." />
+        <InterruptorCapa activa={verCatastro} alCambiar={setVerCatastro} color={`rgb(${COLOR_TITULADA.join(" ")})`} nombre="Ver las concesiones en el mapa" texto="Tituladas en amarillo y petitorios en trámite en celeste. Acércate y toca una para ver su estado, su superficie y desde cuándo." />
       </div>
       <p className="text-meta leading-relaxed text-inkSoft">Lo que el Estado ya entregó para minería, según el catastro del INGEMMET. No es lo mismo que la minería que ve el satélite: una concesión es un derecho, no una mina en operación.</p>
       <div className="mt-3 grid grid-cols-2 gap-2">

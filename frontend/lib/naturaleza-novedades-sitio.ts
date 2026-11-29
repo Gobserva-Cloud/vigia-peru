@@ -1,0 +1,33 @@
+/**
+ * «Qué hay de nuevo» en Gobserva Naturaleza: lo que el sitio sumó, con su fecha y a dónde ir a verlo. Es una lista escrita
+ * a mano (no la genera ningún modelo): cada entrada dice qué se puede hacer ahora que antes no. La página /novedades la
+ * muestra y el buscador la conoce.
+ */
+import type { NombreIconoPixel } from "@/components/naturaleza/iconosPixel";
+
+export interface NovedadSitio {
+  fecha: string;
+  tema: "Mar" | "Bosque" | "Minería" | "Petróleo" | "Territorios" | "Áreas protegidas" | "Datos" | "Todo el sitio";
+  icono: NombreIconoPixel;
+  titulo: string;
+  texto: string;
+  ruta: string;
+  enlace: string;
+}
+
+export const NOVEDADES_SITIO: NovedadSitio[] = [
+  { fecha: "2026-11-29", tema: "Mar", icono: "normas", titulo: "¿Tiene permiso ese barco?", texto: "Cada barco de otra bandera que pescó dentro de las 200 millas, cruzado con las resoluciones de pesca del Ministerio de la Producción y con sus días de pesca.", ruta: "/mar?ver=barcos-tabla", enlace: "Ver los permisos" },
+  { fecha: "2026-11-29", tema: "Mar", icono: "play", titulo: "El año de la pesca, mes a mes", texto: "Reproduce doce meses en el mapa y mira cómo llega y se va la flota. Filtra por país y por dentro o afuera de las 200 millas.", ruta: "/mar", enlace: "Abrir el mapa del mar" },
+  { fecha: "2026-11-29", tema: "Mar", icono: "satelite", titulo: "234 barcos con página propia", texto: "Dónde pescó cada uno, sus puertos, sus encuentros en altamar y los vacíos de su señal, con su recorrido en el tiempo.", ruta: "/mar?ver=entran", enlace: "Buscar un barco" },
+  { fecha: "2026-11-29", tema: "Mar", icono: "alerta", titulo: "Barcos que no transmiten", texto: "Una capa con los lugares donde el radar del satélite vio barcos sin señal dentro de las 200 millas.", ruta: "/mar", enlace: "Prender la capa" },
+  { fecha: "2026-11-29", tema: "Áreas protegidas", icono: "hoja", titulo: "Los humedales Ramsar", texto: "Los 14 humedales de importancia internacional de la capa oficial, cada uno con su límite, lo que tiene adentro y su imagen de satélite.", ruta: "/areas-protegidas/ramsar", enlace: "Ver los humedales" },
+  { fecha: "2026-11-29", tema: "Minería", icono: "mineria", titulo: "Toca una concesión minera", texto: "Con las concesiones a la vista, toca el mapa y el catastro dice su estado, su superficie y desde cuándo. Sin nombres de titulares.", ruta: "/mineria-ilegal", enlace: "Abrir el mapa de minería" },
+  { fecha: "2026-11-29", tema: "Petróleo", icono: "quien", titulo: "Los lotes, por empresa y por etapa", texto: "Filtra los lotes por quién los opera, por si exploran o explotan y por si tienen comunidades o áreas protegidas adentro. Cada lote tiene su página.", ruta: "/petroleo", enlace: "Abrir el mapa de lotes" },
+  { fecha: "2026-11-29", tema: "Bosque", icono: "deforestacion", titulo: "Concesiones forestales, una por una", texto: "Filtra por tipo, vigencia, región y cruces, y abre la página de cada concesión con su límite y su imagen de satélite.", ruta: "/concesiones-forestales", enlace: "Abrir el mapa" },
+  { fecha: "2026-11-29", tema: "Territorios", icono: "lugar", titulo: "Quién tiene derechos en cada lugar", texto: "En la ficha de cada región, provincia, distrito y área protegida: comunidades, convenios, concesiones forestales y mineras, y lotes.", ruta: "/regiones", enlace: "Elegir una región" },
+  { fecha: "2026-11-29", tema: "Datos", icono: "enlace", titulo: "Pon una tarjeta en tu web", texto: "Cada región y cada área protegida tiene una tarjeta con sus cifras que se actualiza sola, lista para pegar en un blog o un medio.", ruta: "/regiones/17", enlace: "Ver un ejemplo" },
+  { fecha: "2026-11-29", tema: "Datos", icono: "fuentes", titulo: "La API, descrita", texto: "Una descripción OpenAPI de las tablas, de «qué hay en un punto», de los barcos y de las novedades, y un servidor MCP con 19 herramientas.", ruta: "/datos", enlace: "Usar los datos" },
+  { fecha: "2026-11-28", tema: "Mar", icono: "satelite", titulo: "El mar, como mapa", texto: "Las 200 millas, la pesca por cuadros, las posibles manchas de petróleo con su imagen de radar y las áreas marinas.", ruta: "/mar", enlace: "Abrir el mar" },
+  { fecha: "2026-11-28", tema: "Todo el sitio", icono: "explorar", titulo: "Lo último, para copiar", texto: "Lo más reciente de cada fuente en una página y en RSS, del país y de cada región.", ruta: "/hoy", enlace: "Ver lo último" },
+  { fecha: "2026-11-27", tema: "Bosque", icono: "satelite", titulo: "El Perú desde el satélite", texto: "Cualquier lugar del país de 1985 a hoy, con imágenes de 30 metros y lo que hay en cada punto.", ruta: "/satelite", enlace: "Abrir el visor" },
+];

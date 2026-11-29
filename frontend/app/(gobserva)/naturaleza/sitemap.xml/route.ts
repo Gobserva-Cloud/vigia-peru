@@ -2,6 +2,7 @@ import { sitemapDe } from "@/lib/gobserva-seo";
 import { concesiones } from "@/lib/naturaleza-concesiones";
 import { fichasBarcos } from "@/lib/naturaleza-mar";
 import { petroleo } from "@/lib/naturaleza-petroleo";
+import { ramsar } from "@/lib/naturaleza-ramsar";
 import { regiones } from "@/lib/naturaleza-regiones";
 import { anp } from "@/lib/naturaleza-resumen";
 
@@ -33,9 +34,12 @@ export function GET() {
     { ruta: "/provincias", prioridad: 0.7 },
     { ruta: "/deforestacion/hectareas", prioridad: 0.8 },
     { ruta: "/hoy", prioridad: 0.9 },
+    { ruta: "/novedades", prioridad: 0.6 },
     { ruta: "/datos", prioridad: 0.8 },
     { ruta: "/aprende", prioridad: 0.8 },
     { ruta: "/fuentes", prioridad: 0.5 },
+    { ruta: "/areas-protegidas/ramsar", prioridad: 0.7 },
+    ...ramsar.sitios.map((s) => ({ ruta: `/areas-protegidas/ramsar/${s.id}`, prioridad: 0.6 })),
     ...regiones().map((r) => ({ ruta: `/regiones/${r.ubigeo}`, prioridad: 0.7 })),
     ...anp.areas.map((a) => ({ ruta: `/areas-protegidas/${a.codigo}`, prioridad: 0.6 })),
     ...petroleo.lotes.map((l) => ({ ruta: `/petroleo/lotes/${encodeURIComponent(l.lote)}`, prioridad: 0.6 })),

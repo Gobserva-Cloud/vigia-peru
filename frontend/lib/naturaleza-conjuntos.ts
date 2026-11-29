@@ -20,6 +20,7 @@ import { alertas } from "./naturaleza-datos";
 import { sancionados } from "./naturaleza-empresas";
 import { especiesPorId, lugaresConsultado, lugaresDe } from "./naturaleza-especies";
 import { permisos } from "./naturaleza-permisos";
+import { ramsar } from "./naturaleza-ramsar";
 import { DEPARTAMENTOS } from "./naturaleza-regiones";
 import { nombreUbigeo } from "./naturaleza-ubigeos";
 import { barcos, mar, nombreBandera, barcosDetalle, fichasBarcos } from "./naturaleza-mar";
@@ -280,6 +281,17 @@ export const CONJUNTOS: Conjunto[] = [
     fecha: fichasBarcos.hasta,
     columnas: ["barco", "bandera", "mmsi", "imo", "senal_de_llamada", "eslora_m", "tonelaje_gt", "arte_de_pesca", "horas_dentro_200_millas", "horas_franja", "eventos_de_pesca", "encuentros", "vacios_de_senal", "visitas_a_puerto", "autorizado_en"],
     filas: () => fichasBarcos.fichas.map((f) => [f.nombre, f.bandera, f.mmsi, f.imo, f.senal, f.eslora_m, f.tonelaje_gt, f.arte, f.horas_dentro, f.horas_franja, f.pesca.total, f.encuentros.total, f.apagones.total, f.puertos.total, f.permisos.map((p) => p.sigla).join("; ")]),
+  },
+  {
+    clave: "sitios-ramsar",
+    titulo: "Sitios Ramsar: humedales de importancia internacional",
+    tema: "Áreas protegidas",
+    que: "Un humedal por fila: su nombre, dónde está, su superficie, la norma que cita la capa, su centro, cuántas comunidades indígenas tienen su centro adentro y cuántos focos de calor tuvo en 7 días.",
+    fuente: "Ministerio del Ambiente, geoservidor",
+    licencia: "Dato público; límite referencial",
+    fecha: ramsar.consultado,
+    columnas: ["sitio", "ubicacion", "hectareas", "superficie_calculada_del_limite", "norma", "lon", "lat", "comunidades_adentro", "focos_7_dias"],
+    filas: () => ramsar.sitios.map((s) => [s.nombre, s.donde, s.ha, s.ha_calculada ? "sí" : "no", s.norma, s.lon, s.lat, s.comunidades, s.focos]),
   },
   {
     clave: "mar-permisos-de-pesca-produce",

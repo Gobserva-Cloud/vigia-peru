@@ -526,6 +526,22 @@ export default function AppAreas({ datos, base, inicial }: { datos: DatosAreas; 
             { clave: "detalle", texto: area ? "Detalle" : "Detalle", contenido: detalle },
             { clave: "causas", texto: "Por qué se pierde", contenido: causas },
             { clave: "quien", texto: "Quién responde", contenido: <Responsables lista={RESPONSABLES.areas} /> },
+            {
+              clave: "ramsar",
+              texto: "Humedales Ramsar",
+              contenido: (
+                <div className="space-y-3">
+                  <div className="rounded-2xl border border-line bg-paper p-3">
+                    <p className="font-display text-bloque font-bold leading-tight text-ink">14 humedales de importancia internacional</p>
+                    <p className="mt-1 text-micro leading-relaxed text-inkSoft">Lagos, pantanos, manglares y bosques inundables que el Perú inscribió en la Convención de Ramsar. Cada uno con su límite, lo que tiene adentro y su imagen de satélite.</p>
+                    <a href={rutaEn(base, "/areas-protegidas/ramsar")} className="nat-boton mt-2.5 flex min-h-11 items-center justify-center gap-2 rounded-xl bg-granate px-4 text-meta font-semibold text-paper">
+                      Ver los sitios Ramsar <IconoPixel nombre="flecha" tamano={11} />
+                    </a>
+                  </div>
+                  <p className="rounded-xl bg-paperSoft p-3 text-micro leading-relaxed text-inkSoft">Un sitio Ramsar no siempre es un área protegida: varios coinciden con una, como Paracas o Pacaya Samiria, y otros no tienen esa protección.</p>
+                </div>
+              ),
+            },
           ]}
           descarga={{ href: rutaEn(base, "/datos/areas-protegidas"), texto: "Bajar las áreas protegidas (CSV)" }}
           pie={

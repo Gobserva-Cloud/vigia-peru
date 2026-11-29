@@ -257,7 +257,7 @@ export default async function PortadaNaturaleza() {
             titulo: "El mar, también",
             para: ["investigo", "aula"],
             cifra: `${numero(mar.manchas.total)} posibles manchas de petróleo`,
-            texto: "Las 200 millas, las áreas marinas, la anchoveta por puerto y la temperatura del mar.",
+            texto: "Quién pesca dentro y junto a las 200 millas, mes a mes y barco por barco, y si tiene permiso. Y las manchas, las áreas marinas y la temperatura.",
             icono: "satelite",
           },
           {

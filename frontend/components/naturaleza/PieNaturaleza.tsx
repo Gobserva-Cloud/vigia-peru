@@ -94,6 +94,11 @@ export function PieNaturaleza({ base, fuentes, cifras }: { base: string; fuentes
                   Canal RSS de lo último
                 </a>
               </li>
+              <li>
+                <Link href={rutaEn(base, "/novedades")} className={enlace}>
+                  Qué hay de nuevo en el sitio
+                </Link>
+              </li>
               {PIE_MENU.filter((x) => !x.ruta.includes("#")).map((x) => (
                 <li key={x.ruta}>
                   <Link href={rutaEn(base, x.ruta)} className={enlace}>

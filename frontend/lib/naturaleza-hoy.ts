@@ -10,7 +10,8 @@ import { numero } from "./formato";
 import { alertas, fechaCorta, rangoFechas } from "./naturaleza-datos";
 import { claveSancionado } from "./naturaleza-empresas";
 import { mineria } from "./naturaleza-mineria";
-import { mar } from "./naturaleza-mar";
+import { barcos, fichasBarcos, mar, nombreBandera } from "./naturaleza-mar";
+import { permisos } from "./naturaleza-permisos";
 import { anp, incendios, normas, sanciones } from "./naturaleza-resumen";
 
 export interface Novedad {
@@ -34,6 +35,66 @@ export interface Novedad {
 
 /** Kilómetros cuadrados con un decimal: las manchas chicas no deben salir como «0». */
 const km2 = (v: number) => (v < 0.1 ? "menos de 0,1" : v.toLocaleString("es-PE", { maximumFractionDigits: 1 }));
+
+const MES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "setiembre", "octubre", "noviembre", "diciembre"];
+
+/** La pesca junto a las 200 millas en el último mes cerrado, contra el anterior. */
+function pesca(): Novedad[] {
+  const ultimo = barcos.franja_mensual.at(-1);
+  const previo = barcos.franja_mensual.at(-2);
+  if (!ultimo) return [];
+  const suma = (x: { horas: Record<string, number> }) => Object.values(x.horas).reduce((s, v) => s + v, 0);
+  const total = suma(ultimo);
+  const antes = previo ? suma(previo) : 0;
+  const orden = Object.entries(ultimo.horas).sort((a, b) => b[1] - a[1]);
+  const mes = `${MES[Number(ultimo.mes.slice(5)) - 1]} de ${ultimo.mes.slice(0, 4)}`;
+  const cambio = antes ? Math.round(((total - antes) / antes) * 100) : null;
+  return [
+    {
+      clave: "pesca",
+      tema: "Pesca",
+      icono: "ave",
+      tono: "fuego",
+      cifra: numero(Math.round(total)),
+      cuenta: `horas de pesca en ${mes}, en la franja de alta mar pegada a las 200 millas`,
+      titular: `${orden[0] ? `${Math.round((orden[0][1] / Math.max(1, total)) * 100)} % fueron de barcos de ${nombreBandera(orden[0][0])}` : "Sin pesca registrada"}${cambio != null ? `; ${cambio >= 0 ? `${numero(cambio)} % más` : `${numero(-cambio)} % menos`} que el mes anterior` : ""}`,
+      // recorte: las cuatro banderas con más horas ese mes.
+      datos: [...orden.slice(0, 4).map(([b, h]) => ({ texto: nombreBandera(b), valor: `${numero(Math.round(h))} h` })), { texto: "Barcos con página propia", valor: numero(fichasBarcos.fichas.length), ruta: "/mar?ver=entran" }],
+      fecha: barcos.hasta,
+      fuente: "Global Fishing Watch (CC BY-NC)",
+      ruta: "/mar",
+      enlace: "Ver el año mes a mes en el mapa",
+      ojo: "Es pesca aparente, estimada por cómo se mueve cada barco que transmite su posición. Pescar fuera de las 200 millas es legal.",
+    },
+  ];
+}
+
+/** Los permisos de pesca que PRODUCE publicó para barcos de otra bandera: el más reciente y cuántos barcos lo tienen. */
+function permisosDePesca(): Novedad[] {
+  const todas = permisos.barcos.flatMap((b) => b.resoluciones.filter((r) => r.publicada).map((r) => ({ ...r, barco: b.nombre })));
+  if (!todas.length) return [];
+  todas.sort((a, b) => ((a.publicada as string) < (b.publicada as string) ? 1 : -1));
+  const con = permisos.barcos.filter((b) => b.resoluciones.some((r) => r.tipo === "otorga" || r.tipo === "renueva")).length;
+  const verbo = { otorga: "otorga el permiso a", renueva: "renueva el permiso de", "no procede": "no da el permiso a", termina: "termina el permiso de", otra: "resuelve sobre" } as const;
+  return [
+    {
+      clave: "permisos-pesca",
+      tema: "Permisos de pesca",
+      icono: "normas",
+      tono: "acento",
+      cifra: `${con} de ${permisos.consultados}`,
+      cuenta: "barcos de otra bandera que pescaron dentro de las 200 millas tienen un permiso de PRODUCE publicado",
+      titular: `La más reciente, del ${fechaCorta(todas[0].publicada as string)}, ${verbo[todas[0].tipo]} ${todas[0].barco}`,
+      // recorte: las cuatro resoluciones más recientes.
+      datos: todas.slice(0, 4).map((r) => ({ texto: `${r.barco}, ${fechaCorta(r.publicada as string)}`, valor: r.tipo === "otorga" ? "Otorga" : r.tipo === "renueva" ? "Renueva" : r.tipo === "no procede" ? "No procede" : "Otro" })),
+      fecha: todas[0].publicada as string,
+      fuente: "Ministerio de la Producción, resoluciones de la DGPCHDI",
+      ruta: "/mar?ver=barcos-tabla",
+      enlace: "Ver barco por barco",
+      ojo: "Que no se halle una resolución no prueba pesca sin permiso: puede estar publicada con otro nombre.",
+    },
+  ];
+}
 
 export function novedades(): Novedad[] {
   const u = alertas.ultima;
@@ -155,6 +216,8 @@ export function novedades(): Novedad[] {
           },
         ]
       : []),
+    ...pesca(),
+    ...permisosDePesca(),
     {
       clave: "sanciones",
       tema: "Sanciones",

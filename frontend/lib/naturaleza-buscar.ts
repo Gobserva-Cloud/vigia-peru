@@ -14,6 +14,7 @@ import { LEYES_DETALLE } from "./naturaleza-leyes";
 import { fichasBarcos, nombreBandera } from "./naturaleza-mar";
 import { etapa, petroleo } from "./naturaleza-petroleo";
 import { provincias } from "./naturaleza-provincias";
+import { ramsar } from "./naturaleza-ramsar";
 import { DEPARTAMENTOS, regiones } from "./naturaleza-regiones";
 import { anp, metas } from "./naturaleza-resumen";
 import { territorios } from "./naturaleza-territorios";
@@ -39,7 +40,8 @@ const SECCIONES: [string, string, string][] = [
   ["Incendios", "Los focos de calor de los últimos días", "/incendios"],
   ["Petróleo y gas", "Los lotes con contrato, el oleoducto y con qué se cruzan", "/petroleo"],
   ["Concesiones forestales", "El bosque público dado en concesión: madera, conservación, turismo", "/concesiones-forestales"],
-  ["Mar", "Posibles manchas de petróleo, áreas marinas, anchoveta y temperatura", "/mar"],
+  ["Mar", "Quién pesca mes a mes y barco por barco, manchas de petróleo, áreas marinas y temperatura", "/mar"],
+  ["Sitios Ramsar", "Los humedales de importancia internacional, con su límite", "/areas-protegidas/ramsar"],
   ["Flora y fauna", "Las especies del Perú, con fotos", "/flora-y-fauna"],
   ["Quién incumple", "Las empresas sancionadas", "/quien-incumple"],
   ["Normas y metas", "Lo que el país prometió y publica", "/normas"],
@@ -49,6 +51,7 @@ const SECCIONES: [string, string, string][] = [
   ["Aportes políticos", "Mineros en formalización que aportan a partidos", "/aportes"],
   ["Cómo votó el Congreso", "Las leyes forestal y mineras, voto por voto", "/normas?ver=votos"],
   ["Lo último", "Lo más reciente de cada fuente, para copiar", "/hoy"],
+  ["Qué hay de nuevo", "Lo que el sitio sumó: mapas, datos y herramientas", "/novedades"],
   ["Regiones", "Todo de cada región, en una ficha", "/regiones"],
   ["Territorios indígenas", "Comunidades nativas y campesinas, pueblos y reservas, en el mapa", "/territorios-indigenas"],
   ["Provincias", "Las provincias con alertas de bosque", "/provincias"],
@@ -70,6 +73,7 @@ export function indice(): Hallazgo[] {
     ...SECCIONES.map(([n, d, r]) => ({ t: "seccion", n, d, r })),
     ...[...especiesPorId().values()].map((e) => ({ t: "especie", n: e.nombre, d: `${e.cientifico}. ${e.grupo}${e.estado ? `. ${e.estado.nombre}` : ""}`, r: `/flora-y-fauna/${e.id}` })),
     ...sancionados().map((s) => ({ t: "sancionado", n: s.nombre, d: `${s.tipo}. ${s.hechos.length} ${s.hechos.length === 1 ? "sanción reciente" : "sanciones recientes"}${s.departamentos.length ? `. ${s.departamentos.slice(0, 2).join(", ")}` : ""}`, r: `/quien-incumple/${s.clave}` })),
+    ...ramsar.sitios.map((s) => ({ t: "area", n: s.nombre, d: `Sitio Ramsar${s.donde ? ` en ${s.donde}` : ""}. ${hectareas(s.ha)}`, r: `/areas-protegidas/ramsar/${s.id}` })),
     ...petroleo.lotes.map((l) => ({ t: "lote", n: `Lote ${l.lote}`, d: `${l.operador ?? "Sin operador en el registro"}. ${etapa(l.contrato) ?? "Contrato"}${l.zona ? `, ${l.zona.toLowerCase()}` : ""}. ${hectareas(l.ha)}`, r: `/petroleo/lotes/${encodeURIComponent(l.lote)}` })),
     ...fichasBarcos.fichas.filter((f) => f.nombre).map((f) => ({ t: "barco", n: f.nombre as string, d: `Barco de pesca de ${nombreBandera(f.bandera ?? "SIN")}. ${(f.horas_dentro + f.horas_franja).toLocaleString("es-PE")} horas de pesca frente al Perú en un año`, r: `/mar/barcos/${f.id}` })),
     ...territorios.comunidades.map((c) => ({ t: "comunidad", n: c[1], d: `Comunidad ${c[2] === "n" ? "nativa" : c[2] === "c" ? "campesina" : "indígena"}${c[3] ? ` del pueblo ${c[3]}` : ""}${c[5] && DEPARTAMENTOS[c[5].slice(0, 2)] ? `, ${DEPARTAMENTOS[c[5].slice(0, 2)]}` : ""}`, r: `/territorios-indigenas/${c[0]}` })),
