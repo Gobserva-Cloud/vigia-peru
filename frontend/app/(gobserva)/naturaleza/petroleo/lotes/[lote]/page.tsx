@@ -51,6 +51,7 @@ export default async function PaginaLote(props: { params: Promise<{ lote: string
   const visor = `/satelite?c=${l.lon.toFixed(3)},${l.lat.toFixed(3)},10&desde=petroleo`;
   const mayores = petroleo.lotes.filter((x) => x.ha > l.ha).length;
   const suscrito = fechaLarga(l.suscrito);
+  const hermanos = l.operador ? petroleo.lotes.filter((x) => x.operador === l.operador && x.lote !== l.lote).sort((a, b) => b.ha - a.ha) : [];
 
   const frase = `El lote ${l.lote} mide ${hectareas(l.ha)}${l.zona ? ` y está en la ${l.zona.toLowerCase()}` : ""}.${l.operador ? ` Lo opera ${l.operador}` : " El registro no trae a su operador"}${l.contrato ? `, con un contrato de ${etapa(l.contrato)?.toLowerCase()}` : ""}${suscrito ? ` firmado el ${suscrito}` : ""}.`;
 
@@ -130,6 +131,20 @@ export default async function PaginaLote(props: { params: Promise<{ lote: string
           <Caja icono="explorar" titulo="Qué tiene adentro y alrededor">
             <Relacionado items={adentro} base={base} />
           </Caja>
+          {hermanos.length ? (
+            <Caja icono="quien" titulo="Otros lotes de la misma empresa" meta={`${l.operador} opera ${hermanos.length + 1} lotes.`}>
+              <ul className="flex flex-wrap gap-1.5">
+                {/* recorte: hasta doce lotes, los más grandes. */}
+                {hermanos.slice(0, 12).map((x) => (
+                  <li key={x.lote}>
+                    <Link href={rutaEn(base, `/petroleo/lotes/${encodeURIComponent(x.lote)}?desde=petroleo`)} className="nat-boton inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-line bg-paperSoft px-3 text-meta font-semibold text-ink hover:border-granate/60">
+                      Lote {x.lote} <span className="font-mono text-micro font-normal text-inkSoft">{hectareas(x.ha)}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </Caja>
+          ) : null}
           <Caja icono="fuentes" titulo="Cómo leer esta página">
             <Puntos columnas={1}>
               <li>

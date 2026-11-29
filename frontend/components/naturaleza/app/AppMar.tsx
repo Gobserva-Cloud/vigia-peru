@@ -870,6 +870,7 @@ export default function AppMar({ datos, base, pestanaInicial, barcoInicial }: { 
       <p className="text-meta leading-relaxed text-inkSoft">Lo que no va en el mapa, cada cosa en su página.</p>
       {(
         [
+          ["/mar/flota", "La flota, barco por barco", "Los barcos con ficha en tarjetas, por bandera"],
           ["/mar/puertos", "A qué puertos entran", "Cada puerto con sus barcos, sus banderas y sus meses"],
           ["/mar?ver=pesca", "Anchoveta por puerto", "Cuántas toneladas se descargan en cada puerto"],
           ["/mar?ver=temperatura", "Temperatura del mar desde 1970", "Medida en la orilla; se ven los años de El Niño"],

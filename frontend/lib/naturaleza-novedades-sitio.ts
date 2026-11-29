@@ -16,6 +16,9 @@ export interface NovedadSitio {
 }
 
 export const NOVEDADES_SITIO: NovedadSitio[] = [
+  { fecha: "2026-11-29", tema: "Mar", icono: "lugar", titulo: "A qué puertos entran", texto: "Cada puerto que tocaron los barcos con ficha: cuántas visitas, de qué banderas y en qué meses, con su imagen de satélite.", ruta: "/mar/puertos", enlace: "Ver los puertos" },
+  { fecha: "2026-11-29", tema: "Mar", icono: "satelite", titulo: "La flota, en tarjetas", texto: "Los barcos con ficha uno por uno: filtra por bandera y ordénalos por horas dentro, vacíos de señal o encuentros.", ruta: "/mar/flota", enlace: "Ver la flota" },
+  { fecha: "2026-11-29", tema: "Petróleo", icono: "mineria", titulo: "Todos los lotes, uno por uno", texto: "Cada lote con su forma, su empresa y lo que tiene adentro. Y en cada lote, los otros de la misma empresa.", ruta: "/petroleo/lotes", enlace: "Ver los lotes" },
   { fecha: "2026-11-29", tema: "Mar", icono: "normas", titulo: "¿Tiene permiso ese barco?", texto: "Cada barco de otra bandera que pescó dentro de las 200 millas, cruzado con las resoluciones de pesca del Ministerio de la Producción y con sus días de pesca.", ruta: "/mar?ver=barcos-tabla", enlace: "Ver los permisos" },
   { fecha: "2026-11-29", tema: "Mar", icono: "play", titulo: "El año de la pesca, mes a mes", texto: "Reproduce doce meses en el mapa y mira cómo llega y se va la flota. Filtra por país y por dentro o afuera de las 200 millas.", ruta: "/mar", enlace: "Abrir el mapa del mar" },
   { fecha: "2026-11-29", tema: "Mar", icono: "satelite", titulo: "234 barcos con página propia", texto: "Dónde pescó cada uno, sus puertos, sus encuentros en altamar y los vacíos de su señal, con su recorrido en el tiempo.", ruta: "/mar?ver=entran", enlace: "Buscar un barco" },

@@ -55,6 +55,9 @@ export default async function PaginaBarco(props: { params: Promise<{ id: string 
   const limite = mar.limite.anillo;
   const adentro = f.pesca.puntos.filter((p) => enAnillo(p[0], p[1], limite));
   const peruano = f.bandera === "PER";
+  const horasDe = (x: { horas_dentro: number; horas_franja: number }) => x.horas_dentro + x.horas_franja;
+  const deSuBandera = fichasBarcos.fichas.filter((x) => x.bandera === f.bandera).sort((a, b) => horasDe(b) - horasDe(a));
+  const puestoBandera = deSuBandera.findIndex((x) => x.id === f.id) + 1;
 
   const puntos: PuntoForma[] = [
     ...f.pesca.puntos.map((p) => ({ lon: p[0], lat: p[1], color: enAnillo(p[0], p[1], limite) ? DENTRO : FUERA, lado: 5, titulo: `Pesca, ${fechaCorta(p[2])}: ${p[3].toLocaleString("es-PE")} horas` })),
@@ -239,6 +242,25 @@ export default async function PaginaBarco(props: { params: Promise<{ id: string 
           )}
         </Caja>
       </div>
+
+      {deSuBandera.length > 1 ? (
+        <Caja className="mt-4" icono="satelite" titulo={`Otros barcos de ${bandera}`} meta={`Es el ${numero(puestoBandera)}.º con más horas de pesca de los ${numero(deSuBandera.length)} de su bandera con ficha.`}>
+          <ul className="grid gap-1.5 sm:grid-cols-2 xl:grid-cols-3">
+            {/* recorte: los seis de su bandera con más horas, sin contar a este. */}
+            {deSuBandera
+              .filter((x) => x.id !== f.id)
+              .slice(0, 6)
+              .map((x) => (
+                <li key={x.id}>
+                  <Link href={rutaEn(base, `/mar/barcos/${x.id}?desde=mar`)} className="nat-boton flex min-h-12 items-center gap-2 rounded-xl border border-line bg-paperSoft px-3 py-2 hover:border-granate/50">
+                    <span className="min-w-0 flex-1 truncate text-dato font-semibold text-ink">{x.nombre ?? "Barco sin nombre"}</span>
+                    <span className="shrink-0 font-mono text-micro tabular-nums text-inkSoft">{numero(horasDe(x))} h</span>
+                  </Link>
+                </li>
+              ))}
+          </ul>
+        </Caja>
+      ) : null}
 
       <Insertar className="mt-4" ruta={`/embeber/barco/${f.id}`} titulo={nombre} />
 

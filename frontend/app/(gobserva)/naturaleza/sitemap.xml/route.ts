@@ -37,6 +37,7 @@ export function GET() {
     { ruta: "/hoy", prioridad: 0.9 },
     { ruta: "/novedades", prioridad: 0.6 },
     { ruta: "/mar/puertos", prioridad: 0.6 },
+    { ruta: "/mar/flota", prioridad: 0.6 },
     { ruta: "/petroleo/lotes", prioridad: 0.6 },
     { ruta: "/datos", prioridad: 0.8 },
     { ruta: "/aprende", prioridad: 0.8 },
