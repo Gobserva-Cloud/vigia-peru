@@ -7,7 +7,7 @@ import { rutaEn } from "@/lib/gobserva";
 import { cn } from "@/lib/utils";
 import { AntesAhoraLugar } from "../AntesAhoraLugar";
 import { IconoPixel } from "../IconoPixel";
-import { SERNANP, SERNANP_BORDES, capaArcgis, esc } from "../mapa/capas";
+import { SERNANP, SERNANP_BORDES, capaArcgis, esc, huecoImagen } from "../mapa/capas";
 import { Espacio, FilaLugar, InterruptorCapa, PanelApp } from "./Espacio";
 import { atenuarFondo, useMapaBase, volar, useLeyenda } from "./useMapaBase";
 
@@ -56,6 +56,11 @@ export default function AppPetroleo({ datos, base }: { datos: DatosPetroleo; bas
   const [elegido, setElegido] = useState<string | null>(null);
   const [leyenda, setLeyenda] = useLeyenda();
   const [tramo, setTramo] = useState<number | null>(null);
+  // La ficha del lote elegido sube sola a la vista.
+  const fichaRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (elegido) fichaRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }, [elegido, pestana]);
   const s = useRef<Record<string, Leaflet.Layer>>({});
 
   useEffect(() => atenuarFondo(mb, resaltar), [mb, resaltar]);
@@ -79,10 +84,13 @@ export default function AppPetroleo({ datos, base }: { datos: DatosPetroleo; bas
           for (let i = 0; i < a.length; i += 2) linea.push([a[i + 1], a[i]]);
           L.polygon(linea, { pane: "capas", color: c, weight: 1.8, fillColor: c, fillOpacity: 0.28 })
             .bindPopup(
-              `<p class="nat-popup-t">Lote ${esc(l.lote)}</p><p class="nat-popup-d">${l.operador ? `Opera ${esc(l.operador)}. ` : ""}${esc(l.contrato ?? "")}${l.zona ? `, ${esc(l.zona.toLowerCase())}` : ""}. ${l.ha}.</p><p class="nat-popup-d">${l.nativas + l.campesinas ? `<b>${n(l.nativas + l.campesinas)} comunidades</b> tienen su centro adentro. ` : "Ninguna comunidad del registro tiene su centro adentro. "}${l.areas.length ? `Se superpone a ${l.areas.map((x) => esc(x.nombre)).join(", ")}.` : ""}</p>`,
-              { className: "nat-popup", maxWidth: 300 },
+              `<p class="nat-popup-t">Lote ${esc(l.lote)}</p><p class="nat-popup-d">${l.operador ? `Opera ${esc(l.operador)}. ` : ""}${esc(l.contrato ?? "")}${l.zona ? `, ${esc(l.zona.toLowerCase())}` : ""}. ${l.ha}.</p><p class="nat-popup-d">${l.nativas + l.campesinas ? `<b>${n(l.nativas + l.campesinas)} comunidades</b> tienen su centro adentro. ` : "Ninguna comunidad del registro tiene su centro adentro. "}${l.areas.length ? `Se superpone a ${l.areas.map((x) => esc(x.nombre)).join(", ")}.` : ""}</p>${huecoImagen(l.lon, l.lat, `Lote ${l.lote}`)}`,
+              { className: "nat-popup", maxWidth: 290, minWidth: 262 },
             )
-            .on("click", () => setElegido(l.lote))
+            .on("click", () => {
+              setElegido(l.lote);
+              setPestana("resumen");
+            })
             .addTo(grupo);
         }
       }
@@ -96,7 +104,7 @@ export default function AppPetroleo({ datos, base }: { datos: DatosPetroleo; bas
           for (let i = 0; i < a.length; i += 2) linea.push([a[i + 1], a[i]]);
           L.polyline(linea, { pane: "bordes", color: "rgb(20 20 20)", weight: 5, opacity: 0.9 }).addTo(grupo);
           L.polyline(linea, { pane: "bordes", color: "rgb(255 255 255)", weight: 2.2, dashArray: "8 6" })
-            .bindPopup(`<p class="nat-popup-t">${esc(t.tramo)}</p><p class="nat-popup-d">Oleoducto Norperuano${t.desde && t.hasta ? `, de ${esc(t.desde)} a ${esc(t.hasta)}` : ""}. Unos ${n(t.km)} km. ${t.nativas ? `${n(t.nativas)} comunidades nativas a menos de 5 km.` : ""}</p>`, { className: "nat-popup" })
+            .bindPopup(`<p class="nat-popup-t">${esc(t.tramo)}</p><p class="nat-popup-d">Oleoducto Norperuano${t.desde && t.hasta ? `, de ${esc(t.desde)} a ${esc(t.hasta)}` : ""}. Unos ${n(t.km)} km. ${t.nativas ? `${n(t.nativas)} comunidades nativas a menos de 5 km.` : ""}</p>${a.length >= 4 ? huecoImagen(a[Math.floor(a.length / 4) * 2], a[Math.floor(a.length / 4) * 2 + 1], t.tramo) : ""}`, { className: "nat-popup", maxWidth: 290, minWidth: 262 })
             .addTo(grupo);
         }
       }
@@ -172,7 +180,7 @@ export default function AppPetroleo({ datos, base }: { datos: DatosPetroleo; bas
   );
 
   const fichaLote = el ? (
-    <div className="rounded-2xl border border-granate/40 bg-granate-50 p-3.5">
+    <div ref={fichaRef} className="scroll-mt-3 rounded-2xl border border-granate/40 bg-granate-50 p-3.5">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="font-display text-bloque font-bold leading-tight text-ink">Lote {el.lote}</p>
@@ -334,6 +342,7 @@ export default function AppPetroleo({ datos, base }: { datos: DatosPetroleo; bas
     <Espacio
       mapa={mapa}
       capas={panelCapas}
+      mb={mb}
       panel={
         <PanelApp
           icono="mineria"
@@ -348,6 +357,7 @@ export default function AppPetroleo({ datos, base }: { datos: DatosPetroleo; bas
             { clave: "oleoducto", texto: "Oleoducto", contenido: panelOleoducto },
             { clave: "lotes", texto: "Todos los lotes", contenido: panelLotes },
           ]}
+          descarga={{ href: rutaEn(base, "/datos/lotes-de-hidrocarburos"), texto: "Bajar los lotes (CSV)" }}
           pie={
             <>
               {datos.nota} <a href={datos.fuente.url} target="_blank" rel="noopener noreferrer" className="font-semibold text-granate hover:underline">{datos.fuente.nombre}</a>. Consultado el {datos.consultado}.

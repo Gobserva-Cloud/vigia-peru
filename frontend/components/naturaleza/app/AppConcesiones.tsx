@@ -7,7 +7,7 @@ import { rutaEn } from "@/lib/gobserva";
 import { cn } from "@/lib/utils";
 import { AntesAhoraLugar } from "../AntesAhoraLugar";
 import { IconoPixel } from "../IconoPixel";
-import { SERNANP, SERNANP_BORDES, capaArcgis, esc } from "../mapa/capas";
+import { SERNANP, SERNANP_BORDES, capaArcgis, esc, huecoImagen } from "../mapa/capas";
 import { Espacio, FilaLugar, InterruptorCapa, PanelApp } from "./Espacio";
 import { atenuarFondo, useMapaBase, volar, useLeyenda } from "./useMapaBase";
 
@@ -87,8 +87,8 @@ export default function AppConcesiones({ datos, base }: { datos: DatosConcesione
         for (let i = 0; i < a.length; i += 2) linea.push([a[i + 1], a[i]]);
         L.polygon(linea, { renderer: lienzo, color: c, weight: 1.2, fillColor: c, fillOpacity: 0.32 })
           .bindPopup(
-            `<p class="nat-popup-t">Concesión de ${esc((nombreTipo[f[1]] ?? "").toLowerCase())}</p><p class="nat-popup-d">${f[2] ? `Contrato ${esc(f[2])}. ` : ""}${ha(f[4])}${f[3] && nombreRegion[f[3]] ? `, en ${esc(nombreRegion[f[3]])}` : ""}.</p><p class="nat-popup-d">${f[10].length ? `<b>Se superpone a ${f[10].map((x) => esc(nombreArea[x] ?? x)).join(", ")}.</b> ` : ""}${f[9] ? `<b>${n(f[9])} ${f[9] === 1 ? "comunidad tiene" : "comunidades tienen"} su centro adentro.</b> ` : ""}Su imagen de satélite está en el panel.</p>`,
-            { className: "nat-popup", maxWidth: 300 },
+            `<p class="nat-popup-t">Concesión de ${esc((nombreTipo[f[1]] ?? "").toLowerCase())}</p><p class="nat-popup-d">${f[2] ? `Contrato ${esc(f[2])}. ` : ""}${ha(f[4])}${f[3] && nombreRegion[f[3]] ? `, en ${esc(nombreRegion[f[3]])}` : ""}.</p><p class="nat-popup-d">${f[10].length ? `<b>Se superpone a ${f[10].map((x) => esc(nombreArea[x] ?? x)).join(", ")}.</b> ` : ""}${f[9] ? `<b>${n(f[9])} ${f[9] === 1 ? "comunidad tiene" : "comunidades tienen"} su centro adentro.</b> ` : ""}</p>${huecoImagen(f[7], f[8], `Concesión ${f[2] ?? f[0]}`)}`,
+            { className: "nat-popup", maxWidth: 290, minWidth: 262 },
           )
           .on("click", () => {
             setElegido(f[0]);
@@ -324,6 +324,7 @@ export default function AppConcesiones({ datos, base }: { datos: DatosConcesione
     <Espacio
       mapa={mapa}
       capas={panelCapas}
+      mb={mb}
       panel={
         <PanelApp
           criatura="arbol"
@@ -339,6 +340,7 @@ export default function AppConcesiones({ datos, base }: { datos: DatosConcesione
             { clave: "comunidades", texto: "Con comunidades", contenido: panelComunidades },
             { clave: "regiones", texto: "Regiones", contenido: panelRegiones },
           ]}
+          descarga={{ href: rutaEn(base, "/datos/concesiones-forestales"), texto: "Bajar las concesiones (CSV)" }}
           pie={
             <>
               {datos.nota} <a href={datos.fuente.url} target="_blank" rel="noopener noreferrer" className="font-semibold text-granate hover:underline">{datos.fuente.nombre}</a>. Consultado el {datos.consultado}.

@@ -695,9 +695,10 @@ export default function AppMineria({ datos, base }: { datos: DatosMineria; base:
         { clave: "areas", texto: "Áreas protegidas", contenido: areas },
         { clave: "quien", texto: "Quién responde", contenido: <Responsables lista={RESPONSABLES.mineria} votos={{ href: rutaEn(base, "/normas?ver=votos&desde=mineria"), texto: "Cómo votó el Congreso las tres leyes que alargaron el plazo de la formalización minera" }} /> },
       ]}
+      descarga={{ href: rutaEn(base, "/datos/mineria-por-departamento"), texto: "Bajar la minería por región (CSV)" }}
       pie={<>Amazon Mining Watch, SERNANP e INGEMMET. Consultado el {fechaCorta(datos.consultado)}.</>}
     />
   );
 
-  return <Espacio mapa={mapa} capas={panelCapas} panel={panel} />;
+  return <Espacio mapa={mapa} capas={panelCapas} mb={mb} panel={panel} />;
 }

@@ -6,7 +6,7 @@ import type * as Leaflet from "leaflet";
 import { rutaEn } from "@/lib/gobserva";
 import { cn } from "@/lib/utils";
 import { IconoPixel } from "../IconoPixel";
-import { SERNANP, SERNANP_BORDES, capaArcgis, esc, recorte } from "../mapa/capas";
+import { SERNANP, SERNANP_BORDES, capaArcgis, esc, huecoImagen, recorte } from "../mapa/capas";
 import { Espacio, FilaLugar, InterruptorCapa, PanelApp } from "./Espacio";
 import { atenuarFondo, useMapaBase, volar, useLeyenda } from "./useMapaBase";
 
@@ -149,7 +149,7 @@ export default function AppTerritorios({ datos, base }: { datos: DatosTerritorio
           const linea: [number, number][] = [];
           for (let i = 0; i < a.length; i += 2) linea.push([a[i + 1], a[i]]);
           L.polygon(linea, { pane: "bordes", color: "rgb(190 140 255)", weight: 2, fillColor: "rgb(190 140 255)", fillOpacity: 0.16 })
-            .bindPopup(`<p class="nat-popup-t">${esc(r.nombre)}</p><p class="nat-popup-d">${esc(r.categoria)}. ${esc(r.departamento)}. ${r.ha}. Sólo se muestra su límite oficial.</p>`, { className: "nat-popup" })
+            .bindPopup(`<p class="nat-popup-t">${esc(r.nombre)}</p><p class="nat-popup-d">${esc(r.categoria)}. ${esc(r.departamento)}. ${r.ha}. Sólo se muestra su límite oficial.</p>${huecoImagen(r.lon, r.lat, r.nombre)}`, { className: "nat-popup", maxWidth: 290, minWidth: 262 })
             .addTo(grupo);
         }
       }
@@ -369,6 +369,7 @@ export default function AppTerritorios({ datos, base }: { datos: DatosTerritorio
     <Espacio
       mapa={mapa}
       capas={panelCapas}
+      mb={mb}
       panel={
         <PanelApp
           icono="lugar"
@@ -384,6 +385,7 @@ export default function AppTerritorios({ datos, base }: { datos: DatosTerritorio
             { clave: "convenios", texto: "Convenios de conservación", contenido: panelConvenios },
             { clave: "alerta", texto: "Fuego y minería", contenido: panelAlerta },
           ]}
+          descarga={{ href: rutaEn(base, "/datos/comunidades-indigenas"), texto: "Bajar las comunidades (CSV)" }}
           pie={
             <>
               {datos.nota} <a href={datos.fuente.url} target="_blank" rel="noopener noreferrer" className="font-semibold text-granate hover:underline">{datos.fuente.nombre}</a>. Consultado el {datos.consultado}.

@@ -249,3 +249,12 @@ export function recorte(urlDe: (z: number, x: number, y: number) => string, lon:
   const receta = esc(JSON.stringify({ p, lon, lat, z, zmax: mas?.zmax ?? z }));
   return `<div class="nat-popup-img" role="button" tabindex="0" aria-label="Ampliar la imagen" title="Ampliar la imagen" data-mosaico="${receta}" data-titulo="${esc(mas?.titulo ?? "Imagen de satélite")}" style="width:${ancho}px;height:${alto}px">${teselas}<span aria-hidden="true"></span><b aria-hidden="true">Ampliar</b></div>`;
 }
+
+/**
+ * El hueco para la imagen de satélite de un lugar, dentro de la ventana de un polígono o un punto (un lote, una concesión,
+ * una reserva): cuando la ventana se abre, el mapa lo llena con la imagen de 30 m más clara de los últimos meses
+ * (useMapaBase, `responder`). Así cada cosa del mapa viene con su foto real sin que cada app repita el código.
+ */
+export function huecoImagen(lon: number, lat: number, titulo: string): string {
+  return `<div data-imagen-de="${lon.toFixed(4)},${lat.toFixed(4)}" data-titulo="${esc(titulo)}"><div class="nat-popup-img nat-popup-espera" style="width:260px;height:150px"></div><p class="nat-popup-pie">Buscando la imagen de satélite más clara…</p></div>`;
+}

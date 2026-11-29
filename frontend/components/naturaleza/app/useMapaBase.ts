@@ -2,7 +2,8 @@
 
 import { useEffect, useState, type RefObject } from "react";
 import type * as Leaflet from "leaflet";
-import { MOSAICO, PERU, rgbVar } from "../mapa/capas";
+import { ultimaClara } from "../fechasSatelite";
+import { MOSAICO, PERU, esc, recorte, rgbVar } from "../mapa/capas";
 import { guardarUrl, leerUrl } from "./Volver";
 
 /**
@@ -178,23 +179,84 @@ export function useLeyenda(): [boolean, (v: boolean | ((x: boolean) => boolean))
  * Se engancha una sola vez a cada capa cuando entra al mapa, así vale para todas las apps sin tocarlas.
  */
 export function responder(L: typeof Leaflet, mapa: Leaflet.Map) {
-  type Forma = Leaflet.Path & { _natListo?: boolean; getLatLngs?: () => unknown; getLatLng?: () => Leaflet.LatLng; getRadius?: () => number };
+  type Forma = Leaflet.Path & { _natListo?: boolean; _containsPoint?: (p: Leaflet.Point) => boolean; getLatLngs?: () => unknown; getLatLng?: () => Leaflet.LatLng; getRadius?: () => number; getBounds?: () => Leaflet.LatLngBounds };
   let elegida: Leaflet.LayerGroup | null = null;
+
+  /**
+   * Qué hay bajo un punto del mapa, mirando TODAS las capas. Hace falta porque el mapa dibuja en varios lienzos apilados
+   * (uno por plano) y el de arriba se queda con los clics aunque ahí esté vacío: los lotes, las concesiones o las reservas,
+   * que van debajo, no respondían. Gana lo del plano más alto y, a igual plano, lo más chico (un punto sobre un polígono).
+   */
+  const golpe = (punto: Leaflet.Point): Forma | null => {
+    let mejor: Forma | null = null;
+    let nota = -Infinity;
+    mapa.eachLayer((l) => {
+      const c = l as Forma;
+      if (typeof c._containsPoint !== "function" || typeof c.setStyle !== "function" || c.options.interactive === false) return;
+      let adentro = false;
+      try {
+        adentro = c._containsPoint(punto);
+      } catch {
+        adentro = false;
+      }
+      if (!adentro) return;
+      const plano = Number(mapa.getPane(c.options.pane ?? "overlayPane")?.style.zIndex || 400);
+      const b = c.getBounds?.();
+      const tamano = b ? Math.abs(b.getEast() - b.getWest()) + Math.abs(b.getNorth() - b.getSouth()) : 0;
+      const n = plano * 1000 - tamano;
+      if (n > nota) {
+        nota = n;
+        mejor = c;
+      }
+    });
+    return mejor;
+  };
+
+  // Al pasar el cursor: lo que hay debajo se ilumina y el cursor cambia a mano.
+  let sobre: Forma | null = null;
+  let antes: { weight?: number; fillOpacity?: number } | null = null;
+  let ultimo = 0;
+  const soltar = () => {
+    if (sobre && antes && mapa.hasLayer(sobre)) sobre.setStyle(antes);
+    sobre = null;
+    antes = null;
+  };
+  mapa.on("mousemove", (e) => {
+    const ahora = Date.now();
+    if (ahora - ultimo < 60) return;
+    ultimo = ahora;
+    const c = golpe(e.layerPoint);
+    if (c === sobre) return;
+    soltar();
+    mapa.getContainer().style.cursor = c ? "pointer" : "";
+    if (!c) return;
+    sobre = c;
+    antes = { weight: c.options.weight, fillOpacity: c.options.fillOpacity };
+    c.setStyle({ weight: (c.options.weight ?? 1) + 2, fillOpacity: Math.min(0.85, (c.options.fillOpacity ?? 0.2) + 0.25) });
+  });
+  mapa.on("mouseout", soltar);
+  mapa.on("zoomstart", soltar);
+
+  // Al hacer clic: si el lienzo de arriba no encontró nada, se le entrega el clic a lo que de verdad está debajo.
+  let atendido = false;
   mapa.on("layeradd", (e) => {
     const c = e.layer as Forma;
     if (c._natListo || typeof c.setStyle !== "function" || c.options.interactive === false) return;
     c._natListo = true;
-    let antes: { weight?: number; fillOpacity?: number } | null = null;
-    c.on("mouseover", () => {
-      if (antes) return;
-      antes = { weight: c.options.weight, fillOpacity: c.options.fillOpacity };
-      c.setStyle({ weight: (c.options.weight ?? 1) + 2, fillOpacity: Math.min(0.85, (c.options.fillOpacity ?? 0.2) + 0.25) });
+    c.on("click", () => {
+      atendido = true;
     });
-    c.on("mouseout", () => {
-      if (!antes) return;
-      c.setStyle(antes);
-      antes = null;
-    });
+  });
+  mapa.on("click", (e) => {
+    if (atendido) {
+      atendido = false;
+      return;
+    }
+    const c = golpe(e.layerPoint);
+    if (!c) return;
+    c.fire("click", { latlng: e.latlng, layerPoint: e.layerPoint, containerPoint: e.containerPoint, originalEvent: e.originalEvent, target: c });
+    atendido = false;
+    if (c.getPopup() && !c.isPopupOpen()) c.openPopup(e.latlng);
   });
   mapa.on("popupopen", (e) => {
     elegida?.remove();
@@ -206,6 +268,26 @@ export function responder(L: typeof Leaflet, mapa: Leaflet.Map) {
       (origen instanceof L.Polygon ? L.polygon(puntos, trazo) : L.polyline(puntos, trazo)).addTo(elegida);
     } else if (origen?.getLatLng && origen.getRadius) {
       L.circleMarker(origen.getLatLng(), { ...trazo, pane: "puntos", radius: origen.getRadius() + 5 }).addTo(elegida);
+    }
+    // El hueco de la imagen de satélite (capas.ts, huecoImagen): se llena una vez, con la de 30 m más clara.
+    const hueco = e.popup.getElement()?.querySelector<HTMLElement>("[data-imagen-de]");
+    if (hueco && !hueco.dataset.lista) {
+      hueco.dataset.lista = "1";
+      const [lon, lat] = (hueco.dataset.imagenDe ?? "").split(",").map(Number);
+      const titulo = hueco.dataset.titulo ?? "Imagen de satélite";
+      const ayer = new Date(Date.now() - 5 * 3600_000 - 86_400_000).toISOString().slice(0, 10);
+      ultimaClara(lon, lat, ayer, new AbortController().signal)
+        .then((x) => {
+          // La ventana pudo redibujarse mientras se buscaba: se llena el hueco que esté a la vista.
+          const vivo = e.popup.getElement()?.querySelector<HTMLElement>("[data-imagen-de]") ?? hueco;
+          vivo.dataset.lista = "1";
+          vivo.innerHTML = x
+            ? `${recorte((z, tx, ty) => `https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/HLS_${x.sensor}_Nadir_BRDF_Adjusted_Reflectance/default/${x.fecha}/GoogleMapsCompatible_Level12/${z}/${ty}/${tx}.png`, lon, lat, 11, 260, 150, { titulo: `${titulo}: imagen del ${x.fecha.split("-").reverse().join("/")}`, zmax: 12 })}<p class="nat-popup-pie">Imagen del ${esc(x.fecha.split("-").reverse().join("/"))}, unos 20 km de ancho (NASA, 30 m). Tócala para ampliarla.</p>`
+            : `<p class="nat-popup-pie">No hay una imagen de 30 m despejada de este punto en los últimos meses (nubes).</p>`;
+        })
+        .catch(() => {
+          hueco.innerHTML = `<p class="nat-popup-pie">No se pudo cargar la imagen de satélite.</p>`;
+        });
     }
     const donde = e.popup.getLatLng();
     if (donde) L.marker(donde, { pane: "puntos", interactive: false, keyboard: false, icon: L.divIcon({ className: "nat-pulso", iconSize: [44, 44], iconAnchor: [22, 22], html: "<span></span><span></span>" }) }).addTo(elegida);

@@ -1745,3 +1745,24 @@ html[data-modo="dia"] [data-producto="naturaleza"] {
 /* El punto que se tocó en el visor satelital: el aro late y queda una mira fija en el lugar. */
 .nat-pulso-fijo i { position: absolute; left: 50%; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 999px; background: rgb(var(--nat-pixel)); border: 2px solid rgb(255 255 255); box-shadow: 0 0 0 1.5px rgb(0 0 0 / 0.6); }
 .nat-pulso-fijo span { animation-iteration-count: infinite; }
+
+/* La barra de herramientas del mapa: rótulo al pasar o enfocar, foco visible, y la barra de carga. */
+.nat-mapa-rotulo { position: relative; }
+.nat-mapa-rotulo::after { content: attr(data-rotulo); position: absolute; right: calc(100% + 8px); top: 50%; transform: translateY(-50%) translateX(4px); white-space: nowrap; padding: 5px 9px; border-radius: 8px; background: rgb(var(--ink)); color: rgb(var(--paper)); font-size: 12px; font-weight: 600; line-height: 1.3; opacity: 0; pointer-events: none; transition: opacity 0.12s ease-out, transform 0.12s ease-out; }
+.nat-mapa-rotulo:hover::after, .nat-mapa-rotulo:focus-visible::after { opacity: 1; transform: translateY(-50%); }
+.nat-mapa-boton:focus-visible, .nat-pestana:focus-visible, .nat-fila:focus-visible { outline: 2px solid rgb(var(--granate)); outline-offset: 2px; }
+@media (hover: none) { .nat-mapa-rotulo::after { display: none; } }
+.nat-mapa-carga { background: linear-gradient(90deg, transparent, rgb(var(--nat-pixel)), transparent); background-size: 40% 100%; background-repeat: no-repeat; animation: nat-mapa-carga 1.1s linear infinite; }
+@keyframes nat-mapa-carga { from { background-position: -40% 0; } to { background-position: 140% 0; } }
+.nat-mapa-aviso { animation: nat-capas-entra 0.16s ease-out; }
+.nat-visor .leaflet-control-scale-line { border: 1px solid rgb(var(--line)); border-top: 0; background: rgb(var(--paper) / 0.85); color: rgb(var(--ink)); font: inherit; font-size: 11px; line-height: 1.5; padding: 0 5px; }
+/* Las listas del panel llevan su puesto: 1, 2, 3… */
+[role="tabpanel"] :is(div, ol, ul):has(> .nat-fila) { counter-reset: nat-puesto; }
+[role="tabpanel"] .nat-fila { counter-increment: nat-puesto; }
+[role="tabpanel"] .nat-fila::before { content: counter(nat-puesto); flex: none; display: grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 999px; background: rgb(var(--paper-deep)); color: rgb(var(--ink-soft)); font-family: var(--font-mono), ui-monospace, monospace; font-size: 11px; font-weight: 700; }
+[role="tabpanel"] .nat-fila[aria-pressed="true"]::before, [role="tabpanel"] .nat-fila-tocada::before { background: rgb(var(--granate)); color: rgb(var(--paper)); }
+/* Las ventanas del mapa: botón de cerrar grande y ancho que entra en el celular. */
+.nat-popup a.leaflet-popup-close-button { width: 40px; height: 40px; line-height: 38px; font-size: 22px; border-radius: 10px; }
+.nat-popup a.leaflet-popup-close-button:hover { background: rgb(var(--paper-deep)); color: rgb(var(--ink)); }
+.nat-popup .leaflet-popup-content { max-width: calc(100vw - 4.5rem); }
+@media (prefers-reduced-motion: reduce) { .nat-mapa-carga, .nat-mapa-aviso { animation: none; } }

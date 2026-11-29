@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BotonModo } from "@/components/ui/BotonModo";
 import { MarcaGobserva } from "@/components/gobserva/MarcaGobserva";
 import { CORREO_GOBSERVA, otrosProductos, rutaEn } from "@/lib/gobserva";
 import { GRUPOS_MENU, PIE_MENU } from "@/lib/naturaleza-menu";
@@ -131,6 +132,12 @@ export function PieNaturaleza({ base, fuentes, cifras }: { base: string; fuentes
         </div>
       </div>
       <div className="border-t border-white/10">
+        <div className="mx-auto flex w-full max-w-[1680px] flex-wrap items-center justify-between gap-3 px-4 pt-4 sm:px-6 lg:px-10">
+          <a href="#top" className="nat-boton inline-flex min-h-10 items-center gap-2 rounded-lg border border-white/20 px-3 text-meta font-semibold text-white hover:border-white/60">
+            <IconoPixel nombre="arriba" tamano={12} /> Volver arriba
+          </a>
+          <BotonModo />
+        </div>
         <p className="mx-auto w-full max-w-[1680px] px-4 py-4 text-micro text-white/50 sm:px-6 lg:px-10">© {new Date().getFullYear()} Gobserva. Datos públicos del Estado peruano y de satélites abiertos. Pixel art propio.</p>
       </div>
     </footer>

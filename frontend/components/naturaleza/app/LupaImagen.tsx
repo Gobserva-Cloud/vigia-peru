@@ -55,7 +55,8 @@ export function LupaImagen() {
       const el = (e.target as HTMLElement | null)?.closest<HTMLElement>("[data-ampliar], [data-mosaico]");
       if (!el) return;
       e.preventDefault();
-      e.stopPropagation();
+      // Puede haber varias lupas montadas (el mapa y una ficha): la primera que escucha se queda el clic.
+      e.stopImmediatePropagation();
       const titulo = el.dataset.titulo ?? "Imagen";
       if (el.dataset.ampliar) setQue({ tipo: "foto", src: el.dataset.ampliar, titulo, nombre: el.dataset.nombre ?? "imagen" });
       else {
@@ -71,14 +72,66 @@ export function LupaImagen() {
       // El cuadro se abre dentro de lo que esté en pantalla completa, si lo hay.
       window.setTimeout(() => dialogo.current?.showModal(), 0);
     };
+    // Con el teclado: Enter o espacio sobre una imagen ampliable.
+    const tecla = (e: KeyboardEvent) => {
+      if ((e.key === "Enter" || e.key === " ") && (e.target as HTMLElement | null)?.matches?.("[data-ampliar], [data-mosaico]")) (e.target as HTMLElement).click();
+    };
     document.addEventListener("click", al, true);
-    return () => document.removeEventListener("click", al, true);
+    document.addEventListener("keydown", tecla);
+    return () => {
+      document.removeEventListener("click", al, true);
+      document.removeEventListener("keydown", tecla);
+    };
   }, []);
 
   const tope = que?.tipo === "mosaico" ? 1 + (que.zmax - que.z) : 4;
   const paso = que?.tipo === "mosaico" ? 1 : 0.5;
   const cambiar = (d: number) => setZoom((z) => Math.min(tope, Math.max(1, z + d)));
+  const guardar = (b: Blob, nombre: string) => {
+    const u = URL.createObjectURL(b);
+    const a = document.createElement("a");
+    a.href = u;
+    a.download = nombre;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    window.setTimeout(() => URL.revokeObjectURL(u), 4000);
+  };
+  /** El mosaico se arma en un lienzo con sus teselas (la NASA deja leerlas) y se baja como una sola imagen. */
+  const descargarMosaico = async (m: Mosaico) => {
+    setAviso("Armando la imagen…");
+    try {
+      const lienzo = document.createElement("canvas");
+      lienzo.width = 960;
+      lienzo.height = 600;
+      const ctx = lienzo.getContext("2d")!;
+      ctx.fillStyle = "rgb(12,14,13)";
+      ctx.fillRect(0, 0, 960, 600);
+      await Promise.all(
+        teselas(m, m.z + (zoom - 1), 960, 600).map(
+          (t) =>
+            new Promise<void>((listo) => {
+              const im = new Image();
+              im.crossOrigin = "anonymous";
+              im.onload = () => {
+                ctx.drawImage(im, t.izq, t.arriba);
+                listo();
+              };
+              im.onerror = () => listo();
+              im.src = t.url;
+            }),
+        ),
+      );
+      const b = await new Promise<Blob | null>((r) => lienzo.toBlob(r, "image/png"));
+      if (!b) throw new Error("sin imagen");
+      guardar(b, `satelite-${m.lat.toFixed(3)}_${m.lon.toFixed(3)}.png`);
+      setAviso("Imagen descargada.");
+    } catch {
+      setAviso("No se pudo armar la imagen para descargar.");
+    }
+  };
   const descargar = async () => {
+    if (que?.tipo === "mosaico") return descargarMosaico(que);
     if (que?.tipo !== "foto") return;
     setAviso("Bajando la imagen…");
     try {
@@ -124,11 +177,9 @@ export function LupaImagen() {
             <button type="button" onClick={() => cambiar(paso)} disabled={zoom >= tope} aria-label="Acercar" title="Acercar" className={boton}>
               <IconoPixel nombre="mas" tamano={16} />
             </button>
-            {que.tipo === "foto" ? (
-              <button type="button" onClick={descargar} aria-label="Descargar la imagen" title="Descargar la imagen" className={cn(boton, "nat-mapa-boton-activo border-transparent")}>
-                <IconoPixel nombre="descargar" tamano={16} />
-              </button>
-            ) : null}
+            <button type="button" onClick={descargar} aria-label="Descargar la imagen" title="Descargar la imagen" className={cn(boton, "nat-mapa-boton-activo border-transparent")}>
+              <IconoPixel nombre="descargar" tamano={16} />
+            </button>
             <button type="button" onClick={() => dialogo.current?.close()} aria-label="Cerrar" title="Cerrar" className={boton}>
               <IconoPixel nombre="cerrar" tamano={15} />
             </button>
@@ -137,6 +188,16 @@ export function LupaImagen() {
             ref={marco}
             className={cn("min-h-0 flex-1 overflow-auto bg-[rgb(12_14_13)]", que.tipo === "foto" && zoom === 1 ? "cursor-zoom-in" : "cursor-grab active:cursor-grabbing")}
             onClick={() => que.tipo === "foto" && zoom === 1 && cambiar(1)}
+            onWheel={(e) => {
+              // La rueda acerca y aleja (con Ctrl o sin él): es lo que la mano espera sobre una imagen.
+              if (Math.abs(e.deltaY) < 4) return;
+              cambiar(e.deltaY < 0 ? paso : -paso);
+            }}
+            tabIndex={0}
+            onKeyDown={(e) => {
+              if (e.key === "+" || e.key === "=") cambiar(paso);
+              if (e.key === "-") cambiar(-paso);
+            }}
             onPointerDown={(e) => {
               if (!marco.current) return;
               arrastre.current = { x: e.clientX, y: e.clientY, izq: marco.current.scrollLeft, arriba: marco.current.scrollTop };
@@ -162,9 +223,14 @@ export function LupaImagen() {
               </div>
             )}
           </div>
-          <footer className="border-t border-line bg-paperSoft px-3 py-2.5 sm:px-4">
+          <footer className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-line bg-paperSoft px-3 py-2.5 sm:px-4">
+            {que.tipo === "mosaico" ? (
+              <a href={`${typeof window !== "undefined" && window.location.pathname.startsWith("/naturaleza") ? "/naturaleza" : ""}/satelite?c=${que.lon.toFixed(4)},${que.lat.toFixed(4)},12`} className="inline-flex min-h-9 items-center gap-1.5 text-meta font-semibold text-granate hover:underline">
+                <IconoPixel nombre="satelite" tamano={13} /> Ver este punto en el visor, con todas sus fechas
+              </a>
+            ) : null}
             <p className="text-micro leading-relaxed text-inkSoft" aria-live="polite">
-              {aviso || (que.tipo === "foto" ? "Toca la imagen para acercarla y arrástrala para moverte. El botón verde la descarga." : "El aro marca el punto. «Acercar» muestra más detalle; arrastra para moverte.")}
+              {aviso || (que.tipo === "foto" ? "Toca la imagen o usa la rueda para acercarla, y arrástrala para moverte. El botón verde la descarga." : "El aro marca el punto. «Acercar» o la rueda muestran más detalle. El botón verde la descarga.")}
             </p>
           </footer>
         </div>

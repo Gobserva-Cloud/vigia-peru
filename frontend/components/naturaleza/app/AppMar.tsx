@@ -7,7 +7,7 @@ import { rutaEn } from "@/lib/gobserva";
 import { cn } from "@/lib/utils";
 import { GIBS } from "../fechasSatelite";
 import { IconoPixel } from "../IconoPixel";
-import { SERNANP, SERNANP_BORDES, capaArcgis } from "../mapa/capas";
+import { SERNANP, SERNANP_BORDES, capaArcgis, huecoImagen } from "../mapa/capas";
 import { Espacio, FilaLugar, InterruptorCapa, PanelApp } from "./Espacio";
 import { useMapaBase, volar, useLeyenda } from "./useMapaBase";
 
@@ -91,14 +91,14 @@ export default function AppMar({ datos, base, pestanaInicial }: { datos: DatosMa
       const ultimo = Math.max(...datos.manchas.lista.map((m) => m.anio));
       for (const m of datos.manchas.lista) {
         const color = m.anio === ultimo ? "rgb(255 60 90)" : "rgb(190 120 255)";
-        const ventana = `<p class="nat-popup-t">Posible mancha de petróleo</p>${m.imagen ? `<span class="nat-popup-foto" role="button" tabindex="0" title="Ampliar la imagen" data-ampliar="${grande(m.imagen)}" data-titulo="Posible mancha del ${m.fechaCorta}: imagen de radar" data-nombre="mancha-radar-${m.id}"><img src="${m.imagen}" alt="Imagen de radar de la posible mancha del ${m.fechaCorta}" loading="lazy" width="300" height="180" /><b aria-hidden="true">Ampliar</b></span>` : ""}<p class="nat-popup-d">${m.fechaCorta}. Unos ${m.km2.toLocaleString("es-PE", { maximumFractionDigits: 1 })} km².${m.imagen ? " En el radar, lo oscuro es agua lisa: el petróleo aplana las olas. Un punto brillante es un barco o una plataforma." : ""} No es un derrame confirmado.</p><a class="nat-popup-a" href="${m.url}" target="_blank" rel="noopener noreferrer">Verla en Cerulean</a>`;
+        const ventana = `<p class="nat-popup-t">Posible mancha de petróleo</p>${m.imagen ? `<span class="nat-popup-foto" role="button" tabindex="0" title="Ampliar la imagen" data-ampliar="${grande(m.imagen)}" data-titulo="Posible mancha del ${m.fechaCorta}: imagen de radar" data-nombre="mancha-radar-${m.id}"><img src="${m.imagen}" alt="Imagen de radar de la posible mancha del ${m.fechaCorta}" loading="lazy" width="300" height="180" /><b aria-hidden="true">Ampliar</b></span>` : huecoImagen(m.lon, m.lat, `Posible mancha del ${m.fechaCorta}`)}<p class="nat-popup-d">${m.fechaCorta}. Unos ${m.km2.toLocaleString("es-PE", { maximumFractionDigits: 1 })} km².${m.imagen ? " En el radar, lo oscuro es agua lisa: el petróleo aplana las olas. Un punto brillante es un barco o una plataforma." : ""} No es un derrame confirmado.</p><a class="nat-popup-a" href="${m.url}" target="_blank" rel="noopener noreferrer">Verla en Cerulean</a>`;
         // El contorno real de la mancha, y encima un punto para encontrarla de lejos.
         for (const a2 of m.contorno) {
           const linea: [number, number][] = [];
           for (let k = 0; k < a2.length; k += 2) linea.push([a2[k + 1], a2[k]]);
-          L.polygon(linea, { pane: "bordes", color, weight: 1.6, fillColor: color, fillOpacity: 0.35 }).bindPopup(ventana, { className: "nat-popup", minWidth: 280, maxWidth: 320 }).addTo(grupo);
+          L.polygon(linea, { pane: "bordes", color, weight: 1.6, fillColor: color, fillOpacity: 0.35 }).bindPopup(ventana, { className: "nat-popup", minWidth: 280, maxWidth: 320 }).on("click", () => setPestana("manchas")).addTo(grupo);
         }
-        L.circleMarker([m.lat, m.lon], { pane: "puntos", radius: 4 + Math.sqrt(m.km2) * 0.9, color: "rgb(255 255 255)", weight: 1.2, fillColor: color, fillOpacity: 0.9 }).bindPopup(ventana, { className: "nat-popup", minWidth: 280, maxWidth: 320 }).addTo(grupo);
+        L.circleMarker([m.lat, m.lon], { pane: "puntos", radius: 4 + Math.sqrt(m.km2) * 0.9, color: "rgb(255 255 255)", weight: 1.2, fillColor: color, fillOpacity: 0.9 }).bindPopup(ventana, { className: "nat-popup", minWidth: 280, maxWidth: 320 }).on("click", () => setPestana("manchas")).addTo(grupo);
       }
       return grupo;
     });
@@ -371,9 +371,10 @@ export default function AppMar({ datos, base, pestanaInicial }: { datos: DatosMa
         { clave: "areas", texto: "Áreas", contenido: panelAreas },
         { clave: "mas", texto: "Más", contenido: mas },
       ]}
+      descarga={{ href: rutaEn(base, "/datos/mar-posibles-manchas"), texto: "Bajar las manchas (CSV)" }}
       pie={<>Global Fishing Watch (CC BY-NC), SkyTruth Cerulean, SERNANP, Marine Regions y NASA. Consultado el {datos.consultado}.</>}
     />
   );
 
-  return <Espacio mapa={mapa} capas={panelCapas} panel={panel} />;
+  return <Espacio mapa={mapa} capas={panelCapas} mb={mb} panel={panel} />;
 }

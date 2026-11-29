@@ -3,7 +3,9 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Satellite } from "lucide-react";
+import { LupaImagen } from "./app/LupaImagen";
 import { ComparadorPortada } from "./ComparadorPortada";
+import { IconoPixel } from "./IconoPixel";
 import { GIBS, mesCorto, tesela, ultimaClara, type Sensor } from "./fechasSatelite";
 
 /**
@@ -48,10 +50,21 @@ export function AntesAhoraLugar({ lon, lat, ayer, nombre, enlaceVisor }: { lon: 
         <span>
           {imagen ? <>El centro del área en 2000 (mosaico Landsat) y en {mesCorto(imagen.fecha)} (30 m). Arrastra la cortina.</> : null}
         </span>
+        {imagen ? (
+          <button
+            type="button"
+            data-mosaico={JSON.stringify({ p: `${GIBS}/HLS_${imagen.sensor}_Nadir_BRDF_Adjusted_Reflectance/default/${imagen.fecha}/GoogleMapsCompatible_Level12/{z}/{y}/{x}.png`, lon, lat, z: 11, zmax: 12 })}
+            data-titulo={`${nombre}: imagen de ${mesCorto(imagen.fecha)}`}
+            className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-granate hover:underline"
+          >
+            <IconoPixel nombre="ampliar" tamano={13} /> Ampliar y descargar la imagen
+          </button>
+        ) : null}
         <Link href={enlaceVisor} className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-granate hover:underline">
           <Satellite size={15} aria-hidden /> Todas sus fechas en el visor
         </Link>
       </figcaption>
+      <LupaImagen />
     </figure>
   );
 }

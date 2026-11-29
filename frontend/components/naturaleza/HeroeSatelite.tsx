@@ -426,7 +426,10 @@ export function HeroeSatelite({
           ))}
         </div>
         <div aria-hidden className="pointer-events-none absolute right-[14%] top-[15%] hidden xl:block">
-          <CriaturaPixel nombre="obi" escala={3} duracion={2400} className="nat-flota drop-shadow-[0_6px_10px_rgb(0_0_0/0.5)]" />
+          <div className="nat-flota relative">
+            <CriaturaPixel nombre="obi" escala={3} duracion={2400} className="drop-shadow-[0_6px_10px_rgb(0_0_0/0.5)]" />
+            <CriaturaPixel nombre="haz" escala={5} duracion={900} className="absolute left-1/2 top-[2.1rem] -translate-x-1/2 opacity-60" />
+          </div>
         </div>
 
         {/* La cortina: la línea, el asa y los dos años. */}

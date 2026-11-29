@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 import { Responsables } from "./Responsables";
 import { IconoPixel } from "../IconoPixel";
 import { BarrasAnios } from "../comun";
-import { GEOBOSQUES, SERNANP, SERNANP_BORDES, capaArcgis, capasGeobosques, esc } from "../mapa/capas";
+import { GEOBOSQUES, SERNANP, SERNANP_BORDES, capaArcgis, capasGeobosques, esc, huecoImagen } from "../mapa/capas";
 import { Espacio, FilaLugar, InterruptorCapa, PanelApp } from "./Espacio";
 import { useMapaBase, volar } from "./useMapaBase";
 
@@ -221,7 +221,7 @@ export default function AppAreas({ datos, base, inicial }: { datos: DatosAreas; 
       for (const s of datos.sitios) {
         const activo = s.estado === "Activo";
         L.circleMarker([s.lat, s.lon], { pane: "puntos", radius: 4, color: activo ? "#ffffff" : "#1b1b1b", weight: 1.2, fillColor: activo ? COLOR.activo : "#ffffff", fillOpacity: 0.95 })
-          .bindPopup(`<p class="nat-popup-t">${esc(s.tipo || "Minería ilegal")}</p><p class="nat-popup-d">${esc(s.estado)}${s.lugar ? `, ${esc(s.lugar)}` : ""}</p><p class="nat-popup-d nat-popup-m">SERNANP</p>`, { className: "nat-popup" })
+          .bindPopup(`<p class="nat-popup-t">${esc(s.tipo || "Minería ilegal")}</p><p class="nat-popup-d">${esc(s.estado)}${s.lugar ? `, ${esc(s.lugar)}` : ""}</p>${huecoImagen(s.lon, s.lat, s.tipo || "Minería ilegal")}<p class="nat-popup-d nat-popup-m">SERNANP</p>`, { className: "nat-popup", maxWidth: 290, minWidth: 262 })
           .addTo(grupo);
       }
       return grupo;
@@ -507,6 +507,7 @@ export default function AppAreas({ datos, base, inicial }: { datos: DatosAreas; 
     <Espacio
       mapa={mapa}
       capas={panelCapas}
+      mb={mb}
       panel={
         <PanelApp
           criatura="condor"
@@ -526,6 +527,7 @@ export default function AppAreas({ datos, base, inicial }: { datos: DatosAreas; 
             { clave: "causas", texto: "Por qué se pierde", contenido: causas },
             { clave: "quien", texto: "Quién responde", contenido: <Responsables lista={RESPONSABLES.areas} /> },
           ]}
+          descarga={{ href: rutaEn(base, "/datos/areas-protegidas"), texto: "Bajar las áreas protegidas (CSV)" }}
           pie={
             <>
               SERNANP, geoservicios. Datos al {fecha(datos.actualizado)}.{" "}

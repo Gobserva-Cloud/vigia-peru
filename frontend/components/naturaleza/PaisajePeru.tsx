@@ -18,7 +18,7 @@ export function PaisajePeru({ base, className }: { base: string; className?: str
   const rotulo = "nat-boton flex min-h-11 flex-col justify-center px-3 py-2 text-white/85 hover:text-white";
   return (
     <div className={cn("overflow-hidden bg-[rgb(var(--nat-negro))]", className)}>
-      <div aria-hidden className="relative h-44 sm:h-52">
+      <div aria-hidden className="relative h-44 origin-bottom sm:h-52 xl:h-64 xl:[&_svg.nat-criatura]:scale-125 xl:[&_svg.nat-criatura]:origin-bottom">
         {/* El cielo: Obi cruza de lado a lado y su haz barre el suelo. */}
         <div className="nat-camina absolute inset-x-0 top-2 z-10" style={v({ "--nat-vuelta": "46s", "--nat-desde": "-8%", "--nat-hasta": "100%" })}>
           <div className="relative inline-block">

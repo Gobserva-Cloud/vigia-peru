@@ -824,9 +824,10 @@ export default function AppDeforestacion({
         { clave: "caminos", texto: "Caminos", contenido: panelCaminos },
         { clave: "quien", texto: "Quién responde", contenido: <Responsables lista={RESPONSABLES.deforestacion} votos={{ href: rutaEn(base, "/normas?ver=votos&desde=deforestacion"), texto: "Cómo votó el Congreso el cambio a la Ley Forestal (Ley 31973)" }} /> },
       ]}
+      descarga={{ href: rutaEn(base, "/datos/alertas-por-distrito"), texto: "Bajar las alertas por distrito (CSV)" }}
       pie={<>Geobosques (MINAM) y Global Forest Watch. Consultado el {fechaCorta(datos.consultado)}.</>}
     />
   );
 
-  return <Espacio mapa={mapa} capas={panelCapas} panel={panel} />;
+  return <Espacio mapa={mapa} capas={panelCapas} mb={mb} panel={panel} />;
 }

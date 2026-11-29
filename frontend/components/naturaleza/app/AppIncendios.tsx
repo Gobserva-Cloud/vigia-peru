@@ -476,9 +476,10 @@ export default function AppIncendios({ datos, base }: { datos: DatosIncendios; b
         ...(panelAnios ? [{ clave: "anios", texto: "Años", contenido: panelAnios }] : []),
         { clave: "quien", texto: "Quién responde", contenido: <Responsables lista={RESPONSABLES.incendios} /> },
       ]}
+      descarga={{ href: rutaEn(base, "/datos/focos-de-calor"), texto: "Bajar los focos de calor (CSV)" }}
       pie={<>NASA FIRMS y SERNANP. Consultado el {datos.consultado}.</>}
     />
   );
 
-  return <Espacio mapa={mapa} capas={panelCapas} panel={panel} />;
+  return <Espacio mapa={mapa} capas={panelCapas} mb={mb} panel={panel} />;
 }
