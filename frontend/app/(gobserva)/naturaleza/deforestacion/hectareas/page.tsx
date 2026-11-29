@@ -39,6 +39,17 @@ export default function Hectareas({ searchParams }: { searchParams?: { orden?: s
   const inicial = p.departamentos.some((d) => d.ubigeo === searchParams?.departamento) ? searchParams!.departamento! : "pais";
   const porDia = Math.round(pais.ultimo.ha / CANCHA_HA / 366);
   const tres = p.departamentos.slice(0, 3);
+  // Dónde baja y dónde sube: el promedio de los tres últimos años frente al de los tres anteriores, de la misma tabla.
+  const prom = (ha: number[], desde: number) => ha.slice(desde, desde + 3).reduce((s, v) => s + v, 0) / 3;
+  const k = p.anios.length;
+  const tendencias = p.departamentos
+    .map((d) => ({ d, antes: prom(d.ha, k - 6), ahora: prom(d.ha, k - 3) }))
+    .filter((x) => x.antes >= 500)
+    .map((x) => ({ ...x, cambio: Math.round(((x.ahora - x.antes) / x.antes) * 100) }))
+    .sort((a, b) => a.cambio - b.cambio);
+  const bajan = tendencias.filter((x) => x.cambio < 0).slice(0, 3);
+  const suben = tendencias.filter((x) => x.cambio > 0).slice(-3).reverse();
+  const tramo = (i: number) => `${p.anios[i]} a ${p.anios[i + 2]}`;
   const parteTres = Math.round((tres.reduce((s, d) => s + d.total, 0) / p.pais.total) * 100);
 
   const resumen = [
@@ -107,6 +118,42 @@ export default function Hectareas({ searchParams }: { searchParams?: { orden?: s
             </div>
           ))}
         </div>
+
+        <Caja icono="deforestacion" titulo="Dónde baja y dónde sube" meta={`El promedio anual de ${tramo(k - 3)} frente al de ${tramo(k - 6)}, por departamento. Cada tarjeta abre su año por año.`}>
+          <div className="grid gap-4 lg:grid-cols-2">
+            {[
+              { titulo: "Donde se pierde menos que antes", lista: bajan, tono: "acento" as const, vacio: "Ningún departamento perdió menos bosque que en el trienio anterior." },
+              { titulo: "Donde se pierde más que antes", lista: suben, tono: "fuego" as const, vacio: "Ningún departamento perdió más bosque que en el trienio anterior." },
+            ].map((g) => (
+              <section key={g.titulo} className="min-w-0">
+                <h3 className="text-dato font-semibold text-ink">{g.titulo}</h3>
+                {g.lista.length ? (
+                  <ul className="mt-2 grid gap-2">
+                    {g.lista.map((x) => (
+                      <li key={x.d.ubigeo}>
+                        <Link href={rutaEn(base, `/deforestacion/hectareas?departamento=${x.d.ubigeo}`)} className="nat-boton flex items-center gap-3 rounded-xl border border-line bg-paperSoft px-3.5 py-3 hover:border-granate/50">
+                          <span className="min-w-0 flex-1">
+                            <span className="block text-dato font-semibold text-ink">{x.d.nombre}</span>
+                            <span className="block text-micro leading-relaxed text-inkSoft">
+                              De {hectareas(Math.round(x.antes))} a {hectareas(Math.round(x.ahora))} al año
+                            </span>
+                          </span>
+                          <Chip tono={g.tono}>
+                            {x.cambio > 0 ? "+" : ""}
+                            {x.cambio} %
+                          </Chip>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="mt-2 rounded-xl bg-paperSoft p-3 text-meta text-inkSoft">{g.vacio}</p>
+                )}
+              </section>
+            ))}
+          </div>
+          <p className="mt-3 rounded-xl bg-paperSoft p-3 text-micro leading-relaxed text-inkSoft">Sólo entran los departamentos que perdían al menos 500 hectáreas al año. Perder menos que antes no es recuperar bosque: lo perdido sigue perdido, y un año seco o lluvioso también mueve la cifra.</p>
+        </Caja>
 
         <Caja icono="lugar" titulo="Los 15 departamentos con bosque amazónico" meta={`${ordenes.find((o) => o.clave === orden)!.texto}. Cada fila abre la ficha de la región.`} cuerpo="p-2">
           <ol>
