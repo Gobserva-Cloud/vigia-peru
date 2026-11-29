@@ -15,6 +15,7 @@ import { numero } from "@/lib/formato";
 import { fechaCorta } from "@/lib/naturaleza-datos";
 import { enAnillo } from "@/lib/naturaleza-geo";
 import { fichasBarcos, mar, nombreBandera } from "@/lib/naturaleza-mar";
+import { idPuerto } from "@/lib/naturaleza-puerto-id";
 
 export const revalidate = 86400;
 
@@ -178,7 +179,8 @@ export default async function PaginaBarco(props: { params: Promise<{ id: string 
             <ol className="space-y-1.5">
               {/* recorte: los diez puertos con más visitas; la tabla descargable los trae todos. */}
               {puertos.slice(0, 10).map((p) => (
-                <li key={`${p.puerto}${p.pais}`} className="flex items-baseline justify-between gap-3 rounded-lg border border-line bg-paperSoft px-3 py-2">
+                <li key={`${p.puerto}${p.pais}`}>
+                  <Link href={rutaEn(base, `/mar/puertos/${idPuerto(p.puerto, p.pais)}?desde=mar`)} className="nat-boton flex items-baseline justify-between gap-3 rounded-lg border border-line bg-paperSoft px-3 py-2 hover:border-granate/50">
                   <span className="min-w-0">
                     <span className="block truncate text-dato font-semibold text-ink">{p.puerto}</span>
                     <span className="block text-micro text-inkSoft">
@@ -189,6 +191,7 @@ export default async function PaginaBarco(props: { params: Promise<{ id: string 
                     <b className="block text-dato tabular-nums text-ink">{numero(p.visitas)}</b>
                     {p.visitas === 1 ? "visita" : "visitas"}
                   </span>
+                  </Link>
                 </li>
               ))}
             </ol>

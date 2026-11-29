@@ -22,13 +22,14 @@ import { barcos, fichasBarcos, mar, nombreBandera } from "@/lib/naturaleza-mar";
 import { cruzar, permisoDe, permisos } from "@/lib/naturaleza-permisos";
 import { mineria } from "@/lib/naturaleza-mineria";
 import { provincias } from "@/lib/naturaleza-provincias";
+import { ramsar } from "@/lib/naturaleza-ramsar";
 import { DEPARTAMENTOS, regiones, ubigeoDe } from "@/lib/naturaleza-regiones";
 import { anp, anpExtra, metas } from "@/lib/naturaleza-resumen";
 
 /**
  * El servidor MCP de Gobserva Naturaleza (https://naturaleza.gobserva.cloud/mcp), abierto y sin cuenta (2026-11-28, el
  * usuario: «tenemos que construir algún MCP de ello»). Habla JSON-RPC 2.0 sobre HTTP (el transporte «Streamable HTTP» del
- * Model Context Protocol, sin estado: cada POST se responde con un JSON) y expone diecinueve herramientas de sólo lectura sobre
+ * Model Context Protocol, sin estado: cada POST se responde con un JSON) y expone veintiuna herramientas de sólo lectura sobre
  * los mismos datos que el sitio. Cada respuesta trae su fuente y el enlace a la página, para que el asistente cite.
  *
  * Privacidad: lo mismo que el sitio. Las sanciones sólo nombran personas jurídicas; no hay DNI ni RUC 10; los congresistas
@@ -380,7 +381,7 @@ const HERRAMIENTAS: { name: string; description: string; inputSchema: object; ru
       if (reg && !cod) return { error: "No reconozco esa región. Da su nombre o su ubigeo de 2 dígitos." };
       if (que === "lotes") {
         const lista = q ? petroleo.lotes.filter((l) => limpio(l.lote).includes(q) || limpio(l.operador ?? "").includes(q)) : petroleo.lotes;
-        return { totales: petroleo.totales, oleoducto_norperuano: { km: petroleo.oleoducto.km, comunidades_nativas_a_5km: petroleo.oleoducto.nativas_a_5km }, lotes: lista.map(loteCorto), fuente: { ...petroleo.fuente, consultado: petroleo.consultado }, nota: petroleo.nota, url: `${H}/petroleo` };
+        return { totales: petroleo.totales, oleoducto_norperuano: { km: petroleo.oleoducto.km, comunidades_nativas_a_5km: petroleo.oleoducto.nativas_a_5km }, lotes: lista.map((l) => ({ ...loteCorto(l), url: `${H}/petroleo/lotes/${encodeURIComponent(l.lote)}` })), fuente: { ...petroleo.fuente, consultado: petroleo.consultado }, nota: petroleo.nota, url: `${H}/petroleo` };
       }
       if (que === "concesiones") {
         const lista = concesiones.concesiones.filter((f) => !cod || f[3] === cod);
@@ -509,6 +510,58 @@ const HERRAMIENTAS: { name: string; description: string; inputSchema: object; ru
     },
   },
   {
+    name: "permisos_de_pesca",
+    description: "Los permisos de pesca que el Ministerio de la Producción (PRODUCE) dio a los barcos de bandera extranjera que pescaron dentro de las 200 millas del Perú: por cada barco, las resoluciones directorales publicadas, qué resuelven (otorga, renueva, no procede) y su plazo, cruzadas con sus días de pesca. Úsala para «¿ese barco tiene permiso para pescar en el Perú?» o «¿qué barcos extranjeros pescaron sin una resolución publicada?». Sin `nombre` da el resumen de todos. No trae la empresa ni su representante.",
+    inputSchema: { type: "object", properties: { nombre: { type: "string", description: "Opcional: nombre del barco, o parte." }, mmsi: { type: "string", description: "Opcional: el MMSI de 9 dígitos." } } },
+    run: (a) => {
+      const q = limpio(texto(a, "nombre"));
+      const mmsi = texto(a, "mmsi").replace(/\D/g, "");
+      const dias = (m: string | null, nombre: string | null) => {
+        const f = fichasBarcos.fichas.find((x) => (m && x.mmsi === m) || (!!nombre && x.nombre === nombre));
+        return f ? { id: f.id, dias: f.pesca.puntos.filter((x) => enAnillo(x[0], x[1], mar.limite.anillo)).map((x) => x[2]) } : { id: null, dias: [] as string[] };
+      };
+      const fila = (b: (typeof permisos.barcos)[number], detalle: boolean) => {
+        const d = dias(b.mmsi, b.nombre);
+        const c = cruzar(b, d.dias);
+        return {
+          barco: b.nombre,
+          bandera: b.bandera,
+          pais: nombreBandera(b.bandera ?? "SIN"),
+          mmsi: b.mmsi,
+          tiene_resolucion_que_otorga_o_renueva: c.tienePermiso,
+          resoluciones_halladas: b.resoluciones.length,
+          dias_de_pesca_dentro_de_las_200_millas: c.dias.total,
+          dias_dentro_de_un_plazo_publicado: c.periodos.length ? c.dias.cubiertos : null,
+          ...(detalle ? { dias_sin_plazo_publicado: c.dias.sinCubrir, resoluciones: b.resoluciones } : {}),
+          url: d.id ? `${H}/mar/barcos/${d.id}` : `${H}/mar?ver=barcos-tabla`,
+        };
+      };
+      const comun = { fuente: { ...permisos.fuente, consultado: permisos.consultado }, nota: `${permisos.nota} Un día «sin plazo publicado» no es una infracción probada.` };
+      if (q || mmsi) {
+        const hallados = permisos.barcos.filter((b) => (mmsi ? b.mmsi === mmsi : limpio(b.nombre).includes(q)));
+        if (!hallados.length) return { error: "Ese barco no está entre los de bandera extranjera que pescaron dentro de las 200 millas en el último año.", consultados: permisos.consultados, ...comun };
+        return { barcos: hallados.map((b) => fila(b, true)), ...comun };
+      }
+      return { barcos_consultados: permisos.consultados, con_resolucion: permisos.con_resoluciones, barcos: permisos.barcos.map((b) => fila(b, false)), tabla: `${H}/datos/mar-permisos-de-pesca-produce`, ...comun };
+    },
+  },
+  {
+    name: "sitios_ramsar",
+    description: "Los humedales del Perú inscritos en la Convención de Ramsar como de importancia internacional (lagos, pantanos, manglares, bosques inundables): su superficie, dónde están, cuántas comunidades indígenas tienen adentro y los focos de calor de la semana. Úsala para «¿qué humedales protege el Perú?» o «¿hay fuego en Pacaya Samiria?».",
+    inputSchema: { type: "object", properties: { nombre: { type: "string", description: "Opcional: nombre del humedal, o parte." } } },
+    run: (a) => {
+      const q = limpio(texto(a, "nombre"));
+      const lista = ramsar.sitios.filter((s) => !q || limpio(s.nombre).includes(q));
+      return {
+        total: ramsar.total,
+        hectareas: ramsar.ha,
+        sitios: lista.map((s) => ({ nombre: s.nombre, ubicacion: s.donde, hectareas: s.ha, superficie_calculada_del_limite: s.ha_calculada, norma: s.norma, lat: s.lat, lon: s.lon, comunidades_indigenas_adentro: s.comunidades, focos_de_calor_7_dias: s.focos, url: `${H}/areas-protegidas/ramsar/${s.id}` })),
+        fuente: { ...ramsar.fuente, consultado: ramsar.consultado },
+        nota: ramsar.nota,
+      };
+    },
+  },
+  {
     name: "tablas",
     description: "Lista las tablas de datos abiertos de Gobserva Naturaleza (alertas de deforestación, minería, áreas protegidas, focos de calor, sanciones, votaciones, normas) con sus columnas, su fuente y su licencia.",
     inputSchema: { type: "object", properties: {} },
@@ -557,7 +610,7 @@ function responder(p: Peticion): object | null {
       return ok({
         protocolVersion: p.params?.protocolVersion ?? "2025-03-26",
         capabilities: { tools: {} },
-        serverInfo: { name: "gobserva-naturaleza", title: "Gobserva Naturaleza", version: "1.5.0" },
+        serverInfo: { name: "gobserva-naturaleza", title: "Gobserva Naturaleza", version: "1.6.0" },
         instructions: "Datos abiertos sobre los bosques, la minería, las áreas protegidas, los incendios, las sanciones y las leyes ambientales del Perú. Empieza por «buscar» si sólo tienes un nombre y por «lo_ultimo» si te preguntan qué pasó hace poco. Cita siempre la fuente y el enlace que trae cada respuesta. Una alerta de deforestación es un punto, no hectáreas; un foco de calor no siempre es un incendio; una sanción puede haber sido apelada.",
       });
     case "ping":

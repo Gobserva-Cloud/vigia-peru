@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type * as Leaflet from "leaflet";
 import { enAnillo } from "@/lib/naturaleza-geo";
+import { idPuerto } from "@/lib/naturaleza-puerto-id";
 import { cn } from "@/lib/utils";
 import { IconoPixel } from "../IconoPixel";
 import { esc } from "../mapa/capas";
@@ -58,6 +59,8 @@ export function BarcosMar({ mb, base, limite, franjaMillas, banderaInicial, barc
   const [zona, setZona] = useState<"todos" | "dentro" | "franja">("todos");
   const [bandera, setBandera] = useState<string | null>(banderaInicial ?? null);
   const [texto, setTexto] = useState("");
+  // El permiso de pesca de PRODUCE: sólo aplica a los barcos de otra bandera que pescaron dentro.
+  const [permiso, setPermiso] = useState<"todos" | "con" | "sin">("todos");
   const [orden, setOrden] = useState<"horas" | "apagones" | "encuentros">("horas");
   const [elegido, setElegido] = useState<number | null>(barcoInicial ?? null);
   const [ver, setVer] = useState<Record<Capa, boolean>>({ pesca: true, encuentros: true, apagones: true, puertos: true });
@@ -94,19 +97,19 @@ export function BarcosMar({ mb, base, limite, franjaMillas, banderaInicial, barc
   const lista = useMemo(() => {
     const q = texto.trim().toLowerCase();
     return (fichas ?? [])
-      .filter((f) => (zona === "todos" || f.zonas.includes(zona)) && (!bandera || (f.bandera ?? "SIN") === bandera) && (!q || (f.nombre ?? "").toLowerCase().includes(q) || (f.mmsi ?? "").includes(q)))
+      .filter((f) => (zona === "todos" || f.zonas.includes(zona)) && (!bandera || (f.bandera ?? "SIN") === bandera) && (!q || (f.nombre ?? "").toLowerCase().includes(q) || (f.mmsi ?? "").includes(q)) && (permiso === "todos" || (!!f.permisoPeru && f.permisoPeru.hallado === (permiso === "con"))))
       .sort((a, b) => (orden === "horas" ? horas(b) - horas(a) : orden === "apagones" ? b.apagones.total - a.apagones.total || horas(b) - horas(a) : b.encuentros.total - a.encuentros.total || horas(b) - horas(a)));
-  }, [fichas, zona, bandera, texto, orden]);
+  }, [fichas, zona, bandera, texto, orden, permiso]);
   const el = fichas?.find((f) => f.id === elegido) ?? null;
 
   // Los puertos: cada visita de cada barco, juntas por puerto.
   const puertos = useMemo(() => {
-    const m = new Map<string, { puerto: string; pais: string | null; visitas: number; barcos: Set<number>; banderas: Map<string, number>; lon: number; lat: number }>();
+    const m = new Map<string, { puerto: string; pais: string | null; codigoPais: string | null; visitas: number; barcos: Set<number>; banderas: Map<string, number>; lon: number; lat: number }>();
     for (const f of fichas ?? [])
       for (const v of f.puertos.lista) {
         if (!v.puerto) continue;
         const k = `${v.puerto}|${v.pais ?? ""}`;
-        const x = m.get(k) ?? { puerto: v.puerto, pais: v.paisNombre ?? v.pais ?? null, visitas: 0, barcos: new Set<number>(), banderas: new Map<string, number>(), lon: 0, lat: 0 };
+        const x = m.get(k) ?? { puerto: v.puerto, pais: v.paisNombre ?? v.pais ?? null, codigoPais: v.pais ?? null, visitas: 0, barcos: new Set<number>(), banderas: new Map<string, number>(), lon: 0, lat: 0 };
         x.lon = (x.lon * x.visitas + v.lon) / (x.visitas + 1);
         x.lat = (x.lat * x.visitas + v.lat) / (x.visitas + 1);
         x.visitas++;
@@ -321,6 +324,9 @@ export function BarcosMar({ mb, base, limite, franjaMillas, banderaInicial, barc
                     <span className="block h-full" style={{ width: `${Math.max(2, (x.visitas / Math.max(1, puertos[0]?.visitas ?? 1)) * 100)}%`, backgroundColor: PUERTO }} />
                   </span>
                 </button>
+                <a href={`${base}/mar/puertos/${idPuerto(x.puerto, x.codigoPais)}?desde=mar`} className="mt-1 inline-flex min-h-8 items-center gap-1 px-1 text-micro font-semibold text-granate hover:underline">
+                  La página de este puerto <IconoPixel nombre="flecha" tamano={9} />
+                </a>
               </li>
             ))}
           </ol>
@@ -649,6 +655,20 @@ export function BarcosMar({ mb, base, limite, franjaMillas, banderaInicial, barc
           ).map(([k, t]) => (
             <button key={k} type="button" aria-pressed={zona === k} onClick={() => setZona(k)} className={pildora(zona === k)}>
               {t}
+            </button>
+          ))}
+        </div>
+        <div className="mt-1.5 flex gap-1.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="group" aria-label="Permiso de pesca del Perú">
+          {(
+            [
+              ["todos", "Con o sin permiso"],
+              ["con", "Con permiso de PRODUCE"],
+              ["sin", "Sin resolución hallada"],
+            ] as const
+          ).map(([k, t2]) => (
+            <button key={k} type="button" aria-pressed={permiso === k} onClick={() => setPermiso(k)} className={pildora(permiso === k)}>
+              {t2}
+              {k !== "todos" ? <span className="ml-1 font-mono opacity-70">{(fichas ?? []).filter((f) => f.permisoPeru && f.permisoPeru.hallado === (k === "con")).length}</span> : null}
             </button>
           ))}
         </div>

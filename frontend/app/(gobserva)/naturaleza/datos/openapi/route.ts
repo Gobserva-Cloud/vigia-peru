@@ -17,7 +17,7 @@ export function GET() {
       openapi: "3.1.0",
       info: {
         title: "Gobserva Naturaleza: datos abiertos",
-        version: "1.5.0",
+        version: "1.6.0",
         summary: "La naturaleza del Perú en datos públicos: bosque, minería, mar, áreas protegidas, territorios y sanciones.",
         description:
           "API de sólo lectura, sin cuenta ni clave. Cada respuesta trae su fuente oficial: cítala. Privacidad: no hay DNI ni RUC de personas naturales; las sanciones nombran sólo personas jurídicas; los barcos van sin dueño ni armador. Los datos de pesca son de Global Fishing Watch (CC BY-NC 4.0, uso no comercial). También hay un servidor MCP en /mcp con las mismas consultas para asistentes.",
@@ -76,6 +76,12 @@ export function GET() {
         },
         "/mar/barcos": {
           get: { tags: ["Mar"], operationId: "barcos", summary: "Las fichas de los barcos de pesca", description: "Cada barco que la señal AIS dejó ver frente al Perú en doce meses: identidad de la nave, permisos, eventos de pesca con posición, encuentros, vacíos de señal y puertos. Global Fishing Watch, CC BY-NC 4.0.", responses: { "200": json("Las fichas.") } },
+        },
+        "/mar/extra": {
+          get: { tags: ["Mar"], operationId: "marExtra", summary: "La pesca mes a mes, el radar y las artes", description: "La pesca de cada cuadro de 0,1° en cada uno de los últimos doce meses, los cuadros donde el radar vio barcos sin señal, las horas por mes dentro de las 200 millas y las horas por arte de pesca. Global Fishing Watch, CC BY-NC 4.0.", responses: { "200": json("Los datos.") } },
+        },
+        "/embeber/region/{ubigeo}": {
+          get: { tags: ["Lugares"], operationId: "tarjetaRegion", summary: "La tarjeta de una región, para insertar", description: "Un documento HTML mínimo, sin scripts, con las cifras de la región. Es lo único del sitio que se deja meter en un iframe; también hay /embeber/area/{codigo}.", parameters: [{ name: "ubigeo", in: "path", required: true, schema: { type: "string", pattern: "^\\d{2}$" } }], responses: { "200": { description: "La tarjeta.", content: { "text/html": { schema: { type: "string" } } } } } },
         },
         "/hoy.xml": {
           get: { tags: ["Novedades"], operationId: "novedades", summary: "Lo último de cada fuente, en RSS", description: "Las novedades del país. Cada región tiene la suya en /regiones/{ubigeo}/hoy.xml (ubigeo de 2 cifras).", responses: { "200": { description: "El canal RSS.", content: { "application/rss+xml": { schema: { type: "string" } } } } } },

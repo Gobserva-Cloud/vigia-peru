@@ -13,6 +13,7 @@ import { especiesPorId } from "./naturaleza-especies";
 import { LEYES_DETALLE } from "./naturaleza-leyes";
 import { fichasBarcos, nombreBandera } from "./naturaleza-mar";
 import { etapa, petroleo } from "./naturaleza-petroleo";
+import { puertos } from "./naturaleza-puertos";
 import { provincias } from "./naturaleza-provincias";
 import { ramsar } from "./naturaleza-ramsar";
 import { DEPARTAMENTOS, regiones } from "./naturaleza-regiones";
@@ -74,6 +75,8 @@ export function indice(): Hallazgo[] {
     ...[...especiesPorId().values()].map((e) => ({ t: "especie", n: e.nombre, d: `${e.cientifico}. ${e.grupo}${e.estado ? `. ${e.estado.nombre}` : ""}`, r: `/flora-y-fauna/${e.id}` })),
     ...sancionados().map((s) => ({ t: "sancionado", n: s.nombre, d: `${s.tipo}. ${s.hechos.length} ${s.hechos.length === 1 ? "sanción reciente" : "sanciones recientes"}${s.departamentos.length ? `. ${s.departamentos.slice(0, 2).join(", ")}` : ""}`, r: `/quien-incumple/${s.clave}` })),
     ...ramsar.sitios.map((s) => ({ t: "area", n: s.nombre, d: `Sitio Ramsar${s.donde ? ` en ${s.donde}` : ""}. ${hectareas(s.ha)}`, r: `/areas-protegidas/ramsar/${s.id}` })),
+    // recorte: los puertos con diez visitas o más de barcos con ficha.
+    ...puertos().filter((p) => p.visitas >= 10).map((p) => ({ t: "puerto", n: p.nombre.toLowerCase().replace(/(^|\s)\p{L}/gu, (c) => c.toUpperCase()), d: `Puerto${p.paisNombre ? ` de ${p.paisNombre}` : ""}. ${p.visitas.toLocaleString("es-PE")} visitas de ${p.barcos.length} barcos de pesca con ficha`, r: `/mar/puertos/${p.id}` })),
     ...petroleo.lotes.map((l) => ({ t: "lote", n: `Lote ${l.lote}`, d: `${l.operador ?? "Sin operador en el registro"}. ${etapa(l.contrato) ?? "Contrato"}${l.zona ? `, ${l.zona.toLowerCase()}` : ""}. ${hectareas(l.ha)}`, r: `/petroleo/lotes/${encodeURIComponent(l.lote)}` })),
     ...fichasBarcos.fichas.filter((f) => f.nombre).map((f) => ({ t: "barco", n: f.nombre as string, d: `Barco de pesca de ${nombreBandera(f.bandera ?? "SIN")}. ${(f.horas_dentro + f.horas_franja).toLocaleString("es-PE")} horas de pesca frente al Perú en un año`, r: `/mar/barcos/${f.id}` })),
     ...territorios.comunidades.map((c) => ({ t: "comunidad", n: c[1], d: `Comunidad ${c[2] === "n" ? "nativa" : c[2] === "c" ? "campesina" : "indígena"}${c[3] ? ` del pueblo ${c[3]}` : ""}${c[5] && DEPARTAMENTOS[c[5].slice(0, 2)] ? `, ${DEPARTAMENTOS[c[5].slice(0, 2)]}` : ""}`, r: `/territorios-indigenas/${c[0]}` })),

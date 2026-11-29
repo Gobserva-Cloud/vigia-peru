@@ -24,6 +24,7 @@ import { ramsar } from "./naturaleza-ramsar";
 import { DEPARTAMENTOS } from "./naturaleza-regiones";
 import { nombreUbigeo } from "./naturaleza-ubigeos";
 import { barcos, mar, nombreBandera, barcosDetalle, fichasBarcos } from "./naturaleza-mar";
+import { marExtra } from "./naturaleza-mar-extra";
 import { comunidades, territorios } from "./naturaleza-territorios";
 import { mineria } from "./naturaleza-mineria";
 import { anp, incendios, metas, normas, sanciones } from "./naturaleza-resumen";
@@ -303,6 +304,53 @@ export const CONJUNTOS: Conjunto[] = [
     fecha: permisos.consultado,
     columnas: ["barco", "bandera", "mmsi", "resolucion", "publicada", "que_resuelve", "plazo_desde", "plazo_hasta", "matricula", "recurso", "url"],
     filas: () => permisos.barcos.flatMap((b) => (b.resoluciones.length ? b.resoluciones.map((r) => [b.nombre, b.bandera, b.mmsi, r.numero, r.publicada, r.tipo, r.desde, r.hasta, r.matricula, r.recurso, r.url]) : [[b.nombre, b.bandera, b.mmsi, null, null, "sin resolución hallada", null, null, null, null, null]])),
+  },
+  {
+    clave: "mar-pesca-por-mes-y-bandera",
+    titulo: "Horas de pesca por mes y bandera, dentro y junto a las 200 millas",
+    tema: "Mar",
+    que: "Una fila por mes, zona y bandera: las horas de pesca aparente de los últimos doce meses dentro de las 200 millas y en la franja de alta mar pegada al límite.",
+    fuente: "Global Fishing Watch",
+    licencia: "CC BY-NC 4.0 (uso no comercial, con atribución)",
+    fecha: marExtra.hasta,
+    columnas: ["mes", "zona", "bandera", "pais", "horas_de_pesca"],
+    filas: () => [
+      ...marExtra.dentro_mensual.flatMap((m) => Object.entries(m.horas).map(([b, h]) => [m.mes, "dentro de las 200 millas", b, nombreBandera(b), h])),
+      ...barcos.franja_mensual.flatMap((m) => Object.entries(m.horas).map(([b, h]) => [m.mes, "franja de afuera", b, nombreBandera(b), h])),
+    ],
+  },
+  {
+    clave: "mar-pesca-por-arte",
+    titulo: "Horas de pesca por arte, dentro y junto a las 200 millas",
+    tema: "Mar",
+    que: "Una fila por zona y arte de pesca (cerco, potera, palangre…): las horas de pesca aparente de los últimos doce meses y cuántos barcos las hicieron.",
+    fuente: "Global Fishing Watch",
+    licencia: "CC BY-NC 4.0 (uso no comercial, con atribución)",
+    fecha: marExtra.hasta,
+    columnas: ["zona", "arte_de_pesca", "horas_de_pesca", "barcos"],
+    filas: () => [...marExtra.artes.dentro.map((x) => ["dentro de las 200 millas", x.arte, x.horas, x.barcos]), ...marExtra.artes.franja.map((x) => ["franja de afuera", x.arte, x.horas, x.barcos])],
+  },
+  {
+    clave: "mar-barcos-sin-senal-por-cuadro",
+    titulo: "Barcos sin señal vistos por radar, por cuadro del mar",
+    tema: "Mar",
+    que: "Un cuadro de 0,1 grados por fila (unos 11 km): cuántas veces en doce meses el radar del satélite vio ahí un barco que no transmitía su posición, dentro de las 200 millas. No se sabe la bandera ni qué hacían.",
+    fuente: "Global Fishing Watch (radar Sentinel-1)",
+    licencia: "CC BY-NC 4.0 (uso no comercial, con atribución)",
+    fecha: marExtra.hasta,
+    columnas: ["lon", "lat", "detecciones"],
+    filas: () => marExtra.radar_celdas.map((f) => [f[0], f[1], f[2]]),
+  },
+  {
+    clave: "mar-pesca-por-cuadro-y-mes",
+    titulo: "Horas de pesca por cuadro del mar, mes a mes",
+    tema: "Mar",
+    que: "Un cuadro de 0,1 grados y un grupo de bandera (PER, CHN u OTR, las demás juntas) por fila, con sus horas de pesca aparente de cada uno de los últimos doce meses. Es lo que el mapa reproduce.",
+    fuente: "Global Fishing Watch",
+    licencia: "CC BY-NC 4.0 (uso no comercial, con atribución)",
+    fecha: marExtra.hasta,
+    columnas: ["lon", "lat", "grupo", ...marExtra.celdas_mes.meses],
+    filas: () => marExtra.celdas_mes.filas.map((f) => [...f]),
   },
   {
     clave: "mar-encuentros-entre-barcos",

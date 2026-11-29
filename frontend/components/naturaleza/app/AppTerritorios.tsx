@@ -7,6 +7,7 @@ import { rutaEn } from "@/lib/gobserva";
 import { cn } from "@/lib/utils";
 import { IconoPixel } from "../IconoPixel";
 import { SERNANP, SERNANP_BORDES, capaArcgis, esc, huecoImagen, recorte } from "../mapa/capas";
+import { Aviso, Bloque, CifraViva, FilaFiltro, Segmentos } from "./Bloques";
 import { Espacio, FilaLugar, InterruptorCapa, PanelApp } from "./Espacio";
 import { atenuarFondo, useMapaBase, volar, useLeyenda } from "./useMapaBase";
 
@@ -17,7 +18,7 @@ import { atenuarFondo, useMapaBase, volar, useLeyenda } from "./useMapaBase";
  * se bajan al abrir (/territorios-indigenas/datos), para que la página pese poco.
  */
 
-type Fila = [id: number, nombre: string, tipo: "n" | "c" | "o", pueblo: number, lon: number, lat: number, ha: number, focos: number, sitios: number];
+type Fila = [id: number, nombre: string, tipo: "n" | "c" | "o", pueblo: number, lon: number, lat: number, ha: number, focos: number, sitios: number, region: string | null, titulada: 0 | 1];
 const COLOR = { n: "rgb(90 220 150)", c: "rgb(250 200 80)", o: "rgb(200 200 200)" } as const;
 
 export interface DatosTerritorios {
@@ -51,6 +52,18 @@ export default function AppTerritorios({ datos, base }: { datos: DatosTerritorio
   const [resaltar, setResaltar] = useState(true);
   const [pueblo, setPueblo] = useState<number | null>(null);
   const [busca, setBusca] = useState("");
+  // Los filtros del resumen: nativa o campesina, con o sin título, con qué alerta y en qué región.
+  const [tipo, setTipo] = useState<"todas" | "n" | "c">("todas");
+  const [titulo, setTitulo] = useState<"todas" | "con" | "sin">("todas");
+  const [alerta, setAlerta] = useState<"todas" | "fuego" | "mineria">("todas");
+  const [region, setRegion] = useState<string | null>(null);
+  const pasa = (f: Fila) =>
+    (tipo === "todas" || (tipo === "n" ? f[2] === "n" : f[2] !== "n")) &&
+    (titulo === "todas" || (titulo === "con") === (f[10] === 1)) &&
+    (alerta === "todas" || (alerta === "fuego" ? f[7] > 0 : f[8] > 0)) &&
+    (!region || f[9] === region) &&
+    (pueblo == null || f[3] === pueblo);
+  const firma = `${tipo}|${titulo}|${alerta}|${region ?? ""}|${pueblo ?? ""}`;
   const [leyenda, setLeyenda] = useLeyenda();
   const s = useRef<Record<string, Leaflet.Layer>>({});
   const [convenios, setConvenios] = useState<Convenio[] | null>(null);
@@ -120,9 +133,9 @@ export default function AppTerritorios({ datos, base }: { datos: DatosTerritorio
     const lienzo = L.canvas({ pane: "puntos" });
     for (const f of filas) {
       if ((f[2] === "n" && !capas.nativas) || (f[2] !== "n" && !capas.campesinas)) continue;
-      if (pueblo != null && f[3] !== pueblo) continue;
-      const alerta = f[7] > 0 || f[8] > 0;
-      L.circleMarker([f[5], f[4]], { renderer: lienzo, radius: alerta ? 5 : 3, color: alerta ? "rgb(255 255 255)" : "rgb(10 20 15)", weight: alerta ? 1.4 : 0.6, fillColor: alerta ? "rgb(255 84 64)" : COLOR[f[2]], fillOpacity: 0.92 })
+      if (!pasa(f)) continue;
+      const conAlerta = f[7] > 0 || f[8] > 0;
+      L.circleMarker([f[5], f[4]], { renderer: lienzo, radius: conAlerta ? 5 : 3, color: conAlerta ? "rgb(255 255 255)" : "rgb(10 20 15)", weight: conAlerta ? 1.4 : 0.6, fillColor: conAlerta ? "rgb(255 84 64)" : COLOR[f[2]], fillOpacity: 0.92 })
         .bindPopup(
           `<p class="nat-popup-t">${esc(f[1])}</p><p class="nat-popup-d">Comunidad ${f[2] === "n" ? "nativa" : "campesina"}${f[3] >= 0 ? `, pueblo ${esc(nombresPueblo[f[3]] ?? "")}` : ""}. ${n(f[6])} ha.${f[7] ? ` ${f[7]} ${f[7] === 1 ? "foco" : "focos"} de calor esta semana.` : ""}${f[8] ? ` ${f[8]} ${f[8] === 1 ? "sitio" : "sitios"} de minería ilegal.` : ""}</p><a class="nat-popup-a" href="${rutaEn(base, `/territorios-indigenas/${f[0]}`)}">Abrir su ficha</a>`,
           { className: "nat-popup" },
@@ -130,7 +143,8 @@ export default function AppTerritorios({ datos, base }: { datos: DatosTerritorio
         .addTo(grupo);
     }
     s.current.puntos = grupo.addTo(mapa);
-  }, [mb, filas, capas.nativas, capas.campesinas, pueblo, nombresPueblo, base]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mb, filas, capas.nativas, capas.campesinas, firma, nombresPueblo, base]);
 
   useEffect(() => {
     if (!mb) return;
@@ -206,52 +220,115 @@ export default function AppTerritorios({ datos, base }: { datos: DatosTerritorio
     </div>
   );
 
+  const vistas = (filas ?? []).filter(pasa);
+  const filtrado = tipo !== "todas" || titulo !== "todas" || alerta !== "todas" || region !== null || pueblo != null;
+  const haVistas = vistas.reduce((s2, f) => s2 + f[6], 0);
+  const nombreRegion = Object.fromEntries(datos.regiones.map((r) => [r.ubigeo, r.nombre]));
+  // Las regiones con los demás filtros puestos, de más a menos comunidades.
+  const porRegion = (() => {
+    const m = new Map<string, number>();
+    for (const f of filas ?? []) {
+      if (!f[9]) continue;
+      if (!((tipo === "todas" || (tipo === "n" ? f[2] === "n" : f[2] !== "n")) && (titulo === "todas" || (titulo === "con") === (f[10] === 1)) && (alerta === "todas" || (alerta === "fuego" ? f[7] > 0 : f[8] > 0)) && (pueblo == null || f[3] === pueblo))) continue;
+      m.set(f[9], (m.get(f[9]) ?? 0) + 1);
+    }
+    return [...m.entries()].map(([codigo, cuantas]) => ({ codigo, cuantas })).sort((a, b) => b.cuantas - a.cuantas);
+  })();
+  const cuenta = (prueba: (f: Fila) => boolean) => (filas ?? []).filter(prueba).length;
+
   const resumen = (
-    <div className="space-y-4">
-      <p className="text-meta leading-relaxed text-inkSoft">
-        Cada punto es una comunidad. En rojo, las que esta semana tienen focos de calor adentro o un sitio de minería ilegal registrado. En morado, las reservas para pueblos en aislamiento y contacto inicial.
-      </p>
-      <label className="block">
-        <span className="mb-1 block text-micro font-semibold text-inkSoft">Busca una comunidad</span>
-        <input type="search" value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Tres letras o más" className="h-11 w-full rounded-xl border border-line bg-paperSoft px-3 text-dato text-ink placeholder:text-mute focus:border-granate focus:outline-none" />
-      </label>
-      {busca.trim().length >= 3 ? (
-        hallados.length ? (
-          <div className="-mx-3">
-            {hallados.map((f) => (
-              <FilaLugar key={f[0]} titulo={f[1]} detalle={`${f[2] === "n" ? "Nativa" : "Campesina"}${f[3] >= 0 ? `, ${nombresPueblo[f[3]]}` : ""}`} cifra={`${n(f[6])} ha`} onClick={() => irA(f)} />
-            ))}
-          </div>
-        ) : (
-          <p className="rounded-xl bg-paperSoft p-3 text-meta text-inkSoft">Ninguna comunidad con «{busca}» en su nombre.</p>
-        )
+    <div className="space-y-3">
+      {filas ? (
+        <CifraViva
+          valor={`${n(vistas.length)} ${vistas.length === 1 ? "comunidad" : "comunidades"}`}
+          texto={
+            <>
+              en el mapa: <b className="font-semibold text-ink">{n(Math.round(haVistas))} hectáreas</b>
+              {region ? `, en ${nombreRegion[region] ?? region}` : ""}
+              {pueblo != null ? `, del pueblo ${nombresPueblo[pueblo]}` : ""}.
+            </>
+          }
+          filtrado={filtrado}
+          alQuitar={() => {
+            setTipo("todas");
+            setTitulo("todas");
+            setAlerta("todas");
+            setRegion(null);
+            setPueblo(null);
+          }}
+        />
       ) : (
-        <section aria-labelledby="ti-regiones">
-          <h2 id="ti-regiones" className="font-display text-bloque font-bold text-ink">
-            Dónde hay más
-          </h2>
-          <ul className="mt-2 space-y-2">
-            {/* recorte: las ocho regiones con más comunidades; la tabla de descargas las trae todas. */}
-            {datos.regiones.slice(0, 8).map((r) => {
-              const max = datos.regiones[0].nativas + datos.regiones[0].campesinas;
-              return (
-                <li key={r.ubigeo}>
-                  <div className="flex items-baseline justify-between gap-3 text-meta">
-                    <span className="font-semibold text-ink">{r.nombre}</span>
-                    <span className="shrink-0 font-mono text-micro tabular-nums text-inkSoft">
-                      {n(r.nativas)} nativas, {n(r.campesinas)} campesinas
-                    </span>
-                  </div>
-                  <span aria-hidden className="mt-1 flex h-2 overflow-hidden rounded-sm bg-paperDeep">
-                    <span className="block h-full" style={{ width: `${(r.nativas / max) * 100}%`, background: COLOR.n }} />
-                    <span className="block h-full" style={{ width: `${(r.campesinas / max) * 100}%`, background: COLOR.c }} />
-                  </span>
-                </li>
-              );
-            })}
-          </ul>
-        </section>
+        <p className="rounded-xl bg-paperSoft p-3 text-meta text-inkSoft" aria-live="polite">Cargando las comunidades…</p>
       )}
+
+      <Bloque icono="explorar" titulo="Busca una comunidad" pista="Por su nombre. Toca el resultado y el mapa vuela hasta ella." id="ti-busca">
+        <input type="search" value={busca} onChange={(e) => setBusca(e.target.value)} aria-labelledby="ti-busca" placeholder="Tres letras o más" className="h-11 w-full rounded-xl border border-line bg-paperSoft px-3 text-dato text-ink placeholder:text-mute focus:border-granate focus:outline-none" />
+        {busca.trim().length >= 3 ? (
+          hallados.length ? (
+            <div className="-mx-1.5 mt-2">
+              {hallados.map((f) => (
+                <FilaLugar key={f[0]} titulo={f[1]} detalle={`${f[2] === "n" ? "Nativa" : "Campesina"}${f[3] >= 0 ? `, ${nombresPueblo[f[3]]}` : ""}`} cifra={`${n(f[6])} ha`} onClick={() => irA(f)} />
+              ))}
+            </div>
+          ) : (
+            <p className="mt-2 rounded-xl bg-paperSoft p-3 text-meta text-inkSoft">Ninguna comunidad con «{busca}» en su nombre.</p>
+          )
+        ) : null}
+      </Bloque>
+
+      <Bloque icono="lugar" titulo="Nativas o campesinas" pista="En verde, las nativas; en amarillo, las campesinas." id="ti-tipo">
+        <Segmentos
+          etiqueta="Tipo"
+          valor={tipo}
+          alCambiar={setTipo}
+          opciones={[
+            { clave: "todas", texto: "Todas", cuenta: filas?.length },
+            { clave: "n", texto: "Nativas", cuenta: filas ? cuenta((f) => f[2] === "n") : undefined },
+            { clave: "c", texto: "Campesinas", cuenta: filas ? cuenta((f) => f[2] !== "n") : undefined },
+          ]}
+        />
+      </Bloque>
+
+      <Bloque icono="normas" titulo="¿Tiene título?" pista="Según el registro del Ministerio de Cultura." id="ti-titulo">
+        <Segmentos
+          etiqueta="Título"
+          valor={titulo}
+          alCambiar={setTitulo}
+          opciones={[
+            { clave: "todas", texto: "Todas" },
+            { clave: "con", texto: "Con título", cuenta: filas ? cuenta((f) => f[10] === 1) : undefined },
+            { clave: "sin", texto: "Sin título registrado", cuenta: filas ? cuenta((f) => f[10] !== 1) : undefined },
+          ]}
+        />
+      </Bloque>
+
+      <Bloque icono="alerta" titulo="Qué pasa adentro" pista="En rojo, las que tienen fuego o minería ilegal adentro." id="ti-alerta">
+        <Segmentos
+          etiqueta="Alerta"
+          valor={alerta}
+          alCambiar={setAlerta}
+          opciones={[
+            { clave: "todas", texto: "Todas" },
+            { clave: "fuego", texto: "Con focos de calor", cuenta: filas ? cuenta((f) => f[7] > 0) : undefined },
+            { clave: "mineria", texto: "Con minería ilegal", cuenta: filas ? cuenta((f) => f[8] > 0) : undefined },
+          ]}
+        />
+      </Bloque>
+
+      {filas ? (
+        <Bloque icono="deforestacion" titulo="En qué región" pista="Toca una región para quedarte con las suyas." id="ti-regiones">
+          <ul className="space-y-1">
+            {/* recorte: las ocho regiones con más comunidades; la tabla de descargas las trae todas. */}
+            {porRegion.slice(0, 8).map((r) => (
+              <li key={r.codigo}>
+                <FilaFiltro nombre={nombreRegion[r.codigo] ?? r.codigo} cifra={n(r.cuantas)} proporcion={r.cuantas / Math.max(1, porRegion[0]?.cuantas ?? 1)} color={COLOR.n} activa={region === r.codigo} apagada={!!region && region !== r.codigo} alTocar={() => setRegion(region === r.codigo ? null : r.codigo)} />
+              </li>
+            ))}
+          </ul>
+        </Bloque>
+      ) : null}
+
+      <Aviso titulo="Es un registro referencial.">El Ministerio de Cultura advierte que no constituye derechos: el límite legal es el del título. En morado van las reservas para pueblos en aislamiento y contacto inicial.</Aviso>
     </div>
   );
 

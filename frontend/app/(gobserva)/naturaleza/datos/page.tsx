@@ -65,7 +65,7 @@ export default async function Datos() {
           <ul className="grid gap-2 text-meta leading-relaxed text-inkSoft sm:grid-cols-2 xl:grid-cols-4">
             <li className="rounded-xl border border-granate/40 bg-granate-50 p-3">
               <b className="block font-semibold text-ink">Servidor MCP</b>
-              Diecinueve herramientas para un asistente: buscar, barcos de pesca uno por uno, derechos sobre el territorio, lo último, qué hay en un punto, bosque perdido, el mar y sus barcos, minería y política, series desde 1985, fichas de región, provincia, distrito, área, especie y sancionado, ley, votación y tablas.
+              Veintiuna herramientas para un asistente: buscar, barcos de pesca uno por uno, sus permisos, humedales Ramsar, derechos sobre el territorio, lo último, qué hay en un punto, bosque perdido, el mar y sus barcos, minería y política, series desde 1985, fichas de región, provincia, distrito, área, especie y sancionado, ley, votación y tablas.
               <a href={rutaEn(base, "/mcp")} className="mt-1 block break-all font-mono text-micro text-granate hover:underline">
                 naturaleza.gobserva.cloud/mcp
               </a>

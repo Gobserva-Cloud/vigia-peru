@@ -62,9 +62,9 @@ export function comunidad(id: number): Comunidad | null {
 
 export const comunidades = (): Comunidad[] => territorios.comunidades.map(aComunidad);
 
-/** Lo que baja el mapa: una comunidad por fila y los pueblos aparte, para que pese poco. [id, nombre, tipo, índice del pueblo, lon, lat, ha, focos, sitios]. */
+/** Lo que baja el mapa: una comunidad por fila y los pueblos aparte, para que pese poco. [id, nombre, tipo, índice del pueblo, lon, lat, ha, focos, sitios, región, con título]. */
 export function paraMapa() {
   const pueblos = territorios.por_pueblo.map((p) => p.pueblo);
   const indice = new Map(pueblos.map((p, i) => [p, i]));
-  return { pueblos, filas: territorios.comunidades.map((f) => [f[0], f[1], f[2], f[3] ? indice.get(f[3]) ?? -1 : -1, f[6], f[7], f[8], f[9], f[10]]) };
+  return { pueblos, filas: territorios.comunidades.map((f) => [f[0], f[1], f[2], f[3] ? indice.get(f[3]) ?? -1 : -1, f[6], f[7], f[8], f[9], f[10], f[5] ? f[5].slice(0, 2) : null, f[4]]) };
 }

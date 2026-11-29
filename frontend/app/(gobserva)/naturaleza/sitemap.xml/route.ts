@@ -2,6 +2,7 @@ import { sitemapDe } from "@/lib/gobserva-seo";
 import { concesiones } from "@/lib/naturaleza-concesiones";
 import { fichasBarcos } from "@/lib/naturaleza-mar";
 import { petroleo } from "@/lib/naturaleza-petroleo";
+import { puertos } from "@/lib/naturaleza-puertos";
 import { ramsar } from "@/lib/naturaleza-ramsar";
 import { regiones } from "@/lib/naturaleza-regiones";
 import { anp } from "@/lib/naturaleza-resumen";
@@ -44,6 +45,7 @@ export function GET() {
     ...anp.areas.map((a) => ({ ruta: `/areas-protegidas/${a.codigo}`, prioridad: 0.6 })),
     ...petroleo.lotes.map((l) => ({ ruta: `/petroleo/lotes/${encodeURIComponent(l.lote)}`, prioridad: 0.6 })),
     ...fichasBarcos.fichas.map((f) => ({ ruta: `/mar/barcos/${f.id}`, prioridad: 0.5 })),
+    ...puertos().filter((p) => p.visitas >= 10).map((p) => ({ ruta: `/mar/puertos/${p.id}`, prioridad: 0.4 })),
     // recorte: las concesiones de 5 000 hectáreas o más, las mismas que trae el buscador.
     ...concesiones.concesiones.filter((f) => f[4] >= 5000).map((f) => ({ ruta: `/concesiones-forestales/${f[0]}`, prioridad: 0.4 })),
   ]);

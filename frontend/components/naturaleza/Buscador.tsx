@@ -29,11 +29,12 @@ export const TIPO: Record<string, { texto: string; icono: NombreIconoPixel }> = 
   sancionado: { texto: "Sancionado", icono: "quien" },
   comunidad: { texto: "Comunidad", icono: "lugar" },
   barco: { texto: "Barco de pesca", icono: "satelite" },
+  puerto: { texto: "Puerto", icono: "lugar" },
   lote: { texto: "Lote de petróleo o gas", icono: "satelite" },
   concesion: { texto: "Concesión forestal", icono: "deforestacion" },
   datos: { texto: "Datos", icono: "fuentes" },
 };
-const ORDEN = ["seccion", "region", "provincia", "distrito", "area", "especie", "ley", "sancionado", "lote", "barco", "comunidad", "concesion", "datos"];
+const ORDEN = ["seccion", "region", "provincia", "distrito", "area", "especie", "ley", "sancionado", "lote", "barco", "puerto", "comunidad", "concesion", "datos"];
 export const limpio = (s: string) => s.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
 
 export type Indexado = Hallazgo & { k: string };
