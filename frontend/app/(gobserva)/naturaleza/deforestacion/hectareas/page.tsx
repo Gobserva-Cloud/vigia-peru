@@ -126,7 +126,7 @@ export default function Hectareas({ searchParams }: { searchParams?: { orden?: s
               { titulo: "Donde se pierde más que antes", lista: suben, tono: "fuego" as const, vacio: "Ningún departamento perdió más bosque que en el trienio anterior." },
             ].map((g) => (
               <section key={g.titulo} className="min-w-0">
-                <h3 className="text-dato font-semibold text-ink">{g.titulo}</h3>
+                <h3 className="font-display text-cuerpo font-bold text-ink">{g.titulo}</h3>
                 {g.lista.length ? (
                   <ul className="mt-2 grid gap-2">
                     {g.lista.map((x) => (
