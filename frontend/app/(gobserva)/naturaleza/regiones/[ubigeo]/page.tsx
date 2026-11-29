@@ -1,3 +1,4 @@
+import { AQuienAcudir } from "@/components/naturaleza/AQuienAcudir";
 import type { Metadata } from "next";
 import mapaJson from "@/data/naturaleza/regiones_mapa.json";
 import Link from "next/link";
@@ -277,6 +278,8 @@ export default function FichaRegion({ params }: { params: { ubigeo: string } }) 
           </Caja>
         </div>
       </div>
+
+      <AQuienAcudir className="mt-4" ubigeo={r.ubigeo} region={r.nombre} base={base} />
     </div>
   );
 }
