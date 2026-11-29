@@ -19,6 +19,7 @@ import { perdidaHa } from "./naturaleza-bosque";
 import { alertas } from "./naturaleza-datos";
 import { sancionados } from "./naturaleza-empresas";
 import { especiesPorId, lugaresConsultado, lugaresDe } from "./naturaleza-especies";
+import { permisos } from "./naturaleza-permisos";
 import { DEPARTAMENTOS } from "./naturaleza-regiones";
 import { nombreUbigeo } from "./naturaleza-ubigeos";
 import { barcos, mar, nombreBandera, barcosDetalle, fichasBarcos } from "./naturaleza-mar";
@@ -279,6 +280,17 @@ export const CONJUNTOS: Conjunto[] = [
     fecha: fichasBarcos.hasta,
     columnas: ["barco", "bandera", "mmsi", "imo", "senal_de_llamada", "eslora_m", "tonelaje_gt", "arte_de_pesca", "horas_dentro_200_millas", "horas_franja", "eventos_de_pesca", "encuentros", "vacios_de_senal", "visitas_a_puerto", "autorizado_en"],
     filas: () => fichasBarcos.fichas.map((f) => [f.nombre, f.bandera, f.mmsi, f.imo, f.senal, f.eslora_m, f.tonelaje_gt, f.arte, f.horas_dentro, f.horas_franja, f.pesca.total, f.encuentros.total, f.apagones.total, f.puertos.total, f.permisos.map((p) => p.sigla).join("; ")]),
+  },
+  {
+    clave: "mar-permisos-de-pesca-produce",
+    titulo: "Permisos de pesca de PRODUCE a barcos de bandera extranjera",
+    tema: "Mar",
+    que: "Una resolución por fila: las resoluciones directorales del Ministerio de la Producción que otorgan, renuevan o niegan el permiso de pesca a los barcos de otra bandera que pescaron dentro de las 200 millas, con su plazo cuando el resumen lo escribe. Los barcos consultados sin resolución hallada van con una fila vacía. Sin la empresa ni su representante.",
+    fuente: "Ministerio de la Producción (DGPCHDI), Plataforma del Estado Peruano",
+    licencia: "Dato público",
+    fecha: permisos.consultado,
+    columnas: ["barco", "bandera", "mmsi", "resolucion", "publicada", "que_resuelve", "plazo_desde", "plazo_hasta", "matricula", "recurso", "url"],
+    filas: () => permisos.barcos.flatMap((b) => (b.resoluciones.length ? b.resoluciones.map((r) => [b.nombre, b.bandera, b.mmsi, r.numero, r.publicada, r.tipo, r.desde, r.hasta, r.matricula, r.recurso, r.url]) : [[b.nombre, b.bandera, b.mmsi, null, null, "sin resolución hallada", null, null, null, null, null]])),
   },
   {
     clave: "mar-encuentros-entre-barcos",

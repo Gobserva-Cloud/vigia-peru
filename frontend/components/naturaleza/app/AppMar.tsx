@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type * as Leaflet from "leaflet";
 import { rutaEn } from "@/lib/gobserva";
 import { cn } from "@/lib/utils";
+import siluetaJson from "@/data/naturaleza/silueta.json";
 import { GIBS } from "../fechasSatelite";
 import { enAnillo } from "@/lib/naturaleza-geo";
 import { BarcosMar } from "./BarcosMar";
@@ -30,6 +31,8 @@ export interface DatosMar {
   celdas: { desde: string; hasta: string; grados: number; filas: [number, number, number, Grupo, number?, string?][] };
   /** El nombre de cada bandera que aparece en las celdas, por su código. */
   banderas: Record<string, string>;
+  /** Las horas de pesca de cada mes en la franja de afuera, por bandera. */
+  mensual: { mes: string; horas: Record<string, number> }[];
   manchas: { total: number; desde: string; conImagen: number; fuenteImagen: string; lista: { id: number; anio: number; fechaCorta: string; km2: number; lon: number; lat: number; url: string; imagen: string | null; contorno: number[][] }[] };
   barcos: { anio: number; afuera: { nombre: string; horas: number; barcos: number }[]; adentro: { nombre: string; horas: number; barcos: number }[]; radar: number | null }[];
   franjaMillas: number;
@@ -64,6 +67,40 @@ const LUGARES: { nombre: string; detalle: string; punto: [number, number]; zoom:
 ];
 
 const n = (v: number) => v.toLocaleString("es-PE");
+const MES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "set", "oct", "nov", "dic"];
+type Zona = "todo" | "dentro" | "fuera";
+const ZONAS: { clave: Zona; texto: string }[] = [
+  { clave: "todo", texto: "Todo" },
+  { clave: "dentro", texto: "Dentro de las 200 millas" },
+  { clave: "fuera", texto: "Afuera" },
+];
+/** El color de una bandera en el mapa: Perú, China o las demás. */
+const colorPais = (codigo: string) => `rgb(${COLOR[codigo === "PER" ? "PER" : codigo === "CHN" ? "CHN" : "OTR"].join(" ")})`;
+const silueta = siluetaJson as unknown as { oeste: number; norte: number; escala: number; camino: string };
+const sx = (lon: number) => (lon - silueta.oeste) * silueta.escala;
+const sy = (lat: number) => (silueta.norte - lat) * silueta.escala;
+
+/** El mini-mapa de un lugar del mar: la costa, las 200 millas y, en un recuadro, lo que el mapa va a mostrar al tocarlo. */
+function Localizador({ punto, zoom, limite, ancho }: { punto: [number, number]; zoom: number; limite: string; ancho: boolean }) {
+  // El pedazo de mar que cabe en el mapa a ese zoom, en grados (aproximado).
+  const medio = 520 / 2 ** zoom;
+  const x0 = sx(-91);
+  const y0 = sy(-1.5);
+  const w = sx(-68) - x0;
+  const h = ancho ? w / 4 : w / 2;
+  // Apaisado: se encuadra a la altura del lugar.
+  const arriba = Math.min(Math.max(sy(punto[1]) - h / 2, y0), sy(-21.5) - h);
+  return (
+    <svg viewBox={`${x0} ${ancho ? arriba : Math.min(Math.max(sy(punto[1]) - h / 2, y0), sy(-21.5) - h)} ${w} ${h}`} preserveAspectRatio="xMidYMid slice" className={cn("block w-full", ancho ? "aspect-[4/1]" : "aspect-[2/1]")} aria-hidden>
+      <rect x={x0 - w} y={y0 - 400} width={w * 3} height={800} fill="rgb(14 34 70)" />
+      <path d={silueta.camino} fill="rgb(52 92 64)" stroke="rgb(150 190 160)" strokeWidth={1} vectorEffect="non-scaling-stroke" />
+      <path d={limite} fill="rgb(255 255 255 / 0.05)" stroke="rgb(255 255 255 / 0.8)" strokeWidth={1} strokeDasharray="4 3" vectorEffect="non-scaling-stroke" />
+      {zoom > 5 ? (
+        <rect x={sx(punto[0] - medio)} y={sy(punto[1] + medio * 0.6)} width={sx(punto[0] + medio) - sx(punto[0] - medio)} height={sy(punto[1] - medio * 0.6) - sy(punto[1] + medio * 0.6)} fill="rgb(255 204 112 / 0.25)" stroke="rgb(255 204 112)" strokeWidth={2} vectorEffect="non-scaling-stroke" />
+      ) : null}
+    </svg>
+  );
+}
 
 /** La misma imagen de radar, más grande, para la lupa. */
 const grande = (url: string) => url.replace("/600x360.png", "/1200x720.png");
@@ -76,12 +113,41 @@ export default function AppMar({ datos, base, pestanaInicial, barcoInicial }: { 
   const [grupos, setGrupos] = useState<Record<Grupo, boolean>>({ PER: true, CHN: true, OTR: true });
   const [anio, setAnio] = useState(datos.barcos[datos.barcos.length - 2]?.anio ?? datos.barcos[0].anio);
   const [lugar, setLugar] = useState(0);
+  // Los filtros del resumen: una bandera, dentro o afuera de las 200 millas, y el mes que se mira en el gráfico.
+  const [pais, setPais] = useState<string | null>(null);
+  const [zona, setZona] = useState<Zona>("todo");
+  const [mes, setMes] = useState<number | null>(null);
   const [leyenda, setLeyenda] = useLeyenda();
   // La bandera con la que se abre la lista de barcos: la pone el cuadro de pesca que se toca en el mapa.
   const [banderaBarcos, setBanderaBarcos] = useState<string | null | undefined>(undefined);
   const s = useRef<Record<string, Leaflet.Layer>>({});
 
   const maxHoras = useMemo(() => Math.max(1, ...datos.celdas.filas.map((c) => c[2])), [datos.celdas.filas]);
+  // Cada cuadro de pesca con su bandera y si cae dentro de las 200 millas: se calcula una vez.
+  const celdas = useMemo(() => datos.celdas.filas.map((f) => ({ f, codigo: f[3] === "PER" ? "PER" : f[3] === "CHN" ? "CHN" : f[5] && f[5] !== "PER" && f[5] !== "CHN" ? f[5] : "SIN", dentro: enAnillo(f[0], f[1], datos.limite.anillo) })), [datos.celdas.filas, datos.limite.anillo]);
+  const pasa = (x: (typeof celdas)[number]) => grupos[x.f[3]] && (!pais || x.codigo === pais) && (zona === "todo" || (zona === "dentro") === x.dentro);
+  // Las banderas, de más a menos horas, contando sólo la zona elegida: son las filas del filtro.
+  const porPais = useMemo(() => {
+    const m = new Map<string, { codigo: string; horas: number; cuadros: number }>();
+    for (const x of celdas) {
+      if (zona !== "todo" && (zona === "dentro") !== x.dentro) continue;
+      const p = m.get(x.codigo) ?? { codigo: x.codigo, horas: 0, cuadros: 0 };
+      p.horas += x.f[2];
+      p.cuadros++;
+      m.set(x.codigo, p);
+    }
+    return [...m.values()].sort((a, b) => b.horas - a.horas);
+  }, [celdas, zona]);
+  const vistas = useMemo(() => {
+    let horas = 0;
+    let cuadros = 0;
+    for (const x of celdas)
+      if ((!pais || x.codigo === pais) && (zona === "todo" || (zona === "dentro") === x.dentro)) {
+        horas += x.f[2];
+        cuadros++;
+      }
+    return { horas, cuadros };
+  }, [celdas, pais, zona]);
 
   useEffect(() => {
     if (!mb) return;
@@ -124,7 +190,7 @@ export default function AppMar({ datos, base, pestanaInicial, barcoInicial }: { 
     });
   }, [mb, capas, datos]);
 
-  const nombreDe = (codigo: string) => datos.banderas[codigo] ?? codigo;
+  const nombreDe = (codigo: string) => datos.banderas[codigo] ?? (codigo === "PER" ? "Perú" : codigo === "CHN" ? "China" : codigo === "SIN" ? "Sin bandera identificada" : codigo);
   // La pesca por celdas: se rehace al cambiar qué banderas se ven.
   useEffect(() => {
     if (!mb) return;
@@ -135,8 +201,9 @@ export default function AppMar({ datos, base, pestanaInicial, barcoInicial }: { 
     const grupo = L.layerGroup();
     const m = datos.celdas.grados / 2;
     const lienzo = L.canvas({ pane: "capas" });
-    for (const [lon, lat, horas, g, cuantos, principal] of datos.celdas.filas) {
-      if (!grupos[g]) continue;
+    for (const x of celdas) {
+      if (!pasa(x)) continue;
+      const [lon, lat, horas, g, cuantos, principal] = x.f;
       const [r, v, b] = COLOR[g];
       L.rectangle([[lat - m, lon - m], [lat + m, lon + m]], { renderer: lienzo, stroke: false, fillColor: `rgb(${r} ${v} ${b})`, fillOpacity: 0.3 + 0.62 * (Math.log(1 + horas) / Math.log(1 + maxHoras)) })
         .bindPopup(
@@ -167,7 +234,8 @@ export default function AppMar({ datos, base, pestanaInicial, barcoInicial }: { 
         .addTo(grupo);
     }
     s.current.pesca = grupo.addTo(mapa);
-  }, [mb, capas.pesca, grupos, datos.celdas, maxHoras]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mb, capas.pesca, grupos, celdas, pais, zona, maxHoras]);
 
   const ir = (i: number) => {
     setLugar(i);
@@ -225,30 +293,195 @@ export default function AppMar({ datos, base, pestanaInicial, barcoInicial }: { 
     </div>
   );
 
-  const resumen = (
-    <div className="space-y-4">
-      <p className="text-meta leading-relaxed text-inkSoft">
-        Cada cuadro de color es un pedazo de mar de unos 11 km donde un barco pescó en el último año. En rojo, la flota china: se concentra justo afuera de la línea punteada, que marca las 200 millas del Perú.
-      </p>
-      <section aria-labelledby="mar-lugares">
-        <h2 id="mar-lugares" className="font-display text-bloque font-bold text-ink">
-          Dónde mirar
+  const filtrado = pais !== null || zona !== "todo";
+  // El límite de las 200 millas como camino, para los mini-mapas de «Dónde mirar».
+  const caminoLimite = useMemo(() => {
+    const a = datos.limite.anillo;
+    let d = "";
+    for (let i = 0; i + 1 < a.length; i += 2) d += `${i ? "L" : "M"}${sx(a[i]).toFixed(1)} ${sy(a[i + 1]).toFixed(1)}`;
+    return `${d}Z`;
+  }, [datos.limite.anillo]);
+  const maxPais = Math.max(1, porPais[0]?.horas ?? 1);
+  // El gráfico de meses: con una bandera elegida, sólo sus horas; si no, China, Perú y las demás apiladas.
+  const meses = datos.mensual.map((x) => {
+    const total = Object.values(x.horas).reduce((s, v) => s + v, 0);
+    const chn = x.horas.CHN ?? 0;
+    const per = x.horas.PER ?? 0;
+    return { mes: x.mes, total, chn, per, otr: total - chn - per, elegido: pais ? x.horas[pais] ?? 0 : total, horas: x.horas };
+  });
+  const maxMes = Math.max(1, ...meses.map((x) => x.elegido));
+  const mesVisto = mes !== null ? meses[mes] : null;
+  const cabecera = (icono: Parameters<typeof IconoPixel>[0]["nombre"], titulo: string, pista: string, id: string) => (
+    <header className="flex items-start gap-2.5">
+      <span aria-hidden className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-granate-50 text-granate">
+        <IconoPixel nombre={icono} tamano={15} />
+      </span>
+      <div className="min-w-0">
+        <h2 id={id} className="font-display text-bloque font-bold leading-tight text-ink">
+          {titulo}
         </h2>
-        <div className="mt-2 -mx-3">
-          {LUGARES.map((l, i) => (
-            <FilaLugar key={l.nombre} titulo={l.nombre} detalle={l.detalle} activa={lugar === i} onClick={() => ir(i)} />
+        <p className="text-micro leading-snug text-inkSoft">{pista}</p>
+      </div>
+    </header>
+  );
+  const bloque = "rounded-2xl border border-line bg-paper p-3";
+
+  const resumen = (
+    <div className="space-y-3">
+      <div className={cn("flex items-center gap-3 rounded-2xl border p-3", filtrado ? "border-granate bg-granate-50" : "border-line bg-paperSoft")} aria-live="polite">
+        <div className="min-w-0 flex-1">
+          <p className="font-display text-cifra font-bold leading-none tabular-nums text-ink">{n(Math.round(vistas.horas))} h</p>
+          <p className="mt-1 text-micro leading-snug text-inkSoft">
+            de pesca en {n(vistas.cuadros)} cuadros del mapa: <b className="font-semibold text-ink">{pais ? nombreDe(pais) : "todas las banderas"}</b>, {zona === "todo" ? "dentro y afuera" : zona === "dentro" ? "dentro de las 200 millas" : "afuera de las 200 millas"}.
+          </p>
+        </div>
+        {filtrado ? (
+          <button
+            type="button"
+            onClick={() => {
+              setPais(null);
+              setZona("todo");
+            }}
+            className="nat-boton min-h-10 shrink-0 rounded-xl border border-granate bg-paper px-3 text-micro font-semibold text-granate"
+          >
+            Quitar filtros
+          </button>
+        ) : null}
+      </div>
+
+      <section aria-labelledby="mar-zona" className={bloque}>
+        {cabecera("lugar", "Dentro o afuera", "La línea punteada del mapa son las 200 millas del Perú.", "mar-zona")}
+        <div role="group" aria-label="Zona" className="mt-2.5 grid grid-cols-3 gap-1.5">
+          {ZONAS.map((z) => (
+            <button key={z.clave} type="button" aria-pressed={zona === z.clave} onClick={() => setZona(z.clave)} className={cn("nat-boton min-h-11 rounded-xl border px-2 text-micro font-semibold leading-tight", zona === z.clave ? "border-granate bg-granate text-paper" : "border-line bg-paperSoft text-ink hover:border-granate/60")}>
+              {z.texto}
+            </button>
           ))}
         </div>
       </section>
-      <p className="rounded-xl bg-paperSoft p-3 text-micro leading-relaxed text-inkSoft">
-        Pescar afuera de las 200 millas es legal: son aguas internacionales. El dato muestra presión junto al límite, no una infracción. Un barco puede apagar su señal y no salir aquí.
-      </p>
+
+      <section aria-labelledby="mar-paises" className={bloque}>
+        {cabecera("quien", "Quién pesca: filtra por país", "Toca una bandera y el mapa deja sólo sus cuadros. Tócala otra vez para verlas todas.", "mar-paises")}
+        <ul className="mt-2.5 space-y-1">
+          {/* recorte: las ocho banderas con más horas; la pestaña «Por bandera» y su tabla las traen todas. */}
+          {porPais.slice(0, 8).map((p) => {
+            const activa = pais === p.codigo;
+            return (
+              <li key={p.codigo}>
+                <button type="button" aria-pressed={activa} onClick={() => setPais(activa ? null : p.codigo)} className={cn("nat-boton block w-full rounded-xl border px-2.5 py-2 text-left", activa ? "border-granate bg-granate-50" : "border-transparent hover:border-line hover:bg-paperSoft", pais && !activa && "opacity-55")}>
+                  <span className="flex items-center gap-2">
+                    <span aria-hidden className="h-3.5 w-3.5 shrink-0 rounded-[2px] border border-black/50" style={{ background: colorPais(p.codigo) }} />
+                    <span className="min-w-0 flex-1 truncate text-dato font-semibold text-ink">{nombreDe(p.codigo)}</span>
+                    <span className="shrink-0 font-mono text-micro tabular-nums text-inkSoft">{n(Math.round(p.horas))} h</span>
+                  </span>
+                  <span aria-hidden className="mt-1.5 block h-1.5 overflow-hidden rounded-sm bg-paperDeep">
+                    <span className="block h-full rounded-sm" style={{ width: `${Math.max(1.5, (p.horas / maxPais) * 100)}%`, background: colorPais(p.codigo) }} />
+                  </span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+        {pais ? (
+          <button
+            type="button"
+            onClick={() => {
+              setBanderaBarcos(pais === "SIN" ? null : pais);
+              setPestana("entran");
+            }}
+            className="nat-boton mt-2 flex min-h-10 w-full items-center justify-center gap-2 rounded-xl bg-granate px-3 text-micro font-semibold text-paper"
+          >
+            Ver los barcos de {nombreDe(pais)}, uno por uno <IconoPixel nombre="flecha" tamano={10} />
+          </button>
+        ) : null}
+      </section>
+
+      <section aria-labelledby="mar-meses" className={bloque}>
+        {cabecera("incendios", "Mes a mes, junto al límite", pais ? `Las horas de pesca de ${nombreDe(pais)} en la franja de ${datos.franjaMillas} millas de afuera. Toca un mes.` : `Las horas de pesca en la franja de ${datos.franjaMillas} millas de afuera. Toca un mes.`, "mar-meses")}
+        <div className="mt-2.5 flex h-24 items-end gap-1">
+          {meses.map((x, i) => {
+            const alto = (v: number) => `${(v / maxMes) * 100}%`;
+            return (
+              <button key={x.mes} type="button" aria-pressed={mes === i} aria-label={`${MES[Number(x.mes.slice(5)) - 1]} ${x.mes.slice(0, 4)}: ${n(Math.round(x.elegido))} horas`} onClick={() => setMes(mes === i ? null : i)} className={cn("flex h-full min-w-0 flex-1 flex-col justify-end rounded-md px-px pb-px", mes === i ? "bg-granate-50 outline outline-1 outline-granate" : "hover:bg-paperSoft")}>
+                {pais ? (
+                  <span className="block w-full rounded-t-sm" style={{ height: alto(x.elegido), minHeight: x.elegido ? 3 : 0, background: colorPais(pais) }} />
+                ) : (
+                  <>
+                    <span className="block w-full rounded-t-sm" style={{ height: alto(x.otr), minHeight: x.otr ? 2 : 0, background: colorPais("OTR") }} />
+                    <span className="block w-full" style={{ height: alto(x.per), minHeight: x.per ? 2 : 0, background: colorPais("PER") }} />
+                    <span className="block w-full" style={{ height: alto(x.chn), minHeight: x.chn ? 2 : 0, background: colorPais("CHN") }} />
+                  </>
+                )}
+              </button>
+            );
+          })}
+        </div>
+        <div aria-hidden className="mt-1 flex gap-1 font-mono text-micro text-mute">
+          {meses.map((x) => (
+            <span key={x.mes} className="min-w-0 flex-1 truncate text-center">
+              {MES[Number(x.mes.slice(5)) - 1]}
+            </span>
+          ))}
+        </div>
+        {mesVisto ? (
+          <div className="mt-2 rounded-xl border border-granate/40 bg-granate-50 p-2.5">
+            <p className="text-dato font-semibold text-ink">
+              {MES[Number(mesVisto.mes.slice(5)) - 1]} {mesVisto.mes.slice(0, 4)}: {n(Math.round(mesVisto.total))} horas de pesca
+            </p>
+            <ul className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-micro text-inkSoft">
+              {/* recorte: las cuatro banderas con más horas ese mes. */}
+              {Object.entries(mesVisto.horas)
+                .sort((a, b) => b[1] - a[1])
+                .slice(0, 4)
+                .map(([cod, h]) => (
+                  <li key={cod} className="inline-flex items-center gap-1.5">
+                    <span aria-hidden className="h-2.5 w-2.5 rounded-[1px] border border-black/40" style={{ background: colorPais(cod) }} />
+                    {nombreDe(cod)} <b className="font-semibold tabular-nums text-ink">{n(Math.round(h))} h</b>
+                  </li>
+                ))}
+            </ul>
+          </div>
+        ) : (
+          <ul className="mt-2 flex flex-wrap gap-x-3 gap-y-0.5 text-micro text-inkSoft">
+            {(pais ? [pais] : ["CHN", "PER", "OTR"]).map((cod) => (
+              <li key={cod} className="inline-flex items-center gap-1.5">
+                <span aria-hidden className="h-2.5 w-2.5 rounded-[1px] border border-black/40" style={{ background: colorPais(cod) }} />
+                {cod === "OTR" ? "Otras banderas" : nombreDe(cod)}
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <section aria-labelledby="mar-lugares" className={bloque}>
+        {cabecera("explorar", "Dónde mirar", "Toca un lugar y el mapa vuela hasta ahí.", "mar-lugares")}
+        <div className="mt-2.5 grid grid-cols-2 gap-2">
+          {LUGARES.map((l, i) => (
+            <button key={l.nombre} type="button" aria-pressed={lugar === i} onClick={() => ir(i)} className={cn("nat-boton group overflow-hidden rounded-xl border text-left", i === 0 && "col-span-2", lugar === i ? "border-granate outline outline-1 outline-granate" : "border-line hover:border-granate/60")}>
+              <Localizador punto={l.punto} zoom={l.zoom} limite={caminoLimite} ancho={i === 0} />
+              <span className="block px-2.5 py-2">
+                <span className="block text-dato font-semibold leading-tight text-ink">{l.nombre}</span>
+                <span className="mt-0.5 block text-micro leading-snug text-inkSoft">{l.detalle}</span>
+              </span>
+            </button>
+          ))}
+        </div>
+      </section>
+
+      <div className="flex items-start gap-2.5 rounded-2xl border border-line bg-paperSoft p-3">
+        <span aria-hidden className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-[rgb(var(--nat-fuego)/0.12)] text-[rgb(var(--nat-fuego))]">
+          <IconoPixel nombre="alerta" tamano={15} />
+        </span>
+        <p className="text-micro leading-relaxed text-inkSoft">
+          <b className="font-semibold text-ink">Pescar afuera de las 200 millas es legal.</b> Son aguas internacionales: el dato muestra presión junto al límite, no una infracción. Un barco puede apagar su señal y no salir aquí.
+        </p>
+      </div>
     </div>
   );
 
   const det = datos.detalle;
   const entran = (
-    <div className="space-y-4">
+    <div className="space-y-3">
       <div className={cn("rounded-2xl border p-4", det.chinaDentro ? "border-[rgb(var(--nat-fuego)/0.5)] bg-[rgb(var(--nat-fuego)/0.08)]" : "border-granate/40 bg-granate-50")}>
         <p className="font-display text-bloque font-bold leading-tight text-ink">
           {det.chinaDentro ? `${n(det.chinaDentro)} ${det.chinaDentro === 1 ? "barco con bandera china pescó" : "barcos con bandera china pescaron"} dentro de las 200 millas` : "Ningún barco con bandera china pescó dentro de las 200 millas"}
@@ -270,9 +503,9 @@ export default function AppMar({ datos, base, pestanaInicial, barcoInicial }: { 
           </div>
         ))}
       </dl>
-      <section>
-        <h2 className="font-display text-bloque font-bold text-ink">Barcos chinos dentro, año por año</h2>
-        <ul className="mt-2 grid grid-cols-4 gap-1.5">
+      <section aria-labelledby="mar-chinos-anio" className={bloque}>
+        {cabecera("incendios", "Barcos chinos dentro, año por año", "Cuántos pescaron dentro de las 200 millas, según su señal.", "mar-chinos-anio")}
+        <ul className="mt-2.5 grid grid-cols-4 gap-1.5">
           {det.chinaDentroPorAnio.map((a) => (
             <li key={a.anio} className={cn("rounded-lg border px-2 py-1.5 text-center", a.barcos ? "border-[rgb(var(--nat-fuego)/0.5)] bg-[rgb(var(--nat-fuego)/0.08)]" : "border-line bg-paperSoft")}>
               <p className="font-mono text-micro text-inkSoft">{a.anio}</p>
@@ -282,22 +515,26 @@ export default function AppMar({ datos, base, pestanaInicial, barcoInicial }: { 
           ))}
         </ul>
       </section>
-      <section>
-        <h2 className="font-display text-bloque font-bold text-ink">Barco por barco</h2>
-        <p className="mt-0.5 text-micro leading-relaxed text-inkSoft">Elige uno y el mapa muestra dónde pescó, con quién se encontró, cuándo dejó de transmitir y a qué puertos entró. Algunos barcos peruanos transmiten un código mal puesto y salen con otra bandera.</p>
-        <div className="mt-2">
+      <section aria-labelledby="mar-uno-por-uno" className={bloque}>
+        {cabecera("satelite", "Barco por barco", "Elige uno: el mapa muestra dónde pescó, con quién se encontró, cuándo dejó de transmitir y a qué puertos entró.", "mar-uno-por-uno")}
+        <div className="mt-2.5">
           <BarcosMar mb={mb} base={base} limite={datos.limite.anillo} franjaMillas={datos.franjaMillas} banderaInicial={banderaBarcos} barcoInicial={barcoInicial} />
         </div>
       </section>
-      <p className="rounded-xl bg-paperSoft p-3 text-micro leading-relaxed text-inkSoft">
-        Sólo salen los barcos que transmiten su posición (AIS). Un barco puede apagar su señal, y el radar ve cada año miles de barcos que no transmiten: de esos no se sabe la bandera. Toca un cuadro del mapa para ver sus horas de pesca.
-      </p>
-      <div className="flex flex-wrap gap-x-4">
-        <a href={rutaEn(base, "/datos/mar-barcos-dentro-de-las-200-millas")} className="inline-flex min-h-9 items-center gap-1.5 text-micro font-semibold text-granate hover:underline">
-          <IconoPixel nombre="descargar" tamano={11} /> Bajar los barcos de adentro (CSV)
+      <div className="flex items-start gap-2.5 rounded-2xl border border-line bg-paperSoft p-3">
+        <span aria-hidden className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-[rgb(var(--nat-fuego)/0.12)] text-[rgb(var(--nat-fuego))]">
+          <IconoPixel nombre="alerta" tamano={15} />
+        </span>
+        <p className="text-micro leading-relaxed text-inkSoft">
+          <b className="font-semibold text-ink">Sólo salen los barcos que transmiten su posición.</b> Un barco puede apagar su señal, y el radar ve cada año miles que no transmiten: de esos no se sabe la bandera. Algunos barcos peruanos transmiten un código mal puesto y salen con otra bandera.
+        </p>
+      </div>
+      <div className="grid grid-cols-2 gap-2">
+        <a href={rutaEn(base, "/datos/mar-barcos-dentro-de-las-200-millas")} className="nat-boton flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-line bg-paper px-2 text-center text-micro font-semibold text-ink hover:border-granate/60">
+          <IconoPixel nombre="descargar" tamano={11} className="shrink-0 text-granate" /> Los de adentro (CSV)
         </a>
-        <a href={rutaEn(base, "/datos/mar-barcos-junto-al-limite")} className="inline-flex min-h-9 items-center gap-1.5 text-micro font-semibold text-granate hover:underline">
-          <IconoPixel nombre="descargar" tamano={11} /> Bajar los de afuera (CSV)
+        <a href={rutaEn(base, "/datos/mar-barcos-junto-al-limite")} className="nat-boton flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-line bg-paper px-2 text-center text-micro font-semibold text-ink hover:border-granate/60">
+          <IconoPixel nombre="descargar" tamano={11} className="shrink-0 text-granate" /> Los de afuera (CSV)
         </a>
       </div>
       <a href={datos.atribucion.url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-9 items-center gap-1.5 text-micro font-semibold text-granate hover:underline">

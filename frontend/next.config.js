@@ -104,6 +104,15 @@ const nextConfig = {
     ];
     return [
       { source: "/:path*", headers: seguridad },
+      // Las tarjetas para insertar de Naturaleza (lib/naturaleza-embeber.ts) son lo único que se deja meter en un
+      // iframe ajeno: son HTML sin scripts ni sesión. La regla de abajo gana a la de arriba para las mismas cabeceras.
+      ...["/embeber/:path*", "/naturaleza/embeber/:path*"].map((source) => ({
+        source,
+        headers: [
+          { key: "Content-Security-Policy", value: "frame-ancestors *; base-uri 'none'; object-src 'none'; script-src 'none'" },
+          { key: "X-Frame-Options", value: "ALLOWALL" },
+        ],
+      })),
       // Imágenes y datos estáticos de la interfaz (lupa de la portada, logos, geometría del
       // mapa de la portada). OJO: al cambiar el contenido de un archivo de /assets hay que
       // cambiarle el nombre (p. ej. `.v2.json`, `-720.webp`): el navegador lo guarda un año.

@@ -19,6 +19,7 @@ import { CATEGORIA_UICN, especiesPorId, lugaresDe } from "@/lib/naturaleza-espec
 import { novedades } from "@/lib/naturaleza-hoy";
 import { LEYES_DETALLE } from "@/lib/naturaleza-leyes";
 import { barcos, fichasBarcos, mar, nombreBandera } from "@/lib/naturaleza-mar";
+import { cruzar, permisoDe, permisos } from "@/lib/naturaleza-permisos";
 import { mineria } from "@/lib/naturaleza-mineria";
 import { provincias } from "@/lib/naturaleza-provincias";
 import { DEPARTAMENTOS, regiones, ubigeoDe } from "@/lib/naturaleza-regiones";
@@ -251,6 +252,15 @@ const HERRAMIENTAS: { name: string; description: string; inputSchema: object; ru
           vacios_de_senal: { total: f.apagones.total, lista: f.apagones.lista.map((x) => ({ desde: x.desde, hasta: x.hasta, horas: x.horas, km_hasta_reaparecer: x.km, posible_apagado_a_proposito: x.intencional })) },
           puertos: { total_de_visitas: f.puertos.total, lista: f.puertos.lista.slice(0, 20).map((x) => ({ dia: x.dia, puerto: x.puerto, pais: x.pais ? nombreBandera(x.pais) : null, horas: x.horas })) },
           veces_casi_quieto_lejos_de_puerto: f.merodeos,
+          permiso_de_pesca_del_peru: (() => {
+            if (f.bandera === "PER") return { aplica: false, por_que: "Lleva bandera peruana: su permiso es el de la flota nacional." };
+            const dias = f.pesca.puntos.filter((x) => enAnillo(x[0], x[1], mar.limite.anillo)).map((x) => x[2]);
+            if (!dias.length) return { aplica: false, por_que: "No tiene pesca registrada dentro de las 200 millas." };
+            const pb = permisoDe(f.mmsi, f.nombre);
+            if (!pb) return { aplica: true, consultado: false };
+            const c = cruzar(pb, dias);
+            return { aplica: true, consultado: true, tiene_resolucion_que_otorga_o_renueva: c.tienePermiso, dias_de_pesca_dentro: c.dias.total, dias_dentro_de_un_plazo_publicado: c.dias.cubiertos, dias_sin_plazo_publicado: c.dias.sinCubrir, resoluciones: pb.resoluciones, fuente: permisos.fuente, nota: permisos.nota };
+          })(),
           ...comun,
         };
       }

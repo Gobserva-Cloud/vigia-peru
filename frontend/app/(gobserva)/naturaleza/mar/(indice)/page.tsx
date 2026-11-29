@@ -127,7 +127,8 @@ export default async function Mar(
     const datos: DatosMar = {
       limite: { anillo: mar.limite.anillo, km2: mar.limite.km2 },
       celdas: barcos.celdas,
-      banderas: Object.fromEntries([...new Set(barcos.celdas.filas.map((f) => f[5]).filter((x): x is string => !!x))].map((c) => [c, nombreBandera(c)])),
+      mensual: barcos.franja_mensual,
+      banderas: Object.fromEntries([...new Set([...barcos.celdas.filas.map((f) => f[5]).filter((x): x is string => !!x), ...barcos.franja_mensual.flatMap((x) => Object.keys(x.horas))])].map((c) => [c, nombreBandera(c)])),
       manchas: {
         total: m.total,
         desde: m.desde.slice(0, 4),

@@ -1,3 +1,4 @@
+import { Insertar } from "@/components/naturaleza/Insertar";
 import { DerechosLugar } from "@/components/naturaleza/DerechosLugar";
 import { AQuienAcudir } from "@/components/naturaleza/AQuienAcudir";
 import type { Metadata } from "next";
@@ -284,6 +285,7 @@ export default async function FichaRegion(props: { params: Promise<{ ubigeo: str
 
       <DerechosLugar className="mt-4" ubigeo={r.ubigeo} lugar={r.nombre} base={base} desde="regiones" />
       <AQuienAcudir className="mt-4" ubigeo={r.ubigeo} region={r.nombre} base={base} />
+      <Insertar className="mt-4" ruta={`/embeber/region/${r.ubigeo}`} titulo={r.nombre} />
     </div>
   );
 }

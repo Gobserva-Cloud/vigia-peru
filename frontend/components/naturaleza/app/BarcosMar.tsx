@@ -17,6 +17,8 @@ import type { MapaBase } from "./useMapaBase";
  */
 
 export interface FichaBarco {
+  /** El cruce con los permisos de pesca de PRODUCE; null si lleva bandera peruana o no pescó dentro. */
+  permisoPeru: { hallado: boolean; resoluciones: number; dias: number; cubiertos: number; conPlazos: boolean } | null;
   id: number;
   nombre: string | null;
   bandera: string | null;
@@ -60,6 +62,9 @@ export function BarcosMar({ mb, base, limite, franjaMillas, banderaInicial, barc
   const [elegido, setElegido] = useState<number | null>(barcoInicial ?? null);
   const [ver, setVer] = useState<Record<Capa, boolean>>({ pesca: true, encuentros: true, apagones: true, puertos: true });
   const fichaRef = useRef<HTMLDivElement>(null);
+  // El recorrido en el tiempo: hasta qué mes se dibuja (null, todo el año) y si está avanzando solo.
+  const [corte, setCorte] = useState<string | null>(null);
+  const [andando, setAndando] = useState(false);
   /** Qué se mira: los barcos uno por uno, o toda la flota con ficha junta por puertos, encuentros o vacíos de señal. */
   const [vista, setVista] = useState<"barcos" | "puertos" | "encuentros" | "apagones">("barcos");
 
@@ -135,8 +140,15 @@ export function BarcosMar({ mb, base, limite, franjaMillas, banderaInicial, barc
     const grupo = L.layerGroup();
     const caja: [number, number][] = [];
     const nombre = esc(el.nombre ?? "Barco sin nombre en la señal");
+    const aTiempo = (d: string) => !corte || d.slice(0, 7) <= corte;
+    if (ver.pesca) {
+      // El camino: sus eventos de pesca unidos en el orden en que pasaron.
+      const orden = el.pesca.puntos.filter((p) => aTiempo(p[2])).sort((a, b) => (a[2] < b[2] ? -1 : 1));
+      if (orden.length > 1) L.polyline(orden.map((p) => [p[1], p[0]] as [number, number]), { pane: "bordes", color: "rgb(255 255 255)", weight: 1.4, opacity: 0.55, interactive: false }).addTo(grupo);
+    }
     if (ver.pesca)
       for (const [lon, lat, d, h] of el.pesca.puntos) {
+        if (!aTiempo(d)) continue;
         const dentro = enAnillo(lon, lat, limite);
         caja.push([lat, lon]);
         L.circleMarker([lat, lon], { pane: "puntos", radius: 3 + Math.min(7, Math.sqrt(h)), color: "rgb(20 20 20)", weight: 0.8, fillColor: dentro ? DENTRO : FUERA, fillOpacity: 0.85 })
@@ -145,6 +157,7 @@ export function BarcosMar({ mb, base, limite, franjaMillas, banderaInicial, barc
       }
     if (ver.encuentros)
       for (const e of el.encuentros.lista) {
+        if (!aTiempo(e.dia)) continue;
         caja.push([e.lat, e.lon]);
         L.circleMarker([e.lat, e.lon], { pane: "puntos", radius: 8, color: "rgb(255 255 255)", weight: 2, fillColor: ENCUENTRO, fillOpacity: 0.95 })
           .bindPopup(`<p class="nat-popup-t">Encuentro en el mar</p><p class="nat-popup-d">${dia(e.dia)}: ${nombre} estuvo ${e.horas.toLocaleString("es-PE")} horas pegado a <b>${esc(e.con ?? "otro barco")}</b>${e.banderaConNombre ? ` (${esc(e.banderaConNombre)})` : ""}.</p><p class="nat-popup-pie">Dos barcos juntos y casi quietos pueden estar pasándose carga o combustible. Es un indicio que estima un modelo.</p>`, { className: "nat-popup", maxWidth: 280 })
@@ -152,6 +165,7 @@ export function BarcosMar({ mb, base, limite, franjaMillas, banderaInicial, barc
       }
     if (ver.apagones)
       for (const g of el.apagones.lista) {
+        if (!aTiempo(g.desde)) continue;
         const a: [number, number] = [g.apaga[1], g.apaga[0]];
         const b: [number, number] = [g.vuelve[1], g.vuelve[0]];
         caja.push(a, b);
@@ -162,6 +176,7 @@ export function BarcosMar({ mb, base, limite, franjaMillas, banderaInicial, barc
       }
     if (ver.puertos)
       for (const p of el.puertos.lista) {
+        if (!aTiempo(p.dia)) continue;
         caja.push([p.lat, p.lon]);
         L.circleMarker([p.lat, p.lon], { pane: "puntos", radius: 9, color: "rgb(20 20 20)", weight: 2, fillColor: PUERTO, fillOpacity: 0.95 })
           .bindPopup(`<p class="nat-popup-t">Visita a puerto</p><p class="nat-popup-d">${dia(p.dia)}: ${nombre} en <b>${esc(p.puerto ?? "un puerto")}</b>${p.paisNombre ? `, ${esc(p.paisNombre)}` : ""}, unas ${n(Math.round(p.horas))} horas.</p>`, { className: "nat-popup", maxWidth: 280 })
@@ -171,7 +186,7 @@ export function BarcosMar({ mb, base, limite, franjaMillas, banderaInicial, barc
     return () => {
       grupo.remove();
     };
-  }, [mb, el, ver, limite]);
+  }, [mb, el, ver, limite, corte]);
 
   useEffect(() => {
     if (!mb || el || vista === "barcos") return;
@@ -223,6 +238,26 @@ export function BarcosMar({ mb, base, limite, franjaMillas, banderaInicial, barc
     return [...m.entries()].sort((a, b) => (a[0] < b[0] ? -1 : 1));
   }, [el]);
   const maxMes = Math.max(1, ...meses.map((x) => x[1]));
+  // Al cambiar de barco, el recorrido vuelve a todo el año.
+  useEffect(() => {
+    setCorte(null);
+    setAndando(false);
+  }, [elegido]);
+  // Avanza solo, un mes cada 900 ms, y se detiene en el último.
+  useEffect(() => {
+    if (!andando || !meses.length) return;
+    const t = window.setInterval(() => {
+      setCorte((c) => {
+        const i = c ? meses.findIndex((x) => x[0] === c) : -1;
+        if (i >= meses.length - 1) {
+          setAndando(false);
+          return null;
+        }
+        return meses[i + 1][0];
+      });
+    }, 900);
+    return () => window.clearInterval(t);
+  }, [andando, meses]);
   const pildora = (activa: boolean) => cn("nat-boton min-h-9 shrink-0 rounded-lg border px-2.5 text-micro font-semibold", activa ? "border-granate bg-granate text-paper" : "border-line bg-paper text-ink hover:border-granate/50");
 
   if (!fichas)
@@ -379,6 +414,24 @@ export function BarcosMar({ mb, base, limite, franjaMillas, banderaInicial, barc
             </button>
           </div>
 
+          {el.permisoPeru ? (
+            <a href={`${base}/mar/barcos/${el.id}?desde=mar`} className={cn("nat-boton mt-2.5 flex items-start gap-2.5 rounded-xl border p-3", el.permisoPeru.hallado ? "border-granate/50 bg-paper" : "border-[rgb(var(--nat-oro)/0.7)] bg-[rgb(var(--nat-oro)/0.14)]")}>
+              <span aria-hidden className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-granate-50 text-granate">
+                <IconoPixel nombre={el.permisoPeru.hallado ? "normas" : "alerta"} tamano={15} />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-dato font-semibold leading-tight text-ink">{el.permisoPeru.hallado ? "PRODUCE le dio permiso de pesca" : "No hallamos un permiso de PRODUCE con su nombre"}</span>
+                <span className="mt-0.5 block text-micro leading-snug text-inkSoft">
+                  {el.permisoPeru.hallado
+                    ? el.permisoPeru.conPlazos
+                      ? `${el.permisoPeru.cubiertos} de sus ${el.permisoPeru.dias} días de pesca dentro caen en un plazo publicado. ${n(el.permisoPeru.resoluciones)} resoluciones.`
+                      : `${n(el.permisoPeru.resoluciones)} resoluciones publicadas; el resumen no escribe los plazos.`
+                    : "Pescó dentro de las 200 millas. No prueba una falta: puede estar con otro nombre o no estar publicada."}
+                </span>
+              </span>
+              <IconoPixel nombre="flecha" tamano={11} className="mt-1 shrink-0 text-granate" />
+            </a>
+          ) : null}
           <a href={`${base}/mar/barcos/${el.id}?desde=mar`} className="nat-boton mt-2.5 inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-xl bg-granate px-3 text-meta font-semibold text-paper">
             Abrir la página de este barco <IconoPixel nombre="flecha" tamano={11} />
           </a>
@@ -436,22 +489,66 @@ export function BarcosMar({ mb, base, limite, franjaMillas, banderaInicial, barc
           </p>
 
           {meses.length ? (
-            <div className="mt-3">
-              <p className="text-micro font-semibold text-ink">Horas de pesca por mes</p>
-              <div className="mt-1.5 flex h-16 items-end gap-1" role="img" aria-label={`Horas de pesca por mes: ${meses.map(([m, h]) => `${MESES[Number(m.slice(5)) - 1]} ${Math.round(h)}`).join(", ")}`}>
-                {meses.map(([m, h]) => (
-                  <span key={m} title={`${MESES[Number(m.slice(5)) - 1]} ${m.slice(0, 4)}: ${n(Math.round(h))} horas`} className="flex min-w-0 flex-1 flex-col items-center justify-end gap-0.5">
-                    <span className="block w-full rounded-t-sm bg-granate" style={{ height: `${Math.max(4, (h / maxMes) * 100)}%` }} />
-                  </span>
-                ))}
+            <div className="mt-3 rounded-xl border border-line bg-paper p-2.5">
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (!andando && (!corte || corte === meses[meses.length - 1][0])) setCorte(meses[0][0]);
+                    setAndando((v) => !v);
+                  }}
+                  aria-label={andando ? "Pausar el recorrido" : "Reproducir su recorrido mes a mes"}
+                  className="nat-boton grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-granate text-paper"
+                >
+                  <IconoPixel nombre={andando ? "pausa" : "play"} tamano={14} />
+                </button>
+                <div className="min-w-0 flex-1">
+                  <p className="text-dato font-semibold leading-tight text-ink">Su recorrido en el tiempo</p>
+                  <p className="text-micro leading-snug text-inkSoft" aria-live="polite">
+                    {corte ? `El mapa muestra hasta ${MESES[Number(corte.slice(5)) - 1]} ${corte.slice(0, 4)}.` : "El mapa muestra todo el año. Toca un mes o dale a reproducir."}
+                  </p>
+                </div>
+                {corte ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setCorte(null);
+                      setAndando(false);
+                    }}
+                    className="nat-boton min-h-9 shrink-0 rounded-lg border border-line px-2.5 text-micro font-semibold text-ink hover:border-granate/50"
+                  >
+                    Todo el año
+                  </button>
+                ) : null}
               </div>
-              <div className="mt-0.5 flex gap-1 font-mono text-micro text-mute">
+              <div className="mt-2 flex h-16 items-end gap-1">
+                {meses.map(([m, h]) => {
+                  const pasado = !corte || m <= corte;
+                  return (
+                    <button
+                      key={m}
+                      type="button"
+                      aria-pressed={corte === m}
+                      aria-label={`Ver hasta ${MESES[Number(m.slice(5)) - 1]} ${m.slice(0, 4)}: ${n(Math.round(h))} horas de pesca ese mes`}
+                      onClick={() => {
+                        setAndando(false);
+                        setCorte(corte === m ? null : m);
+                      }}
+                      className={cn("flex h-full min-w-0 flex-1 flex-col justify-end rounded-md px-px", corte === m ? "bg-granate-50 outline outline-1 outline-granate" : "hover:bg-paperSoft")}
+                    >
+                      <span className={cn("block w-full rounded-t-sm", pasado ? "bg-granate" : "bg-paperDeep")} style={{ height: `${Math.max(4, (h / maxMes) * 100)}%` }} />
+                    </button>
+                  );
+                })}
+              </div>
+              <div aria-hidden className="mt-0.5 flex gap-1 font-mono text-micro text-mute">
                 {meses.map(([m]) => (
                   <span key={m} className="min-w-0 flex-1 truncate text-center">
                     {MESES[Number(m.slice(5)) - 1].slice(0, 3)}
                   </span>
                 ))}
               </div>
+              <p className="mt-1.5 text-micro leading-snug text-mute">La línea blanca une sus eventos de pesca en el orden en que pasaron: es su camino aproximado, no su ruta exacta.</p>
             </div>
           ) : null}
 

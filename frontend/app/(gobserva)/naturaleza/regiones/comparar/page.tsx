@@ -1,3 +1,4 @@
+import { derechosDe } from "@/lib/naturaleza-derechos-lugar";
 import type { Metadata } from "next";
 import incendiosHistoriaJson from "@/data/naturaleza/incendios_historia.json";
 import mineriaHistoriaJson from "@/data/naturaleza/mineria_historia.json";
@@ -54,6 +55,7 @@ export default async function Comparar(
     items = regiones()
       .map((r) => {
         const p = perdidaDe(r.ubigeo);
+        const d = derechosDe(r.ubigeo);
         return {
           clave: r.ubigeo,
           nombre: r.nombre,
@@ -72,6 +74,11 @@ export default async function Comparar(
             sanciones: r.sancionesOsinfor + r.sancionesOefa,
             reinfo: r.reinfo,
             especies: especiesDeRegion(r.ubigeo).length,
+            comunidades: d.comunidades.n,
+            convenios: d.convenios.vigentes,
+            forestalesHa: d.forestales?.ha ?? null,
+            minerasHa: d.mineras?.tituladasHa ?? null,
+            lotesHa: d.lotes?.ha ?? null,
           },
         };
       })
@@ -91,8 +98,13 @@ export default async function Comparar(
       { clave: "sanciones", texto: "Sanciones ambientales (OSINFOR y OEFA)", unidad: "sanciones", icono: "quien" },
       { clave: "reinfo", texto: "Mineros en formalización (REINFO)", unidad: "inscritos", icono: "mineria" },
       { clave: "especies", texto: "Especies con ficha vistas en la región", unidad: "especies", icono: "flora" },
+      { clave: "comunidades", texto: "Comunidades nativas y campesinas", unidad: "comunidades", icono: "lugar" },
+      { clave: "convenios", texto: "Convenios de conservación vigentes", unidad: "convenios", icono: "areas" },
+      { clave: "forestalesHa", texto: "Bosque público en concesión forestal", unidad: "ha", icono: "deforestacion" },
+      { clave: "minerasHa", texto: "Concesiones mineras tituladas", unidad: "ha", icono: "mineria" },
+      { clave: "lotesHa", texto: "Lotes de petróleo y gas con contrato", unidad: "ha", icono: "satelite" },
     ];
-    fuentes = "Geobosques (MINAM), Amazon Mining Watch, MapBiomas Perú, NASA FIRMS, SERNANP, OSINFOR, OEFA, REINFO e iNaturalist.";
+    fuentes = "Geobosques (MINAM), Amazon Mining Watch, MapBiomas Perú, NASA FIRMS, SERNANP, OSINFOR, OEFA, REINFO, iNaturalist, Ministerio de Cultura, Programa Bosques, SERFOR, INGEMMET y Perupetro.";
     porDefecto = [perdidaHa.departamentos[0].ubigeo, perdidaHa.departamentos[1].ubigeo];
   } else if (tipo === "distrito") {
     // Los 60 distritos con más alertas: comparar es para los que tienen algo que comparar, y así la página pesa poco.

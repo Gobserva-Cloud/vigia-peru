@@ -1,3 +1,4 @@
+import { Insertar } from "@/components/naturaleza/Insertar";
 import { DerechosArea } from "@/components/naturaleza/DerechosArea";
 import { catastroDeArea } from "@/lib/naturaleza-catastro";
 import type { Metadata } from "next";
@@ -193,6 +194,7 @@ export default async function FichaArea(props: { params: Promise<{ codigo: strin
         </Link>
       ) : null}
       <DerechosArea className="mt-4" codigo={a.codigo} nombre={a.nombre} base={base} />
+      <Insertar className="mt-4" ruta={`/embeber/area/${a.codigo}`} titulo={a.nombre} />
 
       <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
         <div className="min-w-0 space-y-4">

@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Migas } from "@/components/patrones/Migas";
 import { FormaMapa, LeyendaForma, type PuntoForma } from "@/components/naturaleza/FormaMapa";
 import { IconoPixel } from "@/components/naturaleza/IconoPixel";
+import { PermisoPeru } from "@/components/naturaleza/PermisoPeru";
 import { Capturable } from "@/components/naturaleza/app/Capturable";
 import { Caja, Chip, CifraCaja, Puntos } from "@/components/naturaleza/app/ui";
 import { RecordarVista, VolverDesde } from "@/components/naturaleza/app/Volver";
@@ -148,7 +149,7 @@ export default async function PaginaBarco(props: { params: Promise<{ id: string 
               ))}
             </dl>
           </Caja>
-          <Caja icono="normas" titulo="Sus permisos" meta="Los registros públicos de autorizaciones que reúne Global Fishing Watch.">
+          <Caja icono="normas" titulo="En registros internacionales" meta="Las autorizaciones de organizaciones regionales de pesca que reúne Global Fishing Watch.">
             {f.permisos.length ? (
               <ul className="space-y-2">
                 {f.permisos.map((p) => (
@@ -168,6 +169,8 @@ export default async function PaginaBarco(props: { params: Promise<{ id: string 
           </Caja>
         </div>
       </div>
+
+      <PermisoPeru className="mt-4" nombre={f.nombre} mmsi={f.mmsi} bandera={f.bandera} diasDentro={adentro.map((p) => p[2])} />
 
       <div className="mt-4 grid gap-4 lg:grid-cols-3">
         <Caja icono="lugar" titulo="A qué puertos entró" meta={puertos.length ? `${numero(f.puertos.total)} visitas a ${numero(puertos.length)} ${puertos.length === 1 ? "puerto" : "puertos"}.` : undefined}>
