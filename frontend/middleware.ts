@@ -200,5 +200,6 @@ function destinoConSesion(producto: Producto, ruta: string): string | null {
 export const config = {
   // Todas las páginas (no lo estático, ni /v1 ni /api, ni un archivo con extensión), más robots.txt y sitemap.xml. La
   // imagen para compartir (opengraph-image) sí pasa: en el subdominio, la de cada producto vive bajo su carpeta.
-  matcher: ["/((?!_next/|v1/|api/|favicon\\.ico|icon|apple-icon|.*\\.[A-Za-z0-9]{2,5}$).*)", "/robots.txt", "/sitemap.xml"],
+  // Los canales RSS de Naturaleza (/hoy.xml y el de cada región) terminan en .xml: van listados para que también se reescriban.
+  matcher: ["/((?!_next/|v1/|api/|favicon\\.ico|icon|apple-icon|.*\\.[A-Za-z0-9]{2,5}$).*)", "/robots.txt", "/sitemap.xml", "/hoy.xml", "/regiones/:ubigeo/hoy.xml"],
 };
