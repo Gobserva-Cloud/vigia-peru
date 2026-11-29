@@ -132,6 +132,13 @@ export default function AppPetroleo({ datos, base }: { datos: DatosPetroleo; bas
   const conComunidades = datos.lotes.filter((l) => l.nativas + l.campesinas > 0);
   const conAreas = datos.lotes.filter((l) => l.areas.length);
   const el = datos.lotes.find((l) => l.lote === elegido) ?? null;
+  const tr = tramo != null ? datos.oleoducto.tramos[tramo] ?? null : null;
+  const medio = (() => {
+    const l = tr?.lineas[0];
+    if (!l?.length) return null;
+    const k = Math.floor(l.length / 4) * 2;
+    return [l[k], l[k + 1]] as [number, number];
+  })();
   const maxCom = Math.max(1, ...conComunidades.map((l) => l.nativas + l.campesinas));
 
   const mapa = (
@@ -253,7 +260,35 @@ export default function AppPetroleo({ datos, base }: { datos: DatosPetroleo; bas
           </div>
         ))}
       </div>
-      <p className="mt-3 text-meta leading-relaxed text-inkSoft">Lleva el petróleo de la selva norte hasta la costa de Piura. Sus tramos:</p>
+      {tr && medio ? (
+        <div className="mt-3 rounded-2xl border border-granate/40 bg-granate-50 p-3.5" aria-live="polite">
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <p className="font-display text-bloque font-bold leading-tight text-ink">{tr.tramo}</p>
+              {tr.desde && tr.hasta ? <p className="mt-0.5 text-meta text-inkSoft">De {tr.desde} a {tr.hasta}</p> : null}
+            </div>
+            <button type="button" onClick={() => setTramo(null)} aria-label="Quitar la selección" className="grid h-9 w-9 shrink-0 place-items-center rounded-lg text-ink hover:bg-paper">
+              <IconoPixel nombre="cerrar" tamano={13} />
+            </button>
+          </div>
+          <div className="mt-2.5">
+            <AntesAhoraLugar key={tramo} lon={medio[0]} lat={medio[1]} ayer={datos.ayer} nombre={tr.tramo} enlaceVisor={rutaEn(base, `/satelite?c=${medio[0].toFixed(3)},${medio[1].toFixed(3)},12&capa=lotes&desde=petroleo`)} />
+          </div>
+          <dl className="mt-2.5 grid grid-cols-2 gap-2">
+            {[
+              [`${n(tr.km)} km`, "mide este tramo"],
+              [n(tr.nativas), "comunidades nativas a menos de 5 km"],
+            ].map(([v, e]) => (
+              <div key={e} className="rounded-xl border border-line bg-paper px-3 py-2">
+                <dd className="font-display text-bloque font-bold leading-none tabular-nums text-ink">{v}</dd>
+                <dt className="mt-1 text-micro leading-snug text-inkSoft">{e}</dt>
+              </div>
+            ))}
+          </dl>
+          <p className="mt-2 text-micro leading-relaxed text-inkSoft">La imagen es del punto medio del tramo, en 2000 y ahora. En el mapa, el tramo parpadea en blanco.</p>
+        </div>
+      ) : null}
+      <p className="mt-3 text-meta leading-relaxed text-inkSoft">Lleva el petróleo de la selva norte hasta la costa de Piura. Toca un tramo para verlo en el mapa y desde el satélite:</p>
       <div className="mt-2 -mx-3">
         {datos.oleoducto.tramos.map((t, i) => (
           <FilaLugar
