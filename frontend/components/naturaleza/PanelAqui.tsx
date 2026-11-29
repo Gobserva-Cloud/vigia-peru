@@ -26,6 +26,12 @@ export interface DatosAqui {
   mineria: { sitios: number; activos: number; masCercano: { lugar: string | null; tipo: string; estado: string; km: number } | null; zona: { provincia: string; ha: number; km: number } | null };
   especies: { id: number; nombre: string; cientifico: string; estado: string | null; amenazada: boolean; foto: string; n: number }[];
   frase: string;
+  /** El lote de hidrocarburos y la concesión forestal que contienen el punto, y la comunidad indígena más cercana. */
+  derechos?: {
+    lote: { lote: string; operador: string | null; contrato: string | null } | null;
+    concesion: { tipo: string; contrato: string | null; ha: number } | null;
+    comunidad: { id: number; nombre: string; tipo: string; pueblo: string | null; km: number } | null;
+  };
 }
 
 export interface CifrasPais {
@@ -241,6 +247,36 @@ export function PanelAqui({
                 </a>
                 . Es un mapa a escala nacional: cerca de un borde puede fallar.
               </p>
+            </section>
+          ) : null}
+          {d.derechos && (d.derechos.lote || d.derechos.concesion || d.derechos.comunidad) ? (
+            <section className="rounded-2xl border border-line bg-paper p-3.5">
+              <h3 className="flex items-center gap-2 font-display text-cuerpo font-bold text-ink">
+                <IconoPixel nombre="quien" tamano={16} className="text-granate" /> Quién tiene derechos aquí
+              </h3>
+              <ul className="mt-2 grid gap-2">
+                {[
+                  d.derechos.lote ? { clave: "lote", icono: "mineria" as const, titulo: `Lote ${d.derechos.lote.lote} de petróleo y gas`, texto: `${d.derechos.lote.operador ? `Lo opera ${d.derechos.lote.operador}. ` : ""}${d.derechos.lote.contrato ?? ""}`.trim(), href: `${base}/petroleo?desde=satelite` } : null,
+                  d.derechos.concesion ? { clave: "concesion", icono: "deforestacion" as const, titulo: `Concesión forestal: ${d.derechos.concesion.tipo.toLowerCase()}`, texto: `${d.derechos.concesion.contrato ? `Contrato ${d.derechos.concesion.contrato}. ` : ""}${n(d.derechos.concesion.ha)} ha.`, href: `${base}/concesiones-forestales?desde=satelite` } : null,
+                  d.derechos.comunidad ? { clave: "comunidad", icono: "lugar" as const, titulo: `Comunidad ${d.derechos.comunidad.tipo} ${d.derechos.comunidad.nombre}`, texto: `${d.derechos.comunidad.pueblo ? `Pueblo ${d.derechos.comunidad.pueblo}. ` : ""}Su centro está a ${d.derechos.comunidad.km.toLocaleString("es-PE")} km.`, href: `${base}/territorios-indigenas/${d.derechos.comunidad.id}?desde=satelite` } : null,
+                ]
+                  .filter((x): x is NonNullable<typeof x> => x != null)
+                  .map((x) => (
+                    <li key={x.clave}>
+                      <a href={x.href} className="nat-boton flex min-h-14 items-center gap-3 rounded-xl border border-line bg-paperSoft px-3 py-2.5 hover:border-granate/50">
+                        <span aria-hidden className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-granate-50 text-granate">
+                          <IconoPixel nombre={x.icono} tamano={18} />
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <span className="block text-dato font-semibold leading-snug text-ink">{x.titulo}</span>
+                          <span className="block text-micro leading-relaxed text-inkSoft">{x.texto}</span>
+                        </span>
+                        <IconoPixel nombre="flecha" tamano={12} className="shrink-0 text-granate" />
+                      </a>
+                    </li>
+                  ))}
+              </ul>
+              <p className="mt-2 text-micro leading-relaxed text-inkSoft">Un lote o una concesión es un derecho otorgado por el Estado, no una falta. Para las concesiones mineras, enciende su capa.</p>
             </section>
           ) : null}
           <section className="rounded-2xl border border-line bg-paper p-3.5">
