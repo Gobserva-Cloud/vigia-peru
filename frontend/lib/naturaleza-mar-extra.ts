@@ -23,5 +23,6 @@ export const marExtra = extraJson as unknown as {
   /** [lon, lat, detecciones] */
   radar_celdas: [number, number, number][];
   dentro_mensual: { mes: string; horas: Record<string, number> }[];
+  radar_mensual: { mes: string; detecciones: number }[];
   artes: { dentro: ArtePesca[]; franja: ArtePesca[] };
 };

@@ -342,6 +342,17 @@ export const CONJUNTOS: Conjunto[] = [
     filas: () => marExtra.radar_celdas.map((f) => [f[0], f[1], f[2]]),
   },
   {
+    clave: "mar-barcos-sin-senal-por-mes",
+    titulo: "Barcos sin señal vistos por radar, mes a mes",
+    tema: "Mar",
+    que: "Un mes por fila: cuántas veces el radar del satélite vio dentro de las 200 millas un barco que no transmitía su posición.",
+    fuente: "Global Fishing Watch (radar Sentinel-1)",
+    licencia: "CC BY-NC 4.0 (uso no comercial, con atribución)",
+    fecha: marExtra.hasta,
+    columnas: ["mes", "detecciones"],
+    filas: () => marExtra.radar_mensual.map((x) => [x.mes, x.detecciones]),
+  },
+  {
     clave: "mar-pesca-por-cuadro-y-mes",
     titulo: "Horas de pesca por cuadro del mar, mes a mes",
     tema: "Mar",

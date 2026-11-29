@@ -7,6 +7,7 @@ nunca sale de este script. De los últimos doce meses:
   celdas_mes     la pesca de cada cuadro del mapa mes a mes, para ver cómo se mueve la flota en el año;
   radar_celdas   dónde el radar vio barcos que no transmitían su posición, dentro de las 200 millas;
   dentro_mensual las horas de pesca dentro de las 200 millas, por mes y bandera;
+  radar_mensual  cuántas veces por mes el radar vio un barco sin señal dentro de las 200 millas;
   artes          las horas de pesca por arte (cerco, potera, palangre…), dentro y en la franja de afuera.
 
 Sólo sumas por cuadro, bandera o arte: ningún barco con nombre.
@@ -71,6 +72,16 @@ def artes(token: str, zona: dict, desde: str, hasta: str) -> list[dict]:
     return sorted(({"arte": k, "horas": round(v["horas"]), "barcos": v["barcos"]} for k, v in suma.items() if v["horas"] >= 1), key=lambda x: -x["horas"])
 
 
+def radar_mensual(token: str, zona: dict, desde: str, hasta: str) -> list[dict]:
+    """Cuántas veces por mes el radar vio un barco sin señal dentro de las 200 millas."""
+    suma: dict[str, int] = defaultdict(int)
+    for f in informe(token, zona, RADAR, desde, hasta, "MONTHLY", filtro="matched='false'"):
+        mes = str(f.get("date") or "")[:7]
+        if mes:
+            suma[mes] += f.get("detections") or 0
+    return [{"mes": m, "detecciones": n} for m, n in sorted(suma.items())]
+
+
 def main() -> None:
     token = os.environ.get("GFW_TOKEN", "").strip()
     if not token:
@@ -95,6 +106,7 @@ def main() -> None:
         "celdas_mes": cm,
         "radar_celdas": rc,
         "dentro_mensual": mensual(token, peru, desde, fin),
+        "radar_mensual": radar_mensual(token, peru, desde, fin),
         "artes": {"dentro": artes(token, peru, desde, fin), "franja": artes(token, franja, desde, fin)},
     }
     if not cm["filas"]:

@@ -1,3 +1,4 @@
+import { Insertar } from "@/components/naturaleza/Insertar";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -145,6 +146,7 @@ export default async function PaginaLote(props: { params: Promise<{ lote: string
           </Caja>
         </div>
       </div>
+      <Insertar className="mt-4" ruta={`/embeber/lote/${encodeURIComponent(l.lote)}`} titulo={`Lote ${l.lote}`} />
     </div>
   );
 }

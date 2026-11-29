@@ -46,6 +46,23 @@ export function MarMasDatos({ base }: { base: string }) {
   const banderas = [...porBandera].sort((a, b) => b[1] - a[1]);
   const masHoras = [...fichasBarcos.fichas].filter((f) => f.bandera !== "PER" && f.horas_dentro > 0).sort((a, b) => b.horas_dentro - a.horas_dentro);
   const sinSenal = extra.radar_celdas.reduce((s, f) => s + f[2], 0);
+  // Los encuentros en altamar, por pareja de banderas. El mismo encuentro lo cuentan los dos barcos: se junta por día y lugar.
+  const vistos = new Set<string>();
+  const parejas = new Map<string, { a: string; b: string; n: number; horas: number }>();
+  let encuentros = 0;
+  for (const f of fichasBarcos.fichas)
+    for (const e of f.encuentros.lista) {
+      const k = `${e.dia}|${e.lon.toFixed(1)}|${e.lat.toFixed(1)}`;
+      if (vistos.has(k)) continue;
+      vistos.add(k);
+      encuentros++;
+      const [a, b] = [f.bandera ?? "SIN", e.bandera_con ?? "SIN"].sort();
+      const x = parejas.get(`${a}|${b}`) ?? { a, b, n: 0, horas: 0 };
+      x.n++;
+      x.horas += e.horas;
+      parejas.set(`${a}|${b}`, x);
+    }
+  const topParejas = [...parejas.values()].sort((x, y) => y.n - x.n);
 
   return (
     <div className="grid gap-4 lg:grid-cols-2">
@@ -94,6 +111,27 @@ export function MarMasDatos({ base }: { base: string }) {
       </Caja>
 
       <div className="min-w-0 space-y-4">
+        {topParejas.length ? (
+          <Caja icono="quien" titulo="Quién se encuentra con quién" meta={`${numero(encuentros)} encuentros en altamar de los barcos con ficha: dos barcos juntos y casi quietos, lo que puede ser un trasbordo.`}>
+            <ol className="space-y-2">
+              {/* recorte: las cinco parejas de banderas con más encuentros. */}
+              {topParejas.slice(0, 5).map((x) => (
+                <li key={`${x.a}${x.b}`}>
+                  <span className="flex items-baseline justify-between gap-3">
+                    <span className="min-w-0 truncate text-dato font-semibold text-ink">{x.a === x.b ? `Dos barcos de ${nombreBandera(x.a)}` : `${nombreBandera(x.a)} con ${nombreBandera(x.b)}`}</span>
+                    <span className="shrink-0 font-mono text-micro tabular-nums text-inkSoft">
+                      {numero(x.n)} veces, {numero(Math.round(x.horas))} h
+                    </span>
+                  </span>
+                  <span aria-hidden className="mt-1 block h-2 overflow-hidden rounded-sm bg-paperDeep">
+                    <span className="block h-full bg-granate" style={{ width: `${Math.max(1.5, (x.n / topParejas[0].n) * 100)}%` }} />
+                  </span>
+                </li>
+              ))}
+            </ol>
+            <p className="mt-2 text-micro leading-relaxed text-mute">Un encuentro no prueba un trasbordo: puede ser paso de combustible, de tripulación o una ayuda. Se listan uno por uno en la tabla de encuentros.</p>
+          </Caja>
+        ) : null}
         <Caja icono="ave" titulo="Con qué pescan" meta="Horas de pesca por arte en el último año. Afuera casi todo es potera, que busca pota; adentro, muchos barcos no declaran su arte.">
           <div className="grid gap-4 sm:grid-cols-2">
             <div>

@@ -1,3 +1,4 @@
+import { NovedadesPortada } from "@/components/naturaleza/NovedadesPortada";
 import { novedades } from "@/lib/naturaleza-hoy";
 import { imagenRadar, mar } from "@/lib/naturaleza-mar";
 import { concesiones } from "@/lib/naturaleza-concesiones";
@@ -183,6 +184,7 @@ export default async function PortadaNaturaleza() {
       </section>
 
       <EnElMapa puertas={enElMapa(base)} />
+      <NovedadesPortada base={base} />
 
       <Explora
         base={base}

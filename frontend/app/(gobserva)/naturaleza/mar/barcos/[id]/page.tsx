@@ -1,3 +1,4 @@
+import { Insertar } from "@/components/naturaleza/Insertar";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -238,6 +239,8 @@ export default async function PaginaBarco(props: { params: Promise<{ id: string 
           )}
         </Caja>
       </div>
+
+      <Insertar className="mt-4" ruta={`/embeber/barco/${f.id}`} titulo={nombre} />
 
       <Caja className="mt-4" icono="fuentes" titulo="Cómo leer esta página">
         <Puntos>

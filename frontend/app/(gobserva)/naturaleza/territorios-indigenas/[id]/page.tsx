@@ -1,3 +1,4 @@
+import { derechosEn } from "@/lib/naturaleza-derechos";
 import type { Metadata } from "next";
 import siluetaJson from "@/data/naturaleza/silueta.json";
 import Link from "next/link";
@@ -51,7 +52,10 @@ export default async function FichaComunidad(props: { params: Promise<{ id: stri
   const visor = `/satelite?c=${c.lon.toFixed(3)},${c.lat.toFixed(3)},12&desde=territorios`;
   const frase = `${c.nombre} es una comunidad ${c.tipo}${c.pueblo ? ` del pueblo ${c.pueblo}` : ""}${c.region ? `, en ${c.region}` : ""}. Su polígono mide ${hectareas(c.ha)}${c.focos ? ` y esta semana tuvo ${numero(c.focos)} ${c.focos === 1 ? "foco" : "focos"} de calor adentro` : ""}.`;
 
+  const dd = derechosEn(c.lon, c.lat);
   const relacionado: { icono: NombreIconoPixel; titulo: string; texto: string; href?: string }[] = [
+    ...(dd.lote ? [{ icono: "satelite" as const, titulo: `Lote ${dd.lote.lote} de petróleo o gas`, texto: `El centro de la comunidad cae dentro de este lote${dd.lote.operador ? `, que opera ${dd.lote.operador}` : ""}.`, href: `/petroleo/lotes/${encodeURIComponent(dd.lote.lote)}?desde=territorios` }] : []),
+    ...(dd.concesion ? [{ icono: "hoja" as const, titulo: `Concesión de ${dd.concesion.tipo.toLowerCase()}`, texto: `El centro de la comunidad cae dentro de una concesión forestal de ${hectareas(dd.concesion.ha)}${dd.concesion.contrato ? ` (${dd.concesion.contrato})` : ""}.`, href: "/concesiones-forestales?desde=territorios" }] : []),
     dis ? { icono: "deforestacion", titulo: `Distrito de ${dis.nombre}`, texto: `${numero(dis.alertas)} alertas de pérdida de bosque este año, ${dis.puestoPais}.º del país.`, href: `/distritos/${dis.ubigeo}?desde=territorios` } : { icono: "deforestacion", titulo: "Su distrito no tiene alertas de bosque", texto: "Geobosques no marcó alertas ahí este año." },
     area
       ? { icono: "areas", titulo: area.nombre, texto: `${area.categoria}. El centro de la comunidad está dentro de sus límites.`, href: `/areas-protegidas/${area.codigo}?desde=territorios` }
@@ -122,7 +126,7 @@ export default async function FichaComunidad(props: { params: Promise<{ id: stri
                   </>
                 );
                 return (
-                  <li key={x.icono}>
+                  <li key={x.titulo}>
                     {x.href ? (
                       <Link href={rutaEn(base, x.href)} className="nat-boton flex min-h-14 items-center gap-3 rounded-xl border border-line bg-paperSoft px-3.5 py-2.5 hover:border-granate/50">
                         {dentro}

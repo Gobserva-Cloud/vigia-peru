@@ -76,6 +76,7 @@ interface Extra {
   /** [lon, lat, detecciones] */
   radar_celdas: [number, number, number][];
   dentro_mensual: { mes: string; horas: Record<string, number> }[];
+  radar_mensual?: { mes: string; detecciones: number }[];
   artes: { dentro: { arte: string; horas: number; barcos: number }[]; franja: { arte: string; horas: number; barcos: number }[] };
 }
 const RADAR = "rgb(120 225 255)";
@@ -615,6 +616,24 @@ export default function AppMar({ datos, base, pestanaInicial, barcoInicial }: { 
               {capas.radar ? "Quitar del mapa" : "Verlos en el mapa"}
             </button>
           </div>
+          {extra.radar_mensual?.length ? (
+            <div className="mt-2.5">
+              <div className="flex h-14 items-end gap-1" role="img" aria-label={`Detecciones por mes: ${extra.radar_mensual.map((x) => `${MES[Number(x.mes.slice(5)) - 1]} ${x.detecciones}`).join(", ")}`}>
+                {extra.radar_mensual.map((x) => (
+                  <span key={x.mes} title={`${MES[Number(x.mes.slice(5)) - 1]} ${x.mes.slice(0, 4)}: ${n(x.detecciones)} detecciones`} className="flex h-full min-w-0 flex-1 flex-col justify-end">
+                    <span className="block w-full rounded-t-sm" style={{ height: `${Math.max(4, (x.detecciones / Math.max(1, ...extra.radar_mensual!.map((y) => y.detecciones))) * 100)}%`, background: RADAR }} />
+                  </span>
+                ))}
+              </div>
+              <div aria-hidden className="mt-0.5 flex gap-1 font-mono text-micro text-mute">
+                {extra.radar_mensual.map((x) => (
+                  <span key={x.mes} className="min-w-0 flex-1 truncate text-center">
+                    {MES[Number(x.mes.slice(5)) - 1]}
+                  </span>
+                ))}
+              </div>
+            </div>
+          ) : null}
           <p className="mt-2 text-micro leading-snug text-mute">No se sabe su bandera ni qué hacían: muchos barcos chicos no están obligados a transmitir.</p>
         </section>
       ) : null}
