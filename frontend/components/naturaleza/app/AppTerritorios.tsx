@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 import { IconoPixel } from "../IconoPixel";
 import { SERNANP, SERNANP_BORDES, capaArcgis, esc, recorte } from "../mapa/capas";
 import { Espacio, FilaLugar, InterruptorCapa, PanelApp } from "./Espacio";
-import { atenuarFondo, useMapaBase, volar } from "./useMapaBase";
+import { atenuarFondo, useMapaBase, volar, useLeyenda } from "./useMapaBase";
 
 /**
  * Territorios indígenas (Gobserva Naturaleza v2): una app de mapa. Cada punto es una comunidad (nativa o campesina) del
@@ -51,7 +51,7 @@ export default function AppTerritorios({ datos, base }: { datos: DatosTerritorio
   const [resaltar, setResaltar] = useState(true);
   const [pueblo, setPueblo] = useState<number | null>(null);
   const [busca, setBusca] = useState("");
-  const [leyenda, setLeyenda] = useState(true);
+  const [leyenda, setLeyenda] = useLeyenda();
   const s = useRef<Record<string, Leaflet.Layer>>({});
   const [convenios, setConvenios] = useState<Convenio[] | null>(null);
   const [verConvenios, setVerConvenios] = useState(false);

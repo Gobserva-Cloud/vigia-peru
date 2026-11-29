@@ -9,7 +9,7 @@ import { GIBS } from "../fechasSatelite";
 import { IconoPixel } from "../IconoPixel";
 import { SERNANP, SERNANP_BORDES, capaArcgis } from "../mapa/capas";
 import { Espacio, FilaLugar, InterruptorCapa, PanelApp } from "./Espacio";
-import { useMapaBase, volar } from "./useMapaBase";
+import { useMapaBase, volar, useLeyenda } from "./useMapaBase";
 
 /**
  * Mar (Gobserva Naturaleza, 2026-11-28; el usuario: «¿no hay mapa ni nada?»): el mar del Perú como app de mapa, igual que
@@ -55,7 +55,7 @@ export default function AppMar({ datos, base, pestanaInicial }: { datos: DatosMa
   const [grupos, setGrupos] = useState<Record<Grupo, boolean>>({ PER: true, CHN: true, OTR: true });
   const [anio, setAnio] = useState(datos.barcos[datos.barcos.length - 2]?.anio ?? datos.barcos[0].anio);
   const [lugar, setLugar] = useState(0);
-  const [leyenda, setLeyenda] = useState(true);
+  const [leyenda, setLeyenda] = useLeyenda();
   const s = useRef<Record<string, Leaflet.Layer>>({});
 
   const maxHoras = useMemo(() => Math.max(1, ...datos.celdas.filas.map((c) => c[2])), [datos.celdas.filas]);

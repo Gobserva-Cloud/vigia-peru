@@ -156,3 +156,16 @@ export function destacar(base: MapaBase, a: { caja?: [number, number, number, nu
   }
   destellos.set(mapa, { capa: grupo, reloj: window.setTimeout(() => grupo.remove(), 4200) });
 }
+
+/**
+ * La leyenda del mapa: abierta en la computadora y cerrada en el celular, donde abierta tapaba el mapa entero
+ * (2026-11-29). Nace abierta para que el servidor y el navegador dibujen lo mismo, y se cierra al montar si la pantalla
+ * es angosta.
+ */
+export function useLeyenda(): [boolean, (v: boolean | ((x: boolean) => boolean)) => void] {
+  const [abierta, setAbierta] = useState(true);
+  useEffect(() => {
+    if (window.innerWidth < 1024) setAbierta(false);
+  }, []);
+  return [abierta, setAbierta];
+}

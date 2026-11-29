@@ -117,7 +117,7 @@ export default function AppDeforestacion({
   const [corriendo, setCorriendo] = useState(false);
   const [ventana, setVentana] = useState(30);
   const [zoom, setZoom] = useState(5);
-  const [leyendaAbierta, setLeyendaAbierta] = useState(true);
+  const [leyendaAbierta, setLeyendaAbierta] = useState(false);
   const pintura = useRef({ anio: ULTIMO_ANIO, ventana: 30, hoyDia: Math.floor((Date.now() - DIA0) / DIA_MS) });
   const capasRef = useRef<Partial<Record<"geobosques" | "perdida" | "integradas" | "anp" | "imagen" | "regiones" | "caminos", Leaflet.Layer>>>({});
   const repintes = useRef<{ perdida?: () => void; integradas?: () => void }>({});

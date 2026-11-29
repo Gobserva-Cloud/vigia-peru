@@ -9,7 +9,7 @@ import { AntesAhoraLugar } from "../AntesAhoraLugar";
 import { IconoPixel } from "../IconoPixel";
 import { SERNANP, SERNANP_BORDES, capaArcgis, esc } from "../mapa/capas";
 import { Espacio, FilaLugar, InterruptorCapa, PanelApp } from "./Espacio";
-import { atenuarFondo, useMapaBase, volar } from "./useMapaBase";
+import { atenuarFondo, useMapaBase, volar, useLeyenda } from "./useMapaBase";
 
 /**
  * Concesiones forestales (Gobserva Naturaleza v2): los bosques públicos que el Estado dio en concesión, en el mapa y por
@@ -52,7 +52,7 @@ export default function AppConcesiones({ datos, base }: { datos: DatosConcesione
   const [anp, setAnp] = useState(false);
   const [resaltar, setResaltar] = useState(true);
   const [elegido, setElegido] = useState<number | null>(null);
-  const [leyenda, setLeyenda] = useState(true);
+  const [leyenda, setLeyenda] = useLeyenda();
   const capa = useRef<Leaflet.Layer | null>(null);
   const capaAnp = useRef<Leaflet.Layer | null>(null);
   const marca = useRef<Leaflet.Layer | null>(null);

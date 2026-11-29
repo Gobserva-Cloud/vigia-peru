@@ -9,7 +9,7 @@ import { AntesAhoraLugar } from "../AntesAhoraLugar";
 import { IconoPixel } from "../IconoPixel";
 import { SERNANP, SERNANP_BORDES, capaArcgis, esc } from "../mapa/capas";
 import { Espacio, FilaLugar, InterruptorCapa, PanelApp } from "./Espacio";
-import { atenuarFondo, useMapaBase, volar } from "./useMapaBase";
+import { atenuarFondo, useMapaBase, volar, useLeyenda } from "./useMapaBase";
 
 /**
  * Petróleo y gas (Gobserva Naturaleza v2): los lotes con contrato de Perupetro y el Oleoducto Norperuano en el mapa, y con
@@ -54,7 +54,7 @@ export default function AppPetroleo({ datos, base }: { datos: DatosPetroleo; bas
   const [capas, setCapas] = useState({ lotes: true, oleoducto: true, comunidades: false, anp: false });
   const [resaltar, setResaltar] = useState(true);
   const [elegido, setElegido] = useState<string | null>(null);
-  const [leyenda, setLeyenda] = useState(true);
+  const [leyenda, setLeyenda] = useLeyenda();
   const [tramo, setTramo] = useState<number | null>(null);
   const s = useRef<Record<string, Leaflet.Layer>>({});
 
