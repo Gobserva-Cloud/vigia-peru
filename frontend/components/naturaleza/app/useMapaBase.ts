@@ -187,9 +187,8 @@ export function responder(L: typeof Leaflet, mapa: Leaflet.Map) {
    * (uno por plano) y el de arriba se queda con los clics aunque ahí esté vacío: los lotes, las concesiones o las reservas,
    * que van debajo, no respondían. Gana lo del plano más alto y, a igual plano, lo más chico (un punto sobre un polígono).
    */
-  const golpe = (punto: Leaflet.Point): Forma | null => {
-    let mejor: Forma | null = null;
-    let nota = -Infinity;
+  const golpes = (punto: Leaflet.Point): Forma[] => {
+    const hallados: { c: Forma; n: number }[] = [];
     mapa.eachLayer((l) => {
       const c = l as Forma;
       if (typeof c._containsPoint !== "function" || typeof c.setStyle !== "function" || c.options.interactive === false) return;
@@ -203,13 +202,25 @@ export function responder(L: typeof Leaflet, mapa: Leaflet.Map) {
       const plano = Number(mapa.getPane(c.options.pane ?? "overlayPane")?.style.zIndex || 400);
       const b = c.getBounds?.();
       const tamano = b ? Math.abs(b.getEast() - b.getWest()) + Math.abs(b.getNorth() - b.getSouth()) : 0;
-      const n = plano * 1000 - tamano;
-      if (n > nota) {
-        nota = n;
-        mejor = c;
-      }
+      hallados.push({ c, n: plano * 1000 - tamano });
     });
-    return mejor;
+    return hallados.sort((a, b) => b.n - a.n).map((x) => x.c);
+  };
+  const golpe = (punto: Leaflet.Point): Forma | null => golpes(punto)[0] ?? null;
+
+  /** El título y la primera línea de la ventana de una capa, para nombrarla en la lista de «aquí hay varias». */
+  const rotulo = (c: Forma): { titulo: string; detalle: string } | null => {
+    const pop = c.getPopup();
+    if (!pop) return null;
+    const crudo = pop.getContent();
+    const html = typeof crudo === "function" ? crudo(c) : crudo;
+    const caja = document.createElement("div");
+    if (typeof html === "string") caja.innerHTML = html;
+    else if (html instanceof HTMLElement) caja.appendChild(html.cloneNode(true));
+    const titulo = caja.querySelector(".nat-popup-t")?.textContent?.trim();
+    if (!titulo) return null;
+    const detalle = (caja.querySelector(".nat-popup-d")?.textContent ?? "").trim();
+    return { titulo, detalle: detalle.length > 90 ? `${detalle.slice(0, 88)}…` : detalle };
   };
 
   // Al pasar el cursor: lo que hay debajo se ilumina y el cursor cambia a mano.
@@ -248,15 +259,61 @@ export function responder(L: typeof Leaflet, mapa: Leaflet.Map) {
     });
   });
   mapa.on("click", (e) => {
-    if (atendido) {
+    const yaAbrio = atendido;
+    atendido = false;
+    const todas = golpes(e.layerPoint);
+    if (!todas.length) return;
+    const abrir = (c: Forma) => {
+      c.fire("click", { latlng: e.latlng, layerPoint: e.layerPoint, containerPoint: e.containerPoint, originalEvent: e.originalEvent, target: c });
       atendido = false;
+      if (c.getPopup() && !c.isPopupOpen()) c.openPopup(e.latlng);
+    };
+    // Un punto (un foco, una comunidad) se abre directo: es lo que se quiso tocar aunque esté sobre un polígono.
+    const arriba = todas[0];
+    const opciones: { c: Forma; titulo: string; detalle: string }[] = [];
+    if (!arriba.getRadius) {
+      for (const c of todas) {
+        const r = rotulo(c);
+        if (r && !opciones.some((o) => o.titulo === r.titulo && o.detalle === r.detalle)) opciones.push({ c, ...r });
+      }
+    }
+    if (opciones.length < 2) {
+      if (!yaAbrio) abrir(arriba);
       return;
     }
-    const c = golpe(e.layerPoint);
-    if (!c) return;
-    c.fire("click", { latlng: e.latlng, layerPoint: e.layerPoint, containerPoint: e.containerPoint, originalEvent: e.originalEvent, target: c });
-    atendido = false;
-    if (c.getPopup() && !c.isPopupOpen()) c.openPopup(e.latlng);
+    // Varias cosas encimadas en el mismo punto (concesiones, lotes, reservas): se pregunta cuál abrir.
+    mapa.closePopup();
+    const lista = document.createElement("div");
+    lista.innerHTML = `<p class="nat-popup-t">Aquí hay ${opciones.length} cosas</p><p class="nat-popup-d">Se enciman en este punto. Elige cuál abrir.</p>`;
+    const ul = document.createElement("ul");
+    ul.className = "nat-popup-lista";
+    // recorte: hasta ocho; más que eso en un punto no se distingue.
+    opciones.slice(0, 8).forEach((o, i) => {
+      const li = document.createElement("li");
+      const b = document.createElement("button");
+      b.type = "button";
+      b.innerHTML = `<i>${i + 1}</i><span><b>${esc(o.titulo)}</b>${o.detalle ? `<small>${esc(o.detalle)}</small>` : ""}</span>`;
+      const color = o.c.options.color;
+      if (color) b.style.setProperty("--nat-color", color);
+      b.addEventListener("mouseenter", () => o.c.setStyle({ weight: (o.c.options.weight ?? 1) + 3 }));
+      b.addEventListener("mouseleave", () => o.c.setStyle({ weight: Math.max(1, (o.c.options.weight ?? 4) - 3) }));
+      b.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        o.c.setStyle({ weight: Math.max(1, (o.c.options.weight ?? 4) - 3) });
+        mapa.closePopup();
+        abrir(o.c);
+      });
+      li.appendChild(b);
+      ul.appendChild(li);
+    });
+    lista.appendChild(ul);
+    if (opciones.length > 8) {
+      const mas = document.createElement("p");
+      mas.className = "nat-popup-pie";
+      mas.textContent = `Y ${opciones.length - 8} más: acércate para separarlas.`;
+      lista.appendChild(mas);
+    }
+    L.popup({ className: "nat-popup", maxWidth: 300, minWidth: 250 }).setLatLng(e.latlng).setContent(lista).openOn(mapa);
   });
   mapa.on("popupopen", (e) => {
     elegida?.remove();
@@ -283,10 +340,10 @@ export function responder(L: typeof Leaflet, mapa: Leaflet.Map) {
           vivo.dataset.lista = "1";
           vivo.innerHTML = x
             ? `${recorte((z, tx, ty) => `https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/HLS_${x.sensor}_Nadir_BRDF_Adjusted_Reflectance/default/${x.fecha}/GoogleMapsCompatible_Level12/${z}/${ty}/${tx}.png`, lon, lat, 11, 260, 150, { titulo: `${titulo}: imagen del ${x.fecha.split("-").reverse().join("/")}`, zmax: 12 })}<p class="nat-popup-pie">Imagen del ${esc(x.fecha.split("-").reverse().join("/"))}, unos 20 km de ancho (NASA, 30 m). Tócala para ampliarla.</p>`
-            : `<p class="nat-popup-pie">No hay una imagen de 30 m despejada de este punto en los últimos meses (nubes).</p>`;
+            : vivo.innerHTML.replace(/<p class="nat-popup-pie">[^<]*<\/p>/, `<p class="nat-popup-pie">Imagen de 2000 (NASA, Landsat): no hay una reciente sin nubes de este punto. Tócala para ampliarla.</p>`);
         })
         .catch(() => {
-          hueco.innerHTML = `<p class="nat-popup-pie">No se pudo cargar la imagen de satélite.</p>`;
+          // Si falla la búsqueda, queda la de 2000 que ya se ve.
         });
     }
     const donde = e.popup.getLatLng();

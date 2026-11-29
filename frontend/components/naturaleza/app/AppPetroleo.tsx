@@ -36,7 +36,7 @@ export interface LoteApp {
 export interface DatosPetroleo {
   lotes: LoteApp[];
   oleoducto: { km: number; nativas: number; tramos: { tramo: string; desde: string | null; hasta: string | null; km: number; nativas: number; lineas: number[][] }[] };
-  cifras: { valor: string; etiqueta: string; tono?: "acento" | "fuego" | "oro" }[];
+  cifras: { valor: string; etiqueta: string; tono?: "acento" | "fuego" | "oro"; ir?: string }[];
   fuente: { nombre: string; url: string };
   nota: string;
   consultado: string;

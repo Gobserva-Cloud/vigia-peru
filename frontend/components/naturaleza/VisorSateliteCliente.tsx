@@ -3,7 +3,8 @@
 import "leaflet/dist/leaflet.css";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type * as Leaflet from "leaflet";
-import { CalendarDays, Check, Columns2, Crosshair, Info, Layers, Link2, MapPin, Pause, Play } from "lucide-react";
+import { IconoPixel } from "./IconoPixel";
+import { CalendarDays, Check, Columns2, Crosshair, Info, Link2, MapPin, Pause, Play } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { etiquetaCorta, etiquetaImagen, leerImagen, nativo, textoImagen, ultimaClara, urlImagen, type Imagen } from "./fechasSatelite";
 import { GEOBOSQUES, GFW_ALERTAS, GFW_PERDIDA, INGEMMET, INGEMMET_CONCESIONES, MINAM_RAMSAR, MOSAICO, PERU, PERUPETRO_LOTES, PERUPETRO_WMS, SERFOR, SERFOR_CONCESIONES, SERNANP, SERNANP_BORDES, capaArcgis, capaDecodificada, capasGeobosques, rgbVar } from "./mapa/capas";
@@ -310,6 +311,7 @@ export default function VisorSateliteCliente({
   };
 
   const elegir = (i: Imagen, como: "ver" | "antes") => {
+    manual.current = true;
     setTl((x) => ({ ...x, corriendo: false }));
     mostrarMapa();
     if (como === "antes") {
@@ -462,6 +464,64 @@ export default function VisorSateliteCliente({
   };
 
   const alternar = (k: keyof Capas) => setCapas((c) => ({ ...c, [k]: !c[k] }));
+  const [verCapas, setVerCapas] = useState(capaInicial != null);
+  const [completa, setCompleta] = useState(false);
+  const [avisoMapa, setAvisoMapa] = useState("");
+  useEffect(() => {
+    const al = () => setCompleta(document.fullscreenElement === marco.current);
+    document.addEventListener("fullscreenchange", al);
+    return () => document.removeEventListener("fullscreenchange", al);
+  }, []);
+  useEffect(() => {
+    if (!avisoMapa) return;
+    const x = window.setTimeout(() => setAvisoMapa(""), 3600);
+    return () => window.clearTimeout(x);
+  }, [avisoMapa]);
+  const pantalla = () => {
+    if (document.fullscreenElement) void document.exitFullscreen();
+    else void marco.current?.requestFullscreen?.().catch(() => setAvisoMapa("Este navegador no deja ampliar el mapa."));
+  };
+  const miUbicacion = () => {
+    if (!navigator.geolocation) return setAvisoMapa("Este navegador no da la ubicación.");
+    setAvisoMapa("Buscando tu ubicación…");
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const { longitude: lon, latitude: lat } = pos.coords;
+        if (lon < -82 || lon > -68 || lat < -19 || lat > 0.5) return setAvisoMapa("Estás fuera del Perú: el mapa sólo cubre el Perú.");
+        mapa.current?.flyTo([lat, lon], 11, { duration: 0.8 });
+        setPestana("aqui");
+        setAvisoMapa("Estás aquí. Tu ubicación no sale de tu navegador.");
+      },
+      () => setAvisoMapa("No se pudo leer tu ubicación."),
+      { enableHighAccuracy: false, timeout: 8000, maximumAge: 60000 },
+    );
+  };
+  // De cerca, la imagen de ayer (375 m) se ve borrosa o con nubes: mientras nadie elija otra fecha, el visor busca solo
+  // la imagen nítida de 30 m más reciente del lugar y la pone. Una vez por zona, para no pedir de más.
+  const manual = useRef(false);
+  const probadas = useRef(new Set<string>());
+  useEffect(() => {
+    if (!centro || manual.current || vista.tipo !== "diaria") return;
+    const clave = `${centro[0].toFixed(1)},${centro[1].toFixed(1)}`;
+    if (probadas.current.has(clave)) return;
+    const control = new AbortController();
+    const x = window.setTimeout(() => {
+      probadas.current.add(clave);
+      setAvisoMapa("Buscando la imagen nítida más reciente…");
+      ultimaClara(centro[0], centro[1], ayer, control.signal)
+        .then((r) => {
+          if (control.signal.aborted || manual.current) return;
+          if (!r) return setAvisoMapa("No hay imagen nítida reciente aquí (nubes): queda la de ayer.");
+          setVista({ tipo: "hls", fecha: r.fecha, sensor: r.sensor });
+          setAvisoMapa("Imagen nítida de 30 m puesta. En «Fechas» puedes elegir otra.");
+        })
+        .catch(() => undefined);
+    }, 700);
+    return () => {
+      window.clearTimeout(x);
+      control.abort();
+    };
+  }, [centro, vista.tipo, ayer]);
 
   const filasCapas: { k: keyof Capas; titulo: string; texto: string; color: string }[] = useMemo(
     () => [
@@ -479,11 +539,96 @@ export default function VisorSateliteCliente({
     [focos.length],
   );
 
+  const listaCapas = (
+            <ul className="divide-y divide-line border-y border-line">
+      {filasCapas.map((f) => (
+        <li key={f.k}>
+          <label className="flex min-h-14 cursor-pointer items-start gap-3 py-2">
+            <input type="checkbox" checked={capas[f.k]} onChange={() => alternar(f.k)} className="mt-1 h-4 w-4 shrink-0 accent-[rgb(var(--granate))]" />
+            <span aria-hidden className="mt-1 h-3 w-3 shrink-0" style={{ background: `rgb(var(${f.color}))` }} />
+            <span className="min-w-0">
+              <span className="block text-dato font-semibold text-ink">{f.titulo}</span>
+              <span className="block text-meta text-inkSoft">{f.texto}</span>
+            </span>
+          </label>
+          {f.k === "integradas" && capas.integradas ? (
+            <div className="mb-2 ml-7 grid grid-cols-3 gap-1">
+              {VENTANAS.map((v) => (
+                <button
+                  key={v.dias}
+                  type="button"
+                  aria-pressed={ventana === v.dias}
+                  onClick={() => setVentana(v.dias)}
+                  className={cn("min-h-11 rounded-md border text-dato", ventana === v.dias ? "border-granate bg-granate/10 font-semibold text-ink" : "border-line text-inkSoft")}
+                >
+                  {v.texto}
+                </button>
+              ))}
+            </div>
+          ) : null}
+          {f.k === "perdida" && capas.perdida ? (
+            <div className="mb-2 ml-7">
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (!corriendo && anio >= ULTIMO_ANIO) setAnio(PRIMER_ANIO);
+                    setCorriendo((c) => !c);
+                  }}
+                  aria-label={corriendo ? "Pausar" : "Reproducir año por año"}
+                  className="grid h-11 w-11 shrink-0 place-items-center rounded-md bg-granate text-paper"
+                >
+                  {corriendo ? <Pause size={16} aria-hidden /> : <Play size={16} aria-hidden />}
+                </button>
+                <label className="min-w-0 flex-1">
+                  <span className="sr-only">Hasta el año</span>
+                  <input type="range" min={PRIMER_ANIO} max={ULTIMO_ANIO} value={anio} onChange={(e) => setAnio(Number(e.target.value))} className="w-full accent-[rgb(var(--granate))]" />
+                </label>
+                <span className="w-12 shrink-0 text-right font-display text-bloque font-bold tabular-nums text-ink">{anio}</span>
+              </div>
+              <p className="mt-1 text-meta text-inkSoft">Lo perdido de 2001 hasta {anio}; encendido, lo de {anio}.</p>
+            </div>
+          ) : null}
+        </li>
+      ))}
+    </ul>
+  );
+
   return (
     <div className="nat-visor nat-app-mapa lg:grid lg:h-[calc(100dvh-4.25rem)] lg:grid-cols-[minmax(0,1fr)_minmax(23rem,27rem)] lg:overflow-hidden">
       <div className="flex min-w-0 flex-col lg:h-full lg:min-h-0">
         <div ref={marco} className="relative min-w-0 overflow-hidden lg:min-h-0 lg:flex-1">
           <div ref={div} className="h-[58svh] min-h-[22rem] w-full bg-paperDeep lg:h-full" />
+          {/* La mira: «Aquí» habla de este punto, el centro del mapa. */}
+          {centro ? <span aria-hidden className="nat-mira-centro pointer-events-none absolute left-1/2 top-1/2 z-[440]" /> : null}
+          {/* Los botones del mapa, bajo el zoom: capas, todo el Perú, mi ubicación y pantalla completa. */}
+          <div className="pointer-events-none absolute right-3 top-[6.25rem] z-[600] flex flex-col items-end gap-2">
+            {(
+              [
+                ["capas", verCapas ? "cerrar" : "capas", verCapas ? "Cerrar las capas" : "Capas del mapa", () => setVerCapas((v) => !v), verCapas],
+                ["peru", "inicio", "Ver todo el Perú", () => mapa.current?.flyToBounds(PERU, { duration: 0.8 }), false],
+                ["ubicacion", "ubicacion", "Mi ubicación", miUbicacion, false],
+                ["pantalla", "ampliar", completa ? "Salir de pantalla completa" : "Ver el mapa en pantalla completa", pantalla, completa],
+              ] as const
+            ).map(([k, icono, rotulo, al, activo]) => (
+              <button key={k} type="button" aria-label={rotulo} aria-pressed={activo} data-rotulo={rotulo} onClick={al} className={cn("nat-app-ctrl nat-mapa-boton nat-mapa-rotulo pointer-events-auto grid h-10 w-10 place-items-center rounded-xl text-ink", activo && "nat-mapa-boton-activo")}>
+                <IconoPixel nombre={icono} tamano={18} />
+              </button>
+            ))}
+          </div>
+          {verCapas ? (
+            <div role="region" aria-label="Capas del mapa" className="nat-app-ctrl nat-capas-cuadro pointer-events-auto absolute right-[4.25rem] top-[6.25rem] z-[600] w-[min(23rem,calc(100%-5.5rem))] rounded-2xl">
+              <p className="flex items-center gap-2 border-b border-line px-3.5 py-2.5 font-display text-dato font-bold text-ink">
+                <IconoPixel nombre="capas" tamano={14} className="text-granate" /> Capas del mapa
+              </p>
+              <div className="max-h-[min(58svh,28rem)] overflow-y-auto px-3.5">{listaCapas}</div>
+            </div>
+          ) : null}
+          {avisoMapa ? (
+            <p role="status" className="nat-app-ctrl nat-mapa-aviso pointer-events-none absolute left-1/2 top-12 z-[700] max-w-[min(22rem,calc(100%-7rem))] -translate-x-1/2 rounded-xl px-3.5 py-2 text-center text-meta font-semibold text-ink">
+              {avisoMapa}
+            </p>
+          ) : null}
           {viendoCortina && antes ? (
             <>
               <div aria-hidden className="pointer-events-none absolute inset-y-0 z-[450] w-0.5 bg-white/90" style={{ left: `${cortina}%` }} />
@@ -561,13 +706,12 @@ export default function VisorSateliteCliente({
       {/* En la computadora el panel se desplaza por dentro, a la altura del mapa: elegir una fecha no saca el mapa de la vista. */}
       <div id="nat-panel-visor" className="min-w-0 scroll-mt-20 border-line bg-paper px-4 py-4 sm:px-5 lg:overflow-y-auto lg:border-l">
         {encabezado}
-        <div role="tablist" aria-label="Panel del visor" className="grid grid-cols-4 gap-1 rounded-lg border border-line p-1">
+        <div role="tablist" aria-label="Panel del visor" className="grid grid-cols-3 gap-1 rounded-lg border border-line p-1">
           {(
             [
               ["aqui", "Aquí", Info],
               ["lugares", "Dónde", MapPin],
               ["fechas", "Fechas", CalendarDays],
-              ["capas", "Capas", Layers],
             ] as const
           ).map(([k, t, Icono]) => (
             <button
@@ -586,7 +730,7 @@ export default function VisorSateliteCliente({
           ))}
         </div>
 
-        {pestana === "aqui" ? (
+        {pestana === "aqui" || pestana === "capas" ? (
           <PanelAqui
             centro={centro}
             pais={pais}
@@ -696,62 +840,7 @@ export default function VisorSateliteCliente({
               </button>
             ) : null}
           </div>
-        ) : (
-          <div role="tabpanel" className="mt-3">
-            <ul className="divide-y divide-line border-y border-line">
-              {filasCapas.map((f) => (
-                <li key={f.k}>
-                  <label className="flex min-h-14 cursor-pointer items-start gap-3 py-2">
-                    <input type="checkbox" checked={capas[f.k]} onChange={() => alternar(f.k)} className="mt-1 h-4 w-4 shrink-0 accent-[rgb(var(--granate))]" />
-                    <span aria-hidden className="mt-1 h-3 w-3 shrink-0" style={{ background: `rgb(var(${f.color}))` }} />
-                    <span className="min-w-0">
-                      <span className="block text-dato font-semibold text-ink">{f.titulo}</span>
-                      <span className="block text-meta text-inkSoft">{f.texto}</span>
-                    </span>
-                  </label>
-                  {f.k === "integradas" && capas.integradas ? (
-                    <div className="mb-2 ml-7 grid grid-cols-3 gap-1">
-                      {VENTANAS.map((v) => (
-                        <button
-                          key={v.dias}
-                          type="button"
-                          aria-pressed={ventana === v.dias}
-                          onClick={() => setVentana(v.dias)}
-                          className={cn("min-h-11 rounded-md border text-dato", ventana === v.dias ? "border-granate bg-granate/10 font-semibold text-ink" : "border-line text-inkSoft")}
-                        >
-                          {v.texto}
-                        </button>
-                      ))}
-                    </div>
-                  ) : null}
-                  {f.k === "perdida" && capas.perdida ? (
-                    <div className="mb-2 ml-7">
-                      <div className="flex items-center gap-2">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            if (!corriendo && anio >= ULTIMO_ANIO) setAnio(PRIMER_ANIO);
-                            setCorriendo((c) => !c);
-                          }}
-                          aria-label={corriendo ? "Pausar" : "Reproducir año por año"}
-                          className="grid h-11 w-11 shrink-0 place-items-center rounded-md bg-granate text-paper"
-                        >
-                          {corriendo ? <Pause size={16} aria-hidden /> : <Play size={16} aria-hidden />}
-                        </button>
-                        <label className="min-w-0 flex-1">
-                          <span className="sr-only">Hasta el año</span>
-                          <input type="range" min={PRIMER_ANIO} max={ULTIMO_ANIO} value={anio} onChange={(e) => setAnio(Number(e.target.value))} className="w-full accent-[rgb(var(--granate))]" />
-                        </label>
-                        <span className="w-12 shrink-0 text-right font-display text-bloque font-bold tabular-nums text-ink">{anio}</span>
-                      </div>
-                      <p className="mt-1 text-meta text-inkSoft">Lo perdido de 2001 hasta {anio}; encendido, lo de {anio}.</p>
-                    </div>
-                  ) : null}
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
+        ) : null}
       </div>
     </div>
   );

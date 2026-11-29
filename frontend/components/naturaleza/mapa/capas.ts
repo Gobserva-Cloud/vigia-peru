@@ -256,5 +256,7 @@ export function recorte(urlDe: (z: number, x: number, y: number) => string, lon:
  * (useMapaBase, `responder`). Así cada cosa del mapa viene con su foto real sin que cada app repita el código.
  */
 export function huecoImagen(lon: number, lat: number, titulo: string): string {
-  return `<div data-imagen-de="${lon.toFixed(4)},${lat.toFixed(4)}" data-titulo="${esc(titulo)}"><div class="nat-popup-img nat-popup-espera" style="width:260px;height:150px"></div><p class="nat-popup-pie">Buscando la imagen de satélite más clara…</p></div>`;
+  // Mientras se busca la reciente, se ve ya el mosaico Landsat de 2000 (sin nubes y al instante): nunca un cuadro vacío.
+  const base = recorte((z, x, y) => `${GIBS}/Landsat_WELD_CorrectedReflectance_TrueColor_Global_Annual/default/2000-12-01/GoogleMapsCompatible_Level12/${z}/${y}/${x}.jpg`, lon, lat, 11, 260, 150, { titulo: `${titulo}: mosaico Landsat de 2000`, zmax: 12 });
+  return `<div data-imagen-de="${lon.toFixed(4)},${lat.toFixed(4)}" data-titulo="${esc(titulo)}">${base}<p class="nat-popup-pie">Imagen de 2000 (NASA, Landsat). Buscando la más reciente sin nubes…</p></div>`;
 }

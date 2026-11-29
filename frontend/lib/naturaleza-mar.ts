@@ -4,6 +4,7 @@
  * temperatura del mar en la orilla. Lo genera scripts/naturaleza/mar.py. Los barcos de pesca salen de Global
  * Fishing Watch (scripts/naturaleza/mar_barcos.py): su clave sólo la usa ese script y su licencia es de uso no comercial.
  */
+import barcosDetalleJson from "@/data/naturaleza/mar_barcos_detalle.json";
 import barcosJson from "@/data/naturaleza/mar_barcos.json";
 import marJson from "@/data/naturaleza/mar.json";
 
@@ -106,3 +107,23 @@ const BANDERAS: Record<string, string> = {
 };
 /** El país de una bandera por su código de tres letras; si no se conoce, el código. */
 export const nombreBandera = (codigo: string) => BANDERAS[codigo] ?? codigo;
+
+/** [nombre, bandera, arte, horas, primera vez, última vez, mmsi] */
+export type FilaBarco = [string | null, string | null, string | null, number, string | null, string | null, string | null];
+
+/**
+ * Los barcos de pesca uno por uno (scripts/naturaleza/mar_barcos_detalle.py): los que pescaron dentro de las 200 millas en
+ * los últimos doce meses y los que más pescaron en la franja de afuera. Sólo datos de la nave; nada del armador.
+ */
+export interface BarcosDetalle {
+  consultado: string;
+  desde: string;
+  hasta: string;
+  fuente: Fuente;
+  atribucion: string;
+  nota: string;
+  franja_millas: number;
+  dentro: { total: number; por_bandera: { bandera: string; barcos: number; horas: number }[]; barcos: FilaBarco[] };
+  franja: { total: number; por_bandera: { bandera: string; barcos: number; horas: number }[]; barcos: FilaBarco[] };
+}
+export const barcosDetalle = barcosDetalleJson as unknown as BarcosDetalle;

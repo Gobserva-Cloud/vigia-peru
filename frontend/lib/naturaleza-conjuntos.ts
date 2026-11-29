@@ -20,7 +20,7 @@ import { alertas } from "./naturaleza-datos";
 import { sancionados } from "./naturaleza-empresas";
 import { especiesPorId, lugaresConsultado, lugaresDe } from "./naturaleza-especies";
 import { DEPARTAMENTOS } from "./naturaleza-regiones";
-import { barcos, mar, nombreBandera } from "./naturaleza-mar";
+import { barcos, mar, nombreBandera, barcosDetalle } from "./naturaleza-mar";
 import { comunidades, territorios } from "./naturaleza-territorios";
 import { mineria } from "./naturaleza-mineria";
 import { anp, incendios, metas, normas, sanciones } from "./naturaleza-resumen";
@@ -245,6 +245,28 @@ export const CONJUNTOS: Conjunto[] = [
       ...barcos.dentro.flatMap((a) => a.banderas.map((b) => ["dentro de las 200 millas", a.anio, b.bandera, nombreBandera(b.bandera), b.horas, b.barcos])),
       ...barcos.franja.flatMap((a) => a.banderas.map((b) => ["franja de alta mar", a.anio, b.bandera, nombreBandera(b.bandera), b.horas, b.barcos])),
     ],
+  },
+  {
+    clave: "mar-barcos-dentro-de-las-200-millas",
+    titulo: "Barcos que pescaron dentro de las 200 millas, uno por uno",
+    tema: "Mar",
+    que: "Un barco por fila, de los últimos doce meses: su nombre, su bandera, su arte de pesca, sus horas de pesca aparente y la primera y la última vez que se le vio pescando dentro de las 200 millas. Sólo barcos que transmiten su posición (AIS). Datos de la nave, nada del armador.",
+    fuente: "Global Fishing Watch",
+    licencia: "CC BY-NC 4.0 (uso no comercial, con atribución)",
+    fecha: barcosDetalle.hasta,
+    columnas: ["barco", "bandera", "arte_de_pesca", "horas_de_pesca", "primera_vez", "ultima_vez", "mmsi"],
+    filas: () => barcosDetalle.dentro.barcos.map((b) => [b[0], b[1], b[2], b[3], b[4], b[5], b[6]]),
+  },
+  {
+    clave: "mar-barcos-junto-al-limite",
+    titulo: "Los 150 barcos que más pescaron justo afuera de las 200 millas",
+    tema: "Mar",
+    que: "Un barco por fila, de los últimos doce meses, en la franja de alta mar pegada al límite: nombre, bandera, arte de pesca, horas y fechas. Pescar ahí es legal: son aguas internacionales. Datos de la nave, nada del armador.",
+    fuente: "Global Fishing Watch",
+    licencia: "CC BY-NC 4.0 (uso no comercial, con atribución)",
+    fecha: barcosDetalle.hasta,
+    columnas: ["barco", "bandera", "arte_de_pesca", "horas_de_pesca", "primera_vez", "ultima_vez", "mmsi"],
+    filas: () => barcosDetalle.franja.barcos.map((b) => [b[0], b[1], b[2], b[3], b[4], b[5], b[6]]),
   },
   {
     clave: "mar-posibles-manchas",

@@ -6,6 +6,7 @@ import type * as Leaflet from "leaflet";
 import { rutaEn } from "@/lib/gobserva";
 import { cn } from "@/lib/utils";
 import { GIBS } from "../fechasSatelite";
+import { enAnillo } from "@/lib/naturaleza-geo";
 import { IconoPixel } from "../IconoPixel";
 import { SERNANP, SERNANP_BORDES, capaArcgis, huecoImagen } from "../mapa/capas";
 import { Espacio, FilaLugar, InterruptorCapa, PanelApp } from "./Espacio";
@@ -22,12 +23,36 @@ const COLOR = { PER: [70, 200, 120], CHN: [255, 84, 64], OTR: [250, 200, 70] } a
 const NOMBRE_GRUPO = { PER: "Perú", CHN: "China", OTR: "Otras banderas" } as const;
 type Grupo = keyof typeof COLOR;
 
+interface BarcoApp {
+  nombre: string;
+  bandera: string;
+  arte: string;
+  horas: number;
+  desde: string | null;
+  hasta: string | null;
+}
+
 export interface DatosMar {
   limite: { anillo: number[]; km2: number };
   celdas: { desde: string; hasta: string; grados: number; filas: [number, number, number, Grupo][] };
   manchas: { total: number; desde: string; conImagen: number; fuenteImagen: string; lista: { id: number; anio: number; fechaCorta: string; km2: number; lon: number; lat: number; url: string; imagen: string | null; contorno: number[][] }[] };
   barcos: { anio: number; afuera: { nombre: string; horas: number; barcos: number }[]; adentro: { nombre: string; horas: number; barcos: number }[]; radar: number | null }[];
   franjaMillas: number;
+  /** Los barcos uno por uno, de los últimos doce meses: los que pescaron dentro y los que más pescaron justo afuera. */
+  detalle: {
+    desde: string;
+    hasta: string;
+    dentroTotal: number;
+    dentroPeru: number;
+    dentroPorBandera: { nombre: string; barcos: number; horas: number }[];
+    chinaDentro: number;
+    chinaDentroPorAnio: { anio: number; barcos: number; horas: number }[];
+    extranjeros: BarcoApp[];
+    franjaTotal: number;
+    chinaFranja: number;
+    franjaPorBandera: { nombre: string; barcos: number; horas: number }[];
+    franjaTop: BarcoApp[];
+  };
   areas: { codigo: string; nombre: string; ha: string; centro: [number, number] }[];
   /** El día de las capas diarias de la NASA (AAAA-MM-DD). */
   diaNasa: string;
@@ -117,7 +142,16 @@ export default function AppMar({ datos, base, pestanaInicial }: { datos: DatosMa
     for (const [lon, lat, horas, g] of datos.celdas.filas) {
       if (!grupos[g]) continue;
       const [r, v, b] = COLOR[g];
-      L.rectangle([[lat - m, lon - m], [lat + m, lon + m]], { renderer: lienzo, stroke: false, fillColor: `rgb(${r} ${v} ${b})`, fillOpacity: 0.3 + 0.62 * (Math.log(1 + horas) / Math.log(1 + maxHoras)), interactive: false }).addTo(grupo);
+      L.rectangle([[lat - m, lon - m], [lat + m, lon + m]], { renderer: lienzo, stroke: false, fillColor: `rgb(${r} ${v} ${b})`, fillOpacity: 0.3 + 0.62 * (Math.log(1 + horas) / Math.log(1 + maxHoras)) })
+        .bindPopup(
+          () => {
+            const adentro = enAnillo(lon, lat, datos.limite.anillo);
+            return `<p class="nat-popup-t">${n(horas)} horas de pesca</p><p class="nat-popup-d">De barcos de <b>${NOMBRE_GRUPO[g] === "Otras banderas" ? "otras banderas" : NOMBRE_GRUPO[g]}</b>, en este cuadro de unos 11 km, del ${datos.detalle.desde} al ${datos.detalle.hasta}.</p><p class="nat-popup-d"><b>${adentro ? "Dentro de las 200 millas del Perú." : "Fuera de las 200 millas: aguas internacionales, donde pescar es legal."}</b></p><p class="nat-popup-d nat-popup-m">${Math.abs(lat).toFixed(1)}° S, ${Math.abs(lon).toFixed(1)}° O</p><p class="nat-popup-pie">Es pesca aparente: la estima un modelo por cómo se mueve cada barco que transmite su posición.</p>`;
+          },
+          { className: "nat-popup", maxWidth: 290, minWidth: 240 },
+        )
+        .on("click", () => setPestana("entran"))
+        .addTo(grupo);
     }
     s.current.pesca = grupo.addTo(mapa);
   }, [mb, capas.pesca, grupos, datos.celdas, maxHoras]);
@@ -196,6 +230,86 @@ export default function AppMar({ datos, base, pestanaInicial }: { datos: DatosMa
       <p className="rounded-xl bg-paperSoft p-3 text-micro leading-relaxed text-inkSoft">
         Pescar afuera de las 200 millas es legal: son aguas internacionales. El dato muestra presión junto al límite, no una infracción. Un barco puede apagar su señal y no salir aquí.
       </p>
+    </div>
+  );
+
+  const det = datos.detalle;
+  const tarjetaBarco = (x: BarcoApp, i: number, tono: "fuego" | "granate") => (
+    <li key={`${x.nombre}-${i}`} className="rounded-xl border border-line bg-paperSoft px-3 py-2.5">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <p className="break-words text-dato font-semibold leading-snug text-ink">{x.nombre}</p>
+          <p className="text-micro leading-relaxed text-inkSoft">
+            {x.bandera}. {x.arte}
+          </p>
+        </div>
+        <p className={cn("shrink-0 font-mono text-meta font-bold tabular-nums", tono === "fuego" ? "text-[rgb(var(--nat-fuego))]" : "text-granate")}>{n(x.horas)} h</p>
+      </div>
+      {x.desde && x.hasta ? (
+        <p className="mt-1 font-mono text-micro text-mute">
+          Se le vio pescando del {x.desde} al {x.hasta}
+        </p>
+      ) : null}
+    </li>
+  );
+  const entran = (
+    <div className="space-y-4">
+      <div className={cn("rounded-2xl border p-4", det.chinaDentro ? "border-[rgb(var(--nat-fuego)/0.5)] bg-[rgb(var(--nat-fuego)/0.08)]" : "border-granate/40 bg-granate-50")}>
+        <p className="font-display text-bloque font-bold leading-tight text-ink">
+          {det.chinaDentro ? `${n(det.chinaDentro)} ${det.chinaDentro === 1 ? "barco con bandera china pescó" : "barcos con bandera china pescaron"} dentro de las 200 millas` : "Ningún barco con bandera china pescó dentro de las 200 millas"}
+        </p>
+        <p className="mt-1.5 text-meta leading-relaxed text-inkSoft">
+          Del {det.desde} al {det.hasta}, según la señal que cada barco transmite. Justo afuera, en la franja de {datos.franjaMillas} millas pegada al límite, pescaron <b className="font-semibold text-ink">{n(det.chinaFranja)}</b> barcos chinos.
+        </p>
+      </div>
+      <dl className="grid grid-cols-2 gap-2">
+        {[
+          [n(det.dentroTotal), "barcos pescaron dentro de las 200 millas"],
+          [n(det.dentroTotal - det.dentroPeru), "de ellos, con bandera que no es la del Perú"],
+          [n(det.franjaTotal), "barcos pescaron en la franja de afuera"],
+          [n(det.chinaFranja), "de ellos, con bandera china"],
+        ].map(([v, e]) => (
+          <div key={e} className="rounded-xl border border-line bg-paperSoft px-3 py-2.5">
+            <dd className="font-display text-bloque font-bold leading-none tabular-nums text-ink">{v}</dd>
+            <dt className="mt-1 text-micro leading-snug text-inkSoft">{e}</dt>
+          </div>
+        ))}
+      </dl>
+      <section>
+        <h2 className="font-display text-bloque font-bold text-ink">Barcos chinos dentro, año por año</h2>
+        <ul className="mt-2 grid grid-cols-4 gap-1.5">
+          {det.chinaDentroPorAnio.map((a) => (
+            <li key={a.anio} className={cn("rounded-lg border px-2 py-1.5 text-center", a.barcos ? "border-[rgb(var(--nat-fuego)/0.5)] bg-[rgb(var(--nat-fuego)/0.08)]" : "border-line bg-paperSoft")}>
+              <p className="font-mono text-micro text-inkSoft">{a.anio}</p>
+              <p className="font-display text-dato font-bold tabular-nums text-ink">{n(a.barcos)}</p>
+              <p className="text-micro text-mute">{a.barcos ? `${n(a.horas)} h` : "ninguno"}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+      <section>
+        <h2 className="font-display text-bloque font-bold text-ink">Los {n(det.extranjeros.length)} de otra bandera que pescaron dentro</h2>
+        <p className="mt-0.5 text-micro leading-relaxed text-inkSoft">Algunos barcos peruanos transmiten un código mal puesto y salen con otra bandera: por eso aparecen países sin flota aquí.</p>
+        <ol className="mt-2 grid max-h-[22rem] gap-1.5 overflow-y-auto pr-1">{det.extranjeros.map((x, i) => tarjetaBarco(x, i, "granate"))}</ol>
+      </section>
+      <section>
+        <h2 className="font-display text-bloque font-bold text-ink">Los 10 que más pescaron justo afuera</h2>
+        <ol className="mt-2 grid gap-1.5">{det.franjaTop.map((x, i) => tarjetaBarco(x, i, "fuego"))}</ol>
+      </section>
+      <p className="rounded-xl bg-paperSoft p-3 text-micro leading-relaxed text-inkSoft">
+        Sólo salen los barcos que transmiten su posición (AIS). Un barco puede apagar su señal, y el radar ve cada año miles de barcos que no transmiten: de esos no se sabe la bandera. Toca un cuadro del mapa para ver sus horas de pesca.
+      </p>
+      <div className="flex flex-wrap gap-x-4">
+        <a href={rutaEn(base, "/datos/mar-barcos-dentro-de-las-200-millas")} className="inline-flex min-h-9 items-center gap-1.5 text-micro font-semibold text-granate hover:underline">
+          <IconoPixel nombre="descargar" tamano={11} /> Bajar los barcos de adentro (CSV)
+        </a>
+        <a href={rutaEn(base, "/datos/mar-barcos-junto-al-limite")} className="inline-flex min-h-9 items-center gap-1.5 text-micro font-semibold text-granate hover:underline">
+          <IconoPixel nombre="descargar" tamano={11} /> Bajar los de afuera (CSV)
+        </a>
+      </div>
+      <a href={datos.atribucion.url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-9 items-center gap-1.5 text-micro font-semibold text-granate hover:underline">
+        {datos.atribucion.texto} <IconoPixel nombre="flecha" tamano={10} />
+      </a>
     </div>
   );
 
@@ -366,7 +480,8 @@ export default function AppMar({ datos, base, pestanaInicial }: { datos: DatosMa
       alCambiar={setPestana}
       pestanas={[
         { clave: "resumen", texto: "Resumen", contenido: resumen },
-        { clave: "barcos", texto: "Barcos", contenido: barcos },
+        { clave: "entran", texto: "¿Entran al mar peruano?", contenido: entran },
+        { clave: "barcos", texto: "Por bandera", contenido: barcos },
         { clave: "manchas", texto: "Manchas", contenido: manchas },
         { clave: "areas", texto: "Áreas", contenido: panelAreas },
         { clave: "mas", texto: "Más", contenido: mas },

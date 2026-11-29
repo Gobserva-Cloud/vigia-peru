@@ -27,9 +27,9 @@ export default function ConcesionesForestales() {
     regiones: concesiones.por_region.map((r) => ({ codigo: r.codigo, nombre: r.nombre, n: r.n, ha: r.ha, haTexto: hectareas(r.ha), maderables: r.maderables, conservacion: r.conservacion })),
     areas: concesiones.areas,
     cifras: [
-      { valor: numero(t.n), etiqueta: `concesiones: ${hectareas(t.ha)}`, tono: "acento" },
-      { valor: numero(t.con_areas), etiqueta: "se superponen a un área protegida", tono: "oro" },
-      { valor: numero(t.con_comunidades), etiqueta: "tienen comunidades adentro", tono: "fuego" },
+      { valor: numero(t.n), etiqueta: `concesiones: ${hectareas(t.ha)}`, tono: "acento", ir: "resumen" },
+      { valor: numero(t.con_areas), etiqueta: "se superponen a un área protegida", tono: "oro", ir: "areas" },
+      { valor: numero(t.con_comunidades), etiqueta: "tienen comunidades adentro", tono: "fuego", ir: "comunidades" },
     ],
     fuente: concesiones.fuente,
     nota: "Registro del SERFOR, sin titular.",

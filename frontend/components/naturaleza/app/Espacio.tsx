@@ -207,7 +207,8 @@ export function PanelApp({
   icono: NombreIconoPixel;
   titulo: string;
   bajada?: ReactNode;
-  cifras?: { valor: string; etiqueta: string; tono?: "acento" | "fuego" | "oro" }[];
+  /** `ir`: la pestaña que abre la cifra al tocarla. */
+  cifras?: { valor: string; etiqueta: string; tono?: "acento" | "fuego" | "oro"; ir?: string }[];
   pestanas: Pestana[];
   activa?: string;
   alCambiar?: (clave: string) => void;
@@ -251,19 +252,32 @@ export function PanelApp({
         </div>
         {cifras?.length ? (
           <dl className={cn("mt-4 grid gap-2", cifras.length === 3 ? "grid-cols-3" : cifras.length === 2 ? "grid-cols-2" : "grid-cols-1")}>
-            {cifras.map((c) => (
-              <div key={c.etiqueta} className="flex min-w-0 flex-col-reverse justify-end rounded-xl border border-line bg-paperSoft px-3 py-2.5">
-                <dt className="mt-1 text-micro leading-snug text-inkSoft">{c.etiqueta}</dt>
-                <dd
-                  className={cn(
-                    "font-display text-dato font-bold leading-none tabular-nums sm:text-bloque",
-                    c.tono === "acento" ? "text-granate" : c.tono === "fuego" ? "text-[rgb(var(--nat-fuego))]" : c.tono === "oro" ? "text-[rgb(var(--nat-oro))]" : "text-ink",
-                  )}
-                >
-                  {c.valor}
-                </dd>
-              </div>
-            ))}
+            {cifras.map((c) => {
+              const dentro = (
+                <>
+                  <dt className="mt-1 text-micro leading-snug text-inkSoft">{c.etiqueta}</dt>
+                  <dd
+                    className={cn(
+                      "font-display text-dato font-bold leading-none tabular-nums sm:text-bloque",
+                      c.tono === "acento" ? "text-granate" : c.tono === "fuego" ? "text-[rgb(var(--nat-fuego))]" : c.tono === "oro" ? "text-[rgb(var(--nat-oro))]" : "text-ink",
+                    )}
+                  >
+                    {c.valor}
+                  </dd>
+                </>
+              );
+              const caja = "flex min-w-0 flex-col-reverse justify-end rounded-xl border border-line bg-paperSoft px-3 py-2.5 text-left";
+              // Con `ir`, la cifra es un botón: lleva a la pestaña que la explica.
+              return c.ir && pestanas.some((x) => x.clave === c.ir) ? (
+                <button key={c.etiqueta} type="button" onClick={() => cambiar(c.ir!)} aria-current={actual === c.ir ? "true" : undefined} className={cn(caja, "nat-mapa-boton hover:border-granate/60", actual === c.ir && "border-granate/60 bg-granate-50")}>
+                  {dentro}
+                </button>
+              ) : (
+                <div key={c.etiqueta} className={caja}>
+                  {dentro}
+                </div>
+              );
+            })}
           </dl>
         ) : null}
       </div>

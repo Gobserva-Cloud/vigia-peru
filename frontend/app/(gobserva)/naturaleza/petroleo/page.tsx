@@ -36,9 +36,9 @@ export default function PetroleoYGas() {
     lotes: petroleo.lotes.map((l) => ({ lote: l.lote, operador: l.operador, contrato: l.contrato, zona: l.zona, suscrito: l.suscrito, ha: hectareas(l.ha), lon: l.lon, lat: l.lat, nativas: l.nativas, campesinas: l.campesinas, areas: l.areas, focos: l.focos, anillos: l.anillos })),
     oleoducto: { km: petroleo.oleoducto.km, nativas: petroleo.oleoducto.nativas_a_5km, tramos: petroleo.oleoducto.tramos.map((x) => ({ tramo: x.tramo, desde: x.desde, hasta: x.hasta, km: x.km, nativas: x.nativas_a_5km, lineas: x.lineas })) },
     cifras: [
-      { valor: numero(t.lotes), etiqueta: `lotes con contrato: ${hectareas(t.ha)}`, tono: "acento" },
-      { valor: numero(t.comunidades), etiqueta: `comunidades indígenas dentro de ${numero(t.con_comunidades)} lotes`, tono: "fuego" },
-      { valor: numero(t.con_areas), etiqueta: "lotes sobre un área protegida", tono: "oro" },
+      { valor: numero(t.lotes), etiqueta: `lotes con contrato: ${hectareas(t.ha)}`, tono: "acento", ir: "lotes" },
+      { valor: numero(t.comunidades), etiqueta: `comunidades indígenas dentro de ${numero(t.con_comunidades)} lotes`, tono: "fuego", ir: "resumen" },
+      { valor: numero(t.con_areas), etiqueta: "lotes sobre un área protegida", tono: "oro", ir: "areas" },
     ],
     fuente: petroleo.fuente,
     nota: "Información referencial, según Perupetro.",

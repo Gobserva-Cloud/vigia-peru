@@ -24,7 +24,7 @@ export interface DatosConcesiones {
   tipos: { clave: string; nombre: string; n: number; ha: number; haTexto: string; conAreas: number; conComunidades: number }[];
   regiones: { codigo: string; nombre: string; n: number; ha: number; haTexto: string; maderables: number; conservacion: number }[];
   areas: { codigo: string; nombre: string; n: number }[];
-  cifras: { valor: string; etiqueta: string; tono?: "acento" | "fuego" | "oro" }[];
+  cifras: { valor: string; etiqueta: string; tono?: "acento" | "fuego" | "oro"; ir?: string }[];
   fuente: { nombre: string; url: string };
   nota: string;
   consultado: string;
