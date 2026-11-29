@@ -106,6 +106,15 @@ test("privacidad: ningún campo de persona natural, DNI ni RUC 10 en los datos",
   for (const f of archivos) ver(leer(f), "", "", f);
 });
 
+test("privacidad: una sede sólo lleva datos de la oficina, y correo sólo la principal", () => {
+  const s = leer("sedes.json") as { entidades: { sedes: Record<string, unknown>[] }[] };
+  for (const e of s.entidades)
+    for (const sede of e.sedes) {
+      for (const k of Object.keys(sede)) assert.match(k, /^(sede|departamento|ubigeo|direccion_sede|telefono_sede|correo_sede|horario|principal|punto|actualizado)$/, `una sede lleva un campo de más: ${k}`);
+      if (!sede.principal) assert.equal(sede.correo_sede, null, "sólo la sede principal lleva correo (el buzón general)");
+    }
+});
+
 test("privacidad: los nombres de persona sólo están donde se permiten", () => {
   const v = leer("votaciones.json") as { leyes: { votaciones: { votos?: Record<string, unknown>[] }[] }[] };
   for (const l of v.leyes) for (const x of l.votaciones) for (const voto of x.votos ?? []) for (const k of Object.keys(voto)) assert.match(k, /^(congresista|bancada|voto|oral)$/, `un voto lleva un campo de más: ${k}`);

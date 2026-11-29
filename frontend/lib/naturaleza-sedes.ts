@@ -9,9 +9,9 @@ export interface Sede {
   sede: string | null;
   departamento: string;
   ubigeo: string;
-  direccion: string | null;
-  telefono: string | null;
-  correo: string | null;
+  direccion_sede: string | null;
+  telefono_sede: string | null;
+  correo_sede: string | null;
   horario: string | null;
   principal: boolean;
   punto: [number, number] | null;

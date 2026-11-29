@@ -57,10 +57,10 @@ def main() -> None:
                 "sede": limpio(s.get("name")),
                 "departamento": ubigeo[:2],
                 "ubigeo": ubigeo,
-                "direccion": ", ".join(x for x in (limpio(s.get("line1")), limpio(s.get("city"))) if x) or None,
-                "telefono": limpio(s.get("phone1")),
+                "direccion_sede": ", ".join(x for x in (limpio(s.get("line1")), limpio(s.get("city"))) if x) or None,
+                "telefono_sede": limpio(s.get("phone1")),
                 # El correo sólo de la sede principal (es un buzón general); los de las demás suelen ser cuentas de una persona.
-                "correo": correo(s.get("email1")) if str(s.get("primary_branch")).lower() == "true" else None,
+                "correo_sede": correo(s.get("email1")) if str(s.get("primary_branch")).lower() == "true" else None,
                 "horario": limpio(s.get("schedule")),
                 "principal": str(s.get("primary_branch")).lower() == "true",
                 "punto": punto,

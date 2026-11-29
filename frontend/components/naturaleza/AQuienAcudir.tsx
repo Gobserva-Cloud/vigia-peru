@@ -27,15 +27,15 @@ export function AQuienAcudir({ ubigeo, region, base, className }: { ubigeo: stri
               {ss.map((s) => (
                 <li key={`${s.sede}-${s.ubigeo}`} className="rounded-xl border border-line bg-paper p-3">
                   <p className="text-dato font-semibold leading-snug text-ink">{s.sede ?? e.nombre}</p>
-                  {s.direccion ? <p className="mt-1 text-micro leading-relaxed text-inkSoft">{s.direccion}</p> : null}
-                  {s.telefono ? (
-                    <a href={`tel:${s.telefono.replace(/[^\d+]/g, "")}`} className="mt-2 inline-flex min-h-9 items-center gap-1.5 font-mono text-meta font-semibold text-granate hover:underline">
-                      {s.telefono}
+                  {s.direccion_sede ? <p className="mt-1 text-micro leading-relaxed text-inkSoft">{s.direccion_sede}</p> : null}
+                  {s.telefono_sede ? (
+                    <a href={`tel:${s.telefono_sede.replace(/[^\d+]/g, "")}`} className="mt-2 inline-flex min-h-9 items-center gap-1.5 font-mono text-meta font-semibold text-granate hover:underline">
+                      {s.telefono_sede}
                     </a>
                   ) : null}
-                  {s.correo ? (
-                    <a href={`mailto:${s.correo}`} className="block min-h-8 break-all text-micro font-semibold text-granate hover:underline">
-                      {s.correo}
+                  {s.correo_sede ? (
+                    <a href={`mailto:${s.correo_sede}`} className="block min-h-8 break-all text-micro font-semibold text-granate hover:underline">
+                      {s.correo_sede}
                     </a>
                   ) : null}
                   {s.horario ? <p className="mt-1 text-micro leading-relaxed text-mute">{s.horario}</p> : null}
