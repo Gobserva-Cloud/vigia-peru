@@ -6,6 +6,7 @@ import { baseProducto } from "@/lib/gobserva-servidor";
 import { numero } from "@/lib/formato";
 import { fechaCorta } from "@/lib/naturaleza-datos";
 import { DEPARTAMENTOS } from "@/lib/naturaleza-regiones";
+import { convenios } from "@/lib/naturaleza-convenios";
 import { territorios } from "@/lib/naturaleza-territorios";
 
 export const metadata: Metadata = {
@@ -36,6 +37,15 @@ export default function TerritoriosIndigenas() {
     fuente: t.fuente,
     nota: "Información referencial y no constitutiva de derechos, según el Ministerio de Cultura.",
     consultado: fechaCorta(t.consultado),
+    convenios: {
+      n: numero(convenios.totales.n),
+      vigentes: numero(convenios.totales.vigentes),
+      haVigentes: hectareas(convenios.totales.ha_vigentes),
+      estados: convenios.estados,
+      regiones: convenios.por_region.map((r) => ({ codigo: r.codigo, nombre: r.nombre, n: r.n, vigentes: r.vigentes })),
+      fuente: convenios.fuente,
+      consultado: fechaCorta(convenios.consultado),
+    },
   };
   return <AppTerritorios datos={datos} base={base} />;
 }

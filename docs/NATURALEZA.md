@@ -109,6 +109,7 @@ La navegación tiene cinco grupos. Ninguna dirección cambió respecto de la v1.
 | Temperatura del mar | Promedio anual en 8 laboratorios costeros, desde 1970 | IMARPE | 31 jul. 2026 |
 | Territorios indígenas | 6 398 comunidades (2 558 nativas), 74 pueblos, 14 reservas | Ministerio de Cultura | nov. 2026 |
 | Lotes de petróleo y gas | 31 con contrato; 131 comunidades con su centro dentro de 10 lotes; 8 sobre un área protegida; oleoducto de 1 099 km | Perupetro | nov. 2026 |
+| Convenios de conservación | 380 comunidades firmaron con el Programa Bosques; 92 convenios vigentes, con 1 827 270 ha de bosque comprometidas. Pestaña y capa en Territorios indígenas | Programa Bosques (MINAM) | 29 nov. 2026 |
 | Concesiones mineras | 43 047 tituladas (16 831 502 ha) y 19 342 en trámite; 452 caen dentro de 53 áreas protegidas (115 078 ha). Sólo sumas, sin titulares | INGEMMET | 29 nov. 2026 |
 | Concesiones forestales | 1 776, que suman 9 259 309 ha; 24 se superponen a un área protegida y 19 tienen comunidades adentro | SERFOR | 29 nov. 2026 |
 | Especies | 19 735 registradas; 138 con ficha y mapa | MINAM e iNaturalist | nov. 2026 |
@@ -121,7 +122,7 @@ Los datos son archivos JSON en `frontend/data/naturaleza/`, generados por los sc
 
 ## 3. Para programas y asistentes
 
-- **Descargas** (`/datos`): 48 tablas, en CSV (`/datos/<clave>`) y JSON (`?formato=json`). Temas: Bosques, Minería, Mar, Áreas protegidas, Incendios, Sanciones, Flora y fauna, Leyes y Congreso.
+- **Descargas** (`/datos`): 49 tablas, en CSV (`/datos/<clave>`) y JSON (`?formato=json`). Temas: Bosques, Minería, Mar, Áreas protegidas, Incendios, Sanciones, Flora y fauna, Leyes y Congreso.
 - **Servidor MCP** (`/mcp`), versión 1.4.0, 18 herramientas de sólo lectura: `derechos_sobre_el_territorio` (comunidades, lotes y concesiones), `buscar`, `lo_ultimo`, `que_hay_aqui`, `bosque_perdido`, `mar`, `mineria_y_politica`, `series_historicas`, `ficha_region`, `ficha_provincia`, `ficha_distrito`, `ficha_area_protegida`, `ficha_especie`, `sancionado`, `ley`, `votacion_congreso`, `tablas` y `consultar_tabla`.
 - **Canal RSS** (`/hoy.xml`): «Lo último» en Atom, una entrada por tema con su fecha de corte y su fuente.
 - **Otros puntos de entrada**: `/satelite/aqui?lon=&lat=`, `/buscar/indice`, `/datos/catalogo`, `/sitemap.xml`.

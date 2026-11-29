@@ -6,7 +6,7 @@ import type * as Leaflet from "leaflet";
 import { rutaEn } from "@/lib/gobserva";
 import { cn } from "@/lib/utils";
 import { IconoPixel } from "../IconoPixel";
-import { SERNANP, SERNANP_BORDES, capaArcgis, esc } from "../mapa/capas";
+import { SERNANP, SERNANP_BORDES, capaArcgis, esc, recorte } from "../mapa/capas";
 import { Espacio, FilaLugar, InterruptorCapa, PanelApp } from "./Espacio";
 import { atenuarFondo, useMapaBase, volar } from "./useMapaBase";
 
@@ -29,7 +29,14 @@ export interface DatosTerritorios {
   fuente: { nombre: string; url: string };
   nota: string;
   consultado: string;
+  /** Los convenios de conservación del Programa Bosques: el resumen; las filas se piden aparte. */
+  convenios: { n: string; vigentes: string; haVigentes: string; estados: { estado: string; n: number }[]; regiones: { codigo: string; nombre: string; n: number; vigentes: number }[]; fuente: { nombre: string; url: string }; consultado: string };
 }
+
+/** [comunidad, tipo, ubigeo, año de afiliación, ha comprometidas, vigente, estado, lon, lat, anillos] */
+type Convenio = [string, "n" | "c", string | null, number | null, number, 0 | 1, string, number, number, number[][]];
+const VIGENTE = "rgb(80 230 140)";
+const NO_VIGENTE = "rgb(190 195 200)";
 
 const n = (v: number) => v.toLocaleString("es-PE");
 const limpio = (t: string) => t.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
@@ -46,6 +53,49 @@ export default function AppTerritorios({ datos, base }: { datos: DatosTerritorio
   const [busca, setBusca] = useState("");
   const [leyenda, setLeyenda] = useState(true);
   const s = useRef<Record<string, Leaflet.Layer>>({});
+  const [convenios, setConvenios] = useState<Convenio[] | null>(null);
+  const [verConvenios, setVerConvenios] = useState(false);
+  const [soloVigentes, setSoloVigentes] = useState(false);
+
+  // Los convenios se piden la primera vez que se abre su pestaña o se prende su capa.
+  useEffect(() => {
+    if (convenios || (pestana !== "convenios" && !verConvenios)) return;
+    const c = new AbortController();
+    fetch(`${base}/territorios-indigenas/convenios`, { signal: c.signal })
+      .then((r) => r.json())
+      .then((d: { filas: Convenio[] }) => setConvenios(d.filas))
+      .catch(() => undefined);
+    return () => c.abort();
+  }, [base, convenios, pestana, verConvenios]);
+
+  // Al abrir la pestaña, la capa se prende sola: lo que se lee se ve.
+  useEffect(() => {
+    if (pestana === "convenios") setVerConvenios(true);
+  }, [pestana]);
+
+  useEffect(() => {
+    if (!mb || !convenios || !verConvenios) return;
+    const { L, mapa } = mb;
+    const grupo = L.layerGroup();
+    for (const f of convenios) {
+      if (soloVigentes && !f[5]) continue;
+      const c = f[5] ? VIGENTE : NO_VIGENTE;
+      for (const a of f[9]) {
+        const linea: [number, number][] = [];
+        for (let i = 0; i < a.length; i += 2) linea.push([a[i + 1], a[i]]);
+        L.polygon(linea, { pane: "capas", color: c, weight: f[5] ? 1.8 : 1, fillColor: c, fillOpacity: f[5] ? 0.4 : 0.18 })
+          .bindPopup(
+            `<p class="nat-popup-t">${esc(f[0])}</p><p class="nat-popup-d">Comunidad ${f[1] === "n" ? "nativa" : "campesina"}. <b>${esc(f[6])}</b>${f[3] ? `, afiliada en ${f[3]}` : ""}.</p><p class="nat-popup-d">Se comprometió a conservar ${n(f[4])} ha de bosque.</p>${recorte((z, x, y) => `https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/Landsat_WELD_CorrectedReflectance_TrueColor_Global_Annual/default/2000-12-01/GoogleMapsCompatible_Level12/${z}/${y}/${x}.jpg`, f[7], f[8], 11)}<p class="nat-popup-pie">Su bosque en el mosaico Landsat de 2000 (NASA), unos 20 km de ancho.</p><a class="nat-popup-a" href="${rutaEn(base, `/satelite?c=${f[7].toFixed(3)},${f[8].toFixed(3)},12&desde=territorios`)}">Verla hoy en el visor satelital</a>`,
+            { className: "nat-popup", maxWidth: 290, minWidth: 262 },
+          )
+          .addTo(grupo);
+      }
+    }
+    grupo.addTo(mapa);
+    return () => {
+      grupo.remove();
+    };
+  }, [mb, convenios, verConvenios, soloVigentes, base]);
 
   useEffect(() => atenuarFondo(mb, resaltar), [mb, resaltar]);
 
@@ -139,6 +189,16 @@ export default function AppTerritorios({ datos, base }: { datos: DatosTerritorio
             <li className="flex items-center gap-2">
               <span aria-hidden className="h-3.5 w-3.5 shrink-0 rounded-[2px] border-2 border-[rgb(190_140_255)] bg-[rgb(190_140_255/0.2)]" /> Reserva para pueblos en aislamiento
             </li>
+            {verConvenios ? (
+              <>
+                <li className="flex items-center gap-2">
+                  <span aria-hidden className="h-3.5 w-3.5 shrink-0 rounded-[2px] border-2" style={{ borderColor: VIGENTE, backgroundColor: "rgb(80 230 140 / 0.4)" }} /> Convenio de conservación vigente
+                </li>
+                <li className="flex items-center gap-2">
+                  <span aria-hidden className="h-3.5 w-3.5 shrink-0 rounded-[2px] border" style={{ borderColor: NO_VIGENTE, backgroundColor: "rgb(190 195 200 / 0.18)" }} /> Convenio que ya no está vigente
+                </li>
+              </>
+            ) : null}
           </ul>
           <p className="mt-2 border-t border-line pt-2 text-micro leading-snug text-inkSoft">{filas ? (pueblo != null ? `Sólo el pueblo ${nombresPueblo[pueblo]}. Toca un punto para abrir su ficha.` : "Toca un punto para abrir su ficha.") : "Cargando las comunidades…"}</p>
         </div>
@@ -225,6 +285,61 @@ export default function AppTerritorios({ datos, base }: { datos: DatosTerritorio
     </div>
   );
 
+  const maxEstado = Math.max(1, ...datos.convenios.estados.map((e) => e.n));
+  const vigentes = useMemo(() => (convenios ?? []).filter((f) => f[5]).slice(0, 10), [convenios]);
+  const panelConvenios = (
+    <div>
+      <p className="text-meta leading-relaxed text-inkSoft">Comunidades que firmaron con el Programa Bosques un convenio para conservar su bosque: el Estado les paga por cada hectárea que cuidan. En verde, los convenios vigentes; en gris, los que ya no lo están.</p>
+      <div className="mt-3 grid grid-cols-2 gap-2">
+        {[
+          [datos.convenios.vigentes, `convenios vigentes, de ${datos.convenios.n} firmados`],
+          [datos.convenios.haVigentes, "de bosque comprometidas en los vigentes"],
+        ].map(([v, e]) => (
+          <div key={e} className="rounded-xl border border-line bg-paperSoft px-3 py-2.5">
+            <p className="font-display text-bloque font-bold leading-none tabular-nums text-ink">{v}</p>
+            <p className="mt-1 text-micro leading-snug text-inkSoft">{e}</p>
+          </div>
+        ))}
+      </div>
+      <div className="-mx-3 mt-2">
+        <InterruptorCapa activa={soloVigentes} alCambiar={setSoloVigentes} color={VIGENTE} nombre="Sólo los vigentes" texto="Esconde en el mapa los convenios que ya no están vigentes." />
+      </div>
+      <h2 className="mt-3 font-display text-bloque font-bold text-ink">En qué estado están</h2>
+      <ul className="mt-2 grid gap-1.5">
+        {datos.convenios.estados.map((e) => (
+          <li key={e.estado} className="rounded-xl border border-line bg-paperSoft px-3 py-2">
+            <span className="flex items-baseline justify-between gap-3">
+              <span className="min-w-0 text-meta font-semibold text-ink">{e.estado}</span>
+              <span className="font-display text-dato font-bold tabular-nums text-ink">{n(e.n)}</span>
+            </span>
+            <span aria-hidden className="mt-1.5 block h-1.5 overflow-hidden rounded-sm bg-paperDeep">
+              <span className="block h-full bg-granate" style={{ width: `${Math.max(2, (e.n / maxEstado) * 100)}%` }} />
+            </span>
+          </li>
+        ))}
+      </ul>
+      {vigentes.length ? (
+        <>
+          <h2 className="mt-4 font-display text-bloque font-bold text-ink">Los 10 vigentes con más bosque comprometido</h2>
+          <div className="mt-2 -mx-3">
+            {vigentes.map((f) => (
+              <FilaLugar key={f[0] + f[7]} titulo={f[0]} detalle={`${f[6]}${f[3] ? `, desde ${f[3]}` : ""}`} cifra={`${n(f[4])} ha`} barra={f[4] / Math.max(1, vigentes[0][4])} onClick={() => volar(mb, { punto: [f[7], f[8]], zoom: 10 })} />
+            ))}
+          </div>
+        </>
+      ) : (
+        <p className="mt-3 rounded-xl bg-paperSoft p-3 text-meta text-inkSoft" aria-live="polite">Cargando los convenios…</p>
+      )}
+      <p className="mt-3 rounded-xl bg-paperSoft p-3 text-micro leading-relaxed text-inkSoft">
+        El estado de cada convenio es el que publica el Programa, con sus mismas palabras: aquí no se interpreta por qué terminó cada uno.{" "}
+        <a href={datos.convenios.fuente.url} target="_blank" rel="noopener noreferrer" className="font-semibold text-granate hover:underline">
+          {datos.convenios.fuente.nombre}
+        </a>
+        . Consultado el {datos.convenios.consultado}.
+      </p>
+    </div>
+  );
+
   const panelAlerta = (
     <div>
       <p className="text-meta leading-relaxed text-inkSoft">
@@ -245,6 +360,7 @@ export default function AppTerritorios({ datos, base }: { datos: DatosTerritorio
       <InterruptorCapa activa={capas.nativas} alCambiar={(v) => setCapas((c) => ({ ...c, nativas: v }))} color={COLOR.n} nombre="Comunidades nativas" texto={`${n(datos.totales.nativas)}, casi todas en la Amazonía.`} />
       <InterruptorCapa activa={capas.campesinas} alCambiar={(v) => setCapas((c) => ({ ...c, campesinas: v }))} color={COLOR.c} nombre="Comunidades campesinas" texto={`${n(datos.totales.campesinas)}, sobre todo en los Andes.`} />
       <InterruptorCapa activa={capas.reservas} alCambiar={(v) => setCapas((c) => ({ ...c, reservas: v }))} color="rgb(190 140 255)" nombre="Reservas PIACI" texto={`${n(datos.totales.reservas)}, entre creadas y solicitadas. Sólo su límite oficial.`} />
+      <InterruptorCapa activa={verConvenios} alCambiar={setVerConvenios} color={VIGENTE} nombre="Convenios de conservación" texto="Programa Bosques: comunidades que cuidan su bosque a cambio de un pago por hectárea." />
       <InterruptorCapa activa={capas.anp} alCambiar={(v) => setCapas((c) => ({ ...c, anp: v }))} color="rgb(120 230 150)" nombre="Áreas protegidas" texto="SERNANP, sólo el borde." />
     </div>
   );
@@ -264,6 +380,7 @@ export default function AppTerritorios({ datos, base }: { datos: DatosTerritorio
             { clave: "resumen", texto: "Resumen", contenido: resumen },
             { clave: "pueblos", texto: "Pueblos", contenido: panelPueblos },
             { clave: "reservas", texto: "Reservas", contenido: panelReservas },
+            { clave: "convenios", texto: "Convenios de conservación", contenido: panelConvenios },
             { clave: "alerta", texto: "Fuego y minería", contenido: panelAlerta },
             { clave: "capas", texto: "Capas", contenido: panelCapas },
           ]}

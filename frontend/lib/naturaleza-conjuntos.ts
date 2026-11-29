@@ -13,6 +13,7 @@ import mineriaHistoriaJson from "@/data/naturaleza/mineria_historia.json";
 import petroleoJson from "@/data/naturaleza/petroleo.json";
 import { catastro, catastroAnp } from "./naturaleza-catastro";
 import { concesiones, nombreTipo } from "./naturaleza-concesiones";
+import { convenios } from "./naturaleza-convenios";
 import votacionesJson from "@/data/naturaleza/votaciones.json";
 import { perdidaHa } from "./naturaleza-bosque";
 import { alertas } from "./naturaleza-datos";
@@ -332,6 +333,17 @@ export const CONJUNTOS: Conjunto[] = [
     fecha: petroleo.consultado,
     columnas: ["lote", "operador", "contrato", "zona", "suscrito", "hectareas", "comunidades_nativas_adentro", "comunidades_campesinas_adentro", "areas_protegidas_superpuestas", "focos_7d_adentro"],
     filas: () => petroleo.lotes.map((l) => [l.lote, l.operador, l.contrato, l.zona, l.suscrito, l.ha, l.nativas, l.campesinas, l.areas.map((a) => a.nombre).join("; "), l.focos]),
+  },
+  {
+    clave: "convenios-de-conservacion",
+    titulo: "Convenios de conservación con comunidades",
+    tema: "Territorios indígenas",
+    que: "Una comunidad por fila: si es nativa o campesina, su distrito, el año en que se afilió, las hectáreas de bosque que se comprometió a conservar y el estado de su convenio con el Programa Bosques. Sólo nombres de comunidades.",
+    fuente: "Programa Nacional de Conservación de Bosques (MINAM), Geobosques",
+    licencia: "Dato público; sin licencia declarada",
+    fecha: convenios.consultado,
+    columnas: ["comunidad", "tipo", "ubigeo", "departamento", "anio_afiliacion", "hectareas_comprometidas", "vigente", "estado", "longitud", "latitud"],
+    filas: () => convenios.convenios.map((f) => [f[0], f[1] === "n" ? "nativa" : "campesina", f[2], f[2] ? DEPARTAMENTOS[f[2].slice(0, 2)] ?? null : null, f[3], f[4], f[5] ? "sí" : "no", f[6], f[7], f[8]]),
   },
   {
     clave: "concesiones-forestales",
