@@ -1,3 +1,4 @@
+import { DerechosLugar } from "@/components/naturaleza/DerechosLugar";
 import { AQuienAcudir } from "@/components/naturaleza/AQuienAcudir";
 import type { Metadata } from "next";
 import mapaJson from "@/data/naturaleza/regiones_mapa.json";
@@ -281,6 +282,7 @@ export default async function FichaRegion(props: { params: Promise<{ ubigeo: str
         </div>
       </div>
 
+      <DerechosLugar className="mt-4" ubigeo={r.ubigeo} lugar={r.nombre} base={base} desde="regiones" />
       <AQuienAcudir className="mt-4" ubigeo={r.ubigeo} region={r.nombre} base={base} />
     </div>
   );

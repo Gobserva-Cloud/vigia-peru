@@ -1,3 +1,4 @@
+import { DerechosLugar } from "@/components/naturaleza/DerechosLugar";
 import { AQuienAcudir } from "@/components/naturaleza/AQuienAcudir";
 import type { Metadata } from "next";
 import siluetaJson from "@/data/naturaleza/silueta.json";
@@ -161,6 +162,7 @@ export default async function FichaProvincia(props: { params: Promise<{ ubigeo: 
         </div>
       </div>
 
+      <DerechosLugar className="mt-4" ubigeo={p.ubigeo} lugar={`la provincia de ${p.nombre}`} base={base} desde="provincias" />
       <AQuienAcudir className="mt-4" ubigeo={p.ubigeoRegion} region={p.region} base={base} />
     </div>
   );
