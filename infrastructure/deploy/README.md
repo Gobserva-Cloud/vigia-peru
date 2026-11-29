@@ -52,7 +52,7 @@ máquina.
 
 ## La base
 
-No se despliega con estos scripts: es terraform en `cloud_sql/terraform` (estado en S3) y no es pública. Para
+No se despliega con estos scripts: es terraform en `infrastructure/base_de_datos/terraform` (estado en S3) y no es pública. Para
 administrarla desde una PC: `python infrastructure/aws/tunel_rds.py prod|dev` (Session Manager por el proxy).
 
 ## Runner propio en la PC (2026-11-22)

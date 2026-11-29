@@ -3,7 +3,7 @@
 Una sola base PostgreSQL 16 (`vigia`) en AWS RDS, us-east-2. Extensiones: PostGIS, pgvector (`vector`), pg_trgm,
 unaccent, btree_gin, pg_stat_statements y pg_cron. Desde el 2026-10-21 no acepta conexiones de internet.
 
-La infraestructura (Terraform, con el estado en S3) y cómo mover los datos están en `cloud_sql/README.md`.
+La infraestructura (Terraform, con el estado en S3) y cómo mover los datos están en `infrastructure/base_de_datos/README.md`.
 
 ## Cómo se llega
 

@@ -42,7 +42,7 @@ DEV no pasa por ahí: siempre es Cloudflare + `vigia-db-dev` (`bash infrastructu
 | `dispatcher` | Worker `vigia-dispatcher` (`backend/dispatcher-worker`, cron cada 5 min hacia las Lambdas) | `deploy/cloudflare/worker.sh dispatcher` | Cloud Run Job (`backend/dispatcher`) | `deploy/gcp/dispatcher.sh` |
 | `llm`, `precios`, `relay`, `r2-sync` | Workers propios (`vigia-llm` sirve los modelos abiertos de Workers AI) | `deploy/cloudflare/worker.sh <nombre>` | — (sólo Cloudflare) | — |
 | `ocr` | Worker `vigia-ocr`: Docling en Cloudflare Containers (`backend/ocr-worker`) | `npm run deploy` en su carpeta | — (sólo Cloudflare) | — |
-| base | RDS `vigia-db` (us-east-2) | `cloud_sql/terraform`, `proveedor = "aws"` | Cloud SQL | el mismo terraform con `proveedor = "gcp"` + migración de datos (`cloud_sql/README.md`) |
+| base | RDS `vigia-db` (us-east-2) | `infrastructure/base_de_datos/terraform`, `proveedor = "aws"` | Cloud SQL | el mismo terraform con `proveedor = "gcp"` + migración de datos (`infrastructure/base_de_datos/README.md`) |
 
 Otros scripts sólo de GCP (en `infrastructure/deploy/gcp/`): `pgbouncer.sh` (VM de PgBouncer), `egreso-fijo.sh` (IP de
 salida fija de Cloud Run), `cuentas-servicio.sh`, `hosting.sh` (Firebase Hosting), `ingest-job.sh`, `batch-*.sh`,
@@ -63,7 +63,7 @@ está en `infrastructure/terraform/` (legado).
 2. **Secretos** en Secret Manager: los scripts de `deploy/gcp/` los montan por nombre (`cloudsql-password-*`, `rds-password`,
    `admin-token`…). Los valores vigentes están en SSM (`/vigia/...`) y en los secretos de los Workers.
 3. **La base no es pública** (desde el 2026-10-21): un servicio de GCP que la consulte necesita una IP de salida fija
-   (`deploy/gcp/egreso-fijo.sh`) agregada a `cidrs_permitidos` en `cloud_sql/terraform/terraform.tfvars`. Con alguna IP
+   (`deploy/gcp/egreso-fijo.sh`) agregada a `cidrs_permitidos` en `infrastructure/base_de_datos/terraform/terraform.tfvars`. Con alguna IP
    ahí, terraform vuelve a poner la base como `publicly_accessible`, sólo para esas IPs.
 4. **Agentes en Cloud Run**: sin `USAR_WORKERS_AI=1` (por agente: `USAR_WORKERS_AI_<AGENTE>`) usan Vertex. Para seguir
    con los modelos abiertos de hoy, pásalo: los manda al Worker `vigia-llm`. El rol de base es `vigia_agentes` (sin acceso a datos

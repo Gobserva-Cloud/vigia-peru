@@ -1,7 +1,7 @@
 # infrastructure/
 
 Todo lo que no es código de aplicación: el despliegue, las cuentas, el correo, el entorno local y la publicación del
-espejo en GitHub. La base de datos se declara aparte, en `cloud_sql/`.
+espejo en GitHub. La base de datos se declara aparte, en `infrastructure/base_de_datos/`.
 
 ```
 infrastructure/
@@ -33,7 +33,7 @@ infrastructure/
 | Los modelos (`backend/llm-worker`) | Sólo modelos abiertos de Workers AI: DeepSeek V4.1 Flash y GLM 5.3 |
 | El OCR (`backend/ocr-worker`) | Docling en Cloudflare Containers |
 | Los agentes (`backend/agent`) | Python en AWS Lambda, una función por red de contrato |
-| La base | PostgreSQL en AWS RDS, privada (`cloud_sql/README.md`) |
+| La base | PostgreSQL en AWS RDS, privada (`infrastructure/base_de_datos/README.md`) |
 | Los archivos | Cloudflare R2 |
 | Las cuentas | Firebase Auth para Vigía; AWS Cognito para cada app de Gobserva (`aws/cognito_gobserva.py`) |
 

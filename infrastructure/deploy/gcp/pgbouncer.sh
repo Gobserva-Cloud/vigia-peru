@@ -25,7 +25,7 @@ ZONA="${ZONA:-us-central1-a}"
 VM="vigia-pgbouncer"
 SA="vigia-pgbouncer@${PROJECT_ID}.iam.gserviceaccount.com"
 SUBRED_RUN="10.128.0.0/20"
-# Base en AWS (cloud_sql/README.md): UPSTREAM_HOST=<host RDS> bash pgbouncer.sh actualizar → PgBouncer habla con RDS por TLS
+# Base en AWS (infrastructure/base_de_datos/README.md): UPSTREAM_HOST=<host RDS> bash pgbouncer.sh actualizar → PgBouncer habla con RDS por TLS
 # y el cloud-sql-proxy queda inactivo. Sin la variable: Cloud SQL por el proxy local, como siempre.
 UPSTREAM_HOST="${UPSTREAM_HOST:-127.0.0.1}"
 UPSTREAM_TLS=""; [[ "$UPSTREAM_HOST" != "127.0.0.1" ]] && UPSTREAM_TLS="server_tls_sslmode = require"

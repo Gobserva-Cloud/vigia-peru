@@ -13,7 +13,7 @@ la página pública `/metricas`. Las piezas están en [ARQUITECTURA.md](ARQUITEC
   visible en `procesamientos`, con un latido cada 30 segundos. Si un análisis pasa 20 minutos sin latido, vuelve a la cola
   (`backend/dispatcher-worker/README.md`).
 - **Base.** RDS registra los cambios de esquema y de roles (pgaudit) y las conexiones, y los manda a CloudWatch
-  (`cloud_sql/README.md`).
+  (`infrastructure/base_de_datos/README.md`).
 - **Bitácora pública.** `GET /transparencia/bitacora` junta con su fecha las validaciones, las cargas del RAG normativo,
   las tandas del análisis masivo, los refrescos y las cargas de datos.
 

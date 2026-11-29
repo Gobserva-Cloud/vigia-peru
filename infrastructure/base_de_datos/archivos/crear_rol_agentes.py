@@ -1,6 +1,6 @@
-"""Aplica la migración 44 (rol de solo lectura vigia_ab) y fija su contraseña, guardándola en SSM y en Secret Manager.
+"""Aplica la migración 43 (rol vigia_agentes) y fija su contraseña, guardándola en SSM y en Secret Manager.
 
-    PGHOST=<destino> PGPASSWORD=<admin> PGSSLMODE=require python cloud_sql/archivos/crear_rol_agentes.py [--rotar]
+    PGHOST=<destino> PGPASSWORD=<admin> PGSSLMODE=require python infrastructure/base_de_datos/archivos/crear_rol_agentes.py [--rotar]
 
 Sin --rotar solo genera contraseña si el rol aún no la tiene guardada. La contraseña nunca se imprime.
 """
@@ -15,11 +15,11 @@ import sys
 import psycopg2
 from psycopg2 import sql
 
-RAIZ = pathlib.Path(__file__).resolve().parents[2]
+RAIZ = pathlib.Path(__file__).resolve().parents[3]  # la raíz del repo: infrastructure/base_de_datos/archivos/
 PROYECTO = os.getenv("GCP_PROJECT", "project-a974c6e5-0cdf-4b11-a86")
 PERFIL, REGION = os.getenv("AWS_PROFILE", "founder.edwin"), os.getenv("AWS_DEFAULT_REGION", "us-east-2")
-PARAM = "/vigia/vigia-db/password-ab"
-SECRETO = "db-password-ab"
+PARAM = "/vigia/vigia-db/password-agentes"
+SECRETO = "db-password-agentes"
 
 
 def sh(cmd: list[str], entrada: str | None = None) -> subprocess.CompletedProcess:
@@ -55,9 +55,9 @@ def main() -> None:
                          sslmode=os.getenv("PGSSLMODE", "require"))
     c.autocommit = True
     cu = c.cursor()
-    cu.execute((RAIZ / "backend/db/migrations/44_rol_ab_solo_lectura.sql").read_text(encoding="utf-8"))
-    cu.execute(sql.SQL("ALTER ROLE vigia_ab PASSWORD {}").format(sql.Literal(pw)))
-    print("rol vigia_ab listo; contraseña en SSM y Secret Manager (db-password-ab)")
+    cu.execute((RAIZ / "backend/db/migrations/43_rol_agentes.sql").read_text(encoding="utf-8"))
+    cu.execute(sql.SQL("ALTER ROLE vigia_agentes PASSWORD {}").format(sql.Literal(pw)))
+    print("rol vigia_agentes listo; contraseña en SSM y Secret Manager (db-password-agentes)")
 
 
 if __name__ == "__main__":

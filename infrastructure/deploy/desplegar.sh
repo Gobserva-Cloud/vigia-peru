@@ -32,7 +32,7 @@ echo "→ $comp: $([[ $destino == gcp ]] && echo GCP || echo "Cloudflare/AWS") (
 # RDS no es pública (2026-10-21): lo que corra en GCP y consulte la base necesita una IP de salida fija permitida.
 aviso_base() {
   echo "  ojo: RDS no acepta conexiones de internet. Un servicio de GCP que consulte la base necesita su IP de salida fija"
-  echo "  (deploy/gcp/egreso-fijo.sh) en cidrs_permitidos de cloud_sql/terraform (docs/PROVEEDORES.md, «Volver a GCP»)."
+  echo "  (deploy/gcp/egreso-fijo.sh) en cidrs_permitidos de infrastructure/base_de_datos/terraform (docs/PROVEEDORES.md, «Volver a GCP»)."
 }
 
 case "$destino:$comp" in
@@ -47,8 +47,8 @@ case "$destino:$comp" in
   gcp:agentes)       aviso_base; exec bash "$AQUI/gcp/agentes.sh" "$@" ;;
   gcp:dispatcher)    aviso_base; exec bash "$AQUI/gcp/dispatcher.sh" "$@" ;;
   *:base)
-    echo "  La base no se despliega con un script: es terraform (cloud_sql/terraform, variable proveedor = aws | gcp) más una"
-    echo "  migración de datos (cloud_sql/README.md). No se cambia sola."
+    echo "  La base no se despliega con un script: es terraform (infrastructure/base_de_datos/terraform, variable proveedor = aws | gcp) más una"
+    echo "  migración de datos (infrastructure/base_de_datos/README.md). No se cambia sola."
     exit 1 ;;
   gcp:llm|gcp:precios|gcp:relay|gcp:r2-sync)
     echo "✗ $comp no tiene versión en GCP: sólo corre en Cloudflare."; exit 1 ;;

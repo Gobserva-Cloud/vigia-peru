@@ -8,7 +8,7 @@
 # · Los secretos (lista de usuarios de PgBouncer y token del túnel) viven en SSM Parameter Store y NO en Terraform:
 #     /vigia/proxy/userlist       contenido de userlist.txt
 #     /vigia/proxy/tunnel-token   token del túnel `vigia-db`
-#   Se cargan con cloud_sql/archivos/preparar_proxy.sh.
+#   Se cargan con infrastructure/base_de_datos/archivos/preparar_proxy.sh.
 
 variable "nombre" { type = string }
 variable "rds_host" { type = string }

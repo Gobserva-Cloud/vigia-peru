@@ -1,11 +1,12 @@
-# cloud_sql: la base de datos de Vigía
+# La base de datos de Vigía
 
 Una sola base PostgreSQL 16 (`vigia`: postgis, pgvector, pg_trgm, unaccent, pg_stat_statements) en **AWS RDS**
-(us-east-2), privada. Tenía ~40 GB y 115 tablas el 2026-10-25 (`docs/DATOS_Y_SENALES.md`). El nombre de la carpeta
-quedó de cuando vivía en GCP Cloud SQL; esta carpeta la declara en Terraform y guarda lo necesario para moverla.
+(us-east-2), privada. Tenía ~40 GB y 115 tablas el 2026-10-25 (`docs/DATOS_Y_SENALES.md`). Esta carpeta la
+declara en Terraform y guarda lo necesario para moverla. Hasta el 2026-11-29 se llamaba `cloud_sql/`, de cuando la base
+vivía en GCP Cloud SQL.
 
 ```
-cloud_sql/
+infrastructure/base_de_datos/
 ├── terraform/                 el destino se elige con una variable: -var proveedor=aws (hoy) | gcp (legado)
 │   ├── modules/aws_rds/       RDS PostgreSQL 16.15, db.t4g.large por defecto, gp3 de 50 GB que crece hasta 200,
 │   │                          TLS obligatorio, backups de 7 días
@@ -39,7 +40,7 @@ cloud_sql/
 ## Levantar la base
 
 ```bash
-cd cloud_sql/terraform
+cd infrastructure/base_de_datos/terraform
 cp terraform.tfvars.example terraform.tfvars      # proveedor = "aws"
 export AWS_PROFILE=<tu perfil de AWS>
 terraform init && terraform apply -var proveedor=aws
@@ -64,9 +65,9 @@ Más el disco gp3 (50 GB que crece solo hasta 200). Se cambia con `-var aws_clas
 ## Mover los datos
 
 ```bash
-bash cloud_sql/archivos/migrar.sh gcp-a-aws     # roles + pg_dump de Cloud SQL + pg_restore en RDS (VACÍA el destino)
-bash cloud_sql/archivos/migrar.sh verificar     # filas por tabla, ambos lados (con escrituras paradas deben ser IGUALES)
-bash cloud_sql/archivos/migrar.sh aws-a-gcp     # el camino inverso, si algún día se vuelve a GCP
+bash infrastructure/base_de_datos/archivos/migrar.sh gcp-a-aws     # roles + pg_dump de Cloud SQL + pg_restore en RDS (VACÍA el destino)
+bash infrastructure/base_de_datos/archivos/migrar.sh verificar     # filas por tabla, ambos lados (con escrituras paradas deben ser IGUALES)
+bash infrastructure/base_de_datos/archivos/migrar.sh aws-a-gcp     # el camino inverso, si algún día se vuelve a GCP
 ```
 
 Usa Docker (`postgres:16`) para pg_dump/pg_restore; no hace falta instalar el cliente de Postgres.

@@ -1,7 +1,7 @@
 # Terraform de la plataforma
 
 > Legado: declara la plataforma en GCP, que está sin facturación. Hoy Vigía corre en Cloudflare y AWS
-> (`docs/PROVEEDORES.md`), y la base, AWS RDS, se declara en `cloud_sql/terraform`.
+> (`docs/PROVEEDORES.md`), y la base, AWS RDS, se declara en `infrastructure/base_de_datos/terraform`.
 
 Declara la base de la plataforma en un proyecto de GCP:
 

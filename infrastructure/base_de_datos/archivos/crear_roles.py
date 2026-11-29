@@ -4,7 +4,7 @@ Las contraseñas se leen de Secret Manager de GCP (cloudsql-password-<rol>) y nu
 ajustes (conexiones, timeouts) y la pertenencia vigia_api_admin ∈ vigia_api se copian del origen.
 
     PGHOST=<destino> PGPASSWORD=<admin destino> PGSSLMODE=require \
-      ORIGEN_HOST=<origen> ORIGEN_PASSWORD=<admin origen> python cloud_sql/archivos/crear_roles.py
+      ORIGEN_HOST=<origen> ORIGEN_PASSWORD=<admin origen> python infrastructure/base_de_datos/archivos/crear_roles.py
 """
 from __future__ import annotations
 

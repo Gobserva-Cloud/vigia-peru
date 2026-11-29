@@ -1,6 +1,6 @@
 """Compara el número de filas de cada tabla (y de las vistas materializadas) entre dos bases.
 
-    python cloud_sql/archivos/verificar.py <host_a> <pass_a> <host_b> <pass_b>
+    python infrastructure/base_de_datos/archivos/verificar.py <host_a> <pass_a> <host_b> <pass_b>
 """
 import sys
 

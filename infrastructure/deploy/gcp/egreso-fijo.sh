@@ -3,7 +3,7 @@
 #
 # Sin esto, Cloud Run sale a internet con IPs de Google que cambian y RDS tendría que estar abierto a todo el
 # mundo. Con esto, TODO el tráfico de salida de los servicios/jobs elegidos sale por UNA IP reservada y el
-# grupo de seguridad de RDS solo la permite a ella (cloud_sql/terraform → cidrs_permitidos).
+# grupo de seguridad de RDS solo la permite a ella (infrastructure/base_de_datos/terraform → cidrs_permitidos).
 #
 #   bash infrastructure/deploy/gcp/egreso-fijo.sh crear                    # IP + router + NAT en el proyecto
 #   bash infrastructure/deploy/gcp/egreso-fijo.sh ip                       # imprime la IP
