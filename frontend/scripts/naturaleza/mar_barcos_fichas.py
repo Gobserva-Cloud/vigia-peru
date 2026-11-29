@@ -4,7 +4,8 @@ La ficha de cada barco de pesca → frontend/data/naturaleza/mar_barcos_fichas.j
 Fuente: Global Fishing Watch, API v3 (CC BY-NC 4.0, «Powered by Global Fishing Watch»). La clave se lee de GFW_TOKEN y
 nunca sale de este script.
 
-De quién: los barcos de otra bandera que pescaron DENTRO de las 200 millas en los últimos doce meses y los que más
+De quién: los barcos de otra bandera que pescaron DENTRO de las 200 millas en los últimos doce meses, los peruanos con más
+horas adentro (PERU_TOP) y los que más
 pescaron en la franja de alta mar pegada al límite (FRANJA_TOP). De cada uno:
 
   identidad   nombre, bandera, MMSI, IMO, señal de llamada, eslora, tonelaje, arte de pesca y desde cuándo transmite
@@ -33,8 +34,10 @@ from mar_barcos import ESFUERZO, FRANJA_GRADOS, informe, zonas
 from mar_barcos_detalle import ARTES
 
 B = "https://gateway.api.globalfishingwatch.org/v3"
-FRANJA_TOP = 40
-MAX_PESCA = 400
+FRANJA_TOP = 150
+# Los barcos peruanos con más horas dentro que también llevan ficha (los de otra bandera la llevan todos).
+PERU_TOP = 60
+MAX_PESCA = 200
 ORGANIZACIONES = {
     "SPRFMO": "Organización Regional de Pesca del Pacífico Sur (OROP-PS)",
     "IATTC": "Comisión Interamericana del Atún Tropical (CIAT)",
@@ -137,7 +140,8 @@ def main() -> None:
             b["horas"] += f.get("hours") or 0
         return sorted(suma.values(), key=lambda x: -x["horas"])
 
-    dentro = [b for b in flota(peru) if b["bandera"] != "PER" and b["horas"] >= 1]
+    todos_dentro = flota(peru)
+    dentro = [b for b in todos_dentro if b["bandera"] != "PER" and b["horas"] >= 1] + [b for b in todos_dentro if b["bandera"] == "PER"][:PERU_TOP]
     afuera = flota(franja)[:FRANJA_TOP]
     elegidos: dict[str, dict] = {}
     for zona, lista in (("dentro", dentro), ("franja", afuera)):
@@ -147,7 +151,7 @@ def main() -> None:
                 elegidos[b["vid"]][f"horas_{zona}"] = round(b["horas"])
                 continue
             elegidos[b["vid"]] = {**b, "zonas": [zona], f"horas_{zona}": round(b["horas"])}
-    print(len(elegidos), "barcos:", len(dentro), "de otra bandera adentro y", len(afuera), "de la franja", flush=True)
+    print(len(elegidos), "barcos:", len(dentro), "de adentro y", len(afuera), "de la franja", flush=True)
 
     fichas = []
     for k, b in enumerate(elegidos.values()):
@@ -159,7 +163,8 @@ def main() -> None:
         n_puerto, puertos = eventos(token, vid, "public-global-port-visits-events:latest", desde, fin, 100)
         n_merodeo, _ = eventos(token, vid, "public-global-loitering-events:latest", desde, fin, 1)
         ficha = {
-            "id": k + 1,
+            # El MMSI como identificador: no cambia de una corrida a otra, y así la dirección de la página del barco es estable.
+            "id": int(b["mmsi"]) if str(b.get("mmsi") or "").isdigit() else 900000000 + k,
             "nombre": b["nombre"],
             "bandera": b["bandera"],
             "mmsi": b["mmsi"],

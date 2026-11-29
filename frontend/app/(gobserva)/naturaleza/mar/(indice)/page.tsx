@@ -1,3 +1,4 @@
+import { MarMasDatos } from "@/components/naturaleza/MarMasDatos";
 import { VisorImagen } from "@/components/naturaleza/app/VisorImagen";
 import type { Metadata } from "next";
 import siluetaJson from "@/data/naturaleza/silueta.json";
@@ -282,6 +283,7 @@ export default async function Mar(
               <p className="mt-2 text-micro leading-relaxed text-mute">La mayor parte de la flota peruana usa otro sistema de seguimiento (SISESAT) y aquí se ve poco: no compares estas horas con las de afuera.</p>
             </Caja>
           </div>
+          <MarMasDatos base={base} />
           <Caja icono="alerta" titulo="La temporada, mes a mes" meta={`Horas de pesca de todas las banderas en la franja de alta mar, en los últimos ${meses.length} meses.`}>
             <div className="flex h-32 items-end gap-1" aria-hidden>
               {meses.map((x) => (

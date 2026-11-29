@@ -69,6 +69,16 @@ const LUGARES: { nombre: string; detalle: string; punto: [number, number]; zoom:
 const n = (v: number) => v.toLocaleString("es-PE");
 const MES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "set", "oct", "nov", "dic"];
 type Zona = "todo" | "dentro" | "fuera";
+/** Lo que llega de /mar/extra (scripts/naturaleza/mar_extra.py). */
+interface Extra {
+  /** [lon, lat, grupo, horas de cada mes…] */
+  celdas_mes: { meses: string[]; grados: number; filas: [number, number, Grupo, ...number[]][] };
+  /** [lon, lat, detecciones] */
+  radar_celdas: [number, number, number][];
+  dentro_mensual: { mes: string; horas: Record<string, number> }[];
+  artes: { dentro: { arte: string; horas: number; barcos: number }[]; franja: { arte: string; horas: number; barcos: number }[] };
+}
+const RADAR = "rgb(120 225 255)";
 const ZONAS: { clave: Zona; texto: string }[] = [
   { clave: "todo", texto: "Todo" },
   { clave: "dentro", texto: "Dentro de las 200 millas" },
@@ -109,7 +119,7 @@ export default function AppMar({ datos, base, pestanaInicial, barcoInicial }: { 
   const div = useRef<HTMLDivElement>(null);
   const mb = useMapaBase(div, { encuadre: [[-20.5, -87], [-2.5, -70]], maxZoom: 11 });
   const [pestana, setPestana] = useState(pestanaInicial);
-  const [capas, setCapas] = useState({ pesca: true, manchas: true, limite: true, areas: true, temperatura: false, clorofila: false });
+  const [capas, setCapas] = useState({ pesca: true, manchas: true, limite: true, areas: true, radar: false, temperatura: false, clorofila: false });
   const [grupos, setGrupos] = useState<Record<Grupo, boolean>>({ PER: true, CHN: true, OTR: true });
   const [anio, setAnio] = useState(datos.barcos[datos.barcos.length - 2]?.anio ?? datos.barcos[0].anio);
   const [lugar, setLugar] = useState(0);
@@ -117,6 +127,23 @@ export default function AppMar({ datos, base, pestanaInicial, barcoInicial }: { 
   const [pais, setPais] = useState<string | null>(null);
   const [zona, setZona] = useState<Zona>("todo");
   const [mes, setMes] = useState<number | null>(null);
+  const [andando, setAndando] = useState(false);
+  const [extra, setExtra] = useState<Extra | null>(null);
+  useEffect(() => {
+    const ctl = new AbortController();
+    fetch(`${base}/mar/extra`, { signal: ctl.signal })
+      .then((r) => r.json())
+      .then((d: Extra) => setExtra(d))
+      .catch(() => {});
+    return () => ctl.abort();
+  }, [base]);
+  // El año reproduciéndose: un mes cada 1,1 s, y vuelve a empezar.
+  useEffect(() => {
+    if (!andando) return;
+    const id = window.setInterval(() => setMes((m) => ((m ?? -1) + 1) % datos.mensual.length), 1100);
+    return () => window.clearInterval(id);
+  }, [andando, datos.mensual.length]);
+  const mesClave = mes !== null ? datos.mensual[mes]?.mes ?? null : null;
   const [leyenda, setLeyenda] = useLeyenda();
   // La bandera con la que se abre la lista de barcos: la pone el cuadro de pesca que se toca en el mapa.
   const [banderaBarcos, setBanderaBarcos] = useState<string | null | undefined>(undefined);
@@ -138,16 +165,30 @@ export default function AppMar({ datos, base, pestanaInicial, barcoInicial }: { 
     }
     return [...m.values()].sort((a, b) => b.horas - a.horas);
   }, [celdas, zona]);
+  // Los cuadros de un mes: los mismos del mapa, con las horas de ese mes y si caen dentro de las 200 millas.
+  const celdasMes = useMemo(() => (extra ? extra.celdas_mes.filas.map((f) => ({ f, dentro: enAnillo(f[0], f[1], datos.limite.anillo) })) : null), [extra, datos.limite.anillo]);
+  const iMes = mesClave && extra ? extra.celdas_mes.meses.indexOf(mesClave) : -1;
+  const grupoPais = pais ? (pais === "PER" || pais === "CHN" ? pais : "OTR") : null;
   const vistas = useMemo(() => {
     let horas = 0;
     let cuadros = 0;
+    if (iMes >= 0 && celdasMes) {
+      for (const x of celdasMes) {
+        const h = x.f[3 + iMes] as number;
+        if (h > 0 && (!grupoPais || x.f[2] === grupoPais) && (zona === "todo" || (zona === "dentro") === x.dentro)) {
+          horas += h;
+          cuadros++;
+        }
+      }
+      return { horas, cuadros };
+    }
     for (const x of celdas)
       if ((!pais || x.codigo === pais) && (zona === "todo" || (zona === "dentro") === x.dentro)) {
         horas += x.f[2];
         cuadros++;
       }
     return { horas, cuadros };
-  }, [celdas, pais, zona]);
+  }, [celdas, pais, zona, iMes, celdasMes, grupoPais]);
 
   useEffect(() => {
     if (!mb) return;
@@ -172,6 +213,17 @@ export default function AppMar({ datos, base, pestanaInicial, barcoInicial }: { 
     poner("clorofila", capas.clorofila, () =>
       L.tileLayer(`${GIBS}/OCI_PACE_Chlorophyll_a/default/${datos.diaNasa}/GoogleMapsCompatible_Level7/{z}/{y}/{x}.png`, { pane: "imagen", maxNativeZoom: 7, maxZoom: 11, opacity: 0.9, attribution: "Clorofila: NASA PACE" }),
     );
+    poner("radar", capas.radar && !!extra, () => {
+      const grupo = L.layerGroup();
+      const lienzo = L.canvas({ pane: "capas" });
+      const filas = extra?.radar_celdas ?? [];
+      const tope = Math.max(1, ...filas.map((f) => f[2]));
+      for (const [lon, lat, veces] of filas)
+        L.rectangle([[lat - 0.05, lon - 0.05], [lat + 0.05, lon + 0.05]], { renderer: lienzo, stroke: false, fillColor: RADAR, fillOpacity: 0.3 + 0.65 * (Math.log(1 + veces) / Math.log(1 + tope)) })
+          .bindPopup(`<p class="nat-popup-t">${n(veces)} ${veces === 1 ? "vez" : "veces"} el radar vio un barco sin señal</p><p class="nat-popup-d">En este cuadro de unos 11 km de lado, en el último año. Son barcos que el satélite de radar detectó y que no transmitían su posición: no se sabe su bandera ni qué hacían.</p><p class="nat-popup-pie">Muchos barcos chicos no están obligados a transmitir. El radar mira sobre todo cerca de la costa.</p>`, { className: "nat-popup", maxWidth: 300, minWidth: 240 })
+          .addTo(grupo);
+      return grupo;
+    });
     poner("manchas", capas.manchas, () => {
       const grupo = L.layerGroup();
       const ultimo = Math.max(...datos.manchas.lista.map((m) => m.anio));
@@ -188,7 +240,7 @@ export default function AppMar({ datos, base, pestanaInicial, barcoInicial }: { 
       }
       return grupo;
     });
-  }, [mb, capas, datos]);
+  }, [mb, capas, datos, extra]);
 
   const nombreDe = (codigo: string) => datos.banderas[codigo] ?? (codigo === "PER" ? "Perú" : codigo === "CHN" ? "China" : codigo === "SIN" ? "Sin bandera identificada" : codigo);
   // La pesca por celdas: se rehace al cambiar qué banderas se ven.
@@ -201,6 +253,22 @@ export default function AppMar({ datos, base, pestanaInicial, barcoInicial }: { 
     const grupo = L.layerGroup();
     const m = datos.celdas.grados / 2;
     const lienzo = L.canvas({ pane: "capas" });
+    if (iMes >= 0 && celdasMes && mesClave) {
+      const rotulo = `${MES[Number(mesClave.slice(5)) - 1]} ${mesClave.slice(0, 4)}`;
+      let tope = 1;
+      for (const x of celdasMes) tope = Math.max(tope, x.f[3 + iMes] as number);
+      for (const x of celdasMes) {
+        const [lon, lat, g] = x.f;
+        const h = x.f[3 + iMes] as number;
+        if (h <= 0 || !grupos[g] || (grupoPais && g !== grupoPais) || (zona !== "todo" && (zona === "dentro") !== x.dentro)) continue;
+        const [r, v, b] = COLOR[g];
+        L.rectangle([[lat - m, lon - m], [lat + m, lon + m]], { renderer: lienzo, stroke: false, fillColor: `rgb(${r} ${v} ${b})`, fillOpacity: 0.35 + 0.6 * (Math.log(1 + h) / Math.log(1 + tope)) })
+          .bindPopup(`<p class="nat-popup-t">${n(h)} horas de pesca en ${rotulo}</p><p class="nat-popup-d">De barcos de <b>${g === "OTR" ? "otras banderas" : NOMBRE_GRUPO[g]}</b>, en este cuadro de unos 11 km de lado.</p><p class="nat-popup-d">${x.dentro ? "Está dentro del mar peruano." : "Son aguas internacionales: pescar aquí es legal."}</p><p class="nat-popup-pie">Quita el mes para ver el año entero y los barcos de cada cuadro.</p>`, { className: "nat-popup", maxWidth: 300, minWidth: 240 })
+          .addTo(grupo);
+      }
+      s.current.pesca = grupo.addTo(mapa);
+      return;
+    }
     for (const x of celdas) {
       if (!pasa(x)) continue;
       const [lon, lat, horas, g, cuantos, principal] = x.f;
@@ -235,7 +303,7 @@ export default function AppMar({ datos, base, pestanaInicial, barcoInicial }: { 
     }
     s.current.pesca = grupo.addTo(mapa);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mb, capas.pesca, grupos, celdas, pais, zona, maxHoras]);
+  }, [mb, capas.pesca, grupos, celdas, pais, zona, maxHoras, iMes, celdasMes]);
 
   const ir = (i: number) => {
     setLugar(i);
@@ -266,6 +334,11 @@ export default function AppMar({ datos, base, pestanaInicial, barcoInicial }: { 
                   </li>
                 ))
               : null}
+            {capas.radar ? (
+              <li className="flex items-center gap-2">
+                <span aria-hidden className="h-3.5 w-3.5 shrink-0 rounded-[2px] border border-black/50" style={{ background: RADAR }} /> Barco sin señal, visto por radar
+              </li>
+            ) : null}
             {capas.manchas ? (
               <li className="flex items-center gap-2">
                 <span aria-hidden className="h-3.5 w-3.5 shrink-0 rounded-full border border-white bg-[rgb(255_60_90)]" /> Posible mancha de petróleo, este año
@@ -293,7 +366,7 @@ export default function AppMar({ datos, base, pestanaInicial, barcoInicial }: { 
     </div>
   );
 
-  const filtrado = pais !== null || zona !== "todo";
+  const filtrado = pais !== null || zona !== "todo" || mes !== null;
   // El límite de las 200 millas como camino, para los mini-mapas de «Dónde mirar».
   const caminoLimite = useMemo(() => {
     const a = datos.limite.anillo;
@@ -303,7 +376,11 @@ export default function AppMar({ datos, base, pestanaInicial, barcoInicial }: { 
   }, [datos.limite.anillo]);
   const maxPais = Math.max(1, porPais[0]?.horas ?? 1);
   // El gráfico de meses: con una bandera elegida, sólo sus horas; si no, China, Perú y las demás apiladas.
-  const meses = datos.mensual.map((x) => {
+  const dentroMes = new Map((extra?.dentro_mensual ?? []).map((x) => [x.mes, x.horas]));
+  const meses = datos.mensual.map((y) => {
+    const horasMes: Record<string, number> = {};
+    for (const parte of [zona === "dentro" ? {} : y.horas, zona === "fuera" ? {} : dentroMes.get(y.mes) ?? {}]) for (const [k, v] of Object.entries(parte)) horasMes[k] = (horasMes[k] ?? 0) + v;
+    const x = { mes: y.mes, horas: horasMes };
     const total = Object.values(x.horas).reduce((s, v) => s + v, 0);
     const chn = x.horas.CHN ?? 0;
     const per = x.horas.PER ?? 0;
@@ -311,6 +388,20 @@ export default function AppMar({ datos, base, pestanaInicial, barcoInicial }: { 
   });
   const maxMes = Math.max(1, ...meses.map((x) => x.elegido));
   const mesVisto = mes !== null ? meses[mes] : null;
+  // Las artes de pesca de la zona elegida; con «todo», las de adentro y las de afuera sumadas.
+  const artes = (() => {
+    if (!extra) return [];
+    if (zona === "dentro") return extra.artes.dentro;
+    if (zona === "fuera") return extra.artes.franja;
+    const m2 = new Map<string, { arte: string; horas: number; barcos: number }>();
+    for (const x of [...extra.artes.dentro, ...extra.artes.franja]) {
+      const y = m2.get(x.arte) ?? { arte: x.arte, horas: 0, barcos: 0 };
+      y.horas += x.horas;
+      y.barcos += x.barcos;
+      m2.set(x.arte, y);
+    }
+    return [...m2.values()].sort((a, b) => b.horas - a.horas);
+  })();
   const cabecera = (icono: Parameters<typeof IconoPixel>[0]["nombre"], titulo: string, pista: string, id: string) => (
     <header className="flex items-start gap-2.5">
       <span aria-hidden className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-granate-50 text-granate">
@@ -332,7 +423,7 @@ export default function AppMar({ datos, base, pestanaInicial, barcoInicial }: { 
         <div className="min-w-0 flex-1">
           <p className="font-display text-cifra font-bold leading-none tabular-nums text-ink">{n(Math.round(vistas.horas))} h</p>
           <p className="mt-1 text-micro leading-snug text-inkSoft">
-            de pesca en {n(vistas.cuadros)} cuadros del mapa: <b className="font-semibold text-ink">{pais ? nombreDe(pais) : "todas las banderas"}</b>, {zona === "todo" ? "dentro y afuera" : zona === "dentro" ? "dentro de las 200 millas" : "afuera de las 200 millas"}.
+            de pesca {mesVisto ? `en ${MES[Number(mesVisto.mes.slice(5)) - 1]} ${mesVisto.mes.slice(0, 4)}, ` : ""}en {n(vistas.cuadros)} cuadros del mapa: <b className="font-semibold text-ink">{pais ? nombreDe(pais) : "todas las banderas"}</b>, {zona === "todo" ? "dentro y afuera" : zona === "dentro" ? "dentro de las 200 millas" : "afuera de las 200 millas"}.
           </p>
         </div>
         {filtrado ? (
@@ -341,6 +432,8 @@ export default function AppMar({ datos, base, pestanaInicial, barcoInicial }: { 
             onClick={() => {
               setPais(null);
               setZona("todo");
+              setMes(null);
+              setAndando(false);
             }}
             className="nat-boton min-h-10 shrink-0 rounded-xl border border-granate bg-paper px-3 text-micro font-semibold text-granate"
           >
@@ -397,12 +490,49 @@ export default function AppMar({ datos, base, pestanaInicial, barcoInicial }: { 
       </section>
 
       <section aria-labelledby="mar-meses" className={bloque}>
-        {cabecera("incendios", "Mes a mes, junto al límite", pais ? `Las horas de pesca de ${nombreDe(pais)} en la franja de ${datos.franjaMillas} millas de afuera. Toca un mes.` : `Las horas de pesca en la franja de ${datos.franjaMillas} millas de afuera. Toca un mes.`, "mar-meses")}
+        {cabecera("incendios", "El año, mes a mes", `Horas de pesca${pais ? ` de ${nombreDe(pais)}` : ""} ${zona === "dentro" ? "dentro de las 200 millas" : zona === "fuera" ? `en la franja de ${datos.franjaMillas} millas de afuera` : "dentro y junto a las 200 millas"}. Toca un mes y el mapa muestra sólo ese mes.`, "mar-meses")}
+        <div className="mt-2.5 flex items-center gap-2 rounded-xl border border-line bg-paperSoft p-2">
+          <button
+            type="button"
+            onClick={() => {
+              if (!andando && mes === null) setMes(0);
+              setAndando((v) => !v);
+            }}
+            aria-label={andando ? "Pausar" : "Reproducir el año mes a mes en el mapa"}
+            className="nat-boton grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-granate text-paper"
+          >
+            <IconoPixel nombre={andando ? "pausa" : "play"} tamano={14} />
+          </button>
+          <p className="min-w-0 flex-1 text-micro leading-snug text-inkSoft" aria-live="polite">
+            {mesVisto ? (
+              <>
+                El mapa muestra <b className="font-semibold text-ink">{MES[Number(mesVisto.mes.slice(5)) - 1]} {mesVisto.mes.slice(0, 4)}</b>.
+              </>
+            ) : (
+              "Reproduce el año y mira cómo llega y se va la flota."
+            )}
+          </p>
+          {mes !== null ? (
+            <button
+              type="button"
+              onClick={() => {
+                setMes(null);
+                setAndando(false);
+              }}
+              className="nat-boton min-h-9 shrink-0 rounded-lg border border-line bg-paper px-2.5 text-micro font-semibold text-ink hover:border-granate/50"
+            >
+              Todo el año
+            </button>
+          ) : null}
+        </div>
         <div className="mt-2.5 flex h-24 items-end gap-1">
           {meses.map((x, i) => {
             const alto = (v: number) => `${(v / maxMes) * 100}%`;
             return (
-              <button key={x.mes} type="button" aria-pressed={mes === i} aria-label={`${MES[Number(x.mes.slice(5)) - 1]} ${x.mes.slice(0, 4)}: ${n(Math.round(x.elegido))} horas`} onClick={() => setMes(mes === i ? null : i)} className={cn("flex h-full min-w-0 flex-1 flex-col justify-end rounded-md px-px pb-px", mes === i ? "bg-granate-50 outline outline-1 outline-granate" : "hover:bg-paperSoft")}>
+              <button key={x.mes} type="button" aria-pressed={mes === i} aria-label={`${MES[Number(x.mes.slice(5)) - 1]} ${x.mes.slice(0, 4)}: ${n(Math.round(x.elegido))} horas`} onClick={() => {
+                setAndando(false);
+                setMes(mes === i ? null : i);
+              }} className={cn("flex h-full min-w-0 flex-1 flex-col justify-end rounded-md px-px pb-px", mes === i ? "bg-granate-50 outline outline-1 outline-granate" : "hover:bg-paperSoft")}>
                 {pais ? (
                   <span className="block w-full rounded-t-sm" style={{ height: alto(x.elegido), minHeight: x.elegido ? 3 : 0, background: colorPais(pais) }} />
                 ) : (
@@ -452,6 +582,42 @@ export default function AppMar({ datos, base, pestanaInicial, barcoInicial }: { 
           </ul>
         )}
       </section>
+
+      {extra ? (
+        <section aria-labelledby="mar-artes" className={bloque}>
+          {cabecera("ave", "Con qué pescan", `Horas de pesca por arte ${zona === "dentro" ? "dentro de las 200 millas" : zona === "fuera" ? "en la franja de afuera" : "dentro y junto a las 200 millas"}, en el último año.`, "mar-artes")}
+          <ul className="mt-2.5 space-y-2">
+            {/* recorte: las cinco artes con más horas. */}
+            {artes.slice(0, 5).map((x) => (
+              <li key={x.arte}>
+                <span className="flex items-baseline justify-between gap-3">
+                  <span className="min-w-0 truncate text-dato font-semibold text-ink">{x.arte}</span>
+                  <span className="shrink-0 font-mono text-micro tabular-nums text-inkSoft">{n(x.horas)} h</span>
+                </span>
+                <span aria-hidden className="mt-1 block h-1.5 overflow-hidden rounded-sm bg-paperDeep">
+                  <span className="block h-full rounded-sm bg-granate" style={{ width: `${Math.max(1.5, (x.horas / Math.max(1, artes[0]?.horas ?? 1)) * 100)}%` }} />
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
+      {extra ? (
+        <section aria-labelledby="mar-radar" className={bloque}>
+          {cabecera("satelite", "Lo que no transmite", "Barcos que el radar del satélite vio dentro de las 200 millas y que no emitían su posición.", "mar-radar")}
+          <div className="mt-2.5 flex items-center gap-3">
+            <p className="min-w-0 flex-1">
+              <span className="block font-display text-cifra font-bold leading-none tabular-nums text-ink">{n(extra.radar_celdas.reduce((s2, f) => s2 + f[2], 0))}</span>
+              <span className="mt-1 block text-micro leading-snug text-inkSoft">detecciones en {n(extra.radar_celdas.length)} cuadros del mapa, en el último año</span>
+            </p>
+            <button type="button" aria-pressed={capas.radar} onClick={() => setCapas((x) => ({ ...x, radar: !x.radar }))} className={cn("nat-boton min-h-11 shrink-0 rounded-xl border px-3 text-micro font-semibold", capas.radar ? "border-granate bg-granate text-paper" : "border-granate bg-paper text-granate")}>
+              {capas.radar ? "Quitar del mapa" : "Verlos en el mapa"}
+            </button>
+          </div>
+          <p className="mt-2 text-micro leading-snug text-mute">No se sabe su bandera ni qué hacían: muchos barcos chicos no están obligados a transmitir.</p>
+        </section>
+      ) : null}
 
       <section aria-labelledby="mar-lugares" className={bloque}>
         {cabecera("explorar", "Dónde mirar", "Toca un lugar y el mapa vuela hasta ahí.", "mar-lugares")}
@@ -655,6 +821,7 @@ export default function AppMar({ datos, base, pestanaInicial, barcoInicial }: { 
     <div className="space-y-3">
       <div className="-mx-3 space-y-0.5">
         <InterruptorCapa activa={capas.pesca} alCambiar={(v) => setCapas((c) => ({ ...c, pesca: v }))} color="rgb(255 84 64)" nombre="Pesca del último año" texto={`Global Fishing Watch: horas de pesca por celda, del ${datos.celdas.desde} al ${datos.celdas.hasta}.`} />
+        <InterruptorCapa activa={capas.radar} alCambiar={(v) => setCapas((c) => ({ ...c, radar: v }))} color={RADAR} nombre="Barcos sin señal, vistos por radar" texto="Global Fishing Watch con el radar Sentinel-1: detecciones del último año que no coinciden con ningún barco que transmita." />
         <InterruptorCapa activa={capas.manchas} alCambiar={(v) => setCapas((c) => ({ ...c, manchas: v }))} color="rgb(255 60 90)" nombre="Posibles manchas de petróleo" texto="SkyTruth Cerulean, en imágenes de radar Sentinel-1." />
         <InterruptorCapa activa={capas.limite} alCambiar={(v) => setCapas((c) => ({ ...c, limite: v }))} color="rgb(255 255 255)" nombre="Límite de las 200 millas" texto="Marine Regions (VLIZ). Referencial: no tiene valor legal." />
         <InterruptorCapa activa={capas.areas} alCambiar={(v) => setCapas((c) => ({ ...c, areas: v }))} color="rgb(120 230 150)" nombre="Áreas protegidas" texto="SERNANP, sólo el borde." />
