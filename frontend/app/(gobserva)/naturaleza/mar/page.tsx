@@ -80,7 +80,7 @@ export default async function Mar(
   props: { searchParams?: Promise<{ ver?: string; lab?: string; anio?: string; pagina?: string; orden?: string }> }
 ) {
   const searchParams = await props.searchParams;
-  const base = baseProducto("naturaleza");
+  const base = await baseProducto("naturaleza");
   // El mapa es la entrada: «/mar», «?ver=barcos» y «?ver=manchas» abren la app de mapa en esa pestaña. Las tablas y lo que
   // no es de mapa (anchoveta, temperatura, cómo leerlo) van en páginas de tablero: «?ver=barcos-tabla», «?ver=pesca»…
   const ver = searchParams?.ver ?? "";

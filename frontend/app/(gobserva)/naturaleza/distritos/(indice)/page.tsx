@@ -31,7 +31,7 @@ export default async function Distritos(
   props: { searchParams?: Promise<{ q?: string; region?: string; pagina?: string }> }
 ) {
   const searchParams = await props.searchParams;
-  const base = baseProducto("naturaleza");
+  const base = await baseProducto("naturaleza");
   const todos = distritos();
   const q = (searchParams?.q ?? "").slice(0, 60);
   const region = /^\d{2}$/.test(searchParams?.region ?? "") && todos.some((d) => d.ubigeoRegion === searchParams!.region) ? searchParams!.region! : "";

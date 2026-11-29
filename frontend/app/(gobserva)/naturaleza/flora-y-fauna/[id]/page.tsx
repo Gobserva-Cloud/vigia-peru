@@ -46,7 +46,7 @@ export default async function FichaEspecie(props: { params: Promise<{ id: string
   const todas = especiesPorId();
   const e = todas.get(Number(params.id));
   if (!e) notFound();
-  const base = baseProducto("naturaleza");
+  const base = await baseProducto("naturaleza");
   const l = lugaresDe(e.id);
   const amenazada = AMENAZA.has(e.estado?.codigo ?? "");
   const maxCelda = Math.max(1, ...(l?.celdas.map((c) => c[2]) ?? [1]));

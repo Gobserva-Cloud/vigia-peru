@@ -31,8 +31,8 @@ const GLOSARIO: [string, string][] = [
  * «Cómo leer los datos» (v2, Fase 4): qué mide cada cifra, con qué detalle y qué no puede decir, junto a su fecha y su
  * frescura. Reúne los avisos que estaban repartidos por el sitio y un glosario corto.
  */
-export default function ComoLeer() {
-  const base = baseProducto("naturaleza");
+export default async function ComoLeer() {
+  const base = await baseProducto("naturaleza");
   const filas = PROCEDENCIAS.filter((p) => LECTURA[p.clave]);
   return (
     <Tablero

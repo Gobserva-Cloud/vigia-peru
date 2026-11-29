@@ -83,7 +83,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
  */
 export default async function Establecimientos(props: Props) {
   const searchParams = await props.searchParams;
-  const base = baseProducto("salud");
+  const base = await baseProducto("salud");
   const f = filtrosDeUrl(searchParams);
   const [primera, r] = await Promise.all([getEstablecimientos(paramsApi(f, POR_PAGINA)), getResumenSalud()]);
   // Un enlace a una página que ya no existe (?pagina=2701): se muestra la última, no «ningún establecimiento».

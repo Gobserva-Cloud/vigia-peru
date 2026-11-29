@@ -41,7 +41,7 @@ const fechaHora = (iso: string | null | undefined) =>
  */
 export default async function FichaMenor(props: { params: Promise<{ id: string }> }) {
   const params = await props.params;
-  const base = baseProducto("licitaciones");
+  const base = await baseProducto("licitaciones");
   if (!/^\d{1,9}$/.test(params.id)) notFound();
   const m = await getMenor(params.id);
   if (!m) notFound();

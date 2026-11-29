@@ -36,7 +36,7 @@ const ICONO_NECESIDAD: Record<string, NombreSprite> = {
  * los botones van sin número.
  */
 export default async function InicioAppSalud() {
-  const base = baseProducto("salud");
+  const base = await baseProducto("salud");
   const r = await getResumenSalud();
   const ruta = (p: string) => rutaEn(base, p);
   const acciones: { sprite: NombreSprite; titulo: string; cifra: string | null; texto: string; href: string }[] = [

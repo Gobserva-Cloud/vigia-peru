@@ -35,8 +35,8 @@ const RECORRIDO: { titulo: string; texto: string; sprite: NombreSprite }[] = [
  * cuatro pasos de la API, qué son el RNE y la recertificación, el título en SUNEDU y el establecimiento. Sin búsqueda
  * por nombre.
  */
-export default function VerificarMedico() {
-  const base = baseProducto("salud");
+export default async function VerificarMedico() {
+  const base = await baseProducto("salud");
   return (
     <div className="container-page pb-6 pt-5 sm:pt-8">
       <Migas items={[{ etiqueta: "Inicio", href: rutaEn(base, "/inicio") }, { etiqueta: "Verificar a un médico" }]} />

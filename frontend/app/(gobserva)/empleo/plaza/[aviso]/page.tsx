@@ -108,7 +108,7 @@ export default async function FichaPlazaEmpleo(props: Props) {
   const params = await props.params;
   const [d, cat] = await Promise.all([getFichaPlaza(params.aviso), planesServidor("empleo")]);
   if (!d) notFound();
-  const base = baseProducto("empleo");
+  const base = await baseProducto("empleo");
   const p = d.plaza;
   const dias = diasParaCierre(p.fechaFin);
   const cerrada = dias != null && dias < 0;

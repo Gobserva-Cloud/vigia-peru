@@ -11,8 +11,8 @@ export const metadata: Metadata = { title: "Guardados y vistos", robots: { index
  * «Mis guardados» de Gobserva Salud (2026-11-21, el usuario: «que capaz se cree alguna cuenta sencilla»): lo que la
  * persona guardó con su cuenta gratis y lo nuevo desde que lo guardó. Se arma en el navegador (la sesión vive ahí).
  */
-export default function Cuenta() {
-  const base = baseProducto("salud");
+export default async function Cuenta() {
+  const base = await baseProducto("salud");
   return (
     <div className="container-page pb-10 pt-5 sm:pb-14 sm:pt-6">
       <Ruta items={[{ etiqueta: "Inicio", href: rutaEn(base, "/inicio") }, { etiqueta: "Guardados y vistos" }]} />

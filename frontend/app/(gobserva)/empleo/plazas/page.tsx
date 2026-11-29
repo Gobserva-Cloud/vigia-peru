@@ -60,7 +60,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
  */
 export default async function PlazasEmpleo(props: Props) {
   const searchParams = await props.searchParams;
-  const base = baseProducto("empleo");
+  const base = await baseProducto("empleo");
   const f = filtrosDeUrl(searchParams);
   const [d, cat] = await Promise.all([getPlazasEmpleo(f, POR_PAGINA), planesServidor("empleo")]);
   const lista = rutaEn(base, "/plazas");

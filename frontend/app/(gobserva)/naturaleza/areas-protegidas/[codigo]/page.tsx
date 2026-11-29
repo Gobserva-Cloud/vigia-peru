@@ -53,7 +53,7 @@ const fechaLarga = (iso: string) => `${diaMes(iso)} de ${iso.slice(0, 4)}`;
  */
 export default async function FichaArea(props: { params: Promise<{ codigo: string }> }) {
   const params = await props.params;
-  const base = baseProducto("naturaleza");
+  const base = await baseProducto("naturaleza");
   const a = anp.areas.find((x) => x.codigo === params.codigo);
   if (!a) notFound();
   const def = a.deforestacion;

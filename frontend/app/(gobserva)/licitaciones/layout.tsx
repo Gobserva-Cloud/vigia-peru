@@ -15,8 +15,8 @@ export const metadata: Metadata = {
 };
 
 /** Gobserva Licitaciones (licitaciones.gobserva.cloud): el marco de marca Gobserva, sin la cabecera ni el menú de Vigía. */
-export default function LayoutLicitaciones({ children }: { children: ReactNode }) {
-  const base = baseProducto("licitaciones");
+export default async function LayoutLicitaciones({ children }: { children: ReactNode }) {
+  const base = await baseProducto("licitaciones");
   return (
     <MarcoProducto
       producto="licitaciones"

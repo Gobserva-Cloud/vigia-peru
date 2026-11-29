@@ -30,7 +30,7 @@ export const metadata: Metadata = {
  * sale (`correoActivo`).
  */
 export default async function PlanesEmpleo() {
-  const base = baseProducto("empleo");
+  const base = await baseProducto("empleo");
   const [cat, r] = await Promise.all([planesServidor("empleo"), getResumenEmpleo()]);
   const planes = planesEmpleo(base, cat);
   // Con los cobros en pausa (2026-11-24): las alertas de cada mañana vienen gratis con el correo confirmado.

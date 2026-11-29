@@ -60,8 +60,8 @@ const silueta = siluetaJson as unknown as { ancho: number; alto: number; camino:
  *   4. «Un territorio extraordinario»: las especies, con el jaguar que cruza en pixel art.
  * Y al final, de dónde sale cada dato, con su fecha.
  */
-export default function PortadaNaturaleza() {
-  const base = baseProducto("naturaleza");
+export default async function PortadaNaturaleza() {
+  const base = await baseProducto("naturaleza");
   // Esta semana: bosque, fuego, la última sanción y la última norma, en ese orden.
   const semana = ["bosque", "fuego", "sanciones", "normas"].flatMap((k) => novedades().filter((n) => n.clave === k));
   const u = alertas.ultima;

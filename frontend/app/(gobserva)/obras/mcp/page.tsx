@@ -17,8 +17,8 @@ export const metadata: Metadata = {
 };
 
 /** Gobserva Obras con tu asistente de IA: el servidor MCP explicado, con lo que trae, sus pasos, ejemplos y herramientas. */
-export default function McpObras() {
-  const base = baseProducto("obras");
+export default async function McpObras() {
+  const base = await baseProducto("obras");
   return (
     <div className="container-page space-y-10 py-10 sm:py-14">
       <header className="max-w-4xl">

@@ -65,7 +65,7 @@ export default async function FichaMedicamentoPagina(props: Props) {
   const params = await props.params;
   const f = await getMedicamento(params.codigo);
   if (!f) notFound();
-  const base = baseProducto("salud");
+  const base = await baseProducto("salud");
   const p = f.producto;
   const nombre = titulo(f);
   const seccion = typeof searchParams.seccion === "string" ? searchParams.seccion : undefined;

@@ -33,7 +33,7 @@ const ORDENES: { clave: Orden; texto: string; icono: "deforestacion" | "mineria"
  */
 export default async function Regiones(props: { searchParams?: Promise<{ orden?: string }> }) {
   const searchParams = await props.searchParams;
-  const base = baseProducto("naturaleza");
+  const base = await baseProducto("naturaleza");
   const orden: Orden = ORDENES.some((o) => o.clave === searchParams?.orden) ? (searchParams!.orden as Orden) : "alertas";
   const valor = (r: ReturnType<typeof regiones>[number]) => (orden === "alertas" ? r.alertas : orden === "mineria" ? r.mineriaHa : orden === "focos" ? r.focos7d : r.areas.length);
   const lista = [...regiones()].sort((a, b) => valor(b) - valor(a) || a.nombre.localeCompare(b.nombre));

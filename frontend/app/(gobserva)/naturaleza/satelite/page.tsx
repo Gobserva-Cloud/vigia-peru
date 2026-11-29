@@ -29,7 +29,7 @@ export default async function Satelite(
   props: { searchParams?: Promise<{ lugar?: string; capa?: string; anp?: string }> }
 ) {
   const searchParams = await props.searchParams;
-  const base = baseProducto("naturaleza");
+  const base = await baseProducto("naturaleza");
   const lugares = alertas.ultima.distritos.map((d) => ({
     ubigeo: d.ubigeo,
     nombre: d.distrito,

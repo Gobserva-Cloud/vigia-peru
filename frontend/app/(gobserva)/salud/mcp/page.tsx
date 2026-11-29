@@ -19,8 +19,8 @@ export const metadata: Metadata = {
  * /mcp de Gobserva Salud (2026-11-20): cómo conectar el MCP abierto (https://mcp.gobserva.cloud/mcp/salud), sin cuenta ni
  * plan, con sus seis herramientas y el tope por conexión. El modelo es la página /mcp de Obras.
  */
-export default function McpSalud() {
-  const base = baseProducto("salud");
+export default async function McpSalud() {
+  const base = await baseProducto("salud");
   return (
     <div className="container-page space-y-10 pb-10 pt-5 sm:pb-14 sm:pt-6">
       <div>

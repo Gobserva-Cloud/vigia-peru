@@ -45,7 +45,7 @@ export default async function Licencia(props: { searchParams?: Promise<Params> }
   const searchParams = await props.searchParams;
   // Las listas del MTC, que la fuente mtc_car vuelve a bajar cada lunes (lib/car-datos.ts).
   const D = (await datosCar("licencia")) as Datos;
-  const base = baseProducto("car");
+  const base = await baseProducto("car");
   const ruta = rutaEn(base, "/licencia");
   const f = filtrosDeUrl(searchParams);
   const activa = (SECCIONES as readonly string[]).includes(f.seccion ?? "") ? f.seccion! : "medicos";

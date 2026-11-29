@@ -29,8 +29,8 @@ const petroleo = petroleoJson as unknown as Petroleo;
  * Petróleo y gas (v2, Fase 4): la app de mapa de los lotes con contrato y del Oleoducto Norperuano, con sus cruces con
  * comunidades indígenas y áreas protegidas. Los operadores son empresas. El sitio no tiene un registro de derrames.
  */
-export default function PetroleoYGas() {
-  const base = baseProducto("naturaleza");
+export default async function PetroleoYGas() {
+  const base = await baseProducto("naturaleza");
   const t = petroleo.totales;
   const datos: DatosPetroleo = {
     lotes: petroleo.lotes.map((l) => ({ lote: l.lote, operador: l.operador, contrato: l.contrato, zona: l.zona, suscrito: l.suscrito, ha: hectareas(l.ha), lon: l.lon, lat: l.lat, nativas: l.nativas, campesinas: l.campesinas, areas: l.areas, focos: l.focos, anillos: l.anillos })),

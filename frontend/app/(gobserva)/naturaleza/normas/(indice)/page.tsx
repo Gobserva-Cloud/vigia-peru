@@ -174,7 +174,7 @@ function Medidor({ emitido, tierra, meta }: { emitido: number; tierra: number; m
  */
 export default async function NormasYMetas(props: { searchParams?: Promise<Params> }) {
   const searchParams = await props.searchParams;
-  const base = baseProducto("naturaleza");
+  const base = await baseProducto("naturaleza");
   const ver = ["normas", "leyes", "votos"].includes(searchParams?.ver ?? "") ? searchParams!.ver! : "metas";
   const ruta = rutaEn(base, "/normas");
   const url = (p: Record<string, string | undefined>) => {

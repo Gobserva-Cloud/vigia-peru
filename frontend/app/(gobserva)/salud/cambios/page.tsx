@@ -58,7 +58,7 @@ const valor = (v: string | null) => (v == null || v === "" ? "sin dato" : v.leng
  */
 export default async function Cambios(props: Props) {
   const searchParams = await props.searchParams;
-  const base = baseProducto("salud");
+  const base = await baseProducto("salud");
   const campoUrl = leer(searchParams, "campo");
   const campo = CAMPOS.some((c) => c.clave === campoUrl) ? campoUrl : undefined;
   const paginaUrl = Number(leer(searchParams, "pagina"));

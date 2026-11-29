@@ -23,7 +23,7 @@ const AMBITOS = ["nacional", "regional", "privada", "zona_reservada"];
  */
 export default async function AreasProtegidas(props: { searchParams?: Promise<Params> }) {
   const searchParams = await props.searchParams;
-  const base = baseProducto("naturaleza");
+  const base = await baseProducto("naturaleza");
   const t = anp.totales;
   const d = t.deforestacion;
   const focos = new Map(incendios.por_anp_7d.map((f) => [f.codigo, f.n]));

@@ -46,7 +46,7 @@ const EJEMPLOS_BUSQUEDA = ["Contador", "Enfermera", "Asistente administrativo", 
  * héroe queda la escena del postulante.
  */
 export default async function InicioEmpleo() {
-  const base = baseProducto("empleo");
+  const base = await baseProducto("empleo");
   const [cat, e] = await Promise.all([planesServidor("empleo"), getResumenEmpleo()]);
   const ruta = (p: string) => rutaEn(base, p);
   // Crear la cuenta lleva a la entrevista (el onboarding de la app), y de ahí a «Para ti».

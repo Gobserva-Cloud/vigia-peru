@@ -59,7 +59,7 @@ export async function generateMetadata(props: { params: Promise<{ ocid: string }
  */
 export default async function FichaOportunidad(props: { params: Promise<{ ocid: string }> }) {
   const params = await props.params;
-  const base = baseProducto("licitaciones");
+  const base = await baseProducto("licitaciones");
   const f = await getFicha(decodeURIComponent(params.ocid));
   if (!f) notFound();
   const ruta = (p: string) => rutaEn(base, p);

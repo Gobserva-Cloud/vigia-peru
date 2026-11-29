@@ -21,8 +21,8 @@ export const revalidate = 3600;
  * Territorios indígenas (v2, Fase 4): la app de mapa de las comunidades y las reservas. Sólo nombres colectivos; de las
  * reservas para pueblos en aislamiento, sólo el límite oficial.
  */
-export default function TerritoriosIndigenas() {
-  const base = baseProducto("naturaleza");
+export default async function TerritoriosIndigenas() {
+  const base = await baseProducto("naturaleza");
   const t = territorios;
   const datos: DatosTerritorios = {
     totales: { comunidades: t.totales.comunidades, nativas: t.totales.nativas, campesinas: t.totales.campesinas, pueblos: t.totales.pueblos, reservas: t.totales.reservas, conFocos: t.totales.con_focos, conSitios: t.totales.con_sitios },

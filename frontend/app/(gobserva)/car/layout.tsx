@@ -29,8 +29,8 @@ const FUENTES = [
  * la placa lista), los centros de revisión técnica, la licencia de conducir y el auto a gas, con los locales que autoriza
  * el MTC; más adelante, combustible y seguridad vial.
  */
-export default function LayoutCar({ children }: { children: ReactNode }) {
-  const base = baseProducto("car");
+export default async function LayoutCar({ children }: { children: ReactNode }) {
+  const base = await baseProducto("car");
   return (
     <MarcoProducto
       producto="car"

@@ -13,7 +13,7 @@ export default async function Page(
   const next = typeof searchParams.next === "string" ? searchParams.next : null;
   return (
     <Suspense>
-      <Entrar producto="salud" base={baseProducto("salud")} next={next} crear={searchParams.crear === "1"} />
+      <Entrar producto="salud" base={await baseProducto("salud")} next={next} crear={searchParams.crear === "1"} />
     </Suspense>
   );
 }

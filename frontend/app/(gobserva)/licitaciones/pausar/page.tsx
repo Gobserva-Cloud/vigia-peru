@@ -5,10 +5,10 @@ import { baseProducto } from "@/lib/gobserva-servidor";
 
 export const metadata: Metadata = { title: "Pausar una alerta", robots: { index: false, follow: false } };
 
-export default function Page() {
+export default async function Page() {
   return (
     <Suspense>
-      <Pausar producto="licitaciones" base={baseProducto("licitaciones")} />
+      <Pausar producto="licitaciones" base={await baseProducto("licitaciones")} />
     </Suspense>
   );
 }

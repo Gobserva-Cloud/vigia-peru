@@ -19,8 +19,8 @@ export const revalidate = 3600;
  * Concesiones forestales (v2, Fase 4): la app de mapa de las concesiones del SERFOR, por tipo, con sus cruces con áreas
  * protegidas y comunidades. El registro no trae titular.
  */
-export default function ConcesionesForestales() {
-  const base = baseProducto("naturaleza");
+export default async function ConcesionesForestales() {
+  const base = await baseProducto("naturaleza");
   const t = concesiones.totales;
   const datos: DatosConcesiones = {
     tipos: concesiones.por_tipo.map((x) => ({ clave: x.clave, nombre: x.nombre, n: x.n, ha: x.ha, haTexto: hectareas(x.ha), conAreas: x.con_areas, conComunidades: x.con_comunidades })),

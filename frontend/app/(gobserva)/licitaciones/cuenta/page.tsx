@@ -11,7 +11,7 @@ export default async function Page() {
   const catalogo = await planesServidor("licitaciones");
   return (
     <Suspense>
-      <Cuenta producto="licitaciones" base={baseProducto("licitaciones")} catalogo={catalogo} />
+      <Cuenta producto="licitaciones" base={await baseProducto("licitaciones")} catalogo={catalogo} />
     </Suspense>
   );
 }

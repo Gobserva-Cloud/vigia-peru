@@ -6,5 +6,5 @@ import { baseProducto } from "@/lib/gobserva-servidor";
 export default async function Login(props: { searchParams?: Promise<{ next?: string }> }) {
   const searchParams = await props.searchParams;
   const next = searchParams?.next?.startsWith("/") ? searchParams.next : "/app/bandeja";
-  redirect(rutaEn(baseProducto("licitaciones"), `/entrar?next=${encodeURIComponent(next)}`));
+  redirect(rutaEn(await baseProducto("licitaciones"), `/entrar?next=${encodeURIComponent(next)}`));
 }

@@ -48,7 +48,7 @@ export default async function FichaSancionado(props: Props) {
   const params = await props.params;
   const s = sancionado(decodeURIComponent(params.clave));
   if (!s) notFound();
-  const base = baseProducto("naturaleza");
+  const base = await baseProducto("naturaleza");
   const ruta = rutaEn(base, `/quien-incumple/${s.clave}`);
   const paginas = Math.max(1, Math.ceil(s.hechos.length / TAMANO));
   const pag = Math.min(Math.max(1, Number(searchParams?.pagina) || 1), paginas);

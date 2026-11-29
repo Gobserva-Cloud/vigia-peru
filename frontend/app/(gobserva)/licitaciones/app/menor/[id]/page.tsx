@@ -46,7 +46,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 export default async function DetalleMenor(props: Props) {
   const searchParams = await props.searchParams;
   const params = await props.params;
-  const base = baseProducto("licitaciones");
+  const base = await baseProducto("licitaciones");
   if (!/^\d{1,9}$/.test(params.id)) notFound();
   const m = await getMenor(params.id);
   if (!m) notFound();

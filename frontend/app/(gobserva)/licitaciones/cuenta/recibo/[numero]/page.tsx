@@ -6,5 +6,5 @@ export const metadata: Metadata = { title: "Recibo", robots: { index: false, fol
 
 export default async function Page(props: { params: Promise<{ numero: string }> }) {
   const params = await props.params;
-  return <Recibo producto="licitaciones" base={baseProducto("licitaciones")} numero={decodeURIComponent(params.numero)} />;
+  return <Recibo producto="licitaciones" base={await baseProducto("licitaciones")} numero={decodeURIComponent(params.numero)} />;
 }

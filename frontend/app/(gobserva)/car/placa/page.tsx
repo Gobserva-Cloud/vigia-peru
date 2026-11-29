@@ -111,7 +111,7 @@ function AntesDePagar() {
  */
 export default async function PaginaPlaca(props: Props) {
   const searchParams = await props.searchParams;
-  const base = baseProducto("car");
+  const base = await baseProducto("car");
   const crudo = texto(searchParams?.p);
   const p = placaDe(crudo);
   const seccion = texto(searchParams?.seccion) || undefined;

@@ -6,8 +6,8 @@ import { rutaEn } from "@/lib/gobserva";
 import { baseProducto } from "@/lib/gobserva-servidor";
 
 /** Lo que no está en Gobserva Naturaleza: qué pasó y lo que sí se puede ver aquí. */
-export default function NoEncontradoNaturaleza() {
-  const base = baseProducto("naturaleza");
+export default async function NoEncontradoNaturaleza() {
+  const base = await baseProducto("naturaleza");
   return (
     <div className="container-page py-10 sm:py-16">
       <div className="tarjeta mx-auto max-w-2xl rounded-2xl border border-line bg-paper">

@@ -285,7 +285,7 @@ export default async function FichaProyecto(props: Props) {
   const params = await props.params;
   const f = await getFichaObras(params.cui);
   if (!f) notFound();
-  const base = baseProducto("obras");
+  const base = await baseProducto("obras");
   const ruta = (p: string) => rutaEn(base, p);
   const licitaciones = `https://${PRODUCTOS.licitaciones.host}`;
   const IconoSector = iconoSector(f.sector);

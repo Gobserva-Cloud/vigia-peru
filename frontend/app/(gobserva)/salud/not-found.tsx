@@ -10,8 +10,8 @@ import { baseProducto } from "@/lib/gobserva-servidor";
  * Lo que no está en Gobserva Salud (2026-11-22: antes caía en el 404 de Vigía, con su menú de contratos). Dice qué pasó y
  * ofrece las tres cosas que se verifican aquí.
  */
-export default function NoEncontradoSalud() {
-  const base = baseProducto("salud");
+export default async function NoEncontradoSalud() {
+  const base = await baseProducto("salud");
   return (
     <div className="container-page py-10 sm:py-16">
       <div className="mx-auto mb-4 flex max-w-2xl justify-center">

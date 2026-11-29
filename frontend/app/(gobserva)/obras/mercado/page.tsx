@@ -62,7 +62,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
  */
 export default async function MercadoObras(props: Props) {
   const searchParams = await props.searchParams;
-  const base = baseProducto("obras");
+  const base = await baseProducto("obras");
   const ruta = (p: string) => rutaEn(base, p);
   const { region, sector } = valido(searchParams);
   const m = await getMercadoObras(region, sector);

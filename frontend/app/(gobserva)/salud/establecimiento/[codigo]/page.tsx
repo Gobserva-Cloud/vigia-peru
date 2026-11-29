@@ -67,7 +67,7 @@ export default async function FichaEstablecimiento(props: Props) {
   if (!codigo) notFound();
   const f = await getFichaIpress(codigo);
   if (!f) notFound();
-  const base = baseProducto("salud");
+  const base = await baseProducto("salud");
   const nombre = nombrePropio(f.nombre);
   const seccion = typeof searchParams.seccion === "string" ? searchParams.seccion : undefined;
   // La pestaña de adentro de «Sanciones»: «?ver=denuncias» o la dirección vieja «?seccion=denuncias».

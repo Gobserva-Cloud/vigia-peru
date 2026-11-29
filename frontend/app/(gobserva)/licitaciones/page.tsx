@@ -46,7 +46,7 @@ export const metadata: Metadata = {
  * números o no aparece.
  */
 export default async function InicioLicitaciones() {
-  const base = baseProducto("licitaciones");
+  const base = await baseProducto("licitaciones");
   const [cat, d] = await Promise.all([planesServidor("licitaciones"), datosPortada()]);
   const ruta = (p: string) => rutaEn(base, p);
   const crear = ruta(`/entrar?crear=1&next=${encodeURIComponent("/cuenta?tab=para-ti")}`);

@@ -53,7 +53,7 @@ export default async function DetallePlaza(props: Props) {
   const params = await props.params;
   const d = await getFichaPlaza(params.aviso);
   if (!d) notFound();
-  const base = baseProducto("empleo");
+  const base = await baseProducto("empleo");
   const p = d.plaza;
   const crudo = Array.isArray(searchParams.volver) ? searchParams.volver[0] : searchParams.volver;
   const volver = rutaEn(base, `/app/plazas${crudo && /^[\w%=&.,+-]*$/.test(crudo) ? `?${crudo}` : ""}`);

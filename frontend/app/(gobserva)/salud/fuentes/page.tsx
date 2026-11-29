@@ -78,7 +78,7 @@ const fechaHora = (t: string | null) => (t ? `${fechaCorta(t)}${t.length > 10 ? 
  * de forma automática y por qué. GET /salud/fuentes.
  */
 export default async function Fuentes() {
-  const base = baseProducto("salud");
+  const base = await baseProducto("salud");
   const d = await getFuentesSalud();
   const ruta = (p: string) => rutaEn(base, p);
   const e = d?.estado;

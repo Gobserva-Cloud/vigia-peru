@@ -33,7 +33,7 @@ export default async function FichaPracticaPage(props: Props) {
   const params = await props.params;
   const p = await getPractica(params.id);
   if (!p) notFound();
-  const base = baseProducto("empleo");
+  const base = await baseProducto("empleo");
   const dias = diasParaCierre(p.fechaFin);
   const cerrada = !p.abierta;
   const r = leerRequerimientos(p.requerimientos);

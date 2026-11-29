@@ -42,8 +42,8 @@ const PAGINA_BASE =
  */
 export default async function Oportunidades(props: { searchParams?: Promise<Params> }) {
   const searchParams = await props.searchParams;
-  const base = baseProducto("licitaciones");
-  const enApp = enLaApp("licitaciones");
+  const base = await baseProducto("licitaciones");
+  const enApp = await enLaApp("licitaciones");
   const v: ValoresFiltro & { page?: string } = {};
   for (const k of CLAVES) v[k] = uno(searchParams?.[k]);
   // Sólo lo que vale: un filtro vacío o mal escrito no viaja (la API respondería 400).

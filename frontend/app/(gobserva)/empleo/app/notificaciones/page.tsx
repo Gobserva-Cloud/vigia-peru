@@ -8,8 +8,8 @@ import { baseProducto } from "@/lib/gobserva-servidor";
 export const metadata: Metadata = { title: "Avisos", robots: { index: false, follow: false } };
 
 /** El centro de notificaciones de Empleo: las plazas guardadas que cierran pronto y lo nuevo de tus alertas. */
-export default function Page() {
-  const base = baseProducto("empleo");
+export default async function Page() {
+  const base = await baseProducto("empleo");
   return (
     <Pagina>
       <CabeceraPagina titulo={AVISOS.titulo} bajada={AVISOS.bajada}>

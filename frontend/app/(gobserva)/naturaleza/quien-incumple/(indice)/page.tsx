@@ -56,7 +56,7 @@ interface Tarjeta {
  */
 export default async function QuienIncumple(props: { searchParams?: Promise<Params> }) {
   const searchParams = await props.searchParams;
-  const base = baseProducto("naturaleza");
+  const base = await baseProducto("naturaleza");
   const ver: Vista = VISTAS.includes(searchParams?.ver as Vista) ? (searchParams!.ver as Vista) : "bosques";
   const q = (searchParams?.q ?? "").trim().slice(0, 80);
   const pagina = Math.max(1, Number(searchParams?.pagina) || 1);

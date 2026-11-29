@@ -40,8 +40,8 @@ const CAMPO =
  */
 export default async function ContratosMenores(props: { searchParams?: Promise<Params> }) {
   const searchParams = await props.searchParams;
-  const base = baseProducto("licitaciones");
-  const enApp = enLaApp("licitaciones");
+  const base = await baseProducto("licitaciones");
+  const enApp = await enLaApp("licitaciones");
   const v: Partial<Record<(typeof CLAVES)[number], string>> = {};
   for (const k of CLAVES) v[k] = uno(searchParams?.[k]);
   const api = new URLSearchParams();

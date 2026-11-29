@@ -19,7 +19,7 @@ export const revalidate = 3600;
 
 /** De dónde sale cada cosa (Gobserva Car): lo que cargamos, con su fecha, y lo que sólo enlazamos porque pide captcha. */
 export default async function FuentesCar() {
-  const base = baseProducto("car");
+  const base = await baseProducto("car");
   const [datos, licencia, gas] = await Promise.all([datosCar("citv"), datosCar("licencia"), datosCar("gas")]);
   const d = datos as { fuente: string; url: string; generadoAl: string | null; centros: unknown[] };
   // Cuándo las bajó la fuente mtc_car por última vez (el respaldo que trae la web no lo dice), en hora de Lima.

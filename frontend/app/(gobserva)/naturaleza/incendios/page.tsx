@@ -30,8 +30,8 @@ function ayerEnLima(): string {
  */
 const historia = historiaJson as unknown as { anios: number[]; pais: number[]; hasta: string; por_mes: { anio: number; meses: number[] }[]; departamentos: { ubigeo: string; nombre: string; focos: number[] }[]; nota: string; fuente: { nombre: string; url: string } };
 
-export default function Incendios() {
-  const base = baseProducto("naturaleza");
+export default async function Incendios() {
+  const base = await baseProducto("naturaleza");
   const i = incendios;
   const dias = i.por_dia.map((d) => {
     const f = new Date(`${d.fecha}T12:00:00Z`);

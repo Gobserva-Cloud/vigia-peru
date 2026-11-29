@@ -26,7 +26,7 @@ export const revalidate = 3600;
  * enlazamos con la placa lista.
  */
 export default async function PortadaCar() {
-  const base = baseProducto("car");
+  const base = await baseProducto("car");
   const [datos, licencia, gas] = await Promise.all([datosCar("citv"), datosCar("licencia"), datosCar("gas")]);
   const centros = (datos as { centros: { diasSinTransmitir: number | null; sancion: string | null }[] }).centros;
   const conAviso = centros.filter((c) => (c.diasSinTransmitir ?? 0) > 0 || c.sancion).length;

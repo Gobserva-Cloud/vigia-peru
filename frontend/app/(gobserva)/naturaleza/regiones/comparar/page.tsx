@@ -39,7 +39,7 @@ export default async function Comparar(
   props: { searchParams?: Promise<{ a?: string; b?: string; tipo?: string }> }
 ) {
   const searchParams = await props.searchParams;
-  const base = baseProducto("naturaleza");
+  const base = await baseProducto("naturaleza");
   const tipo: Tipo = TIPOS.some((t) => t.clave === searchParams?.tipo) ? (searchParams!.tipo as Tipo) : "region";
   const anioAlertas = alertas.anio.anio;
   const ultimoHa = perdidaHa.anios[perdidaHa.anios.length - 1];

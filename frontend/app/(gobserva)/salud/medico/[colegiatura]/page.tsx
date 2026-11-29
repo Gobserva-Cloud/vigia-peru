@@ -140,7 +140,7 @@ export default async function ResultadoMedico(props: Props) {
   const n = numeroDe(params.colegiatura);
   if (!n) notFound();
   const m = await getMedico(n);
-  const base = baseProducto("salud");
+  const base = await baseProducto("salud");
   // Sin la respuesta de la API (falló o no respondió), igual sirve la guía: el número listo y el botón al CMP (2026-11-22:
   // antes caía en el 404 de Vigía).
   if (!m) return <SinRespuesta n={n} base={base} />;

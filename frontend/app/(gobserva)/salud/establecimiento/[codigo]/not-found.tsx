@@ -8,8 +8,8 @@ import { rutaEn } from "@/lib/gobserva";
 import { baseProducto } from "@/lib/gobserva-servidor";
 
 /** Un código que no está en RENIPRESS (un enlace viejo o mal copiado): qué pasó y cómo seguir. */
-export default function EstablecimientoNoEncontrado() {
-  const base = baseProducto("salud");
+export default async function EstablecimientoNoEncontrado() {
+  const base = await baseProducto("salud");
   return (
     <div className="container-page py-10 sm:py-16">
       <div className="mx-auto mb-4 flex max-w-2xl justify-center">

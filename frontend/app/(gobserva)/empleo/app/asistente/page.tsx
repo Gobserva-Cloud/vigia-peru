@@ -6,6 +6,6 @@ export const metadata: Metadata = { title: "Asistente", robots: { index: false, 
 export const dynamic = "force-dynamic";
 
 /** El asistente de Empleo (2026-11-08): Claude con las herramientas del MCP de Empleo, cobrado en créditos. */
-export default function AsistenteEmpleo() {
-  return <Asistente app="empleo" base={baseProducto("empleo")} />;
+export default async function AsistenteEmpleo() {
+  return <Asistente app="empleo" base={await baseProducto("empleo")} />;
 }

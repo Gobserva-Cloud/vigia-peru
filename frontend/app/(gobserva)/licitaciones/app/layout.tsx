@@ -11,7 +11,7 @@ import { baseProducto } from "@/lib/gobserva-servidor";
  */
 export default async function LayoutApp({ children }: { children: ReactNode }) {
   if ((await cookies()).get(COOKIE_SESION)?.value !== "1") {
-    const base = baseProducto("licitaciones");
+    const base = await baseProducto("licitaciones");
     const ruta = (await headers()).get("x-gobserva-ruta") ?? "/app/bandeja";
     redirect(rutaEn(base, `/entrar?next=${encodeURIComponent(ruta)}`));
   }

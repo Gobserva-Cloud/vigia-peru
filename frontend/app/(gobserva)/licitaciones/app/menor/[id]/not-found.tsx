@@ -8,7 +8,7 @@ import { rutaEn } from "@/lib/gobserva";
 import { baseProducto } from "@/lib/gobserva-servidor";
 
 /** Un contrato menor que no está (un enlace viejo o mal copiado): qué pasó y el camino de vuelta. */
-export default function NoEncontrado() {
+export default async function NoEncontrado() {
   return (
     <Pagina>
       <div className="mb-4 flex justify-center">
@@ -20,7 +20,7 @@ export default function NoEncontrado() {
           titulo="No encontramos ese contrato menor"
           texto="Puede que el enlace esté incompleto o que ya no esté publicado. Búscalo en Contratos menores por su código o su entidad."
           acciones={
-            <Link href={rutaEn(baseProducto("licitaciones"), "/app/menores")} className={claseAccion("primario")}>
+            <Link href={rutaEn(await baseProducto("licitaciones"), "/app/menores")} className={claseAccion("primario")}>
               Ir a Contratos menores
             </Link>
           }

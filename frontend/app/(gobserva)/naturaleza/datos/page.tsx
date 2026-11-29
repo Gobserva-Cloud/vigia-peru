@@ -24,8 +24,8 @@ const ancla = (t: string) => t.toLowerCase().normalize("NFD").replace(/\p{M}/gu,
  * Datos para descargar (Gobserva Naturaleza, 2026-11-28, el usuario: «debe ser de utilidad para ONG, docencia»): cada
  * conjunto en CSV con qué trae, cuántas filas, sus columnas, su fuente y su licencia, y cómo citar.
  */
-export default function Datos() {
-  const base = baseProducto("naturaleza");
+export default async function Datos() {
+  const base = await baseProducto("naturaleza");
   const temas = [...new Set(CONJUNTOS.map((c) => c.tema))];
   const conFilas = CONJUNTOS.map((c) => ({ c, n: c.filas().length }));
   const total = conFilas.reduce((t, x) => t + x.n, 0);

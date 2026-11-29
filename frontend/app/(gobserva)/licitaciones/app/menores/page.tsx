@@ -28,7 +28,7 @@ export default async function Menores(
   props: { searchParams?: Promise<Record<string, string | string[] | undefined>> }
 ) {
   const searchParams = await props.searchParams;
-  const base = baseProducto("licitaciones");
+  const base = await baseProducto("licitaciones");
   const f = leerMenores(searchParams ?? {});
   const r = await getMenores(aApiMenores(f));
   const ahora = Date.now();

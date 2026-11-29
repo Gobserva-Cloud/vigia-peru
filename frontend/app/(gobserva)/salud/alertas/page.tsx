@@ -45,7 +45,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
  */
 export default async function Alertas(props: Props) {
   const searchParams = await props.searchParams;
-  const base = baseProducto("salud");
+  const base = await baseProducto("salud");
   const tipo = tipoDe(searchParams?.tipo);
   const q = texto(searchParams?.q);
   const pagina = Math.max(1, Number(texto(searchParams?.pagina)) || 1);

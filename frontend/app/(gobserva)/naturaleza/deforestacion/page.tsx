@@ -24,7 +24,7 @@ export const revalidate = 3600;
  */
 export default async function Deforestacion(props: { searchParams?: Promise<Params> }) {
   const searchParams = await props.searchParams;
-  const base = baseProducto("naturaleza");
+  const base = await baseProducto("naturaleza");
   const u = alertas.ultima;
   const a = alertas.anio;
   const ultimaPorDep = new Map(u.por_departamento.map((d) => [d.ubigeo, d.alertas]));

@@ -25,7 +25,7 @@ const EJEMPLOS = ["tóner", "cemento", "uniformes", "limpieza", "combustible", "
  */
 export default async function Mercado(props: { searchParams?: Promise<{ q?: string }> }) {
   const searchParams = await props.searchParams;
-  const base = baseProducto("licitaciones");
+  const base = await baseProducto("licitaciones");
   const q = (searchParams?.q ?? "").trim().slice(0, 80);
   const valido = q.length >= 3;
   const m = valido ? await getMercado(q) : null;

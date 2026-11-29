@@ -72,7 +72,7 @@ export default async function Aportes(
   const searchParams = await props.searchParams;
   const f = mineria.financia;
   if (!f) notFound();
-  const base = baseProducto("naturaleza");
+  const base = await baseProducto("naturaleza");
   const vista: Vista = VISTAS.some((v) => v.clave === searchParams?.ver) ? (searchParams!.ver as Vista) : "resumen";
   const ruta = (v: Vista) => rutaEn(base, v === "resumen" ? "/aportes" : `/aportes?ver=${v}`);
   const c = f.candidatos;

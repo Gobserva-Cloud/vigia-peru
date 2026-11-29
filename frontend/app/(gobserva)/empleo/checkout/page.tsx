@@ -13,11 +13,11 @@ export default async function Page(
 ) {
   const searchParams = await props.searchParams;
   // Cobros en pausa (2026-11-24): no se vende nada; /planes dice qué trae gratis una cuenta con el correo confirmado.
-  if (COBROS_EN_PAUSA) redirect(rutaEn(baseProducto("empleo"), "/planes"));
+  if (COBROS_EN_PAUSA) redirect(rutaEn(await baseProducto("empleo"), "/planes"));
   const plan = typeof searchParams.plan === "string" && /^[a-z]{3,15}$/.test(searchParams.plan) ? searchParams.plan : null;
   return (
     <Suspense>
-      <Checkout producto="empleo" base={baseProducto("empleo")} plan={plan} />
+      <Checkout producto="empleo" base={await baseProducto("empleo")} plan={plan} />
     </Suspense>
   );
 }

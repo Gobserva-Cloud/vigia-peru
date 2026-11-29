@@ -19,7 +19,7 @@ export const dynamic = "force-dynamic";
  */
 export default async function PaginaAsistente(props: { searchParams: Promise<{ pregunta?: string | string[] }> }) {
   const searchParams = await props.searchParams;
-  const base = baseProducto("salud");
+  const base = await baseProducto("salud");
   const pregunta = typeof searchParams.pregunta === "string" ? searchParams.pregunta.trim().slice(0, 4000) : undefined;
   return <AsistenteSalud base={base} pregunta={pregunta || undefined} />;
 }

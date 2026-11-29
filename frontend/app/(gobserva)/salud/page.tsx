@@ -52,7 +52,7 @@ const ICONO_NECESIDAD: Record<string, NombreSprite> = {
  * GET /salud/resumen (10 min en caché); sin él, la portada se arma sin las cifras.
  */
 export default async function InicioSalud() {
-  const base = baseProducto("salud");
+  const base = await baseProducto("salud");
   const r = await getResumenSalud();
   const ruta = (p: string) => rutaEn(base, p);
   const f = r?.fuentes;

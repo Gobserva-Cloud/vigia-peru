@@ -28,7 +28,7 @@ type Props = { searchParams?: Record<string, string | string[] | undefined> };
  */
 export default async function PracticasApp(props: Props) {
   const searchParams = await props.searchParams;
-  const base = baseProducto("empleo");
+  const base = await baseProducto("empleo");
   const f = filtrosPracticas(searchParams);
   const d = await getPracticas(f, POR_PAGINA);
   const lista = rutaEn(base, "/app/practicas");

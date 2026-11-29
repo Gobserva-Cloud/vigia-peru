@@ -13,8 +13,8 @@ export const metadata: Metadata = {
  * «Para ti» de Gobserva Licitaciones (2026-11-07): las oportunidades abiertas ordenadas por afinidad con las líneas de
  * negocio de la cuenta (components/licitaciones/ParaTi.tsx; GET /gobserva/cuenta/para-ti).
  */
-export default function PaginaParaTi() {
-  const base = baseProducto("licitaciones");
+export default async function PaginaParaTi() {
+  const base = await baseProducto("licitaciones");
   return (
     <div className="container-page py-8 sm:py-12">
       <header className="max-w-3xl">

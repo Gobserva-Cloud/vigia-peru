@@ -28,8 +28,8 @@ const votaciones = votacionesJson as unknown as { leyes: { votaciones: unknown[]
  * «Quién responde» (v2, Fase 2): la página puente del grupo. Explica en una frase qué le toca a cada entidad, según su ley,
  * y lleva a lo que el sitio tiene de cada una: sanciones, normas, votos del Congreso y aportes. Sólo instituciones.
  */
-export default function QuienResponde() {
-  const base = baseProducto("naturaleza");
+export default async function QuienResponde() {
+  const base = await baseProducto("naturaleza");
   const totalSanciones = sanciones.osinfor.total + sanciones.serfor.total + sanciones.oefa.total;
   const nVotaciones = votaciones.leyes.reduce((s, l) => s + l.votaciones.length, 0);
   const puertas: { ruta: string; titulo: string; cifra: string; texto: string; icono: NombreIconoPixel; procedencia: ClaveProcedencia }[] = [

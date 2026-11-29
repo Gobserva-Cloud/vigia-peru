@@ -44,7 +44,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
  */
 export default async function Sanciones(props: Props) {
   const searchParams = await props.searchParams;
-  const base = baseProducto("salud");
+  const base = await baseProducto("salud");
   const f = filtrosSancionesDeUrl(searchParams);
   const d = await getSanciones(paramsSanciones(f, POR_PAGINA));
   const lista = rutaEn(base, "/sanciones");

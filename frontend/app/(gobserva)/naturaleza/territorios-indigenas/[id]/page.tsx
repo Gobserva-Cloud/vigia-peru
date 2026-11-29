@@ -43,7 +43,7 @@ export default async function FichaComunidad(props: { params: Promise<{ id: stri
   const params = await props.params;
   const c = /^\d+$/.test(params.id) ? comunidad(Number(params.id)) : null;
   if (!c) notFound();
-  const base = baseProducto("naturaleza");
+  const base = await baseProducto("naturaleza");
   const q = aqui(c.lon, c.lat);
   const dis = c.ubigeo ? distrito(c.ubigeo) : null;
   const area = c.anp ? anp.areas.find((a) => a.codigo === c.anp) ?? null : null;

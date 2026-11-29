@@ -74,7 +74,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
  */
 export default async function Proyectos(props: Props) {
   const searchParams = await props.searchParams;
-  const base = baseProducto("obras");
+  const base = await baseProducto("obras");
   const f = filtrosDeUrl(searchParams);
   const pestana = f.pestana ?? "se_vienen";
   const d = await getProyectos(paramsApi(f, POR_PAGINA));

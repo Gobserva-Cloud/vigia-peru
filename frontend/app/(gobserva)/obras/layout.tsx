@@ -17,8 +17,8 @@ export const metadata: Metadata = {
 };
 
 /** Gobserva Obras (obras.gobserva.cloud): el marco de marca Gobserva, sin la cabecera ni el menú de Vigía. */
-export default function LayoutObras({ children }: { children: ReactNode }) {
-  const base = baseProducto("obras");
+export default async function LayoutObras({ children }: { children: ReactNode }) {
+  const base = await baseProducto("obras");
   return (
     <MarcoProducto
       producto="obras"

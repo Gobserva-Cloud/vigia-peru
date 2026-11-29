@@ -47,7 +47,7 @@ function iconoDe(clave: string): NombreIconoPixel {
  */
 export default async function FloraYFauna(props: { searchParams?: Promise<Params> }) {
   const searchParams = await props.searchParams;
-  const base = baseProducto("naturaleza");
+  const base = await baseProducto("naturaleza");
   const ruta = rutaEn(base, "/flora-y-fauna");
   const o = especies.oficiales;
   const vistas: { clave: string; texto: string; lista: Especie[]; intro: string }[] = [

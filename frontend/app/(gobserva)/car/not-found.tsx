@@ -6,8 +6,8 @@ import { rutaEn } from "@/lib/gobserva";
 import { baseProducto } from "@/lib/gobserva-servidor";
 
 /** Lo que no está en Gobserva Car: qué pasó y lo que sí se verifica aquí. */
-export default function NoEncontradoCar() {
-  const base = baseProducto("car");
+export default async function NoEncontradoCar() {
+  const base = await baseProducto("car");
   return (
     <div className="container-page py-10 sm:py-16">
       <div className="tarjeta mx-auto max-w-2xl rounded-2xl border border-line bg-paper">

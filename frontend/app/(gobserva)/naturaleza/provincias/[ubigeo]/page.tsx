@@ -43,7 +43,7 @@ export default async function FichaProvincia(props: { params: Promise<{ ubigeo: 
   const params = await props.params;
   const p = provincia(params.ubigeo);
   if (!p) notFound();
-  const base = baseProducto("naturaleza");
+  const base = await baseProducto("naturaleza");
   const deRegion = provincias().filter((q) => q.ubigeoRegion === p.ubigeoRegion);
   const alertasRegion = deRegion.reduce((s, q) => s + q.alertas, 0);
   const max = Math.max(1, ...p.distritos.map((d) => d.alertas));

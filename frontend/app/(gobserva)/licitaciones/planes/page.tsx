@@ -28,7 +28,7 @@ export const metadata: Metadata = {
  * La portada enlaza a esas anclas: AnclaEnPestana abre la pestaña que las tiene.
  */
 export default async function PlanesLicitaciones() {
-  const base = baseProducto("licitaciones");
+  const base = await baseProducto("licitaciones");
   const cat = await planesServidor("licitaciones");
   const cupo = cat.planes.find((p) => p.id === "crece")?.fundador?.cupo;
   // Con los cobros en pausa (2026-11-24): todo gratis con la cuenta verificada y los planes de pago «próximamente».

@@ -30,7 +30,7 @@ export default async function Hectareas(
   props: { searchParams?: Promise<{ orden?: string; departamento?: string }> }
 ) {
   const searchParams = await props.searchParams;
-  const base = baseProducto("naturaleza");
+  const base = await baseProducto("naturaleza");
   const p = perdidaHa;
   const ultimo = p.anios[p.anios.length - 1];
   const pais = resumenPerdida(p.pais.ha);

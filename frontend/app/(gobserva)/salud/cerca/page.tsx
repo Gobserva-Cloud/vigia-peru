@@ -25,7 +25,7 @@ export default async function CercaDeTi(
   props: { searchParams: Promise<{ ubicar?: string; necesidad?: string; seguro?: string; h24?: string }> }
 ) {
   const searchParams = await props.searchParams;
-  const base = baseProducto("salud");
+  const base = await baseProducto("salud");
   const r = await getResumenSalud();
   return (
     <div className="container-page pb-10 pt-5 sm:pt-8">

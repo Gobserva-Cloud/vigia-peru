@@ -32,7 +32,7 @@ const TEXTO: Record<string, string> = {
  */
 export default async function Hoy(props: { searchParams?: Promise<{ ver?: string }> }) {
   const searchParams = await props.searchParams;
-  const base = baseProducto("naturaleza");
+  const base = await baseProducto("naturaleza");
   const todas = novedades();
   const activa = todas.find((n) => n.clave === searchParams?.ver) ?? null;
   const visibles = activa ? [activa] : todas;

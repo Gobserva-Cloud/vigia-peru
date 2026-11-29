@@ -10,8 +10,8 @@ import { baseProducto } from "@/lib/gobserva-servidor";
  * Un CUI que no trae ficha: un enlace viejo o mal copiado, o la ficha que no se pudo leer en ese momento (la API responde
  * igual en los dos casos). Dentro del marco de Gobserva Obras, con el obrero que pregunta y el camino de vuelta.
  */
-export default function ProyectoNoEncontrado() {
-  const base = baseProducto("obras");
+export default async function ProyectoNoEncontrado() {
+  const base = await baseProducto("obras");
   return (
     <div className="container-page py-10 sm:py-16">
       <div className="mx-auto mb-4 flex max-w-2xl justify-center">

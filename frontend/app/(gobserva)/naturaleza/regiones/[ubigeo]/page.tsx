@@ -52,7 +52,7 @@ export default async function FichaRegion(props: { params: Promise<{ ubigeo: str
   const r = region(params.ubigeo);
   if (!r) notFound();
   const cat = catastroDe(r.ubigeo);
-  const base = baseProducto("naturaleza");
+  const base = await baseProducto("naturaleza");
   const todas = regiones();
   const vecinas = [...todas].sort((a, b) => a.nombre.localeCompare(b.nombre));
   const k = vecinas.findIndex((x) => x.ubigeo === r.ubigeo);

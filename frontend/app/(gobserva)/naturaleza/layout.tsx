@@ -24,7 +24,7 @@ export const metadata: Metadata = {
  * incendios, quién fue sancionado y las normas y metas.
  */
 export default async function LayoutNaturaleza({ children }: { children: ReactNode }) {
-  const base = baseProducto("naturaleza");
+  const base = await baseProducto("naturaleza");
   // La primera carga: si es la portada, la cabecera nace de vidrio (sobre la imagen del satélite).
   const ruta = (await headers()).get("x-gobserva-ruta")?.split("?")[0] ?? "";
   const portada = (ruta.replace(/\/+$/, "") || "/") === "/";

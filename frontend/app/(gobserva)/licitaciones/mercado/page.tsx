@@ -41,8 +41,8 @@ const DEPARTAMENTOS_A_LA_VISTA = 9;
  */
 export default async function Mercado(props: { searchParams?: Promise<{ q?: string }> }) {
   const searchParams = await props.searchParams;
-  const base = baseProducto("licitaciones");
-  const enApp = enLaApp("licitaciones");
+  const base = await baseProducto("licitaciones");
+  const enApp = await enLaApp("licitaciones");
   const ruta = (p: string) => rutaEn(base, p);
   const q = (searchParams?.q ?? "").trim().slice(0, 80);
   // Sin búsqueda, una muestra real (2026-11-22, el usuario: «esto es texto plano»): el mercado del primer rubro de ejemplo.

@@ -60,8 +60,8 @@ const CASOS: { clave: string; icono: NombreIconoPixel; titulo: string; texto: st
  * «Qué hacer si ves algo» (v2, Fase 4): una guía para quien vive cerca. Qué anotar sin ponerse en riesgo y a qué canal
  * oficial acudir según el caso. El sitio no recibe denuncias ni datos personales: sólo enlaza a las páginas del Estado.
  */
-export default function QueHacer() {
-  const base = baseProducto("naturaleza");
+export default async function QueHacer() {
+  const base = await baseProducto("naturaleza");
   return (
     <Tablero
       icono="alerta"

@@ -9,8 +9,8 @@ import { baseProducto } from "@/lib/gobserva-servidor";
 const URL_OBSERVATORIO = "https://opm-digemid.minsa.gob.pe/#/consulta-producto";
 
 /** Un código de medicamento que no está en el Indicador de precios (un enlace viejo o mal copiado): cómo seguir. */
-export default function MedicamentoNoEncontrado() {
-  const base = baseProducto("salud");
+export default async function MedicamentoNoEncontrado() {
+  const base = await baseProducto("salud");
   return (
     <div className="container-page py-10 sm:py-16">
       <div aria-hidden className="mx-auto mb-4 flex max-w-2xl justify-center">

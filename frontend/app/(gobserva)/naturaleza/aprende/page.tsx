@@ -52,8 +52,8 @@ const GLOSARIO: { termino: string; que: string }[] = [
  * docencia»): actividades paso a paso que usan las herramientas del sitio, con una pregunta para discutir, y un glosario en
  * sencillo. Las cifras de ejemplo salen de los datos del día.
  */
-export default function Aprende() {
-  const base = baseProducto("naturaleza");
+export default async function Aprende() {
+  const base = await baseProducto("naturaleza");
   const depTop = alertas.anio.por_departamento[0];
   const anpDef = anp.areas.filter((a) => (a.deforestacion?.ha ?? 0) > 0).length;
   const actividades: Actividad[] = [

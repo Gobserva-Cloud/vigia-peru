@@ -21,8 +21,8 @@ export const metadata: Metadata = {
  * dos salidas: buscar en la web sin asistente y el plan para instituciones (con los cobros en pausa, «llega pronto» y el
  * correo para escribirnos).
  */
-export default function McpEmpleo() {
-  const base = baseProducto("empleo");
+export default async function McpEmpleo() {
+  const base = await baseProducto("empleo");
   return (
     <div className="container-page space-y-10 py-10 sm:py-14">
       <header className="max-w-3xl">

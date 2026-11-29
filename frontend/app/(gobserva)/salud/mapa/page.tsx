@@ -29,7 +29,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
  */
 export default async function MapaPagina(props: Props) {
   const searchParams = await props.searchParams;
-  const base = baseProducto("salud");
+  const base = await baseProducto("salud");
   const f = filtrosDeUrl(searchParams);
   const r = await getResumenSalud();
   const inicial: FiltrosMapaCliente = {

@@ -27,8 +27,8 @@ const FUENTES = [
 ];
 
 /** Gobserva Salud (salud.gobserva.cloud): abierta, con una cuenta gratis para guardar lo que verificas y el MCP abierto. */
-export default function LayoutSalud({ children }: { children: ReactNode }) {
-  const base = baseProducto("salud");
+export default async function LayoutSalud({ children }: { children: ReactNode }) {
+  const base = await baseProducto("salud");
   return (
     <MarcoProducto
       producto="salud"

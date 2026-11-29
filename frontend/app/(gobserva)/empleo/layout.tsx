@@ -15,8 +15,8 @@ export const metadata: Metadata = {
 };
 
 /** Gobserva Empleo (empleo.gobserva.cloud): el marco de marca Gobserva, sin la cabecera ni el menú de Vigía. */
-export default function LayoutEmpleo({ children }: { children: ReactNode }) {
-  const base = baseProducto("empleo");
+export default async function LayoutEmpleo({ children }: { children: ReactNode }) {
+  const base = await baseProducto("empleo");
   return (
     <MarcoProducto
       producto="empleo"

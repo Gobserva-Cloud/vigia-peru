@@ -40,7 +40,7 @@ export const metadata: Metadata = {
  * Las cifras salen de GET /proyectos/resumen (10 min en caché); sin ellas, la portada dice lo mismo sin números.
  */
 export default async function InicioObras() {
-  const base = baseProducto("obras");
+  const base = await baseProducto("obras");
   // Obras viene incluido en los planes de Gobserva Licitaciones (2026-11-07): sus planes, con enlaces a licitaciones.gobserva.cloud.
   const [r, cat] = await Promise.all([getResumenObras(), planesServidor("licitaciones")]);
   const ruta = (p: string) => rutaEn(base, p);

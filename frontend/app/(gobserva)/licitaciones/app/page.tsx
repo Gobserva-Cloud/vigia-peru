@@ -3,6 +3,6 @@ import { rutaEn } from "@/lib/gobserva";
 import { baseProducto } from "@/lib/gobserva-servidor";
 
 /** /app abre la bandeja (cuando exista el panel, el panel). */
-export default function App() {
-  redirect(rutaEn(baseProducto("licitaciones"), "/app/bandeja"));
+export default async function App() {
+  redirect(rutaEn(await baseProducto("licitaciones"), "/app/bandeja"));
 }

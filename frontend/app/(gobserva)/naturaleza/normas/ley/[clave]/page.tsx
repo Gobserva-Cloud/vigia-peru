@@ -51,7 +51,7 @@ export default async function PaginaLey(props: { params: Promise<{ clave: string
   const x = datos(params.clave);
   if (!x) notFound();
   const { d, ley } = x;
-  const base = baseProducto("naturaleza");
+  const base = await baseProducto("naturaleza");
   const anios = new Date().getFullYear() - Number(ley.fecha.slice(0, 4));
   const votos = votaciones.leyes.find((l) => `Ley ${l.ley}` === ley.numero)?.votaciones ?? [];
   const cambios = d.hitos.filter((h) => h.tipo === "despues" || (h.tipo === "conflicto" && h.fecha > ley.fecha)).length;

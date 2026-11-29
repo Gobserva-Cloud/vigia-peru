@@ -47,7 +47,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
  */
 export default async function Medicamentos(props: Props) {
   const searchParams = await props.searchParams;
-  const base = baseProducto("salud");
+  const base = await baseProducto("salud");
   const q = texto(searchParams?.q);
   const pagina = Math.max(1, Number(texto(searchParams?.pagina)) || 1);
   // El lote de la caja, aparte (la foto lee el registro y el lote: q=EE08059&lote=2405123).

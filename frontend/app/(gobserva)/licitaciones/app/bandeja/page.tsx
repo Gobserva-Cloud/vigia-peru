@@ -38,7 +38,7 @@ export default async function Bandeja(
   props: { searchParams?: Promise<Record<string, string | string[] | undefined>> }
 ) {
   const searchParams = await props.searchParams;
-  const base = baseProducto("licitaciones");
+  const base = await baseProducto("licitaciones");
   const fuente = getFuente();
   const leidos = leerFiltros(searchParams ?? {});
   // Un filtro que la fuente no sabe aplicar no se finge: se quita (en vivo, «con señales» de todo el resultado).

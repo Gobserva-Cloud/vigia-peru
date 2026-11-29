@@ -46,7 +46,7 @@ export default async function FichaDistrito(props: { params: Promise<{ ubigeo: s
   const params = await props.params;
   const d = distrito(params.ubigeo);
   if (!d) notFound();
-  const base = baseProducto("naturaleza");
+  const base = await baseProducto("naturaleza");
   const [lon, lat] = d.centro;
   const q = aqui(lon, lat);
   const todos = distritos();

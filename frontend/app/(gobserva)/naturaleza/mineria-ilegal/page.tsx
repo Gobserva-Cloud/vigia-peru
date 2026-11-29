@@ -26,8 +26,8 @@ export const revalidate = 3600;
  */
 const historia = historiaJson as unknown as { anios: number[]; pais: number[]; departamentos: { ubigeo: string; nombre: string; ha: number[] }[]; fuente: { nombre: string; url: string }; nota: string };
 
-export default function MineriaIlegal() {
-  const base = baseProducto("naturaleza");
+export default async function MineriaIlegal() {
+  const base = await baseProducto("naturaleza");
   const a = mineria.amw;
   const nombres = new Map(anp.areas.map((x) => [x.codigo, x]));
   // Cada lugar, por el distrito con alertas más cercano (sólo hay límites de provincia): «cerca de Huepetuhe».

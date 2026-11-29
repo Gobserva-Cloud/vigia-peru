@@ -34,7 +34,7 @@ type Props = { searchParams?: Record<string, string | string[] | undefined> };
  */
 export default async function PlazasApp(props: Props) {
   const searchParams = await props.searchParams;
-  const base = baseProducto("empleo");
+  const base = await baseProducto("empleo");
   const f = filtrosDeUrl(searchParams);
   // «Para ti» desde un enlace (?para=ti, sin el perfil en la URL): la lista espera a que el navegador lea el perfil.
   const esperandoPerfil = f.para === "ti" && !f.carreras && !f.palabras;

@@ -123,7 +123,7 @@ export default async function RevisionTecnica(props: { searchParams?: Promise<Pa
   const searchParams = await props.searchParams;
   const d = (await datosCar("citv")) as { url: string; generadoAl: string | null; fuente: string; centros: Centro[] };
   const CENTROS: CentroLocal[] = d.centros.map((c) => ({ ...c, nombre: c.razonSocial }));
-  const base = baseProducto("car");
+  const base = await baseProducto("car");
   const ruta = rutaEn(base, "/revision-tecnica");
   const f = filtrosDeUrl(searchParams);
   const sp = (k: string) => {
