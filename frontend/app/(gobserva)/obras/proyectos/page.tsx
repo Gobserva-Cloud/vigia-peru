@@ -33,7 +33,7 @@ import { cn } from "@/lib/utils";
 
 const POR_PAGINA = 20;
 
-type Props = { searchParams?: Record<string, string | string[] | undefined> };
+type Props = { searchParams?: Promise<Record<string, string | string[] | undefined>> };
 
 const TITULO: Record<Pestana, string> = {
   se_vienen: "Proyectos que se vienen",

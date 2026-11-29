@@ -18,7 +18,7 @@ export const dynamic = "force-dynamic";
 
 const POR_PAGINA = 50;
 
-type Props = { searchParams?: Record<string, string | string[] | undefined> };
+type Props = { searchParams?: Promise<Record<string, string | string[] | undefined>> };
 
 /** Los campos que registra el historial (GET /salud/cambios?campo=), con su nombre. */
 const CAMPOS: { clave: string; nombre: string; detalle: string }[] = [
@@ -32,7 +32,7 @@ const CAMPOS: { clave: string; nombre: string; detalle: string }[] = [
   { clave: "direccion", nombre: "Dirección", detalle: "Cambió su dirección" },
 ];
 
-const leer = (p: Props["searchParams"], k: string) => {
+const leer = (p: Awaited<Props["searchParams"]>, k: string) => {
   const v = p?.[k];
   return (Array.isArray(v) ? v[0] : v)?.trim();
 };

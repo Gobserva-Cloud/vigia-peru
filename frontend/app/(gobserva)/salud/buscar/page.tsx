@@ -20,9 +20,9 @@ import { baseProducto } from "@/lib/gobserva-servidor";
 
 export const dynamic = "force-dynamic";
 
-type Props = { searchParams?: Record<string, string | string[] | undefined> };
+type Props = { searchParams?: Promise<Record<string, string | string[] | undefined>> };
 
-const leerQ = (p: Props["searchParams"]) => {
+const leerQ = (p: Awaited<Props["searchParams"]>) => {
   const v = p?.q;
   return ((Array.isArray(v) ? v[0] : v) ?? "").trim().slice(0, 120);
 };

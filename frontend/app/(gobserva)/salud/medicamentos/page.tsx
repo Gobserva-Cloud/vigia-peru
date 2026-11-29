@@ -23,7 +23,7 @@ export const dynamic = "force-dynamic";
 // 12 por página: una grilla de 2, 3 o 4 columnas sin huecos (2026-11-22, el catálogo).
 const POR_PAGINA = 12;
 
-type Props = { searchParams?: Record<string, string | string[] | undefined> };
+type Props = { searchParams?: Promise<Record<string, string | string[] | undefined>> };
 
 const texto = (v: string | string[] | undefined) => (typeof v === "string" ? v.trim().slice(0, 80) : "");
 

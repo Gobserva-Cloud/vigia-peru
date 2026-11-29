@@ -22,7 +22,7 @@ export const dynamic = "force-dynamic";
 const POR_PAGINA = 10;
 const ORDEN: TipoAlerta[] = ["falsificado", "calidad", "seguridad", "modificacion", "internacional", "otra"];
 
-type Props = { searchParams?: Record<string, string | string[] | undefined> };
+type Props = { searchParams?: Promise<Record<string, string | string[] | undefined>> };
 const texto = (v: string | string[] | undefined) => (typeof v === "string" ? v.trim().slice(0, 80) : "");
 const tipoDe = (v: string | string[] | undefined): TipoAlerta | undefined => (ORDEN.includes(texto(v) as TipoAlerta) ? (texto(v) as TipoAlerta) : undefined);
 

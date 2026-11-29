@@ -22,7 +22,7 @@ export const dynamic = "force-dynamic";
 // 10 por página (2026-11-21: con 25, la lista era un scroll sin fin, sobre todo en el celular).
 const POR_PAGINA = 10;
 
-type Props = { searchParams?: Record<string, string | string[] | undefined> };
+type Props = { searchParams?: Promise<Record<string, string | string[] | undefined>> };
 
 /** Lo que es cada categoría (NTS N.° 021-MINSA/DGSP-V.03), en palabras: va bajo cada opción del filtro. */
 const NOMBRE_CATEGORIA: Record<string, string> = {

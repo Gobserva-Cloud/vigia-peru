@@ -19,7 +19,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Prácticas", robots: { index: false, follow: false } };
 
 const POR_PAGINA = 20;
-type Props = { searchParams?: Record<string, string | string[] | undefined> };
+type Props = { searchParams?: Promise<Record<string, string | string[] | undefined>> };
 
 /**
  * Las prácticas del Estado en la app de Empleo (2026-11-08, docs/automatizacion_cas.md fase 0): las preprofesionales

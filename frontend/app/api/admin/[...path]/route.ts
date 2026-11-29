@@ -47,7 +47,8 @@ const TIPOS_PERMITIDOS = new Set(["image/jpeg", "image/png", "image/webp", "appl
 /** "text/csv; charset=utf-8" → "text/csv". */
 const tipoBase = (ct: string | null) => (ct ? ct.split(";")[0].trim().toLowerCase() : null);
 
-async function proxy(req: NextRequest, { params }: { params: { path: string[] } }) {
+async function proxy(req: NextRequest, contexto: { params: Promise<{ path: string[] }> }) {
+  const params = await contexto.params;
   const lectura = await leerSesionDetalle(cookieAdmin(req));
   const token = tokenApi();
   // No se pudo confirmar el perfil (API lenta o caída): no pasa, pero la sesión sigue viva.

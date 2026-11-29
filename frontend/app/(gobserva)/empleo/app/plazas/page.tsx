@@ -24,7 +24,7 @@ export const metadata: Metadata = { title: "Plazas", robots: { index: false, fol
 const POR_PAGINA = 20;
 const MAX_PAGINAS = 300;
 
-type Props = { searchParams?: Record<string, string | string[] | undefined> };
+type Props = { searchParams?: Promise<Record<string, string | string[] | undefined>> };
 
 /**
  * Las plazas CAS abiertas dentro de la app de Empleo (2026-11-07), como la bandeja de Licitaciones: los filtros a la

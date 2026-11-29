@@ -26,7 +26,7 @@ const PROMO_DESPUES_DE = 4;
 /** La API no pasa de la página 300. */
 const MAX_PAGINAS = 300;
 
-type Props = { searchParams?: Record<string, string | string[] | undefined> };
+type Props = { searchParams?: Promise<Record<string, string | string[] | undefined>> };
 
 /** El título de la lista según los filtros: «Plazas CAS abiertas de «abogado» en Cusco». */
 function tituloLista(f: FiltrosEmpleo): string {

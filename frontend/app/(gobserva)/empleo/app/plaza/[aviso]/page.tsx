@@ -25,7 +25,7 @@ export const dynamic = "force-dynamic";
 /** Las ofertas laborales del Estado en SERVIR. */
 const SERVIR = "https://app.servir.gob.pe/DifusionOfertasExterno/faces/consultas/ofertas_laborales.xhtml";
 
-type Props = { params: Promise<{ aviso: string }>; searchParams: Record<string, string | string[] | undefined> };
+type Props = { params: Promise<{ aviso: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> };
 
 /** SERVIR escribe los requisitos en mayúsculas con viñetas sueltas: en oración, cada viñeta en su línea. */
 const legible = (t: string) => puesto(t.replace(/\s*[•▪●]\s*/g, "\n").replace(/^\n+/, ""));

@@ -8,7 +8,7 @@ import { baseProducto } from "@/lib/gobserva-servidor";
 
 export const dynamic = "force-dynamic";
 
-type Props = { searchParams?: Record<string, string | string[] | undefined> };
+type Props = { searchParams?: Promise<Record<string, string | string[] | undefined>> };
 
 export async function generateMetadata(props: Props): Promise<Metadata> {
   const searchParams = await props.searchParams;
