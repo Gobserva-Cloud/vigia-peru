@@ -9,8 +9,10 @@ const nextConfig = {
   // disco (auditoría A7). Con el manejador por defecto, cada OCID o búsqueda nueva sumaba una
   // entrada en .next/cache (RAM del contenedor en Cloud Run) sin tope. `cacheMaxMemorySize: 0`
   // apaga la LRU propia de Next, que si no guardaría todo dos veces. Ver cache-handler.js.
-  cacheHandler: require.resolve("./cache-handler.js"),
-  cacheMaxMemorySize: 0,
+  // El manejador de caché propio (cache-handler.js) es del destino Cloud Run y está escrito para la interfaz de Next 14.
+  // En el build para Cloudflare no se usa: ahí OpenNext pone su propia caché (R2). Con Next 15 y los datos reales del CI,
+  // dejarlo puesto colgaba la pregeneración de las páginas que guardan un fetch.
+  ...(process.env.VIGIA_DESTINO === "cloudflare" ? {} : { cacheHandler: require.resolve("./cache-handler.js"), cacheMaxMemorySize: 0 }),
   // tsc --noEmit está limpio: un error de tipos vuelve a frenar el build.
   typescript: { ignoreBuildErrors: false },
   eslint: { ignoreDuringBuilds: true },
