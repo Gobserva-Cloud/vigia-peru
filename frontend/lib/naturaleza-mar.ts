@@ -5,6 +5,7 @@
  * Fishing Watch (scripts/naturaleza/mar_barcos.py): su clave sólo la usa ese script y su licencia es de uso no comercial.
  */
 import barcosDetalleJson from "@/data/naturaleza/mar_barcos_detalle.json";
+import fichasBarcosJson from "@/data/naturaleza/mar_barcos_fichas.json";
 import barcosJson from "@/data/naturaleza/mar_barcos.json";
 import marJson from "@/data/naturaleza/mar.json";
 
@@ -93,7 +94,7 @@ export interface BarcosMar {
   franja: { anio: number; banderas: { bandera: string; horas: number; barcos: number }[] }[];
   franja_mensual: { mes: string; horas: Record<string, number> }[];
   /** La pesca en el mapa: una celda por fila, [lon, lat, horas, grupo], con grupo PER, CHN u OTR. */
-  celdas: { desde: string; hasta: string; grados: number; filas: [number, number, number, "PER" | "CHN" | "OTR"][] };
+  celdas: { desde: string; hasta: string; grados: number; filas: [number, number, number, "PER" | "CHN" | "OTR", number?, string?][] };
   radar: { dentro: { anio: number; detecciones: number }[]; franja: { anio: number; detecciones: number }[] };
 }
 
@@ -127,3 +128,27 @@ export interface BarcosDetalle {
   franja: { total: number; por_bandera: { bandera: string; barcos: number; horas: number }[]; barcos: FilaBarco[] };
 }
 export const barcosDetalle = barcosDetalleJson as unknown as BarcosDetalle;
+
+/** La ficha de cada barco seguido (scripts/naturaleza/mar_barcos_fichas.py): la nave, sus permisos y sus eventos del año. */
+export interface FichaBarcoDato {
+  id: number;
+  nombre: string | null;
+  bandera: string | null;
+  mmsi: string | null;
+  arte: string | null;
+  zonas: ("dentro" | "franja")[];
+  horas_dentro: number;
+  horas_franja: number;
+  imo: string | null;
+  senal: string | null;
+  eslora_m: number | null;
+  tonelaje_gt: number | null;
+  transmite_desde: string | null;
+  permisos: { sigla: string; nombre: string; desde: string | null; hasta: string | null }[];
+  pesca: { total: number; puntos: [number, number, string, number][] };
+  encuentros: { total: number; lista: { dia: string; lon: number; lat: number; horas: number; con: string | null; bandera_con: string | null }[] };
+  apagones: { total: number; lista: { desde: string; hasta: string; horas: number; km: number; intencional: boolean; apaga: [number, number]; vuelve: [number, number] }[] };
+  puertos: { total: number; lista: { dia: string; lon: number; lat: number; horas: number; puerto: string | null; pais: string | null }[] };
+  merodeos: number;
+}
+export const fichasBarcos = fichasBarcosJson as unknown as { consultado: string; desde: string; hasta: string; fuente: Fuente; nota: string; franja_millas: number; fichas: FichaBarcoDato[] };

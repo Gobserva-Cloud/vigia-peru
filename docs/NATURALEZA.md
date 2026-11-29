@@ -82,6 +82,11 @@ La navegación tiene cinco grupos. Ninguna dirección cambió respecto de la v1.
 
 - **Cifra con procedencia**: fecha de corte, «Al día» o «Con retraso», «Cómo se lee» y botón «Citar».
 - **«Ver como tabla»** bajo los gráficos.
+- **El mapa responde** (todas las apps, `useMapaBase.ts`): lo que se puede tocar se ilumina al pasar el cursor; lo tocado queda delimitado en blanco con un aro; si varias cosas se enciman en un punto sale «Aquí hay N cosas» para elegir. El mapa dibuja en varios lienzos apilados, así que el clic se resuelve buscando en todas las capas.
+- **Herramientas dentro del mapa** (`Espacio.tsx` y el visor): capas (ya no es pestaña), todo el Perú, mi ubicación, copiar el enlace de la vista, pantalla completa, escala en km, coordenadas del cursor y barra de carga.
+- **Lupa de imágenes** (`LupaImagen.tsx`): toda imagen de una ventana del mapa o de un «antes y ahora» se amplía ahí mismo, con rueda, arrastre y descarga; los recortes de satélite se rearman más grandes y se bajan como PNG.
+- **Imagen en cada ventana** (`huecoImagen` en `mapa/capas.ts`): lotes, tramos del oleoducto, concesiones, reservas y sitios de minería muestran al instante el mosaico de 2000 y lo cambian por la imagen de 30 m más reciente sin nubes.
+- **Panel**: pestaña activa en píldora, listas numeradas, cifras de la cabecera que abren su pestaña y «Bajar estos datos (CSV)» al pie.
 - **«A quién acudir aquí»** en cada ficha de región: la oficina del OEFA, del SERFOR y del SERNANP con dirección, teléfono y horario, según gob.pe (sólo la primera página de sedes de cada entidad; sin nombres de responsables ni correos personales).
 - **Capas de derechos en el visor satelital** (`/satelite`, pestaña «Capas»; también `?capa=mineras`, `forestales` o `lotes`): concesiones mineras (INGEMMET, sin etiquetas con nombres), concesiones forestales (SERFOR) y lotes de hidrocarburos (Perupetro), dibujadas por el servidor de cada entidad sobre cualquier imagen y fecha. También los 20 sitios Ramsar (MINAM, `?capa=ramsar`).
 - **«Qué ecosistema es»** en el panel «Aquí» del visor: el nombre del ecosistema del punto, según el Mapa Nacional de Ecosistemas del MINAM (se consulta desde el navegador; no va como capa porque su servidor es muy lento).
@@ -109,6 +114,7 @@ La navegación tiene cinco grupos. Ninguna dirección cambió respecto de la v1.
 | Focos de calor | 2 680 en 7 días; por año desde 2012 (90 731 en 2020; 48 901 en 2025) | NASA FIRMS | 27 nov. 2026 |
 | Áreas protegidas | 265, con sus límites | SERNANP | 15 nov. 2026 |
 | Barcos de pesca | En 2025, 244 020 horas de pesca junto a las 200 millas, 92 % de barcos de China | Global Fishing Watch | 31 oct. 2026 |
+| Barcos uno por uno | En los últimos 12 meses, 275 barcos pescaron dentro de las 200 millas (248 del Perú, ninguno con bandera china) y 741 en la franja de afuera (621 de China). Nombre, bandera, arte de pesca, horas y fechas; nada del armador | Global Fishing Watch | 1 nov. 2026 |
 | Posibles manchas de petróleo | 74 desde 2022 dentro de las 200 millas | SkyTruth Cerulean | 23 nov. 2026 |
 | Anchoveta | 827 457 t descargadas en 2026, en 15 puertos | PRODUCE | 20 ago. 2026 |
 | Temperatura del mar | Promedio anual en 8 laboratorios costeros, desde 1970 | IMARPE | 31 jul. 2026 |
@@ -127,7 +133,7 @@ Los datos son archivos JSON en `frontend/data/naturaleza/`, generados por los sc
 
 ## 3. Para programas y asistentes
 
-- **Descargas** (`/datos`): 49 tablas, en CSV (`/datos/<clave>`) y JSON (`?formato=json`). Temas: Bosques, Minería, Mar, Áreas protegidas, Incendios, Sanciones, Flora y fauna, Leyes y Congreso.
+- **Descargas** (`/datos`): 51 tablas, en CSV (`/datos/<clave>`) y JSON (`?formato=json`). Temas: Bosques, Minería, Mar, Áreas protegidas, Incendios, Sanciones, Flora y fauna, Leyes y Congreso.
 - **Servidor MCP** (`/mcp`), versión 1.4.0, 18 herramientas de sólo lectura: `derechos_sobre_el_territorio` (comunidades, lotes y concesiones), `buscar`, `lo_ultimo`, `que_hay_aqui`, `bosque_perdido`, `mar`, `mineria_y_politica`, `series_historicas`, `ficha_region`, `ficha_provincia`, `ficha_distrito`, `ficha_area_protegida`, `ficha_especie`, `sancionado`, `ley`, `votacion_congreso`, `tablas` y `consultar_tabla`.
 - **Canal RSS** (`/hoy.xml`): «Lo último» en Atom, una entrada por tema con su fecha de corte y su fuente.
 - **Otros puntos de entrada**: `/satelite/aqui?lon=&lat=`, `/buscar/indice`, `/datos/catalogo`, `/sitemap.xml`.

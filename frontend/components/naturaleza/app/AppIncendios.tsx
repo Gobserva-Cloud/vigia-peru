@@ -8,6 +8,7 @@ import { RESPONSABLES } from "@/lib/naturaleza-responsables";
 import { cn } from "@/lib/utils";
 import { Responsables } from "./Responsables";
 import { IconoPixel } from "../IconoPixel";
+import { Capturable } from "./Capturable";
 import { GIBS } from "../fechasSatelite";
 import { SERNANP, SERNANP_BORDES, capaArcgis, rgbVar, esc, recorte } from "../mapa/capas";
 import { Espacio, FilaLugar, InterruptorCapa, PanelApp } from "./Espacio";
@@ -404,7 +405,9 @@ export default function AppIncendios({ datos, base }: { datos: DatosIncendios; b
   const panelAnios = datos.historia ? (
     <div>
       <p className="text-meta leading-relaxed text-inkSoft">El mapa muestra los últimos siete días. Para ver si este año arde más o menos, estos son los focos de calor de cada año desde {datos.historia.anios[0]}. Toca un año.</p>
-      <HistoriaFocos className="mt-3" anios={datos.historia.anios} series={datos.historia.series} porMes={datos.historia.porMes} ultimoParcial={datos.historia.ultimoParcial} />
+<Capturable nombre="focos-de-calor-por-anio" titulo="Focos de calor por año en el Perú" fuente="Fuente: NASA FIRMS (VIIRS S-NPP). Un foco de calor no es un incendio confirmado.">
+        <HistoriaFocos className="mt-3" anios={datos.historia.anios} series={datos.historia.series} porMes={datos.historia.porMes} ultimoParcial={datos.historia.ultimoParcial} />
+      </Capturable>
       <p className="mt-3 rounded-xl bg-paperSoft p-3 text-micro leading-relaxed text-inkSoft">
         <b className="font-semibold text-ink">Ojo:</b> {datos.historia.nota}
       </p>

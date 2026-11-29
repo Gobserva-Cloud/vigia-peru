@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { IconoPixel } from "@/components/naturaleza/IconoPixel";
 import { CopiarTexto } from "@/components/naturaleza/app/CopiarTexto";
+import { Capturable } from "@/components/naturaleza/app/Capturable";
 import { PerdidaAnual } from "@/components/naturaleza/app/PerdidaAnual";
 import { Caja, Chip, Tablero, Puntos } from "@/components/naturaleza/app/ui";
 import { hectareas } from "@/components/naturaleza/comun";
@@ -100,12 +101,14 @@ export default async function Hectareas(
     >
       <div className="space-y-4">
         <Caja icono="deforestacion" tono="perdida" titulo="Año por año" meta="Elige el país o un departamento y toca un año. «Acumulado» suma lo perdido hasta ese año.">
+          <Capturable nombre="bosque-perdido-por-anio" titulo="Bosque húmedo amazónico perdido cada año" fuente={`Fuente: Geobosques, Ministerio del Ambiente. Hectáreas de ${p.anios[0]} a ${ultimo}.`}>
           <PerdidaAnual
             anios={p.anios}
             elegir
             inicial={inicial}
             series={[{ clave: "pais", nombre: "Todo el Perú", lugar: "el Perú", ha: p.pais.ha, bosque: p.pais.bosque_2024 }, ...p.departamentos.map((d) => ({ clave: d.ubigeo, nombre: d.nombre, ha: d.ha, bosque: d.bosque_2024 }))]}
           />
+          </Capturable>
           <PieProcedencia clave="bosque-ha" base={base} valor={`${numero(p.pais.total)} hectáreas de ${p.anios[0]} a ${ultimo}`} className="mt-3" />
         </Caja>
 

@@ -20,7 +20,7 @@ import { alertas } from "./naturaleza-datos";
 import { sancionados } from "./naturaleza-empresas";
 import { especiesPorId, lugaresConsultado, lugaresDe } from "./naturaleza-especies";
 import { DEPARTAMENTOS } from "./naturaleza-regiones";
-import { barcos, mar, nombreBandera, barcosDetalle } from "./naturaleza-mar";
+import { barcos, mar, nombreBandera, barcosDetalle, fichasBarcos } from "./naturaleza-mar";
 import { comunidades, territorios } from "./naturaleza-territorios";
 import { mineria } from "./naturaleza-mineria";
 import { anp, incendios, metas, normas, sanciones } from "./naturaleza-resumen";
@@ -267,6 +267,50 @@ export const CONJUNTOS: Conjunto[] = [
     fecha: barcosDetalle.hasta,
     columnas: ["barco", "bandera", "arte_de_pesca", "horas_de_pesca", "primera_vez", "ultima_vez", "mmsi"],
     filas: () => barcosDetalle.franja.barcos.map((b) => [b[0], b[1], b[2], b[3], b[4], b[5], b[6]]),
+  },
+  {
+    clave: "mar-barcos-fichas",
+    titulo: "Ficha de cada barco de pesca seguido",
+    tema: "Mar",
+    que: "Un barco por fila: su nombre, bandera, MMSI, número IMO, señal de llamada, eslora, tonelaje, arte de pesca, horas de pesca dentro de las 200 millas y en la franja de afuera, y cuántos eventos de pesca, encuentros, vacíos de señal y visitas a puerto tuvo en el año. Datos de la nave, nada del armador.",
+    fuente: "Global Fishing Watch",
+    licencia: "CC BY-NC 4.0 (uso no comercial, con atribución)",
+    fecha: fichasBarcos.hasta,
+    columnas: ["barco", "bandera", "mmsi", "imo", "senal_de_llamada", "eslora_m", "tonelaje_gt", "arte_de_pesca", "horas_dentro_200_millas", "horas_franja", "eventos_de_pesca", "encuentros", "vacios_de_senal", "visitas_a_puerto", "autorizado_en"],
+    filas: () => fichasBarcos.fichas.map((f) => [f.nombre, f.bandera, f.mmsi, f.imo, f.senal, f.eslora_m, f.tonelaje_gt, f.arte, f.horas_dentro, f.horas_franja, f.pesca.total, f.encuentros.total, f.apagones.total, f.puertos.total, f.permisos.map((p) => p.sigla).join("; ")]),
+  },
+  {
+    clave: "mar-encuentros-entre-barcos",
+    titulo: "Encuentros entre barcos en el mar",
+    tema: "Mar",
+    que: "Un encuentro por fila: el día, el lugar, las horas que dos barcos estuvieron pegados y casi quietos, y el nombre y la bandera de cada uno. Puede ser un trasbordo; lo estima un modelo y no prueba una falta.",
+    fuente: "Global Fishing Watch",
+    licencia: "CC BY-NC 4.0 (uso no comercial, con atribución)",
+    fecha: fichasBarcos.hasta,
+    columnas: ["dia", "longitud", "latitud", "horas", "barco", "bandera", "con_barco", "con_bandera"],
+    filas: () => fichasBarcos.fichas.flatMap((f) => f.encuentros.lista.map((e) => [e.dia, e.lon, e.lat, e.horas, f.nombre, f.bandera, e.con, e.bandera_con])),
+  },
+  {
+    clave: "mar-vacios-de-senal",
+    titulo: "Vacíos en la señal de los barcos",
+    tema: "Mar",
+    que: "Un vacío por fila: el barco, cuándo dejó de transmitir y cuándo volvió, cuántas horas, cuántos kilómetros hay entre los dos puntos y si el modelo lo cree un apagado intencional. Un vacío también puede ser mala recepción.",
+    fuente: "Global Fishing Watch",
+    licencia: "CC BY-NC 4.0 (uso no comercial, con atribución)",
+    fecha: fichasBarcos.hasta,
+    columnas: ["barco", "bandera", "desde", "hasta", "horas", "km", "intencional_segun_el_modelo", "se_apaga_lon", "se_apaga_lat", "vuelve_lon", "vuelve_lat"],
+    filas: () => fichasBarcos.fichas.flatMap((f) => f.apagones.lista.map((g) => [f.nombre, f.bandera, g.desde, g.hasta, g.horas, g.km, g.intencional ? "sí" : "no", g.apaga[0], g.apaga[1], g.vuelve[0], g.vuelve[1]])),
+  },
+  {
+    clave: "mar-visitas-a-puerto",
+    titulo: "Visitas a puerto de los barcos seguidos",
+    tema: "Mar",
+    que: "Una visita por fila: el barco, su bandera, el puerto, su país, el día y las horas que estuvo.",
+    fuente: "Global Fishing Watch",
+    licencia: "CC BY-NC 4.0 (uso no comercial, con atribución)",
+    fecha: fichasBarcos.hasta,
+    columnas: ["barco", "bandera", "puerto", "pais_del_puerto", "dia", "horas", "longitud", "latitud"],
+    filas: () => fichasBarcos.fichas.flatMap((f) => f.puertos.lista.map((v) => [f.nombre, f.bandera, v.puerto, v.pais, v.dia, v.horas, v.lon, v.lat])),
   },
   {
     clave: "mar-posibles-manchas",
