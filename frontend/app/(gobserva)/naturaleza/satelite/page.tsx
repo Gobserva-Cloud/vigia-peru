@@ -67,7 +67,7 @@ export default function Satelite({ searchParams }: { searchParams?: { lugar?: st
     }));
   const focos = incendios.focos_7d.map((f) => [f.lat, f.lon] as [number, number]);
   const lugar = typeof searchParams?.lugar === "string" && /^\d{6}$/.test(searchParams.lugar) ? searchParams.lugar : undefined;
-  const capa = (["focos", "perdida", "integradas", "mineras", "forestales", "lotes"] as const).find((c) => c === searchParams?.capa);
+  const capa = (["focos", "perdida", "integradas", "mineras", "forestales", "lotes", "ramsar"] as const).find((c) => c === searchParams?.capa);
   // Un área protegida (?anp=pn04): se encuadra su caja y se encienden sus límites.
   const area = searchParams?.anp ? anp.areas.find((a) => a.codigo === searchParams.anp) : undefined;
   return (

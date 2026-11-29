@@ -117,6 +117,11 @@ export const INGEMMET_CONCESIONES =
 /** Las concesiones forestales, dibujadas por el servidor del SERFOR con su propia leyenda (un color por tipo). Sin titular. */
 export const SERFOR = "https://geo.serfor.gob.pe/geoservicios/rest/services/Servicios_OGC/Modalidad_Acceso/MapServer";
 export const SERFOR_CONCESIONES = "&layers=show:6";
+/**
+ * Los sitios Ramsar (humedales de importancia internacional), del servidor del MINAM. El Mapa Nacional de Ecosistemas del
+ * mismo servidor no va como capa: tarda más de diez segundos por tesela; se consulta por punto en «Aquí» (PanelAqui).
+ */
+export const MINAM_RAMSAR = "https://geoservidorperu.minam.gob.pe/arcgis/rest/services/Servicios_GeoPERU/ServicioSitiosRAMSAR_MINAM/MapServer";
 /** Los lotes de petróleo y gas con contrato, por el WMS abierto de Perupetro. */
 export const PERUPETRO_WMS = "https://geoportal.perupetro.com.pe/geoserver/wms";
 export const PERUPETRO_LOTES = "cartografia_pp:lote_contrato";

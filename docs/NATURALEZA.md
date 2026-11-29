@@ -83,7 +83,10 @@ La navegación tiene cinco grupos. Ninguna dirección cambió respecto de la v1.
 - **Cifra con procedencia**: fecha de corte, «Al día» o «Con retraso», «Cómo se lee» y botón «Citar».
 - **«Ver como tabla»** bajo los gráficos.
 - **«A quién acudir aquí»** en cada ficha de región: la oficina del OEFA, del SERFOR y del SERNANP con dirección, teléfono y horario, según gob.pe (sólo la primera página de sedes de cada entidad; sin nombres de responsables ni correos personales).
-- **Capas de derechos en el visor satelital** (`/satelite`, pestaña «Capas»; también `?capa=mineras`, `forestales` o `lotes`): concesiones mineras (INGEMMET, sin etiquetas con nombres), concesiones forestales (SERFOR) y lotes de hidrocarburos (Perupetro), dibujadas por el servidor de cada entidad sobre cualquier imagen y fecha.
+- **Capas de derechos en el visor satelital** (`/satelite`, pestaña «Capas»; también `?capa=mineras`, `forestales` o `lotes`): concesiones mineras (INGEMMET, sin etiquetas con nombres), concesiones forestales (SERFOR) y lotes de hidrocarburos (Perupetro), dibujadas por el servidor de cada entidad sobre cualquier imagen y fecha. También los 20 sitios Ramsar (MINAM, `?capa=ramsar`).
+- **«Qué ecosistema es»** en el panel «Aquí» del visor: el nombre del ecosistema del punto, según el Mapa Nacional de Ecosistemas del MINAM (se consulta desde el navegador; no va como capa porque su servidor es muy lento).
+- **«Dónde baja y dónde sube»** en Bosque en hectáreas: el promedio de los tres últimos años frente a los tres anteriores, por departamento.
+- **Tarjeta para compartir** propia en las fichas de región, provincia, distrito, área protegida y comunidad.
 - **Imagen real con cada dato del mapa**: cada posible mancha de petróleo trae su imagen de radar; cada foco de calor, la imagen del satélite de ese día; cada sitio de minería, la imagen de 30 m más clara; cada lote, concesión, comunidad, región y provincia, su «antes y ahora».
 - **Tarjetas y ventanas**: las explicaciones van en tarjetas con jerarquía (`Puntos`) y el detalle largo en ventanas (`Ventana`), no en texto suelto.
 - **404 real** en rutas inexistentes y fichas con clave inválida.

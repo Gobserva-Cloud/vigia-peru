@@ -12,6 +12,8 @@ import type { NombreIconoPixel } from "./iconosPixel";
  * especies registradas cerca y las puertas a cada ficha. Debajo, siempre, la guía para leer la imagen. De lejos, las
  * cifras del país y la invitación a acercarse.
  */
+const ECOSISTEMAS = "https://geoservidorperu.minam.gob.pe/arcgis/rest/services/Servicios_GeoPERU/ServicioEcosistemas_MINAM/MapServer/0";
+
 export interface DatosAqui {
   lon: number;
   lat: number;
@@ -114,6 +116,28 @@ export function PanelAqui({
 
   const lon = centro ? centro[0].toFixed(2) : null;
   const lat = centro ? centro[1].toFixed(2) : null;
+  // El ecosistema del punto, del Mapa Nacional de Ecosistemas: se le pregunta al servidor del MINAM desde el navegador.
+  const [eco, setEco] = useState<{ nombre: string | null } | "buscando" | null>(null);
+  useEffect(() => {
+    if (lon == null || lat == null) {
+      setEco(null);
+      return;
+    }
+    const control = new AbortController();
+    const t = window.setTimeout(() => {
+      setEco("buscando");
+      fetch(`${ECOSISTEMAS}/query?geometry=${lon},${lat}&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=eco_layer&returnGeometry=false&f=json`, { signal: control.signal })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((j: { features?: { attributes: { eco_layer?: string } }[] } | null) => setEco(j ? { nombre: j.features?.[0]?.attributes.eco_layer?.trim() || null } : null))
+        .catch(() => {
+          if (!control.signal.aborted) setEco(null);
+        });
+    }, 900);
+    return () => {
+      window.clearTimeout(t);
+      control.abort();
+    };
+  }, [lon, lat]);
   useEffect(() => {
     if (lon == null || lat == null) {
       setDatos(null);
@@ -204,6 +228,21 @@ export function PanelAqui({
 
       {d?.enPeru ? (
         <>
+          {eco ? (
+            <section className="rounded-2xl border border-line bg-paper p-3.5" aria-live="polite">
+              <h3 className="flex items-center gap-2 font-display text-cuerpo font-bold text-ink">
+                <IconoPixel nombre="flora" tamano={16} className="text-granate" /> Qué ecosistema es
+              </h3>
+              <p className="mt-2 rounded-xl border border-line bg-paperSoft px-3 py-2.5 text-dato font-semibold text-ink">{eco === "buscando" ? "Buscando…" : eco.nombre ?? "El mapa no clasifica este punto"}</p>
+              <p className="mt-1.5 text-micro leading-relaxed text-inkSoft">
+                Según el{" "}
+                <a href="https://geoservidorperu.minam.gob.pe/arcgis/rest/services/Servicios_GeoPERU/ServicioEcosistemas_MINAM/MapServer" target="_blank" rel="noopener noreferrer" className="font-semibold text-granate hover:underline">
+                  Mapa Nacional de Ecosistemas del MINAM
+                </a>
+                . Es un mapa a escala nacional: cerca de un borde puede fallar.
+              </p>
+            </section>
+          ) : null}
           <section className="rounded-2xl border border-line bg-paper p-3.5">
             <h3 className="flex items-center gap-2 font-display text-cuerpo font-bold text-ink">
               <IconoPixel nombre="areas" tamano={16} className="text-granate" /> {d.area ? "Dentro de un área protegida" : "Área protegida más cercana"}
