@@ -88,10 +88,10 @@ export default function RootLayout({
   return (
     // suppressHydrationWarning: SCRIPT_MODO pone `data-modo` en <html> antes de que React hidrate.
     <html lang="es-PE" data-producto="vigia" className={`${inter.variable} ${display.variable} ${mono.variable}`} suppressHydrationWarning>
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: SCRIPT_MODO }} />
-      </head>
       <body>
+        {/* El script del modo va primero en el <body> y no en un <head> escrito a mano (2026-11-30): corre igual antes de
+            que se pinte nada, y así el <head> queda entero para React, que desde Next 15 fallaba a veces al hidratarlo. */}
+        <script dangerouslySetInnerHTML={{ __html: SCRIPT_MODO }} />
         <DatosEstructurados datos={DATOS_SITIO} />
         <AuthProvider>
           {children}

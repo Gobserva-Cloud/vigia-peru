@@ -1,3 +1,4 @@
+import { AccionesFicha } from "@/components/naturaleza/app/AccionesFicha";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -73,6 +74,7 @@ export default async function PaginaPuerto(props: { params: Promise<{ id: string
             <Link href={rutaEn(base, "/mar?ver=entran")} className="nat-boton inline-flex min-h-11 items-center gap-2 rounded-xl border border-line px-3 text-meta font-semibold text-ink hover:bg-paperSoft">
               Todos los barcos, en el mapa
             </Link>
+            <AccionesFicha titulo={`Puerto de ${nombre}`} que={`Visitas de barcos de pesca al puerto de ${nombre}`} fuente="Global Fishing Watch (CC BY-NC)" url={fichasBarcos.fuente.url} corte={fichasBarcos.hasta} />
           </div>
         </div>
         <div className="border-t border-line bg-paperSoft p-3 md:border-l md:border-t-0">

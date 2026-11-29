@@ -1,3 +1,4 @@
+import { AccionesFicha } from "@/components/naturaleza/app/AccionesFicha";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -74,6 +75,7 @@ export default async function FichaRamsar(props: { params: Promise<{ id: string 
             <Link href={rutaEn(base, "/areas-protegidas/ramsar")} className="nat-boton inline-flex min-h-11 items-center gap-2 rounded-xl border border-line px-3 text-meta font-semibold text-ink hover:bg-paperSoft">
               Todos los sitios Ramsar
             </Link>
+            <AccionesFicha titulo={s.nombre} que={`Sitio Ramsar ${s.nombre}`} fuente={ramsar.fuente.nombre} url={ramsar.fuente.url} corte={ramsar.consultado} />
           </div>
         </div>
         <div className="border-t border-line bg-paperSoft p-3 md:border-l md:border-t-0">

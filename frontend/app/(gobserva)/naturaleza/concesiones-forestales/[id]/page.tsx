@@ -1,3 +1,4 @@
+import { AccionesFicha } from "@/components/naturaleza/app/AccionesFicha";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -92,6 +93,7 @@ export default async function PaginaConcesion(props: { params: Promise<{ id: str
                 La ficha de {region}
               </Link>
             ) : null}
+            <AccionesFicha titulo={titulo(f)} que={titulo(f)} fuente={concesiones.fuente.nombre} url={concesiones.fuente.url} corte={concesiones.consultado} />
           </div>
         </div>
         <div className="border-t border-line bg-paperSoft p-3 md:border-l md:border-t-0">

@@ -1,3 +1,4 @@
+import { AccionesFicha } from "@/components/naturaleza/app/AccionesFicha";
 import { Insertar } from "@/components/naturaleza/Insertar";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -86,6 +87,7 @@ export default async function PaginaLote(props: { params: Promise<{ lote: string
             <Link href={rutaEn(base, `/petroleo?c=${l.lon.toFixed(3)},${l.lat.toFixed(3)},9`)} className="nat-boton inline-flex min-h-11 items-center gap-2 rounded-xl border border-line px-3 text-meta font-semibold text-ink hover:bg-paperSoft">
               En el mapa de lotes
             </Link>
+            <AccionesFicha titulo={`Lote ${l.lote}`} que={`Lote ${l.lote} de petróleo o gas`} fuente={petroleo.fuente.nombre} url={petroleo.fuente.url} corte={petroleo.consultado} />
           </div>
         </div>
         <div className="border-t border-line bg-paperSoft p-3 md:border-l md:border-t-0">
