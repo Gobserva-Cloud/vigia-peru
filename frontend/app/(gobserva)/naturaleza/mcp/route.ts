@@ -11,6 +11,7 @@ import { perdidaHa, resumenPerdida } from "@/lib/naturaleza-bosque";
 import { indice } from "@/lib/naturaleza-buscar";
 import { catastro, catastroAnp, catastroDe, catastroDeArea } from "@/lib/naturaleza-catastro";
 import { CATEGORIAS } from "@/lib/naturaleza-categorias";
+import { derechosEn } from "@/lib/naturaleza-derechos";
 import { CONJUNTOS } from "@/lib/naturaleza-conjuntos";
 import { distritos } from "@/lib/naturaleza-distritos";
 import { FUENTES_SANCION, sancionados } from "@/lib/naturaleza-empresas";
@@ -265,7 +266,7 @@ const HERRAMIENTAS: { name: string; description: string; inputSchema: object; ru
   },
   {
     name: "que_hay_aqui",
-    description: "Qué hay en un punto del Perú, por sus coordenadas: la región y el distrito con sus alertas de pérdida de bosque, el área protegida que lo contiene o la más cercana, los focos de calor de 7 días y los sitios de minería ilegal a 25 km, y las especies registradas cerca. Úsala cuando tengas una latitud y una longitud.",
+    description: "Qué hay en un punto del Perú, por sus coordenadas: la región y el distrito con sus alertas de pérdida de bosque, el área protegida que lo contiene o la más cercana, los focos de calor de 7 días y los sitios de minería ilegal a 25 km, las especies registradas cerca, y quién tiene derechos ahí: el lote de hidrocarburos y la concesión forestal que lo contienen y la comunidad indígena más cercana (a 15 km). Úsala cuando tengas una latitud y una longitud.",
     inputSchema: { type: "object", properties: { lat: { type: "number", description: "Latitud en grados decimales (negativa en el Perú): -12.97." }, lon: { type: "number", description: "Longitud en grados decimales (negativa): -70.02." } }, required: ["lat", "lon"] },
     run: (a) => {
       const lat = Number(a.lat);
@@ -278,6 +279,7 @@ const HERRAMIENTAS: { name: string; description: string; inputSchema: object; ru
         ...r,
         lote_de_hidrocarburos: lote ? loteCorto(lote) : null,
         concesion_forestal: concesion ? concesionCorta(concesion) : null,
+        comunidad_indigena_mas_cercana: (() => { const c = derechosEn(lon, lat).comunidad; return c ? { nombre: c.nombre, tipo: c.tipo, pueblo: c.pueblo, km: c.km, url: `${H}/territorios-indigenas/${c.id}` } : null; })(),
         especies: r.especies.map((e) => ({ nombre: e.nombre, cientifico: e.cientifico, estado: e.estado, registros_cerca: e.n, url: `${H}/flora-y-fauna/${e.id}` })),
         urls: { satelite: `${H}/satelite?c=${r.lon},${r.lat},11`, region: r.region ? `${H}/regiones/${r.region.ubigeo}` : null, area_protegida: r.area ? `${H}/areas-protegidas/${r.area.codigo}` : null },
         nota: "El área protegida se decide por su límite oficial, simplificado a unos 220 m: a menos de esa distancia del borde puede fallar. Las alertas son puntos, no hectáreas. Las especies son registros de iNaturalist a unos 15 km.",

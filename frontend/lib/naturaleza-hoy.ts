@@ -10,6 +10,7 @@ import { numero } from "./formato";
 import { alertas, fechaCorta, rangoFechas } from "./naturaleza-datos";
 import { claveSancionado } from "./naturaleza-empresas";
 import { mineria } from "./naturaleza-mineria";
+import { mar } from "./naturaleza-mar";
 import { anp, incendios, normas, sanciones } from "./naturaleza-resumen";
 
 export interface Novedad {
@@ -31,6 +32,9 @@ export interface Novedad {
   ojo?: string;
 }
 
+/** Kilómetros cuadrados con un decimal: las manchas chicas no deben salir como «0». */
+const km2 = (v: number) => (v < 0.1 ? "menos de 0,1" : v.toLocaleString("es-PE", { maximumFractionDigits: 1 }));
+
 export function novedades(): Novedad[] {
   const u = alertas.ultima;
   const mesAnterior = alertas.anio.por_mes.at(-2);
@@ -42,6 +46,7 @@ export function novedades(): Novedad[] {
   const recientes = normas.normas.filter((n) => !n.personal);
   const semana = recientes.filter((n) => n.fecha >= new Date(new Date(normas.actualizado).getTime() - 7 * 864e5).toISOString().slice(0, 10));
   const serfor = sanciones.serfor.empresas.filter((x) => x.fecha).slice(0, 3);
+  const manchas = [...mar.manchas.lista].sort((x, y) => (x.fecha < y.fecha ? 1 : -1));
 
   return [
     {
@@ -131,6 +136,25 @@ export function novedades(): Novedad[] {
       ruta: "/normas?ver=normas",
       enlace: "Leer las normas",
     },
+    ...(manchas[0]
+      ? [
+          {
+            clave: "mar",
+            tema: "Mar",
+            icono: "satelite" as const,
+            tono: "oro" as const,
+            cifra: numero(mar.manchas.total),
+            cuenta: `posibles manchas de petróleo dentro de las 200 millas, desde ${mar.manchas.desde.slice(0, 4)}`,
+            titular: `La más reciente es del ${fechaCorta(manchas[0].fecha)}: unos ${km2(manchas[0].km2)} km²`,
+            datos: manchas.slice(0, 4).map((m) => ({ texto: fechaCorta(m.fecha), valor: `${km2(m.km2)} km²` })),
+            fecha: mar.manchas.hasta,
+            fuente: "SkyTruth Cerulean, sobre imágenes de radar Sentinel-1",
+            ruta: "/mar?ver=manchas-tabla",
+            enlace: "Ver cada mancha con su imagen de radar",
+            ojo: "Las ve un modelo en imágenes de radar: una mancha no es un derrame confirmado.",
+          },
+        ]
+      : []),
     {
       clave: "sanciones",
       tema: "Sanciones",
