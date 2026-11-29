@@ -111,6 +111,10 @@ La navegación tiene cinco grupos. Ninguna dirección cambió respecto de la v1.
 - **Paneles en bloques** (`components/naturaleza/app/Bloques.tsx`): Mar, Petróleo, Concesiones forestales y Territorios. Cada bloque tiene cabecera y un control que repinta el mapa; arriba, la cifra de lo filtrado.
 - **Minería**: con las concesiones a la vista, tocar el mapa pregunta al catastro (JSONP, sólo estado, sustancia, hectáreas y fecha: el titular no se pide).
 - **Qué hay de nuevo** (`/novedades`, `lib/naturaleza-novedades-sitio.ts`): lista escrita a mano de lo que el sitio sumó.
+- **Índices en tarjetas**: la flota (`/mar/flota`), los puertos (`/mar/puertos`) y los lotes (`/petroleo/lotes`), paginados de a doce.
+- **Acciones de ficha** (`components/naturaleza/app/AccionesFicha.tsx`): compartir, citar e imprimir o guardar en PDF, en las fichas de barco, puerto, lote, concesión y humedal. La hoja impresa sale sin cabecera, pie ni botones (`globals.css`, `@media print`).
+- **Deforestación** en bloques: qué contar (todo el año o la última entrega), diez regiones con «ver todas» y la cifra de lo elegido.
+- **Hidratación**: el script del modo va primero en el `<body>` con `type` escrito, no en un `<head>` a mano; la cabecera usa un id fijo. Medido con 200 cargas: de 6,5 % a 2,2 % de páginas que React repinta.
 
 ## 2. Los datos y sus cifras
 
@@ -169,7 +173,7 @@ Los datos son archivos JSON en `frontend/data/naturaleza/`, generados por los sc
 | Conflictos socioambientales | Sólo en PDF; falta decidir si se aprueba un lector de PDF. |
 | Plantilla común de fichas | Las fichas ya comparten cifras y navegación, pero no una plantilla única. |
 | Error 418 de React en producción | Desde Next 15, algunas cargas con la caché del navegador caliente fallan la hidratación de la raíz y la página se repinta sola. Sin causa hallada; no se reproduce en `next dev`. |
-| Paneles en bloques | Faltan Incendios, Minería, Deforestación y Áreas, que ya tienen controles propios. |
+| Paneles en bloques | Incendios, Minería y Áreas no se pasaron: ya tienen controles propios. |
 | El sitio leyendo de la base D1 | Las tablas están cargadas; falta conectar el sitio. |
 | Cortafuegos del MCP | Sigue respondiendo sólo con la cabecera de prueba. |
 | Tarea programada de datos | Los scripts se corren a mano; las fuentes diarias se atrasan. |
