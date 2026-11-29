@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { MarcaGobserva } from "@/components/gobserva/MarcaGobserva";
 import { BotonModo } from "@/components/ui/BotonModo";
 import { rutaEn } from "@/lib/gobserva";
@@ -36,7 +36,9 @@ export function CabeceraNaturaleza({ base, actualizado, portada }: { base: strin
   const [grupo, setGrupo] = useState<string | null>(null);
   const boton = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDivElement>(null);
-  const idPanel = useId();
+  // Un id fijo y no useId: la cabecera es una sola por página, y el id que genera React cambiaba entre el servidor y el
+  // navegador según cuándo llegaba cada trozo de la página (aviso de hidratación intermitente desde Next 15).
+  const idPanel = "nat-menu-secciones";
 
   // De vidrio mientras se ve la imagen del héroe; sólida al pasarla.
   useEffect(() => {

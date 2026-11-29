@@ -1790,3 +1790,19 @@ html[data-modo="dia"] [data-producto="naturaleza"] {
 .nat-popup-boton { display: flex; width: 100%; min-height: 2.5rem; align-items: center; justify-content: center; margin: 0.5rem 0 0.35rem; padding: 0 0.75rem; border: 0; border-radius: 10px; background: rgb(var(--granate)); color: rgb(var(--paper)); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; transition: transform 0.12s ease-out, filter 0.12s ease-out; }
 .nat-popup-boton:hover { filter: brightness(1.08); }
 .nat-popup-boton:active { transform: scale(0.97); }
+
+/* Las fichas de Naturaleza, impresas (o guardadas como PDF): sin la cabecera, el pie ni los botones; las cajas no se
+   parten entre dos hojas y cada enlace externo lleva su dirección. */
+@media print {
+  [data-producto="naturaleza"] header.sticky,
+  [data-producto="naturaleza"] footer,
+  [data-producto="naturaleza"] .gs-nav,
+  [data-producto="naturaleza"] [data-no-imprimir],
+  [data-producto="naturaleza"] .nat-boton,
+  [data-producto="naturaleza"] button { display: none !important; }
+  [data-producto="naturaleza"] section,
+  [data-producto="naturaleza"] li,
+  [data-producto="naturaleza"] figure { break-inside: avoid; }
+  [data-producto="naturaleza"] .container-page { max-width: none !important; padding: 0 !important; }
+  [data-producto="naturaleza"] a[target="_blank"]::after { content: " (" attr(href) ")"; font-size: 9px; word-break: break-all; }
+}

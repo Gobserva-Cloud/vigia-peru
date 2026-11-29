@@ -9,6 +9,7 @@ import siluetaJson from "@/data/naturaleza/silueta.json";
 import { GIBS } from "../fechasSatelite";
 import { enAnillo } from "@/lib/naturaleza-geo";
 import { BarcosMar } from "./BarcosMar";
+import { Capturable } from "./Capturable";
 import { IconoPixel } from "../IconoPixel";
 import { SERNANP, SERNANP_BORDES, capaArcgis, esc, huecoImagen } from "../mapa/capas";
 import { Espacio, FilaLugar, InterruptorCapa, PanelApp } from "./Espacio";
@@ -526,7 +527,8 @@ export default function AppMar({ datos, base, pestanaInicial, barcoInicial }: { 
             </button>
           ) : null}
         </div>
-        <div className="mt-2.5 flex h-24 items-end gap-1">
+        <Capturable className="mt-2.5" nombre="mar-pesca-mes-a-mes" titulo={`Horas de pesca${pais ? ` de ${nombreDe(pais)}` : ""} ${zona === "dentro" ? "dentro de las 200 millas del Perú" : zona === "fuera" ? "junto a las 200 millas del Perú" : "dentro y junto a las 200 millas del Perú"}, mes a mes`} fuente="Global Fishing Watch (CC BY-NC). Pesca aparente estimada con la señal AIS.">
+        <div className="flex h-24 items-end gap-1">
           {meses.map((x, i) => {
             const alto = (v: number) => `${(v / maxMes) * 100}%`;
             return (
@@ -554,6 +556,7 @@ export default function AppMar({ datos, base, pestanaInicial, barcoInicial }: { 
             </span>
           ))}
         </div>
+        </Capturable>
         {mesVisto ? (
           <div className="mt-2 rounded-xl border border-granate/40 bg-granate-50 p-2.5">
             <p className="text-dato font-semibold text-ink">
@@ -867,6 +870,7 @@ export default function AppMar({ datos, base, pestanaInicial, barcoInicial }: { 
       <p className="text-meta leading-relaxed text-inkSoft">Lo que no va en el mapa, cada cosa en su página.</p>
       {(
         [
+          ["/mar/puertos", "A qué puertos entran", "Cada puerto con sus barcos, sus banderas y sus meses"],
           ["/mar?ver=pesca", "Anchoveta por puerto", "Cuántas toneladas se descargan en cada puerto"],
           ["/mar?ver=temperatura", "Temperatura del mar desde 1970", "Medida en la orilla; se ven los años de El Niño"],
           ["/mar?ver=barcos-tabla", "Barcos, en tabla", "Todas las banderas, año por año"],

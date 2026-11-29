@@ -415,6 +415,9 @@ export default function AppPetroleo({ datos, base }: { datos: DatosPetroleo; bas
 
   const panelLotes = (
     <div>
+      <a href={rutaEn(base, "/petroleo/lotes")} className="nat-boton mb-3 flex min-h-11 items-center justify-center gap-2 rounded-xl bg-granate px-4 text-meta font-semibold text-paper">
+        Verlos en tarjetas, uno por uno <IconoPixel nombre="flecha" tamano={11} />
+      </a>
       <p className="text-meta leading-relaxed text-inkSoft">Los {n(datos.lotes.length)} lotes con contrato, de los que más comunidades tienen adentro a los que menos.</p>
       <div className="mt-2 -mx-3 max-h-[26rem] overflow-y-auto">
         {datos.lotes.map((l) => (

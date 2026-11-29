@@ -43,6 +43,8 @@ const SECCIONES: [string, string, string][] = [
   ["Concesiones forestales", "El bosque público dado en concesión: madera, conservación, turismo", "/concesiones-forestales"],
   ["Mar", "Quién pesca mes a mes y barco por barco, manchas de petróleo, áreas marinas y temperatura", "/mar"],
   ["Sitios Ramsar", "Los humedales de importancia internacional, con su límite", "/areas-protegidas/ramsar"],
+  ["Puertos pesqueros", "A qué puertos entran los barcos de pesca, por bandera y mes", "/mar/puertos"],
+  ["Lotes de petróleo y gas, uno por uno", "Cada lote con su operador, su etapa y lo que tiene adentro", "/petroleo/lotes"],
   ["Flora y fauna", "Las especies del Perú, con fotos", "/flora-y-fauna"],
   ["Quién incumple", "Las empresas sancionadas", "/quien-incumple"],
   ["Normas y metas", "Lo que el país prometió y publica", "/normas"],
