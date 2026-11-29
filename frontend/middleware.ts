@@ -38,7 +38,8 @@ export function middleware(req: NextRequest) {
     }
     // La imagen para compartir: Next la publica con su ruta interna (/empleo/opengraph-image-…) y así se sirve, sin
     // redirigir (los que leen el og:image no siempre siguen una redirección).
-    if (pathname.startsWith(`/${producto}/opengraph-image`) || pathname.startsWith(`/${producto}/twitter-image`)) return NextResponse.next();
+    // Vale también para la de una ficha (/naturaleza/regiones/17/opengraph-image-…): cuenta el último tramo de la ruta.
+    if (pathname.startsWith(`/${producto}/`) && /^(opengraph|twitter)-image/.test(pathname.slice(pathname.lastIndexOf("/") + 1))) return NextResponse.next();
     if (pathname === `/${producto}` || pathname.startsWith(`/${producto}/`)) {
       const url = req.nextUrl.clone();
       url.pathname = pathname.slice(producto.length + 1) || "/";

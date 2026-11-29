@@ -1,3 +1,4 @@
+import { AQuienAcudir } from "@/components/naturaleza/AQuienAcudir";
 import type { Metadata } from "next";
 import siluetaJson from "@/data/naturaleza/silueta.json";
 import Link from "next/link";
@@ -230,6 +231,8 @@ export default function FichaDistrito({ params }: { params: { ubigeo: string } }
           </Caja>
         </div>
       </div>
+
+      <AQuienAcudir className="mt-4" ubigeo={d.ubigeoRegion} region={d.region} base={base} />
     </div>
   );
 }

@@ -1,3 +1,4 @@
+import { AQuienAcudir } from "@/components/naturaleza/AQuienAcudir";
 import type { Metadata } from "next";
 import siluetaJson from "@/data/naturaleza/silueta.json";
 import Link from "next/link";
@@ -157,6 +158,8 @@ export default function FichaProvincia({ params }: { params: { ubigeo: string } 
           </Caja>
         </div>
       </div>
+
+      <AQuienAcudir className="mt-4" ubigeo={p.ubigeoRegion} region={p.region} base={base} />
     </div>
   );
 }
