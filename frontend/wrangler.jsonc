@@ -7,6 +7,9 @@
   "main": "worker-prod.js",
   "compatibility_date": "2026-09-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  // Sin subir los mapas de fuente: con Next 15 pesan 64 MiB y Cloudflare acepta 60 como máximo. Los errores del worker
+  // salen sin la línea del archivo original; el build local sigue teniéndolos.
+  "upload_source_maps": false,
   "assets": {
     "directory": ".open-next/assets",
     "binding": "ASSETS"
