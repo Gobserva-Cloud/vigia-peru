@@ -168,6 +168,14 @@ export function HeroeSatelite({
   const [pista0, setPista0] = useState(true);
 
   const listo = useCallback((anio: number) => setListos((s) => (s.has(anio) ? s : new Set(s).add(anio))), []);
+  // El último año que se vio completo: se mantiene debajo mientras carga el siguiente.
+  const [previo, setPrevio] = useState(inicial);
+  useEffect(() => {
+    if (previo === antes || !listos.has(anios[antes].anio)) return;
+    // Un momento más, lo que dura el fundido, y recién ahí se suelta el anterior.
+    const t = window.setTimeout(() => setPrevio(antes), 320);
+    return () => window.clearTimeout(t);
+  }, [antes, previo, listos, anios]);
 
   useEffect(() => {
     setQuieto(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
@@ -201,6 +209,8 @@ export function HeroeSatelite({
     };
   }, []);
 
+  const listosRef = useRef(listos);
+  listosRef.current = listos;
   // El paso del tiempo: la imagen de cada año a pantalla completa, una cada 1,4 s; al llegar a hoy vuelve a la cortina.
   useEffect(() => {
     if (!corriendo) return;
@@ -211,11 +221,13 @@ export function HeroeSatelite({
           setCortina(reposo.current);
           return inicial;
         }
+        // Si el año que está en pantalla todavía no terminó de cargar, se espera una vuelta más.
+        if (!listosRef.current.has(anios[i].anio)) return i;
         return i + 1;
       });
     }, 1500);
     return () => window.clearInterval(t);
-  }, [corriendo, ultimo, inicial]);
+  }, [corriendo, ultimo, inicial, anios]);
 
   // Las teselas de los dos años siguientes, pedidas antes de que toque mostrarlas.
   useEffect(() => {
@@ -403,7 +415,16 @@ export function HeroeSatelite({
           </div>
           <div className="absolute inset-0" style={{ clipPath: `inset(0 ${100 - cortina}% 0 0)` }}>
             <div className={cn("absolute inset-0", !quieto && "nat-respira")}>
-              <Mosaico a={aAntes} lugar={malla} alt={`${lugar.detalle} desde el satélite en ${aAntes.anio}`} onListo={listo} />
+              {/* El año que ya se veía se queda debajo hasta que el nuevo termina de llegar: si se quitara antes, en el hueco
+                  asomaría la imagen de hoy, que está siempre al fondo (se veía un parpadeo de 2026 entre año y año). */}
+              {previo !== antes ? (
+                <div key={anios[previo].anio} className="absolute inset-0">
+                  <Mosaico a={anios[previo]} lugar={malla} alt="" onListo={listo} />
+                </div>
+              ) : null}
+              <div key={aAntes.anio} className="absolute inset-0 transition-opacity duration-300 ease-out" style={{ opacity: previo === antes || listos.has(aAntes.anio) ? 1 : 0 }}>
+                <Mosaico a={aAntes} lugar={malla} alt={`${lugar.detalle} desde el satélite en ${aAntes.anio}`} onListo={listo} />
+              </div>
             </div>
           </div>
         </div>
