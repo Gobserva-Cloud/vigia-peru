@@ -7,8 +7,9 @@ import { rutaEn } from "@/lib/gobserva";
 import { cn } from "@/lib/utils";
 import { GIBS } from "../fechasSatelite";
 import { enAnillo } from "@/lib/naturaleza-geo";
+import { BarcosMar } from "./BarcosMar";
 import { IconoPixel } from "../IconoPixel";
-import { SERNANP, SERNANP_BORDES, capaArcgis, huecoImagen } from "../mapa/capas";
+import { SERNANP, SERNANP_BORDES, capaArcgis, esc, huecoImagen } from "../mapa/capas";
 import { Espacio, FilaLugar, InterruptorCapa, PanelApp } from "./Espacio";
 import { useMapaBase, volar, useLeyenda } from "./useMapaBase";
 
@@ -23,18 +24,12 @@ const COLOR = { PER: [70, 200, 120], CHN: [255, 84, 64], OTR: [250, 200, 70] } a
 const NOMBRE_GRUPO = { PER: "Perú", CHN: "China", OTR: "Otras banderas" } as const;
 type Grupo = keyof typeof COLOR;
 
-interface BarcoApp {
-  nombre: string;
-  bandera: string;
-  arte: string;
-  horas: number;
-  desde: string | null;
-  hasta: string | null;
-}
-
 export interface DatosMar {
   limite: { anillo: number[]; km2: number };
-  celdas: { desde: string; hasta: string; grados: number; filas: [number, number, number, Grupo][] };
+  /** [lon, lat, horas, grupo, barcos, bandera con más horas] */
+  celdas: { desde: string; hasta: string; grados: number; filas: [number, number, number, Grupo, number?, string?][] };
+  /** El nombre de cada bandera que aparece en las celdas, por su código. */
+  banderas: Record<string, string>;
   manchas: { total: number; desde: string; conImagen: number; fuenteImagen: string; lista: { id: number; anio: number; fechaCorta: string; km2: number; lon: number; lat: number; url: string; imagen: string | null; contorno: number[][] }[] };
   barcos: { anio: number; afuera: { nombre: string; horas: number; barcos: number }[]; adentro: { nombre: string; horas: number; barcos: number }[]; radar: number | null }[];
   franjaMillas: number;
@@ -47,11 +42,9 @@ export interface DatosMar {
     dentroPorBandera: { nombre: string; barcos: number; horas: number }[];
     chinaDentro: number;
     chinaDentroPorAnio: { anio: number; barcos: number; horas: number }[];
-    extranjeros: BarcoApp[];
     franjaTotal: number;
     chinaFranja: number;
     franjaPorBandera: { nombre: string; barcos: number; horas: number }[];
-    franjaTop: BarcoApp[];
   };
   areas: { codigo: string; nombre: string; ha: string; centro: [number, number] }[];
   /** El día de las capas diarias de la NASA (AAAA-MM-DD). */
@@ -84,6 +77,8 @@ export default function AppMar({ datos, base, pestanaInicial }: { datos: DatosMa
   const [anio, setAnio] = useState(datos.barcos[datos.barcos.length - 2]?.anio ?? datos.barcos[0].anio);
   const [lugar, setLugar] = useState(0);
   const [leyenda, setLeyenda] = useLeyenda();
+  // La bandera con la que se abre la lista de barcos: la pone el cuadro de pesca que se toca en el mapa.
+  const [banderaBarcos, setBanderaBarcos] = useState<string | null | undefined>(undefined);
   const s = useRef<Record<string, Leaflet.Layer>>({});
 
   const maxHoras = useMemo(() => Math.max(1, ...datos.celdas.filas.map((c) => c[2])), [datos.celdas.filas]);
@@ -129,6 +124,7 @@ export default function AppMar({ datos, base, pestanaInicial }: { datos: DatosMa
     });
   }, [mb, capas, datos]);
 
+  const nombreDe = (codigo: string) => datos.banderas[codigo] ?? codigo;
   // La pesca por celdas: se rehace al cambiar qué banderas se ven.
   useEffect(() => {
     if (!mb) return;
@@ -139,18 +135,35 @@ export default function AppMar({ datos, base, pestanaInicial }: { datos: DatosMa
     const grupo = L.layerGroup();
     const m = datos.celdas.grados / 2;
     const lienzo = L.canvas({ pane: "capas" });
-    for (const [lon, lat, horas, g] of datos.celdas.filas) {
+    for (const [lon, lat, horas, g, cuantos, principal] of datos.celdas.filas) {
       if (!grupos[g]) continue;
       const [r, v, b] = COLOR[g];
       L.rectangle([[lat - m, lon - m], [lat + m, lon + m]], { renderer: lienzo, stroke: false, fillColor: `rgb(${r} ${v} ${b})`, fillOpacity: 0.3 + 0.62 * (Math.log(1 + horas) / Math.log(1 + maxHoras)) })
         .bindPopup(
           () => {
             const adentro = enAnillo(lon, lat, datos.limite.anillo);
-            return `<p class="nat-popup-t">${n(horas)} horas de pesca</p><p class="nat-popup-d">De barcos de <b>${NOMBRE_GRUPO[g] === "Otras banderas" ? "otras banderas" : NOMBRE_GRUPO[g]}</b>, en este cuadro de unos 11 km, del ${datos.detalle.desde} al ${datos.detalle.hasta}.</p><p class="nat-popup-d"><b>${adentro ? "Dentro de las 200 millas del Perú." : "Fuera de las 200 millas: aguas internacionales, donde pescar es legal."}</b></p><p class="nat-popup-d nat-popup-m">${Math.abs(lat).toFixed(1)}° S, ${Math.abs(lon).toFixed(1)}° O</p><p class="nat-popup-pie">Es pesca aparente: la estima un modelo por cómo se mueve cada barco que transmite su posición.</p>`;
+            const caja = document.createElement("div");
+            const quien = g === "OTR" ? (principal && principal !== "SIN" ? `otras banderas, sobre todo ${esc(nombreDe(principal))}` : "otras banderas") : NOMBRE_GRUPO[g];
+            caja.innerHTML = `<p class="nat-popup-t">${n(horas)} horas de pesca</p><div class="nat-popup-datos"><span><b>${cuantos ? n(cuantos) : "Sin dato"}</b>${cuantos === 1 ? "barco" : "barcos"}</span><span><b>${n(Math.round(horas / Math.max(1, cuantos || 1)))}</b>horas por barco</span><span><b>${adentro ? "Dentro" : "Fuera"}</b>de las 200 millas</span></div><p class="nat-popup-d">De barcos de <b>${quien}</b>, en este cuadro de unos 11 km de lado, del ${datos.detalle.desde} al ${datos.detalle.hasta}.</p><p class="nat-popup-d">${adentro ? "Está dentro del mar peruano." : "Son aguas internacionales: pescar aquí es legal."}</p><p class="nat-popup-d nat-popup-m">${Math.abs(lat).toFixed(1)}° S, ${Math.abs(lon).toFixed(1)}° O</p>`;
+            const b = document.createElement("button");
+            b.type = "button";
+            b.className = "nat-popup-boton";
+            b.textContent = g === "PER" ? "Ver los barcos, uno por uno" : `Ver los barcos de ${g === "CHN" ? "China" : principal && principal !== "SIN" ? nombreDe(principal) : "otras banderas"}`;
+            b.addEventListener("click", (ev) => {
+              ev.stopPropagation();
+              setBanderaBarcos(g === "CHN" ? "CHN" : g === "OTR" && principal && principal !== "SIN" ? principal : null);
+              setPestana("entran");
+              mb.mapa.closePopup();
+            });
+            caja.appendChild(b);
+            const pie = document.createElement("p");
+            pie.className = "nat-popup-pie";
+            pie.textContent = "Es pesca aparente: la estima un modelo por cómo se mueve cada barco que transmite su posición.";
+            caja.appendChild(pie);
+            return caja;
           },
-          { className: "nat-popup", maxWidth: 290, minWidth: 240 },
+          { className: "nat-popup", maxWidth: 300, minWidth: 250 },
         )
-        .on("click", () => setPestana("entran"))
         .addTo(grupo);
     }
     s.current.pesca = grupo.addTo(mapa);
@@ -234,24 +247,6 @@ export default function AppMar({ datos, base, pestanaInicial }: { datos: DatosMa
   );
 
   const det = datos.detalle;
-  const tarjetaBarco = (x: BarcoApp, i: number, tono: "fuego" | "granate") => (
-    <li key={`${x.nombre}-${i}`} className="rounded-xl border border-line bg-paperSoft px-3 py-2.5">
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <p className="break-words text-dato font-semibold leading-snug text-ink">{x.nombre}</p>
-          <p className="text-micro leading-relaxed text-inkSoft">
-            {x.bandera}. {x.arte}
-          </p>
-        </div>
-        <p className={cn("shrink-0 font-mono text-meta font-bold tabular-nums", tono === "fuego" ? "text-[rgb(var(--nat-fuego))]" : "text-granate")}>{n(x.horas)} h</p>
-      </div>
-      {x.desde && x.hasta ? (
-        <p className="mt-1 font-mono text-micro text-mute">
-          Se le vio pescando del {x.desde} al {x.hasta}
-        </p>
-      ) : null}
-    </li>
-  );
   const entran = (
     <div className="space-y-4">
       <div className={cn("rounded-2xl border p-4", det.chinaDentro ? "border-[rgb(var(--nat-fuego)/0.5)] bg-[rgb(var(--nat-fuego)/0.08)]" : "border-granate/40 bg-granate-50")}>
@@ -288,13 +283,11 @@ export default function AppMar({ datos, base, pestanaInicial }: { datos: DatosMa
         </ul>
       </section>
       <section>
-        <h2 className="font-display text-bloque font-bold text-ink">Los {n(det.extranjeros.length)} de otra bandera que pescaron dentro</h2>
-        <p className="mt-0.5 text-micro leading-relaxed text-inkSoft">Algunos barcos peruanos transmiten un código mal puesto y salen con otra bandera: por eso aparecen países sin flota aquí.</p>
-        <ol className="mt-2 grid max-h-[22rem] gap-1.5 overflow-y-auto pr-1">{det.extranjeros.map((x, i) => tarjetaBarco(x, i, "granate"))}</ol>
-      </section>
-      <section>
-        <h2 className="font-display text-bloque font-bold text-ink">Los 10 que más pescaron justo afuera</h2>
-        <ol className="mt-2 grid gap-1.5">{det.franjaTop.map((x, i) => tarjetaBarco(x, i, "fuego"))}</ol>
+        <h2 className="font-display text-bloque font-bold text-ink">Barco por barco</h2>
+        <p className="mt-0.5 text-micro leading-relaxed text-inkSoft">Elige uno y el mapa muestra dónde pescó, con quién se encontró, cuándo dejó de transmitir y a qué puertos entró. Algunos barcos peruanos transmiten un código mal puesto y salen con otra bandera.</p>
+        <div className="mt-2">
+          <BarcosMar mb={mb} base={base} limite={datos.limite.anillo} franjaMillas={datos.franjaMillas} banderaInicial={banderaBarcos} />
+        </div>
       </section>
       <p className="rounded-xl bg-paperSoft p-3 text-micro leading-relaxed text-inkSoft">
         Sólo salen los barcos que transmiten su posición (AIS). Un barco puede apagar su señal, y el radar ve cada año miles de barcos que no transmiten: de esos no se sabe la bandera. Toca un cuadro del mapa para ver sus horas de pesca.

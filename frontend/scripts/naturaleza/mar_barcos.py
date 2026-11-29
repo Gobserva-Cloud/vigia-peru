@@ -96,21 +96,28 @@ def mensual(token: str, zona: dict, desde: str, hasta: str) -> list[dict]:
 
 
 def celdas(token: str, zona: dict, desde: str, hasta: str) -> list[list]:
-    """La pesca en el mapa: una celda de 0,1° por fila, [lon, lat, horas, grupo]. Los grupos: PER, CHN y OTR (las demás
-    banderas juntas). Las celdas con menos de 5 horas en el año no se guardan."""
+    """La pesca en el mapa: una celda de 0,1° por fila, [lon, lat, horas, grupo, barcos, bandera principal]. Los grupos:
+    PER, CHN y OTR (las demás banderas juntas). Las celdas con menos de 5 horas en el año no se guardan."""
     params = {"spatial-resolution": "LOW", "temporal-resolution": "ENTIRE", "group-by": "FLAG", "datasets[0]": ESFUERZO, "date-range": f"{desde},{hasta}", "format": "JSON"}
     r_ = requests.post(API, params=params, json={"geojson": zona}, headers={"Authorization": f"Bearer {token}", "User-Agent": AGENTE}, timeout=300)
     if r_.status_code != 200:
         raise SystemExit(f"Global Fishing Watch respondió {r_.status_code} en las celdas: {r_.text[:200]}")
     time.sleep(1.2)
     suma: dict[tuple, float] = defaultdict(float)
+    barcos: dict[tuple, int] = defaultdict(int)
+    por_bandera: dict[tuple, dict[str, float]] = defaultdict(lambda: defaultdict(float))
     for e in r_.json().get("entries") or []:
         for filas in e.values():
             for f in filas:
-                bandera = (f.get("flag") or "").strip()
+                bandera = (f.get("flag") or "").strip() or "SIN"
                 grupo = bandera if bandera in ("PER", "CHN") else "OTR"
-                suma[(round(f["lon"], 1), round(f["lat"], 1), grupo)] += f.get("hours") or 0
-    return [[lon, lat, round(h), g] for (lon, lat, g), h in suma.items() if h >= 5]
+                clave = (round(f["lon"], 1), round(f["lat"], 1), grupo)
+                suma[clave] += f.get("hours") or 0
+                # Barcos distintos por bandera en la celda: en «otras» se suman los de cada bandera.
+                barcos[clave] += f.get("vesselIDs") or 0
+                por_bandera[clave][bandera] += f.get("hours") or 0
+    # [lon, lat, horas, grupo, barcos, la bandera con más horas en la celda]
+    return [[lon, lat, round(h), g, barcos[(lon, lat, g)], max(por_bandera[(lon, lat, g)].items(), key=lambda x: x[1])[0]] for (lon, lat, g), h in suma.items() if h >= 5]
 
 
 def radar(token: str, zona: dict, anios: list[int], fin: str) -> list[dict]:

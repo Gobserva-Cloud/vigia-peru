@@ -124,6 +124,7 @@ export default function Mar({ searchParams }: { searchParams?: { ver?: string; l
     const datos: DatosMar = {
       limite: { anillo: mar.limite.anillo, km2: mar.limite.km2 },
       celdas: barcos.celdas,
+      banderas: Object.fromEntries([...new Set(barcos.celdas.filas.map((f) => f[5]).filter((x): x is string => !!x))].map((c) => [c, nombreBandera(c)])),
       manchas: {
         total: m.total,
         desde: m.desde.slice(0, 4),
@@ -133,7 +134,6 @@ export default function Mar({ searchParams }: { searchParams?: { ver?: string; l
       },
       detalle: (() => {
         const d = barcosDetalle;
-        const fila = (b: (typeof d.dentro.barcos)[number]) => ({ nombre: b[0] ?? "Sin nombre en la señal", bandera: nombreBandera(b[1] ?? "SIN"), arte: b[2] ?? "Sin dato", horas: b[3], desde: b[4] ? fechaCorta(b[4]) : null, hasta: b[5] ? fechaCorta(b[5]) : null });
         const chinaDentro = d.dentro.por_bandera.find((x) => x.bandera === "CHN");
         return {
           desde: fechaCorta(d.desde),
@@ -143,11 +143,9 @@ export default function Mar({ searchParams }: { searchParams?: { ver?: string; l
           dentroPorBandera: d.dentro.por_bandera.map((x) => ({ nombre: nombreBandera(x.bandera), barcos: x.barcos, horas: x.horas })),
           chinaDentro: chinaDentro?.barcos ?? 0,
           chinaDentroPorAnio: barcos.dentro.map((a) => ({ anio: a.anio, barcos: a.banderas.find((b) => b.bandera === "CHN")?.barcos ?? 0, horas: a.banderas.find((b) => b.bandera === "CHN")?.horas ?? 0 })),
-          extranjeros: d.dentro.barcos.filter((b) => b[1] !== "PER").map(fila),
           franjaTotal: d.franja.total,
           chinaFranja: d.franja.por_bandera.find((x) => x.bandera === "CHN")?.barcos ?? 0,
           franjaPorBandera: d.franja.por_bandera.slice(0, 6).map((x) => ({ nombre: nombreBandera(x.bandera), barcos: x.barcos, horas: x.horas })),
-          franjaTop: d.franja.barcos.slice(0, 10).map(fila),
         };
       })(),
       barcos: barcos.franja.map((x) => ({

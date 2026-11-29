@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 import { Responsables } from "./Responsables";
 import { ultimaClara, type Sensor } from "../fechasSatelite";
 import { IconoPixel } from "../IconoPixel";
+import { Capturable } from "./Capturable";
 import { SERNANP, SERNANP_BORDES, COLOR_TITULADA, COLOR_TRAMITE, INGEMMET, INGEMMET_CONCESIONES, capaArcgis, capaDecodificada, esc, recorte } from "../mapa/capas";
 import { Espacio, FilaLugar, InterruptorCapa, PanelApp } from "./Espacio";
 import { MineriaHistoria, type SerieMineria } from "./MineriaHistoria";
@@ -572,7 +573,9 @@ export default function AppMineria({ datos, base }: { datos: DatosMineria; base:
       <p className="text-meta leading-relaxed text-inkSoft">
         El mapa empieza en {primero}. Para mirar más atrás, estas son las hectáreas de minería de cada año desde {datos.historia.anios[0]}, según MapBiomas Perú. Toca un año.
       </p>
-      <MineriaHistoria className="mt-3" anios={datos.historia.anios} series={datos.historia.series} desdeMapa={primero} />
+<Capturable nombre="mineria-desde-1985" titulo="Hectáreas de minería en el Perú, desde 1985" fuente="Fuente: MapBiomas Perú, Colección 4. Toda la minería que ve el satélite: formal, informal e ilegal.">
+        <MineriaHistoria className="mt-3" anios={datos.historia.anios} series={datos.historia.series} desdeMapa={primero} />
+      </Capturable>
       <p className="mt-3 rounded-xl bg-paperSoft p-3 text-micro leading-relaxed text-inkSoft">
         <b className="font-semibold text-ink">Ojo:</b> {datos.historia.nota} Por eso no coincide con la cifra del mapa, que sólo cuenta la Amazonía.
       </p>
