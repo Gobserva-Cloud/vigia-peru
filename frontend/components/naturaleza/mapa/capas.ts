@@ -233,7 +233,7 @@ export function esc(v: unknown): string {
  * falta, puestas de modo que el punto quede en el medio, con un aro que lo marca. `urlDe` arma la dirección de cada tesela.
  * Si una tesela no existe (el satélite no pasó, o aún no se publica), se esconde y queda el fondo.
  */
-export function recorte(urlDe: (z: number, x: number, y: number) => string, lon: number, lat: number, z: number, ancho = 260, alto = 150): string {
+export function recorte(urlDe: (z: number, x: number, y: number) => string, lon: number, lat: number, z: number, ancho = 260, alto = 150, mas?: { titulo?: string; zmax?: number }): string {
   const n = 2 ** z;
   const px = ((lon + 180) / 360) * n * 256;
   const r = (lat * Math.PI) / 180;
@@ -244,5 +244,8 @@ export function recorte(urlDe: (z: number, x: number, y: number) => string, lon:
   for (let ty = Math.floor(y0 / 256); ty <= Math.floor((y0 + alto) / 256); ty++)
     for (let tx = Math.floor(x0 / 256); tx <= Math.floor((x0 + ancho) / 256); tx++)
       teselas += `<img alt="" loading="lazy" src="${esc(urlDe(z, tx, ty))}" style="left:${Math.round(tx * 256 - x0)}px;top:${Math.round(ty * 256 - y0)}px" onerror="this.style.visibility='hidden'">`;
-  return `<div class="nat-popup-img" style="width:${ancho}px;height:${alto}px">${teselas}<span aria-hidden="true"></span></div>`;
+  // La receta para la lupa (LupaImagen): la misma dirección con sus tres números marcados, el punto y hasta qué zoom hay.
+  const p = urlDe(111111, 222222, 333333).replace("111111", "{z}").replace("222222", "{x}").replace("333333", "{y}");
+  const receta = esc(JSON.stringify({ p, lon, lat, z, zmax: mas?.zmax ?? z }));
+  return `<div class="nat-popup-img" role="button" tabindex="0" aria-label="Ampliar la imagen" title="Ampliar la imagen" data-mosaico="${receta}" data-titulo="${esc(mas?.titulo ?? "Imagen de satélite")}" style="width:${ancho}px;height:${alto}px">${teselas}<span aria-hidden="true"></span><b aria-hidden="true">Ampliar</b></div>`;
 }

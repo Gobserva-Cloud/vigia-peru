@@ -175,6 +175,15 @@ export default function VisorSateliteCliente({
         setEncuadre([Number(c.lng.toFixed(4)), Number(c.lat.toFixed(4)), m.getZoom()]);
       };
       m.on("moveend", alMover);
+      // Tocar un punto del mapa lo marca y lo lleva al centro: «Aquí» dice entonces qué hay justo ahí.
+      let marca: Leaflet.Marker | null = null;
+      m.on("click", (e) => {
+        marca?.remove();
+        marca = L.marker(e.latlng, { interactive: false, keyboard: false, icon: L.divIcon({ className: "nat-pulso nat-pulso-fijo", iconSize: [44, 44], iconAnchor: [22, 22], html: "<span></span><span></span><i></i>" }) }).addTo(m);
+        if (m.getZoom() < 9) m.setView(e.latlng, 10);
+        else m.panTo(e.latlng);
+        setPestana("aqui");
+      });
       alMover();
       mapa.current = m;
       setListo(true);

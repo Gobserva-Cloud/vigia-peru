@@ -47,6 +47,9 @@ const LUGARES: { nombre: string; detalle: string; punto: [number, number]; zoom:
 
 const n = (v: number) => v.toLocaleString("es-PE");
 
+/** La misma imagen de radar, más grande, para la lupa. */
+const grande = (url: string) => url.replace("/600x360.png", "/1200x720.png");
+
 export default function AppMar({ datos, base, pestanaInicial }: { datos: DatosMar; base: string; pestanaInicial: string }) {
   const div = useRef<HTMLDivElement>(null);
   const mb = useMapaBase(div, { encuadre: [[-20.5, -87], [-2.5, -70]], maxZoom: 11 });
@@ -88,7 +91,7 @@ export default function AppMar({ datos, base, pestanaInicial }: { datos: DatosMa
       const ultimo = Math.max(...datos.manchas.lista.map((m) => m.anio));
       for (const m of datos.manchas.lista) {
         const color = m.anio === ultimo ? "rgb(255 60 90)" : "rgb(190 120 255)";
-        const ventana = `<p class="nat-popup-t">Posible mancha de petróleo</p>${m.imagen ? `<img src="${m.imagen}" alt="Imagen de radar de la posible mancha del ${m.fechaCorta}" loading="lazy" width="300" height="180" style="display:block;width:100%;height:auto;border-radius:8px;margin:6px 0;background:rgb(17,17,17)" />` : ""}<p class="nat-popup-d">${m.fechaCorta}. Unos ${m.km2.toLocaleString("es-PE", { maximumFractionDigits: 1 })} km².${m.imagen ? " En el radar, lo oscuro es agua lisa: el petróleo aplana las olas. Un punto brillante es un barco o una plataforma." : ""} No es un derrame confirmado.</p><a class="nat-popup-a" href="${m.url}" target="_blank" rel="noopener noreferrer">Verla en Cerulean</a>`;
+        const ventana = `<p class="nat-popup-t">Posible mancha de petróleo</p>${m.imagen ? `<span class="nat-popup-foto" role="button" tabindex="0" title="Ampliar la imagen" data-ampliar="${grande(m.imagen)}" data-titulo="Posible mancha del ${m.fechaCorta}: imagen de radar" data-nombre="mancha-radar-${m.id}"><img src="${m.imagen}" alt="Imagen de radar de la posible mancha del ${m.fechaCorta}" loading="lazy" width="300" height="180" /><b aria-hidden="true">Ampliar</b></span>` : ""}<p class="nat-popup-d">${m.fechaCorta}. Unos ${m.km2.toLocaleString("es-PE", { maximumFractionDigits: 1 })} km².${m.imagen ? " En el radar, lo oscuro es agua lisa: el petróleo aplana las olas. Un punto brillante es un barco o una plataforma." : ""} No es un derrame confirmado.</p><a class="nat-popup-a" href="${m.url}" target="_blank" rel="noopener noreferrer">Verla en Cerulean</a>`;
         // El contorno real de la mancha, y encima un punto para encontrarla de lejos.
         for (const a2 of m.contorno) {
           const linea: [number, number][] = [];
@@ -258,13 +261,18 @@ export default function AppMar({ datos, base, pestanaInicial }: { datos: DatosMa
         {/* recorte: las seis más recientes; la galería las trae todas. */}
         {datos.manchas.lista.slice(0, 6).map((x) => (
           <li key={x.id} className="overflow-hidden rounded-xl border border-line bg-paperSoft">
+            {x.imagen ? (
+              <button type="button" data-ampliar={grande(x.imagen)} data-titulo={`Posible mancha del ${x.fechaCorta}: imagen de radar`} data-nombre={`mancha-radar-${x.id}`} aria-label={`Ampliar la imagen de radar del ${x.fechaCorta}`} className="nat-imagen-boton group relative block w-full cursor-zoom-in overflow-hidden">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={x.imagen} alt={`Imagen de radar de la posible mancha del ${x.fechaCorta}`} loading="lazy" width={600} height={360} className="block aspect-[5/3] w-full bg-[rgb(17_17_17)] object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]" />
+                <span aria-hidden className="absolute bottom-2 right-2 inline-flex min-h-8 items-center gap-1.5 rounded-lg bg-[rgb(0_0_0/0.72)] px-2.5 text-micro font-semibold text-white">
+                  <IconoPixel nombre="ampliar" tamano={12} /> Ampliar
+                </span>
+              </button>
+            ) : (
+              <span className="grid aspect-[5/3] w-full place-items-center bg-paperDeep text-micro text-inkSoft">Sin imagen abierta de esta pasada</span>
+            )}
             <button type="button" onClick={() => volar(mb, { punto: [x.lon, x.lat], zoom: 10 })} className="group block w-full text-left">
-              {x.imagen ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={x.imagen} alt={`Imagen de radar de la posible mancha del ${x.fechaCorta}`} loading="lazy" width={600} height={360} className="block aspect-[5/3] w-full bg-[rgb(17_17_17)] object-cover" />
-              ) : (
-                <span className="grid aspect-[5/3] w-full place-items-center bg-paperDeep text-micro text-inkSoft">Sin imagen abierta de esta pasada</span>
-              )}
               <span className="flex items-center justify-between gap-3 px-3 py-2">
                 <span className="min-w-0">
                   <span className="block text-dato font-semibold text-ink group-hover:text-granate">{x.fechaCorta}</span>

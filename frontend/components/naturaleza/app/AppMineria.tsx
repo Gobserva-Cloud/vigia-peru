@@ -230,7 +230,7 @@ export default function AppMineria({ datos, base }: { datos: DatosMineria; base:
             ultimaClara(s.lon, s.lat, ayer, new AbortController().signal)
               .then((x) => {
                 caja.innerHTML = x
-                  ? `${recorte((z, tx, ty) => `${GIBS}/HLS_${x.sensor}_Nadir_BRDF_Adjusted_Reflectance/default/${x.fecha}/GoogleMapsCompatible_Level12/${z}/${ty}/${tx}.png`, s.lon, s.lat, 12)}<p class="nat-popup-pie">Imagen del ${esc(fechaCorta(x.fecha))}, unos 10 km de ancho (NASA, 30 m). El suelo removido se ve claro; el agua de las pozas, turbia.</p>`
+                  ? `${recorte((z, tx, ty) => `${GIBS}/HLS_${x.sensor}_Nadir_BRDF_Adjusted_Reflectance/default/${x.fecha}/GoogleMapsCompatible_Level12/${z}/${ty}/${tx}.png`, s.lon, s.lat, 11, 260, 150, { titulo: `${s.tipo || "Minería ilegal"}: imagen del ${fechaCorta(x.fecha)}`, zmax: 12 })}<p class="nat-popup-pie">Imagen del ${esc(fechaCorta(x.fecha))}, unos 10 km de ancho (NASA, 30 m). El suelo removido se ve claro; el agua de las pozas, turbia.</p>`
                   : `<p class="nat-popup-pie">No hay una imagen de 30 m despejada de este punto en los últimos meses.</p>`;
               })
               .catch(() => {

@@ -1731,3 +1731,17 @@ html[data-modo="dia"] [data-producto="naturaleza"] {
 /* La ventana de una imagen (VisorImagen): más ancha que la de texto, para mirar de cerca. */
 .nat-ventana-imagen { width: min(64rem, calc(100vw - 1rem)); max-height: min(92dvh, 56rem); }
 .nat-imagen-boton:focus-visible { outline: 2px solid rgb(var(--granate)); outline-offset: -2px; }
+
+/* Las imágenes de las ventanas del mapa se amplían al tocarlas (LupaImagen): lo dicen con su cursor y su rótulo. */
+.nat-popup-img[data-mosaico], .nat-popup-foto { cursor: zoom-in; }
+.nat-popup-foto { position: relative; display: block; margin: 6px 0; border-radius: 8px; overflow: hidden; border: 1px solid rgb(var(--line)); background: rgb(17 17 17); }
+.nat-popup-foto img { display: block; width: 100%; height: auto; transition: transform 0.4s ease-out; }
+.nat-popup-foto:hover img { transform: scale(1.05); }
+.nat-popup-img > b, .nat-popup-foto > b { position: absolute; right: 6px; bottom: 6px; padding: 3px 8px; border-radius: 6px; background: rgb(0 0 0 / 0.75); color: rgb(255 255 255); font-size: 11px; font-weight: 600; line-height: 1.4; pointer-events: none; }
+.nat-popup-img[data-mosaico]:hover, .nat-popup-foto:hover, .nat-popup-img[data-mosaico]:focus-visible, .nat-popup-foto:focus-visible { outline: 2px solid rgb(var(--granate)); outline-offset: 1px; }
+/* Lo que se puede tocar en el mapa lo dice el cursor. */
+.nat-visor .leaflet-interactive { cursor: pointer; }
+
+/* El punto que se tocó en el visor satelital: el aro late y queda una mira fija en el lugar. */
+.nat-pulso-fijo i { position: absolute; left: 50%; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 999px; background: rgb(var(--nat-pixel)); border: 2px solid rgb(255 255 255); box-shadow: 0 0 0 1.5px rgb(0 0 0 / 0.6); }
+.nat-pulso-fijo span { animation-iteration-count: infinite; }

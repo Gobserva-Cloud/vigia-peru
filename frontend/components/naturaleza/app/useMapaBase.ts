@@ -47,6 +47,7 @@ export function useMapaBase(div: RefObject<HTMLDivElement>, opciones?: { encuadr
           guardarUrl({ m: `${c.lng.toFixed(3)},${c.lat.toFixed(3)},${mapa.getZoom()}` });
         }, 400);
       });
+      responder(L, mapa);
       const departamentos = new Map<string, Leaflet.LatLngBounds>();
       const estado: MapaBase = { L, mapa, departamentos };
       setBase(estado);
@@ -168,4 +169,50 @@ export function useLeyenda(): [boolean, (v: boolean | ((x: boolean) => boolean))
     if (window.innerWidth < 1024) setAbierta(false);
   }, []);
   return [abierta, setAbierta];
+}
+
+/**
+ * Que el mapa responda (2026-11-29, el usuario: «no hay feedback visual para nada, no se colorea, no se delimita»):
+ *   al pasar el cursor por algo que se puede tocar (un polígono, un punto), se ilumina: más trazo y más relleno;
+ *   al tocarlo (cuando abre su ventana), queda delimitado en blanco, con un aro en el punto, hasta que la ventana se cierra.
+ * Se engancha una sola vez a cada capa cuando entra al mapa, así vale para todas las apps sin tocarlas.
+ */
+export function responder(L: typeof Leaflet, mapa: Leaflet.Map) {
+  type Forma = Leaflet.Path & { _natListo?: boolean; getLatLngs?: () => unknown; getLatLng?: () => Leaflet.LatLng; getRadius?: () => number };
+  let elegida: Leaflet.LayerGroup | null = null;
+  mapa.on("layeradd", (e) => {
+    const c = e.layer as Forma;
+    if (c._natListo || typeof c.setStyle !== "function" || c.options.interactive === false) return;
+    c._natListo = true;
+    let antes: { weight?: number; fillOpacity?: number } | null = null;
+    c.on("mouseover", () => {
+      if (antes) return;
+      antes = { weight: c.options.weight, fillOpacity: c.options.fillOpacity };
+      c.setStyle({ weight: (c.options.weight ?? 1) + 2, fillOpacity: Math.min(0.85, (c.options.fillOpacity ?? 0.2) + 0.25) });
+    });
+    c.on("mouseout", () => {
+      if (!antes) return;
+      c.setStyle(antes);
+      antes = null;
+    });
+  });
+  mapa.on("popupopen", (e) => {
+    elegida?.remove();
+    elegida = L.layerGroup();
+    const origen = (e.popup as Leaflet.Popup & { _source?: Forma })._source;
+    const trazo = { pane: "bordes", color: "rgb(255 255 255)", weight: 3.5, opacity: 1, fill: false, interactive: false };
+    if (origen?.getLatLngs) {
+      const puntos = origen.getLatLngs() as Leaflet.LatLngExpression[];
+      (origen instanceof L.Polygon ? L.polygon(puntos, trazo) : L.polyline(puntos, trazo)).addTo(elegida);
+    } else if (origen?.getLatLng && origen.getRadius) {
+      L.circleMarker(origen.getLatLng(), { ...trazo, pane: "puntos", radius: origen.getRadius() + 5 }).addTo(elegida);
+    }
+    const donde = e.popup.getLatLng();
+    if (donde) L.marker(donde, { pane: "puntos", interactive: false, keyboard: false, icon: L.divIcon({ className: "nat-pulso", iconSize: [44, 44], iconAnchor: [22, 22], html: "<span></span><span></span>" }) }).addTo(elegida);
+    elegida.addTo(mapa);
+  });
+  mapa.on("popupclose", () => {
+    elegida?.remove();
+    elegida = null;
+  });
 }

@@ -6,6 +6,7 @@ import { CriaturaPixel } from "../CriaturaPixel";
 import type { NombreCriatura } from "../criaturas";
 import { IconoPixel } from "../IconoPixel";
 import type { NombreIconoPixel } from "../iconosPixel";
+import { LupaImagen } from "./LupaImagen";
 import { VolverDesde, guardarUrl, leerUrl } from "./Volver";
 
 /**
@@ -50,6 +51,7 @@ export function Espacio({
     <div className={cn("lg:grid lg:h-[calc(100dvh-4.25rem)] lg:grid-cols-[minmax(0,1fr)_minmax(23rem,27rem)] lg:overflow-hidden", className)}>
       <div ref={caja} className="relative h-[58svh] min-h-[22rem] bg-paperDeep lg:h-full lg:min-h-0">
         {mapa}
+        <LupaImagen />
         {/* Los botones del mapa, bajo el zoom: capas y pantalla completa. */}
         <div className="pointer-events-none absolute right-3 top-[6.25rem] z-[600] flex flex-col items-end gap-2">
           {capas ? (
