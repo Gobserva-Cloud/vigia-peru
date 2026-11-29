@@ -11,6 +11,7 @@ import especiesAnpJson from "@/data/naturaleza/anp_especies.json";
 import incendiosHistoriaJson from "@/data/naturaleza/incendios_historia.json";
 import mineriaHistoriaJson from "@/data/naturaleza/mineria_historia.json";
 import petroleoJson from "@/data/naturaleza/petroleo.json";
+import { catastro, catastroAnp } from "./naturaleza-catastro";
 import { concesiones, nombreTipo } from "./naturaleza-concesiones";
 import votacionesJson from "@/data/naturaleza/votaciones.json";
 import { perdidaHa } from "./naturaleza-bosque";
@@ -276,6 +277,39 @@ export const CONJUNTOS: Conjunto[] = [
     fecha: mar.temperatura.hasta,
     columnas: ["laboratorio", "anio", "grados_c"],
     filas: () => mar.temperatura.laboratorios.flatMap((l) => l.anios.map((t) => [l.laboratorio, t.anio, t.c])),
+  },
+  {
+    clave: "concesiones-mineras-por-departamento",
+    titulo: "Concesiones mineras por departamento",
+    tema: "Minería",
+    que: "Cuántas concesiones mineras tituladas y petitorios en trámite hay en cada departamento y cuántas hectáreas suman, según el catastro. Una concesión es un derecho, no una mina en operación. Sin nombres de titulares. Las hectáreas de una concesión que toca varios departamentos se reparten en partes iguales.",
+    fuente: "INGEMMET, catastro minero (GEOCATMIN)",
+    licencia: "Dato público; referencial, según el INGEMMET",
+    fecha: catastro.consultado,
+    columnas: ["ubigeo", "departamento", "tituladas", "tituladas_ha", "en_tramite", "en_tramite_ha", "extinguidas", "vigentes_metalicas", "vigentes_no_metalicas"],
+    filas: () => catastro.departamentos.map((d) => [d.ubigeo, d.nombre, d.tituladas, d.tituladas_ha, d.en_tramite, d.en_tramite_ha, d.extinguidas, d.metalicas, d.no_metalicas]),
+  },
+  {
+    clave: "concesiones-mineras-en-areas-protegidas",
+    titulo: "Concesiones mineras dentro de áreas protegidas",
+    tema: "Minería",
+    que: "Cuántas concesiones mineras tituladas y en trámite caen dentro de cada área protegida, cuántas hectáreas del área cubren y qué porcentaje es. Cuenta una concesión si al menos la cuarta parte de ella, o 100 hectáreas, está dentro. No es por sí sola una falta: la concesión puede ser anterior al área. Sin nombres de titulares.",
+    fuente: "INGEMMET, catastro minero (GEOCATMIN), cruzado con los límites del SERNANP",
+    licencia: "Dato público; referencial, según el INGEMMET",
+    fecha: catastroAnp.consultado,
+    columnas: ["codigo", "area_protegida", "categoria", "tituladas", "en_tramite", "hectareas_del_area_con_concesion", "porcentaje_del_area"],
+    filas: () => catastroAnp.areas.map((a) => [a.codigo, a.nombre, a.categoria, a.tituladas, a.en_tramite, a.ha, a.pct]),
+  },
+  {
+    clave: "concesiones-mineras-por-distrito",
+    titulo: "Concesiones mineras por distrito",
+    tema: "Minería",
+    que: "Cuántas concesiones mineras tituladas y en trámite tocan cada distrito y cuántas hectáreas suman, según el catastro. Una concesión que toca varios distritos se cuenta en cada uno y sus hectáreas se reparten en partes iguales: es una aproximación. Sin nombres de titulares.",
+    fuente: "INGEMMET, catastro minero (GEOCATMIN)",
+    licencia: "Dato público; referencial, según el INGEMMET",
+    fecha: catastro.consultado,
+    columnas: ["ubigeo", "departamento", "tituladas", "tituladas_ha", "en_tramite", "en_tramite_ha"],
+    filas: () => catastro.distritos.map((d) => [d[0], DEPARTAMENTOS[d[0].slice(0, 2)] ?? null, d[1], d[2], d[3], d[4]]),
   },
   {
     clave: "mineria-desde-1985",

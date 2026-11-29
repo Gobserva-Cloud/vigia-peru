@@ -1,4 +1,7 @@
 import historiaJson from "@/data/naturaleza/mineria_historia.json";
+import { catastro, catastroAnp } from "@/lib/naturaleza-catastro";
+import { hectareas } from "@/components/naturaleza/comun";
+import { numero } from "@/lib/formato";
 import type { Metadata } from "next";
 import AppMineria, { type DatosMineria } from "@/components/naturaleza/app/AppMineria";
 import { urlCanonica } from "@/lib/gobserva";
@@ -71,6 +74,23 @@ export default function MineriaIlegal() {
       series: [{ clave: "pais", nombre: "Todo el Perú", ha: historia.pais }, ...historia.departamentos.map((d) => ({ clave: d.ubigeo, nombre: d.nombre, ha: d.ha }))],
       fuente: historia.fuente,
       nota: historia.nota,
+    },
+    catastro: {
+      tituladas: numero(catastro.pais.tituladas),
+      tituladasHa: hectareas(catastro.pais.tituladas_ha),
+      enTramite: numero(catastro.pais.en_tramite),
+      enTramiteHa: hectareas(catastro.pais.en_tramite_ha),
+      metalicas: numero(catastro.pais.metalicas),
+      noMetalicas: numero(catastro.pais.no_metalicas),
+      regiones: catastro.departamentos.map((d) => ({ ubigeo: d.ubigeo, nombre: d.nombre, tituladas: d.tituladas, ha: d.tituladas_ha, haTexto: hectareas(d.tituladas_ha) })),
+      sobreAreas: {
+        total: numero(catastroAnp.totales.areas),
+        concesiones: numero(catastroAnp.totales.tituladas + catastroAnp.totales.en_tramite),
+        ha: hectareas(catastroAnp.totales.ha),
+        lista: catastroAnp.areas.map((a) => ({ codigo: a.codigo, nombre: a.nombre, n: a.tituladas + a.en_tramite, ha: a.ha, haTexto: hectareas(a.ha), pct: `${a.pct.toLocaleString("es-PE")} %` })),
+      },
+      fuente: catastro.fuente,
+      consultado: catastro.consultado,
     },
     financia: mineria.financia ? { aportantes: mineria.financia.aportantes } : null,
     consultado: mineria.consultado,

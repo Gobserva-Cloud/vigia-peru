@@ -1,3 +1,4 @@
+import { catastroDeArea } from "@/lib/naturaleza-catastro";
 import type { Metadata } from "next";
 import especiesAnpJson from "@/data/naturaleza/anp_especies.json";
 import { MiniaturasEspecies } from "@/components/naturaleza/Especie";
@@ -78,6 +79,7 @@ export default function FichaArea({ params }: { params: { codigo: string } }) {
   const py = (silueta.norte - a.centro[1]) * silueta.escala;
   const anios = def?.por_anio ? Object.entries(def.por_anio).map(([anio, valor]) => ({ anio, valor })) : [];
   const minas = anp.mineria_ilegal.filter((m) => m.area === a.codigo);
+  const concesionesMineras = catastroDeArea(a.codigo);
   const activas = minas.filter((m) => m.estado === "Activo").length;
   const focos = incendios.por_anp_7d.find((f) => f.codigo === a.codigo)?.n ?? 0;
   const peor = anios.length ? anios.reduce((m, x) => (x.valor > m.valor ? x : m), anios[0]) : null;
@@ -171,6 +173,22 @@ export default function FichaArea({ params }: { params: { codigo: string } }) {
           <Cifra base={base} procedencia="mineria-sitios" icono="areas" tono="acento" valor="Sin hallazgos" etiqueta={focos ? "de minería ilegal" : "de minería ilegal ni focos de calor esta semana"} />
         )}
       </div>
+      {concesionesMineras ? (
+        <Link href={rutaEn(base, "/mineria-ilegal?desde=areas")} className="nat-boton mt-3 flex items-center gap-3 rounded-2xl border border-line bg-paper p-4 hover:border-granate/50">
+          <span aria-hidden className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-granate-50 text-granate">
+            <IconoPixel nombre="mineria" tamano={20} />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-dato font-semibold text-ink">
+              {numero(concesionesMineras.tituladas + concesionesMineras.en_tramite)} concesiones mineras caen dentro: {hectareas(concesionesMineras.ha)}, el {concesionesMineras.pct.toLocaleString("es-PE")} % del área
+            </span>
+            <span className="mt-0.5 block text-micro leading-relaxed text-inkSoft">
+              {numero(concesionesMineras.tituladas)} tituladas y {numero(concesionesMineras.en_tramite)} en trámite, según el catastro del INGEMMET. No es por sí sola una falta: la concesión puede ser anterior al área, y su categoría decide qué se permite.
+            </span>
+          </span>
+          <IconoPixel nombre="flecha" tamano={12} className="shrink-0 text-granate" />
+        </Link>
+      ) : null}
 
       <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
         <div className="min-w-0 space-y-4">

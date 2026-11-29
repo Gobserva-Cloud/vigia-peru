@@ -41,6 +41,8 @@ export interface DatosMineria {
   areas: { codigo: string; nombre: string; sitios: number; activos: number; caja: [number, number, number, number] | null }[];
   sitios: { lon: number; lat: number; area: string | null; nombreArea: string | null; tipo: string; estado: string; lugar: string | null }[];
   reinfo: { total: number; actualizado: string | null };
+  /** Las concesiones mineras del catastro del INGEMMET, en sumas: sin nombres de titulares. */
+  catastro?: { tituladas: string; tituladasHa: string; enTramite: string; enTramiteHa: string; metalicas: string; noMetalicas: string; regiones: { ubigeo: string; nombre: string; tituladas: number; ha: number; haTexto: string }[]; sobreAreas: { total: string; concesiones: string; ha: string; lista: { codigo: string; nombre: string; n: number; ha: number; haTexto: string; pct: string }[] }; fuente: { nombre: string; url: string }; consultado: string };
   /** Aportes a la política: sólo para el enlace a su sección (/aportes). */
   financia: { aportantes: number } | null;
   consultado: string;
@@ -486,6 +488,58 @@ export default function AppMineria({ datos, base }: { datos: DatosMineria; base:
     </div>
   );
 
+  const cat = datos.catastro;
+  const panelCatastro = cat ? (
+    <div>
+      <p className="text-meta leading-relaxed text-inkSoft">Lo que el Estado ya entregó para minería, según el catastro del INGEMMET. No es lo mismo que la minería que ve el satélite: una concesión es un derecho, no una mina en operación.</p>
+      <div className="mt-3 grid grid-cols-2 gap-2">
+        {[
+          [cat.tituladas, `concesiones tituladas: ${cat.tituladasHa}`],
+          [cat.enTramite, `petitorios en trámite: ${cat.enTramiteHa}`],
+          [cat.metalicas, "vigentes para minerales metálicos"],
+          [cat.noMetalicas, "vigentes para no metálicos"],
+        ].map(([v, e]) => (
+          <div key={e} className="rounded-xl border border-line bg-paperSoft px-3 py-2.5">
+            <p className="font-display text-bloque font-bold leading-none tabular-nums text-ink">{v}</p>
+            <p className="mt-1 text-micro leading-snug text-inkSoft">{e}</p>
+          </div>
+        ))}
+      </div>
+      <h2 className="mt-4 font-display text-bloque font-bold text-ink">Las 10 regiones con más superficie titulada</h2>
+      <div className="mt-2 -mx-3">
+        {cat.regiones.slice(0, 10).map((r) => (
+          <FilaLugar key={r.ubigeo} titulo={r.nombre} detalle={`${formato.format(r.tituladas)} concesiones tituladas`} cifra={r.haTexto} barra={r.ha / Math.max(1, cat.regiones[0]?.ha ?? 1)} tono="oro" activa={depto === r.ubigeo} onClick={() => irADepto(r.ubigeo)} />
+        ))}
+      </div>
+      <h2 className="mt-5 font-display text-bloque font-bold text-ink">Dentro de áreas protegidas</h2>
+      <p className="mt-1 text-meta leading-relaxed text-inkSoft">
+        {cat.sobreAreas.concesiones} concesiones tituladas o en trámite caen dentro de {cat.sobreAreas.total} áreas protegidas: {cat.sobreAreas.ha}. Estas son las 10 con más superficie. Toca una para abrir su ficha.
+      </p>
+      <div className="mt-2 -mx-3">
+        {cat.sobreAreas.lista.slice(0, 10).map((a) => (
+          <FilaLugar key={a.codigo} titulo={a.nombre} detalle={`${formato.format(a.n)} concesiones, ${a.pct} del área`} cifra={a.haTexto} barra={a.ha / Math.max(1, cat.sobreAreas.lista[0]?.ha ?? 1)} tono="fuego" onClick={() => window.location.assign(rutaEn(base, `/areas-protegidas/${a.codigo}?desde=mineria`))} />
+        ))}
+      </div>
+      <p className="mt-3 rounded-xl bg-paperSoft p-3 text-micro leading-relaxed text-inkSoft">
+        <b className="font-semibold text-ink">No es por sí sola una falta:</b> la concesión puede ser anterior a la creación del área, y la categoría del área decide qué se permite. Cuenta si al menos la cuarta parte de la concesión, o 100 hectáreas, cae adentro.
+      </p>
+      <p className="mt-3 rounded-xl bg-paperSoft p-3 text-micro leading-relaxed text-inkSoft">
+        <b className="font-semibold text-ink">Ojo:</b> una concesión que toca varias regiones se cuenta en cada una y sus hectáreas se reparten en partes iguales, así que la cifra por región es aproximada. Aquí no hay nombres de titulares.
+      </p>
+      <div className="mt-2 flex flex-wrap gap-x-4">
+        <a href={rutaEn(base, "/datos/concesiones-mineras-por-distrito")} className="inline-flex min-h-9 items-center gap-1.5 text-micro font-semibold text-granate hover:underline">
+          Bajar la tabla por distrito <IconoPixel nombre="flecha" tamano={10} />
+        </a>
+        <a href={rutaEn(base, "/datos/concesiones-mineras-en-areas-protegidas")} className="inline-flex min-h-9 items-center gap-1.5 text-micro font-semibold text-granate hover:underline">
+          Bajar la tabla por área protegida <IconoPixel nombre="flecha" tamano={10} />
+        </a>
+        <a href={cat.fuente.url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-9 items-center gap-1.5 text-micro font-semibold text-granate hover:underline">
+          {cat.fuente.nombre} <IconoPixel nombre="flecha" tamano={10} />
+        </a>
+      </div>
+    </div>
+  ) : null;
+
   const panelHistoria = datos.historia ? (
     <div>
       <p className="text-meta leading-relaxed text-inkSoft">
@@ -608,6 +662,7 @@ export default function AppMineria({ datos, base }: { datos: DatosMineria; base:
         { clave: "resumen", texto: "Resumen", contenido: resumen },
         ...(panelHistoria ? [{ clave: "historia", texto: "Desde 1985", contenido: panelHistoria }] : []),
         { clave: "lugares", texto: "Dónde", contenido: lugares },
+        ...(panelCatastro ? [{ clave: "concesiones", texto: "Concesiones", contenido: panelCatastro }] : []),
         { clave: "areas", texto: "Áreas protegidas", contenido: areas },
         { clave: "capas", texto: "Capas", contenido: panelCapas },
         { clave: "quien", texto: "Quién responde", contenido: <Responsables lista={RESPONSABLES.mineria} votos={{ href: rutaEn(base, "/normas?ver=votos&desde=mineria"), texto: "Cómo votó el Congreso las tres leyes que alargaron el plazo de la formalización minera" }} /> },

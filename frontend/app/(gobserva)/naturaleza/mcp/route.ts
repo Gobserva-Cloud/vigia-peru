@@ -9,6 +9,7 @@ import { enAnillo } from "@/lib/naturaleza-geo";
 import { comunidades, territorios } from "@/lib/naturaleza-territorios";
 import { perdidaHa, resumenPerdida } from "@/lib/naturaleza-bosque";
 import { indice } from "@/lib/naturaleza-buscar";
+import { catastro, catastroAnp, catastroDe, catastroDeArea } from "@/lib/naturaleza-catastro";
 import { CATEGORIAS } from "@/lib/naturaleza-categorias";
 import { CONJUNTOS } from "@/lib/naturaleza-conjuntos";
 import { distritos } from "@/lib/naturaleza-distritos";
@@ -73,7 +74,8 @@ const HERRAMIENTAS: { name: string; description: string; inputSchema: object; ru
       if (!q) return { regiones: todas.map((r) => ({ ubigeo: r.ubigeo, nombre: r.nombre, alertas_bosque: r.alertas, mineria_ha: r.mineriaHa, focos_7d: r.focos7d, areas_protegidas: r.areas.length })) };
       const r = todas.find((x) => x.ubigeo === q || x.ubigeo === ubigeoDe(q));
       if (!r) return { error: `No hay una región «${q}».`, regiones: todas.map((x) => x.nombre) };
-      return { ...r, areas: r.areas.slice(0, 20), url: `${H}/regiones/${r.ubigeo}`, fuentes: "Geobosques (MINAM), Amazon Mining Watch, NASA FIRMS, SERNANP, OSINFOR, OEFA, INGEMMET", nota: "Una alerta es un punto donde el satélite vio desaparecer el bosque, no una medida de hectáreas. Un área que cruza dos regiones cuenta en las dos." };
+      const cat = catastroDe(r.ubigeo);
+      return { ...r, areas: r.areas.slice(0, 20), concesiones_mineras: cat ? { tituladas: cat.tituladas, tituladas_ha: cat.tituladas_ha, en_tramite: cat.en_tramite, en_tramite_ha: cat.en_tramite_ha, nota: catastro.nota, consultado: catastro.consultado } : null, url: `${H}/regiones/${r.ubigeo}`, fuentes: "Geobosques (MINAM), Amazon Mining Watch, NASA FIRMS, SERNANP, OSINFOR, OEFA, INGEMMET", nota: "Una alerta es un punto donde el satélite vio desaparecer el bosque, no una medida de hectáreas. Un área que cruza dos regiones cuenta en las dos." };
     },
   },
   {
@@ -88,7 +90,7 @@ const HERRAMIENTAS: { name: string; description: string; inputSchema: object; ru
       const x = hallados.find((y) => y.codigo === q || limpio(y.nombre) === q) ?? hallados[0];
       const vida = especiesAnp[x.codigo];
       return {
-        codigo: x.codigo, nombre: x.nombre, categoria: x.categoria, que_es: CATEGORIAS[x.categoria]?.que, que_se_puede_hacer: CATEGORIAS[x.categoria]?.permite, ambito: x.ambito, departamentos: x.departamentos,
+        codigo: x.codigo, nombre: x.nombre, categoria: x.categoria, concesiones_mineras_adentro: (() => { const c = catastroDeArea(x.codigo); return c ? { tituladas: c.tituladas, en_tramite: c.en_tramite, hectareas: c.ha, porcentaje_del_area: c.pct, nota: catastroAnp.nota } : { tituladas: 0, en_tramite: 0 }; })(), que_es: CATEGORIAS[x.categoria]?.que, que_se_puede_hacer: CATEGORIAS[x.categoria]?.permite, ambito: x.ambito, departamentos: x.departamentos,
         hectareas: x.hectareas, norma: x.norma, fecha_norma: x.fecha_norma, centro: x.centro,
         bosque_perdido_adentro: x.deforestacion ? { anio: x.deforestacion.anio, ha: x.deforestacion.ha, ha_desde_2001: x.deforestacion.ha_desde_2001, por_anio: x.deforestacion.por_anio } : "Fuera del monitoreo de deforestación del SERNANP",
         sitios_mineria_ilegal: anp.mineria_ilegal.filter((s) => s.area === x.codigo).map((s) => ({ lugar: s.lugar, tipo: s.tipo, estado: s.estado })),
