@@ -114,7 +114,7 @@ La navegación tiene cinco grupos. Ninguna dirección cambió respecto de la v1.
 - **Índices en tarjetas**: la flota (`/mar/flota`), los puertos (`/mar/puertos`) y los lotes (`/petroleo/lotes`), paginados de a doce.
 - **Acciones de ficha** (`components/naturaleza/app/AccionesFicha.tsx`): compartir, citar e imprimir o guardar en PDF, en las fichas de barco, puerto, lote, concesión y humedal. La hoja impresa sale sin cabecera, pie ni botones (`globals.css`, `@media print`).
 - **Deforestación** en bloques: qué contar (todo el año o la última entrega), diez regiones con «ver todas» y la cifra de lo elegido.
-- **Hidratación**: el script del modo va primero en el `<body>` con `type` escrito, no en un `<head>` a mano; la cabecera usa un id fijo. Medido con 200 cargas: de 6,5 % a 2,2 % de páginas que React repinta.
+- **Hidratación**: el script del modo va primero en el `<body>` con `type` escrito, no en un `<head>` a mano; la cabecera usa un id fijo. Medido con unas 200 cargas por tanda: de 6,5 % (14 de 216) a cerca de 3 % (12 de 396) de páginas que React repinta. El `type` no cambió la cifra de forma medible; la causa de lo que queda sigue sin hallarse.
 
 ## 2. Los datos y sus cifras
 
