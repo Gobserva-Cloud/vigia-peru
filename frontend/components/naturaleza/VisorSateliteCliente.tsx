@@ -6,7 +6,7 @@ import type * as Leaflet from "leaflet";
 import { CalendarDays, Check, Columns2, Crosshair, Info, Layers, Link2, MapPin, Pause, Play } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { etiquetaCorta, etiquetaImagen, leerImagen, nativo, textoImagen, ultimaClara, urlImagen, type Imagen } from "./fechasSatelite";
-import { GEOBOSQUES, GFW_ALERTAS, GFW_PERDIDA, MOSAICO, PERU, SERNANP, SERNANP_BORDES, capaArcgis, capaDecodificada, capasGeobosques, rgbVar } from "./mapa/capas";
+import { GEOBOSQUES, GFW_ALERTAS, GFW_PERDIDA, INGEMMET, INGEMMET_CONCESIONES, MOSAICO, PERU, PERUPETRO_LOTES, PERUPETRO_WMS, SERFOR, SERFOR_CONCESIONES, SERNANP, SERNANP_BORDES, capaArcgis, capaDecodificada, capasGeobosques, rgbVar } from "./mapa/capas";
 import { PanelAqui, type CifrasPais } from "./PanelAqui";
 import { PanelFechas } from "./PanelFechas";
 
@@ -53,7 +53,7 @@ const GRUPOS: { k: NonNullable<LugarVisor["grupo"]>; texto: string; que: string 
   { k: "areas", texto: "Áreas protegidas", que: "Las áreas protegidas que más bosque perdieron adentro este año, con la imagen de 2000 al otro lado de la cortina." },
 ];
 
-type Capas = { geobosques: boolean; integradas: boolean; perdida: boolean; anp: boolean; focos: boolean; nombres: boolean };
+type Capas = { geobosques: boolean; integradas: boolean; perdida: boolean; anp: boolean; focos: boolean; nombres: boolean; mineras: boolean; forestales: boolean; lotes: boolean };
 
 const DIA0 = Date.UTC(2014, 11, 31);
 const DIA_MS = 86_400_000;
@@ -135,6 +135,9 @@ export default function VisorSateliteCliente({
     anp: true,
     focos: false,
     nombres: true,
+    mineras: false,
+    forestales: false,
+    lotes: false,
     ...(capaInicial ? { [capaInicial]: true } : {}),
   }));
   const [ventana, setVentana] = useState(30);
@@ -373,6 +376,10 @@ export default function VisorSateliteCliente({
     });
     poner("geobosques", () => capaArcgis(L, GEOBOSQUES, capasGeobosques, { pane: "capas", minZoom: 8, maxZoom: 15, zIndex: 8, attribution: "Alertas: Geobosques (MINAM)" }));
     poner("anp", () => capaArcgis(L, SERNANP, SERNANP_BORDES, { pane: "capas", maxZoom: 15, zIndex: 5, opacity: 0.9, attribution: "Áreas protegidas: SERNANP" }));
+    // Quién tiene derechos sobre el suelo: cada servidor oficial dibuja su capa. La minera va sin etiquetas (sin nombres).
+    poner("mineras", () => capaArcgis(L, INGEMMET, INGEMMET_CONCESIONES, { pane: "capas", minZoom: 7, maxZoom: 15, zIndex: 4, opacity: 0.95, attribution: "Concesiones mineras: INGEMMET" }));
+    poner("forestales", () => capaArcgis(L, SERFOR, SERFOR_CONCESIONES, { pane: "capas", minZoom: 6, maxZoom: 15, zIndex: 3, opacity: 0.55, attribution: "Concesiones forestales: SERFOR" }));
+    poner("lotes", () => L.tileLayer.wms(PERUPETRO_WMS, { layers: PERUPETRO_LOTES, format: "image/png", transparent: true, version: "1.1.1", pane: "capas", maxZoom: 15, zIndex: 2, opacity: 0.55, attribution: "Lotes de hidrocarburos: Perupetro" }));
     poner("nombres", () => {
       // Los límites de los departamentos (la misma geometría del resto de Gobserva), en una línea fina.
       const [r, g, b] = rgbVar("--nat-borde");
@@ -452,6 +459,9 @@ export default function VisorSateliteCliente({
       { k: "perdida", titulo: "Pérdida de bosque, año por año", texto: "2001 a 2025, Universidad de Maryland. En rosa lo perdido; en blanco, lo del año elegido.", color: "--nat-mapa-perdida" },
       { k: "anp", titulo: "Áreas naturales protegidas", texto: "Sus límites, de SERNANP: línea continua las nacionales y regionales, punteada las privadas.", color: "--nat-bosque-3" },
       { k: "focos", titulo: "Focos de calor (7 días)", texto: `${focos.length.toLocaleString("es-PE")} en el Perú, NASA FIRMS.`, color: "--nat-fuego" },
+      { k: "mineras", titulo: "Concesiones mineras", texto: "INGEMMET: tituladas en amarillo y petitorios en trámite en celeste, sin nombres de titulares. Se ven al acercarte. Una concesión es un derecho, no una mina en operación.", color: "--nat-oro" },
+      { k: "forestales", titulo: "Concesiones forestales", texto: "SERFOR: el bosque público dado en concesión, con un color por tipo. Se ven al acercarte.", color: "--nat-bosque-3" },
+      { k: "lotes", titulo: "Lotes de petróleo y gas", texto: "Perupetro: los lotes con contrato, con su número.", color: "--nat-pixel" },
       { k: "nombres", titulo: "Límites de los departamentos", texto: "Para ubicarte en el mapa.", color: "--nat-borde" },
     ],
     [focos.length],

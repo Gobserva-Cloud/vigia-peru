@@ -114,6 +114,13 @@ export const INGEMMET_CONCESIONES =
     ]),
   );
 
+/** Las concesiones forestales, dibujadas por el servidor del SERFOR con su propia leyenda (un color por tipo). Sin titular. */
+export const SERFOR = "https://geo.serfor.gob.pe/geoservicios/rest/services/Servicios_OGC/Modalidad_Acceso/MapServer";
+export const SERFOR_CONCESIONES = "&layers=show:6";
+/** Los lotes de petróleo y gas con contrato, por el WMS abierto de Perupetro. */
+export const PERUPETRO_WMS = "https://geoportal.perupetro.com.pe/geoserver/wms";
+export const PERUPETRO_LOTES = "cartografia_pp:lote_contrato";
+
 /** Una capa de teselas que pide cada tesela al `export` de un MapServer de ArcGIS (Geobosques, SERNANP). */
 export function capaArcgis(L: typeof Leaflet, base: string, extra: string | ((z: number) => string), opciones: Leaflet.TileLayerOptions): Leaflet.TileLayer {
   const retina = typeof window !== "undefined" && window.devicePixelRatio > 1;

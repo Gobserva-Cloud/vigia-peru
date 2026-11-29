@@ -198,7 +198,7 @@ export default function AppConcesiones({ datos, base }: { datos: DatosConcesione
         </button>
       </div>
       <div className="mt-2.5">
-        <AntesAhoraLugar key={el[0]} lon={el[7]} lat={el[8]} ayer={datos.ayer} nombre={titulo(el)} enlaceVisor={rutaEn(base, `/satelite?c=${el[7].toFixed(3)},${el[8].toFixed(3)},12&desde=concesiones`)} />
+        <AntesAhoraLugar key={el[0]} lon={el[7]} lat={el[8]} ayer={datos.ayer} nombre={titulo(el)} enlaceVisor={rutaEn(base, `/satelite?c=${el[7].toFixed(3)},${el[8].toFixed(3)},12&capa=forestales&desde=concesiones`)} />
       </div>
       <dl className="mt-2.5 grid grid-cols-2 gap-2">
         {[

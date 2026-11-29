@@ -175,7 +175,7 @@ export default function AppPetroleo({ datos, base }: { datos: DatosPetroleo; bas
         </button>
       </div>
       <div className="mt-2.5">
-        <AntesAhoraLugar key={el.lote} lon={el.lon} lat={el.lat} ayer={datos.ayer} nombre={`Lote ${el.lote}`} enlaceVisor={rutaEn(base, `/satelite?c=${el.lon.toFixed(3)},${el.lat.toFixed(3)},12&desde=petroleo`)} />
+        <AntesAhoraLugar key={el.lote} lon={el.lon} lat={el.lat} ayer={datos.ayer} nombre={`Lote ${el.lote}`} enlaceVisor={rutaEn(base, `/satelite?c=${el.lon.toFixed(3)},${el.lat.toFixed(3)},12&capa=lotes&desde=petroleo`)} />
       </div>
       <dl className="mt-2.5 grid grid-cols-2 gap-2">
         {[
