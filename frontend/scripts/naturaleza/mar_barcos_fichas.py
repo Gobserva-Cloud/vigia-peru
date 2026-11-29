@@ -154,8 +154,13 @@ def main() -> None:
     print(len(elegidos), "barcos:", len(dentro), "de adentro y", len(afuera), "de la franja", flush=True)
 
     fichas = []
+    mmsi_vistos: set[str] = set()
     for k, b in enumerate(elegidos.values()):
         vid = b["vid"]
+        # La API a veces parte una nave en dos identidades con el mismo MMSI: queda la de más horas, que va primero.
+        if b.get("mmsi") and b["mmsi"] in mmsi_vistos:
+            continue
+        mmsi_vistos.add(b.get("mmsi") or f"sin-{k}")
         ident = identidad(token, b["mmsi"], vid) if b["mmsi"] else {}
         n_pesca, pesca = eventos(token, vid, "public-global-fishing-events:latest", desde, fin, MAX_PESCA)
         n_enc, enc = eventos(token, vid, "public-global-encounters-events:latest", desde, fin, 100)
