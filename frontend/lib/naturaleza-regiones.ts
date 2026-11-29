@@ -7,7 +7,6 @@
  * el nombre sin tildes ni mayúsculas. El Callao va aparte de Lima.
  */
 import "server-only";
-import caminosJson from "@/data/naturaleza/caminos.json";
 import { alertas } from "./naturaleza-datos";
 import { mineria } from "./naturaleza-mineria";
 import { anp, incendios, sanciones } from "./naturaleza-resumen";
@@ -105,5 +104,3 @@ export function regiones(): Region[] {
 }
 
 export const region = (ubigeo: string) => regiones().find((r) => r.ubigeo === ubigeo) ?? null;
-/** Los caminos abiertos en el bosque son de todo el país (Geobosques no los da por departamento en la tabla anual). */
-export const caminosPais = caminosJson.anios;

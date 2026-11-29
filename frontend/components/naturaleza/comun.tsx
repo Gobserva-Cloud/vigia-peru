@@ -30,18 +30,6 @@ export function Pestanas({ items, activa, etiqueta }: { items: { clave: string; 
   );
 }
 
-/** Una barra de cuadros: cuántos de diez, en el color de la pérdida (para filas de rankings). */
-export function BarraCuadros({ valor, maximo, color = "--nat-perdida-2", className }: { valor: number; maximo: number; color?: string; className?: string }) {
-  const llenos = Math.max(valor > 0 ? 1 : 0, Math.round((valor / Math.max(1, maximo)) * 10));
-  return (
-    <span aria-hidden className={cn("inline-flex gap-px", className)}>
-      {Array.from({ length: 10 }, (_, i) => (
-        <span key={i} className="h-2.5 w-2.5" style={{ background: i < llenos ? `rgb(var(${color}))` : "rgb(var(--line))" }} />
-      ))}
-    </span>
-  );
-}
-
 /** La fuente y la fecha de un dato, al pie de un bloque: «Fuente: Geobosques ↗. Datos al 31 de octubre.» La última palabra
  *  del nombre, el ícono y el punto van juntos (no queda un punto solo en otra línea). */
 export function FuenteDato({ nombre, url, fecha, className }: { nombre: string; url: string; fecha?: string; className?: string }) {

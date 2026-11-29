@@ -133,7 +133,7 @@ Hecho y medido por la guardia (`npm run auditar:estilo`, todo en 0 salvo lo que 
   escalaEnCn (la escala de `tailwind.config.ts` = la que conoce `cn()`). El recorrido suma «no cargó» (sale con 1),
   jerarquía de títulos (h1 ≥ 26 px, h2 ≥ 18, h3 ≥ 15) y texto bajo 11 px.
 - **B, jerarquía:** escala de 11 tokens; 2 054 `text-[Npx]` y 413 tamaños de Tailwind pasados a la escala (con la misma
-  interlínea, `scripts/escala-tailwind.mjs`); los títulos de bloque en `text-bloque` display negrita (también los del
+  interlínea, con un codemod de una vez, ya retirado); los títulos de bloque en `text-bloque` display negrita (también los del
   Inicio de entidad, partido y región, que eran de 15 px). **Bug encontrado:** `tailwind-merge` no conocía la escala y
   `cn("text-meta text-mute")` borraba el tamaño; `lib/utils.ts` le pasa `ESCALA_LETRA`.
 - **C, color:** acento por intención también en Empresas, Personas contratadas y Noticia; de día el fondo de la página

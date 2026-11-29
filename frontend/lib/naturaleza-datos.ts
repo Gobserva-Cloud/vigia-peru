@@ -124,6 +124,3 @@ export function nombreMes(mes: number): string {
 export function mesCorto(mes: number): string {
   return MESES_CORTOS[mes - 1];
 }
-
-/** El departamento de un ubigeo de dos cifras, como número (el que guarda la grilla). */
-export const codigoDepartamento = (ubigeo: string) => Number(ubigeo.slice(0, 2));

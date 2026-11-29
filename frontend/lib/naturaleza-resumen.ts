@@ -252,18 +252,3 @@ export const incendios = incendiosJson as unknown as Incendios;
 export const sanciones = sancionesJson as unknown as Sanciones;
 export const normas = normasJson as unknown as Normas;
 export const metas = metasJson as unknown as Metas;
-
-/** Las cifras vivas de las puertas de la portada. */
-export function resumenNaturaleza(): {
-  anp: { areas: number; conDeforestacion: number } | null;
-  incendios: { focos7d: number } | null;
-  sanciones: { total: number } | null;
-  normas: { recientes: number } | null;
-} {
-  return {
-    anp: { areas: anp.totales.areas, conDeforestacion: anp.areas.filter((a) => (a.deforestacion?.poligonos ?? 0) > 0).length },
-    incendios: { focos7d: incendios.total_7d },
-    sanciones: { total: sanciones.osinfor.total + sanciones.serfor.total + sanciones.oefa.resoluciones },
-    normas: { recientes: normas.normas.filter((n) => !n.personal).length },
-  };
-}
