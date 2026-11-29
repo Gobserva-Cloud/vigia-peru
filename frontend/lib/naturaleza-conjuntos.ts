@@ -10,6 +10,7 @@ import caminosJson from "@/data/naturaleza/caminos.json";
 import especiesAnpJson from "@/data/naturaleza/anp_especies.json";
 import incendiosHistoriaJson from "@/data/naturaleza/incendios_historia.json";
 import mineriaHistoriaJson from "@/data/naturaleza/mineria_historia.json";
+import petroleoJson from "@/data/naturaleza/petroleo.json";
 import votacionesJson from "@/data/naturaleza/votaciones.json";
 import { perdidaHa } from "./naturaleza-bosque";
 import { alertas } from "./naturaleza-datos";
@@ -23,6 +24,7 @@ import { anp, incendios, metas, normas, sanciones } from "./naturaleza-resumen";
 
 type Celda = string | number | null | undefined;
 const incendiosHistoria = incendiosHistoriaJson as unknown as { hasta: string; anios: number[]; departamentos: { ubigeo: string; nombre: string; focos: number[] }[] };
+const petroleo = petroleoJson as unknown as { consultado: string; lotes: { lote: string; operador: string | null; contrato: string | null; zona: string | null; suscrito: string | null; ha: number; nativas: number; campesinas: number; areas: { nombre: string }[]; focos: number }[] };
 const mineriaHistoria = mineriaHistoriaJson as unknown as { consultado: string; anios: number[]; departamentos: { ubigeo: string; nombre: string; ha: number[] }[] };
 
 export interface Conjunto {
@@ -284,6 +286,17 @@ export const CONJUNTOS: Conjunto[] = [
     fecha: mineriaHistoria.consultado,
     columnas: ["ubigeo", "departamento", "anio", "hectareas"],
     filas: () => mineriaHistoria.departamentos.flatMap((d) => mineriaHistoria.anios.map((a, i) => [d.ubigeo, d.nombre, a, d.ha[i]])),
+  },
+  {
+    clave: "lotes-de-hidrocarburos",
+    titulo: "Lotes de petróleo y gas, y con qué se cruzan",
+    tema: "Minería",
+    que: "Un lote con contrato por fila: su operador, su tipo de contrato, su superficie, cuántas comunidades nativas y campesinas tienen su centro adentro y qué áreas protegidas se superponen. Tener un lote no es contaminar.",
+    fuente: "Perupetro, geoportal",
+    licencia: "Dato público; referencial, según Perupetro",
+    fecha: petroleo.consultado,
+    columnas: ["lote", "operador", "contrato", "zona", "suscrito", "hectareas", "comunidades_nativas_adentro", "comunidades_campesinas_adentro", "areas_protegidas_superpuestas", "focos_7d_adentro"],
+    filas: () => petroleo.lotes.map((l) => [l.lote, l.operador, l.contrato, l.zona, l.suscrito, l.ha, l.nativas, l.campesinas, l.areas.map((a) => a.nombre).join("; "), l.focos]),
   },
   {
     clave: "sitios-de-mineria-ilegal",

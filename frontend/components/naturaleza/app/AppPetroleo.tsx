@@ -1,0 +1,316 @@
+"use client";
+
+import "leaflet/dist/leaflet.css";
+import { useEffect, useRef, useState } from "react";
+import type * as Leaflet from "leaflet";
+import { rutaEn } from "@/lib/gobserva";
+import { cn } from "@/lib/utils";
+import { IconoPixel } from "../IconoPixel";
+import { SERNANP, SERNANP_BORDES, capaArcgis, esc } from "../mapa/capas";
+import { Espacio, FilaLugar, InterruptorCapa, PanelApp } from "./Espacio";
+import { atenuarFondo, useMapaBase, volar } from "./useMapaBase";
+
+/**
+ * Petróleo y gas (Gobserva Naturaleza v2): los lotes con contrato de Perupetro y el Oleoducto Norperuano en el mapa, y con
+ * qué se cruzan: comunidades indígenas adentro y áreas protegidas superpuestas. Tener un lote no es contaminar: el cruce
+ * dice dónde coinciden un contrato y un territorio.
+ */
+
+export interface LoteApp {
+  lote: string;
+  operador: string | null;
+  contrato: string | null;
+  zona: string | null;
+  suscrito: string | null;
+  ha: string;
+  lon: number;
+  lat: number;
+  nativas: number;
+  campesinas: number;
+  areas: { codigo: string; nombre: string }[];
+  focos: number;
+  anillos: number[][];
+}
+
+export interface DatosPetroleo {
+  lotes: LoteApp[];
+  oleoducto: { km: number; nativas: number; tramos: { tramo: string; desde: string | null; hasta: string | null; km: number; nativas: number; lineas: number[][] }[] };
+  cifras: { valor: string; etiqueta: string; tono?: "acento" | "fuego" | "oro" }[];
+  fuente: { nombre: string; url: string };
+  nota: string;
+  consultado: string;
+}
+
+const n = (v: number) => v.toLocaleString("es-PE");
+const color = (l: LoteApp) => (l.nativas + l.campesinas > 0 ? "rgb(255 84 64)" : l.areas.length ? "rgb(250 200 70)" : "rgb(120 190 255)");
+
+export default function AppPetroleo({ datos, base }: { datos: DatosPetroleo; base: string }) {
+  const div = useRef<HTMLDivElement>(null);
+  const mb = useMapaBase(div, { maxZoom: 13 });
+  const [pestana, setPestana] = useState("resumen");
+  const [capas, setCapas] = useState({ lotes: true, oleoducto: true, comunidades: false, anp: false });
+  const [resaltar, setResaltar] = useState(true);
+  const [elegido, setElegido] = useState<string | null>(null);
+  const [leyenda, setLeyenda] = useState(true);
+  const s = useRef<Record<string, Leaflet.Layer>>({});
+
+  useEffect(() => atenuarFondo(mb, resaltar), [mb, resaltar]);
+
+  useEffect(() => {
+    if (!mb) return;
+    const { L, mapa } = mb;
+    const poner = (clave: string, activa: boolean, crear: () => Leaflet.Layer) => {
+      if (activa && !s.current[clave]) s.current[clave] = crear().addTo(mapa);
+      if (!activa && s.current[clave]) {
+        s.current[clave].remove();
+        delete s.current[clave];
+      }
+    };
+    poner("lotes", capas.lotes, () => {
+      const grupo = L.layerGroup();
+      for (const l of datos.lotes) {
+        const c = color(l);
+        for (const a of l.anillos) {
+          const linea: [number, number][] = [];
+          for (let i = 0; i < a.length; i += 2) linea.push([a[i + 1], a[i]]);
+          L.polygon(linea, { pane: "capas", color: c, weight: 1.8, fillColor: c, fillOpacity: 0.28 })
+            .bindPopup(
+              `<p class="nat-popup-t">Lote ${esc(l.lote)}</p><p class="nat-popup-d">${l.operador ? `Opera ${esc(l.operador)}. ` : ""}${esc(l.contrato ?? "")}${l.zona ? `, ${esc(l.zona.toLowerCase())}` : ""}. ${l.ha}.</p><p class="nat-popup-d">${l.nativas + l.campesinas ? `<b>${n(l.nativas + l.campesinas)} comunidades</b> tienen su centro adentro. ` : "Ninguna comunidad del registro tiene su centro adentro. "}${l.areas.length ? `Se superpone a ${l.areas.map((x) => esc(x.nombre)).join(", ")}.` : ""}</p>`,
+              { className: "nat-popup", maxWidth: 300 },
+            )
+            .on("click", () => setElegido(l.lote))
+            .addTo(grupo);
+        }
+      }
+      return grupo;
+    });
+    poner("oleoducto", capas.oleoducto, () => {
+      const grupo = L.layerGroup();
+      for (const t of datos.oleoducto.tramos) {
+        for (const a of t.lineas) {
+          const linea: [number, number][] = [];
+          for (let i = 0; i < a.length; i += 2) linea.push([a[i + 1], a[i]]);
+          L.polyline(linea, { pane: "bordes", color: "rgb(20 20 20)", weight: 5, opacity: 0.9 }).addTo(grupo);
+          L.polyline(linea, { pane: "bordes", color: "rgb(255 255 255)", weight: 2.2, dashArray: "8 6" })
+            .bindPopup(`<p class="nat-popup-t">${esc(t.tramo)}</p><p class="nat-popup-d">Oleoducto Norperuano${t.desde && t.hasta ? `, de ${esc(t.desde)} a ${esc(t.hasta)}` : ""}. Unos ${n(t.km)} km. ${t.nativas ? `${n(t.nativas)} comunidades nativas a menos de 5 km.` : ""}</p>`, { className: "nat-popup" })
+            .addTo(grupo);
+        }
+      }
+      return grupo;
+    });
+    poner("anp", capas.anp, () => capaArcgis(L, SERNANP, SERNANP_BORDES, { pane: "bordes", maxZoom: 16, opacity: 0.9, attribution: "Áreas protegidas: SERNANP" }));
+  }, [mb, capas.lotes, capas.oleoducto, capas.anp, datos]);
+
+  // Las comunidades, sólo si se piden: son seis mil puntos y se bajan aparte.
+  useEffect(() => {
+    if (!mb) return;
+    const { L, mapa } = mb;
+    s.current.comunidades?.remove();
+    delete s.current.comunidades;
+    if (!capas.comunidades) return;
+    const c = new AbortController();
+    fetch(`${base}/territorios-indigenas/datos`, { signal: c.signal })
+      .then((r) => r.json())
+      .then((d: { filas: [number, string, string, number, number, number][] }) => {
+        const grupo = L.layerGroup();
+        const lienzo = L.canvas({ pane: "puntos" });
+        for (const f of d.filas) L.circleMarker([f[5], f[4]], { renderer: lienzo, radius: 2.6, color: "rgb(10 20 15)", weight: 0.5, fillColor: f[2] === "n" ? "rgb(90 220 150)" : "rgb(250 200 80)", fillOpacity: 0.9, interactive: false }).addTo(grupo);
+        s.current.comunidades = grupo.addTo(mapa);
+      })
+      .catch(() => undefined);
+    return () => c.abort();
+  }, [mb, capas.comunidades, base]);
+
+  const ir = (l: LoteApp) => {
+    setElegido(l.lote);
+    volar(mb, { punto: [l.lon, l.lat], zoom: 8 });
+  };
+  const conComunidades = datos.lotes.filter((l) => l.nativas + l.campesinas > 0);
+  const conAreas = datos.lotes.filter((l) => l.areas.length);
+  const el = datos.lotes.find((l) => l.lote === elegido) ?? null;
+  const maxCom = Math.max(1, ...conComunidades.map((l) => l.nativas + l.campesinas));
+
+  const mapa = (
+    <div className="nat-visor nat-app-mapa absolute inset-0 scroll-mt-16">
+      <div ref={div} className="absolute inset-0" role="region" aria-label="Mapa de los lotes de petróleo y gas del Perú" />
+      {!mb && <div aria-hidden className="absolute inset-0 animate-pulse bg-paperDeep" />}
+      <div className="nat-app-ctrl pointer-events-auto absolute left-3 top-3 z-[500] max-w-[17rem] rounded-xl">
+        <button type="button" aria-expanded={leyenda} onClick={() => setLeyenda((v) => !v)} className="flex min-h-10 w-full items-center gap-2 px-3 text-micro font-semibold text-ink">
+          <IconoPixel nombre="alerta" tamano={12} className="text-granate" /> Qué se ve
+          <span aria-hidden className={cn("ml-auto text-mute transition-transform", leyenda && "rotate-180")}>▾</span>
+        </button>
+        <div className={cn("px-3 pb-3", !leyenda && "hidden")}>
+          <ul className="space-y-1.5 text-micro text-ink">
+            <li className="flex items-center gap-2">
+              <span aria-hidden className="h-3.5 w-3.5 shrink-0 rounded-[2px] border-2 border-[rgb(255_84_64)] bg-[rgb(255_84_64/0.3)]" /> Lote con comunidades adentro
+            </li>
+            <li className="flex items-center gap-2">
+              <span aria-hidden className="h-3.5 w-3.5 shrink-0 rounded-[2px] border-2 border-[rgb(250_200_70)] bg-[rgb(250_200_70/0.3)]" /> Lote sobre un área protegida
+            </li>
+            <li className="flex items-center gap-2">
+              <span aria-hidden className="h-3.5 w-3.5 shrink-0 rounded-[2px] border-2 border-[rgb(120_190_255)] bg-[rgb(120_190_255/0.3)]" /> Otro lote con contrato
+            </li>
+            <li className="flex items-center gap-2">
+              <span aria-hidden className="h-0 w-3.5 shrink-0 border-t-2 border-dashed border-ink" /> Oleoducto Norperuano
+            </li>
+          </ul>
+          <p className="mt-2 border-t border-line pt-2 text-micro leading-snug text-inkSoft">Toca un lote para ver quién lo opera y con qué se cruza.</p>
+        </div>
+      </div>
+    </div>
+  );
+
+  const fichaLote = el ? (
+    <div className="rounded-2xl border border-granate/40 bg-granate-50 p-3.5">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <p className="font-display text-bloque font-bold leading-tight text-ink">Lote {el.lote}</p>
+          <p className="mt-0.5 text-meta text-inkSoft">{el.operador ?? "Sin operador en el registro"}</p>
+        </div>
+        <button type="button" onClick={() => setElegido(null)} aria-label="Quitar la selección" className="grid h-9 w-9 shrink-0 place-items-center rounded-lg text-ink hover:bg-paper">
+          <IconoPixel nombre="cerrar" tamano={13} />
+        </button>
+      </div>
+      <dl className="mt-2.5 grid grid-cols-2 gap-2">
+        {[
+          [el.ha, "de superficie"],
+          [n(el.nativas + el.campesinas), "comunidades con su centro adentro"],
+          [n(el.areas.length), "áreas protegidas superpuestas"],
+          [el.suscrito ? el.suscrito.slice(0, 4) : "Sin dato", "año del contrato"],
+        ].map(([v, e]) => (
+          <div key={e} className="rounded-xl border border-line bg-paper px-3 py-2">
+            <dd className="font-display text-bloque font-bold leading-none tabular-nums text-ink">{v}</dd>
+            <dt className="mt-1 text-micro leading-snug text-inkSoft">{e}</dt>
+          </div>
+        ))}
+      </dl>
+      {el.areas.length ? (
+        <ul className="mt-2 space-y-1">
+          {el.areas.map((a) => (
+            <li key={a.codigo}>
+              <a href={rutaEn(base, `/areas-protegidas/${a.codigo}?desde=petroleo`)} className="inline-flex min-h-9 items-center gap-1.5 text-meta font-semibold text-granate hover:underline">
+                {a.nombre} <IconoPixel nombre="flecha" tamano={10} />
+              </a>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      <p className="mt-1 text-micro text-inkSoft">
+        {el.contrato}
+        {el.zona ? `. ${el.zona}` : ""}
+        {el.focos ? `. ${n(el.focos)} focos de calor adentro esta semana` : ""}.
+      </p>
+    </div>
+  ) : null;
+
+  const resumen = (
+    <div className="space-y-4">
+      {fichaLote}
+      <p className="text-meta leading-relaxed text-inkSoft">Cada polígono es un lote con contrato para explorar o sacar petróleo o gas. En rojo, los que tienen comunidades indígenas adentro; en amarillo, los que se superponen a un área protegida.</p>
+      <section aria-labelledby="pet-com">
+        <h2 id="pet-com" className="font-display text-bloque font-bold text-ink">
+          Lotes con comunidades adentro
+        </h2>
+        <div className="mt-2 -mx-3">
+          {conComunidades.map((l) => (
+            <FilaLugar key={l.lote} titulo={`Lote ${l.lote}`} detalle={l.operador ?? undefined} cifra={`${n(l.nativas + l.campesinas)} comunidades`} barra={(l.nativas + l.campesinas) / maxCom} tono="fuego" activa={elegido === l.lote} onClick={() => ir(l)} />
+          ))}
+        </div>
+      </section>
+      <p className="rounded-xl bg-paperSoft p-3 text-micro leading-relaxed text-inkSoft">Tener un lote no es contaminar, y un lote no tiene pozos en toda su superficie. El cruce dice dónde coinciden un contrato y un territorio, no qué pasó ahí.</p>
+    </div>
+  );
+
+  const panelAreas = (
+    <div>
+      <p className="text-meta leading-relaxed text-inkSoft">Los {n(conAreas.length)} lotes que se superponen a un área protegida. La superposición se cuenta desde el 1 % del lote o del área.</p>
+      <div className="mt-2 -mx-3">
+        {conAreas.map((l) => (
+          <FilaLugar key={l.lote} titulo={`Lote ${l.lote}`} detalle={l.areas.map((a) => a.nombre).join(", ")} cifra={`${l.areas.length} ${l.areas.length === 1 ? "área" : "áreas"}`} tono="oro" activa={elegido === l.lote} onClick={() => ir(l)} />
+        ))}
+      </div>
+      <div className="mt-3">{fichaLote}</div>
+    </div>
+  );
+
+  const panelOleoducto = (
+    <div>
+      <div className="grid grid-cols-2 gap-2">
+        {[
+          [`${n(datos.oleoducto.km)} km`, "mide el Oleoducto Norperuano"],
+          [n(datos.oleoducto.nativas), "comunidades nativas a menos de 5 km"],
+        ].map(([v, e]) => (
+          <div key={e} className="rounded-xl border border-line bg-paperSoft px-3 py-2.5">
+            <p className="font-display text-bloque font-bold leading-none tabular-nums text-ink">{v}</p>
+            <p className="mt-1 text-micro leading-snug text-inkSoft">{e}</p>
+          </div>
+        ))}
+      </div>
+      <p className="mt-3 text-meta leading-relaxed text-inkSoft">Lleva el petróleo de la selva norte hasta la costa de Piura. Sus tramos:</p>
+      <div className="mt-2 -mx-3">
+        {datos.oleoducto.tramos.map((t, i) => (
+          <FilaLugar
+            key={i}
+            titulo={t.tramo}
+            detalle={t.desde && t.hasta ? `De ${t.desde} a ${t.hasta}` : undefined}
+            cifra={`${n(t.km)} km`}
+            onClick={() => {
+              const a = t.lineas[0];
+              if (a?.length) volar(mb, { punto: [a[Math.floor(a.length / 4) * 2], a[Math.floor(a.length / 4) * 2 + 1]], zoom: 8 });
+            }}
+          />
+        ))}
+      </div>
+      <p className="mt-3 rounded-xl bg-paperSoft p-3 text-micro leading-relaxed text-inkSoft">Este sitio no tiene un registro de derrames: el OEFA no lo publica como dato abierto. Aquí sólo se ve por dónde pasa el tubo y quién vive cerca.</p>
+    </div>
+  );
+
+  const panelLotes = (
+    <div>
+      <p className="text-meta leading-relaxed text-inkSoft">Los {n(datos.lotes.length)} lotes con contrato, de los que más comunidades tienen adentro a los que menos.</p>
+      <div className="mt-2 -mx-3 max-h-[26rem] overflow-y-auto">
+        {datos.lotes.map((l) => (
+          <FilaLugar key={l.lote} titulo={`Lote ${l.lote}`} detalle={l.operador ?? undefined} cifra={l.ha} activa={elegido === l.lote} onClick={() => ir(l)} />
+        ))}
+      </div>
+    </div>
+  );
+
+  const panelCapas = (
+    <div className="-mx-3 space-y-0.5">
+      <InterruptorCapa activa={resaltar} alCambiar={setResaltar} color="rgb(var(--granate))" nombre="Resaltar sobre el fondo" texto="Atenúa la imagen del satélite para que los lotes se noten más." />
+      <InterruptorCapa activa={capas.lotes} alCambiar={(v) => setCapas((c) => ({ ...c, lotes: v }))} color="rgb(255 84 64)" nombre="Lotes con contrato" texto="Perupetro: lotes de exploración y explotación." />
+      <InterruptorCapa activa={capas.oleoducto} alCambiar={(v) => setCapas((c) => ({ ...c, oleoducto: v }))} color="rgb(255 255 255)" nombre="Oleoducto Norperuano" texto="Perupetro, con datos de Petroperú." />
+      <InterruptorCapa activa={capas.comunidades} alCambiar={(v) => setCapas((c) => ({ ...c, comunidades: v }))} color="rgb(90 220 150)" nombre="Comunidades indígenas" texto="Ministerio de Cultura: un punto por comunidad. Tarda un momento en cargar." />
+      <InterruptorCapa activa={capas.anp} alCambiar={(v) => setCapas((c) => ({ ...c, anp: v }))} color="rgb(120 230 150)" nombre="Áreas protegidas" texto="SERNANP, sólo el borde." />
+    </div>
+  );
+
+  return (
+    <Espacio
+      mapa={mapa}
+      panel={
+        <PanelApp
+          icono="mineria"
+          titulo="Petróleo y gas"
+          bajada="Los lotes con contrato, el oleoducto y con qué territorios se cruzan."
+          cifras={datos.cifras}
+          activa={pestana}
+          alCambiar={setPestana}
+          pestanas={[
+            { clave: "resumen", texto: "Resumen", contenido: resumen },
+            { clave: "areas", texto: "Sobre áreas protegidas", contenido: panelAreas },
+            { clave: "oleoducto", texto: "Oleoducto", contenido: panelOleoducto },
+            { clave: "lotes", texto: "Todos los lotes", contenido: panelLotes },
+            { clave: "capas", texto: "Capas", contenido: panelCapas },
+          ]}
+          pie={
+            <>
+              {datos.nota} <a href={datos.fuente.url} target="_blank" rel="noopener noreferrer" className="font-semibold text-granate hover:underline">{datos.fuente.nombre}</a>. Consultado el {datos.consultado}.
+            </>
+          }
+        />
+      }
+    />
+  );
+}

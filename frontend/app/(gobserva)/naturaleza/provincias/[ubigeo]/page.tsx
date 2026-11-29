@@ -3,6 +3,7 @@ import siluetaJson from "@/data/naturaleza/silueta.json";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Migas } from "@/components/patrones/Migas";
+import { AntesAhoraLugar } from "@/components/naturaleza/AntesAhoraLugar";
 import { IconoPixel } from "@/components/naturaleza/IconoPixel";
 import { Cifra } from "@/components/naturaleza/app/Cifra";
 import { MapaRegiones } from "@/components/naturaleza/app/MapaRegiones";
@@ -120,6 +121,9 @@ export default function FichaProvincia({ params }: { params: { ubigeo: string } 
         </Caja>
 
         <div className="min-w-0 space-y-4">
+          <Caja icono="satelite" titulo="Desde el satélite" meta={`Donde más alertas tiene: ${p.distritos[0].nombre}. En 2000 y en la imagen de 30 m más clara de los últimos meses. Arrastra la cortina.`}>
+            <AntesAhoraLugar lon={p.distritos[0].centro[0]} lat={p.distritos[0].centro[1]} ayer={new Date(Date.now() - 5 * 3600_000 - 86_400_000).toISOString().slice(0, 10)} nombre={p.nombre} enlaceVisor={rutaEn(base, `/satelite?c=${p.distritos[0].centro[0].toFixed(3)},${p.distritos[0].centro[1].toFixed(3)},11&desde=provincias`)} />
+          </Caja>
           <Caja icono="lugar" titulo={`Las provincias de ${p.region}`} meta="Las que tienen alertas de bosque este año." cuerpo="p-2">
             <ol>
               {/* recorte: las diez con más alertas de la región; la ficha de la región tiene el resto. */}

@@ -13,6 +13,7 @@ export function GET() {
     { ruta: "/areas-protegidas", prioridad: 0.8 },
     { ruta: "/incendios", prioridad: 0.8 },
     { ruta: "/mar", prioridad: 0.8 },
+    { ruta: "/petroleo", prioridad: 0.8 },
     { ruta: "/quien-incumple", prioridad: 0.8 },
     { ruta: "/normas", prioridad: 0.7 },
     { ruta: "/quien-responde", prioridad: 0.7 },

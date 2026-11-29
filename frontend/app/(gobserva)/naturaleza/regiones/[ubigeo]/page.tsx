@@ -17,6 +17,8 @@ import { numero } from "@/lib/formato";
 import { perdidaDe, perdidaHa, resumenPerdida } from "@/lib/naturaleza-bosque";
 import { alertas, diaMes } from "@/lib/naturaleza-datos";
 import { MiniaturasEspecies } from "@/components/naturaleza/Especie";
+import { AntesAhoraLugar } from "@/components/naturaleza/AntesAhoraLugar";
+import { distritos } from "@/lib/naturaleza-distritos";
 import { especiesDeRegion } from "@/lib/naturaleza-especies";
 import { DEPARTAMENTOS, region, regiones } from "@/lib/naturaleza-regiones";
 
@@ -56,6 +58,8 @@ export default function FichaRegion({ params }: { params: { ubigeo: string } }) 
   const caja = (mapaJson as unknown as { regiones: Record<string, { caja: [number, number, number, number] }> }).regiones[r.ubigeo]?.caja;
   const sinNada = !r.alertas && !r.mineriaHa && !r.focos7d;
   const vida = especiesDeRegion(r.ubigeo);
+  // Para la imagen de satélite: su distrito con más alertas.
+  const peor = distritos().find((d) => d.ubigeoRegion === r.ubigeo) ?? null;
   const perdida = perdidaDe(r.ubigeo);
   const rp = perdida ? resumenPerdida(perdida.ha) : null;
   const otra = perdidaHa.departamentos.find((d) => d.ubigeo !== r.ubigeo)!.ubigeo;
@@ -209,6 +213,11 @@ export default function FichaRegion({ params }: { params: { ubigeo: string } }) 
         </div>
 
         <div className="min-w-0 space-y-4">
+          {peor ? (
+            <Caja icono="satelite" titulo="Desde el satélite" meta={`Su distrito con más alertas, ${peor.nombre}, en 2000 y en la imagen de 30 m más clara de los últimos meses. Arrastra la cortina.`}>
+              <AntesAhoraLugar lon={peor.centro[0]} lat={peor.centro[1]} ayer={new Date(Date.now() - 5 * 3600_000 - 86_400_000).toISOString().slice(0, 10)} nombre={r.nombre} enlaceVisor={rutaEn(base, `/satelite?c=${peor.centro[0].toFixed(3)},${peor.centro[1].toFixed(3)},11&desde=regiones`)} />
+            </Caja>
+          ) : null}
           <Caja icono="explorar" titulo="Sigue en los mapas" meta="Cada puerta abre el tema ya en esta región, y desde ahí puedes volver.">
             <ul className="space-y-2">
               {puertas.map((p) => (
