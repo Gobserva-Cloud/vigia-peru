@@ -1,3 +1,5 @@
+import { distrito } from "@/lib/naturaleza-distritos";
+import { lugarDe } from "@/lib/naturaleza-ubigeos";
 import historiaJson from "@/data/naturaleza/mineria_historia.json";
 import { catastro, catastroAnp } from "@/lib/naturaleza-catastro";
 import { hectareas } from "@/components/naturaleza/comun";
@@ -83,6 +85,14 @@ export default async function MineriaIlegal() {
       metalicas: numero(catastro.pais.metalicas),
       noMetalicas: numero(catastro.pais.no_metalicas),
       regiones: catastro.departamentos.map((d) => ({ ubigeo: d.ubigeo, nombre: d.nombre, tituladas: d.tituladas, ha: d.tituladas_ha, haTexto: hectareas(d.tituladas_ha) })),
+      // recorte: los 10 distritos con más superficie titulada; la tabla descargable trae los demás.
+      distritos: [...catastro.distritos]
+        .sort((a, b) => b[2] - a[2])
+        .slice(0, 10)
+        .map((d) => {
+          const l = lugarDe(d[0]);
+          return { ubigeo: d[0], nombre: l.distrito ?? d[0], donde: [l.provincia, l.region].filter(Boolean).join(", "), tituladas: d[1], ha: d[2], haTexto: hectareas(d[2]), conFicha: Boolean(distrito(d[0])) };
+        }),
       sobreAreas: {
         total: numero(catastroAnp.totales.areas),
         concesiones: numero(catastroAnp.totales.tituladas + catastroAnp.totales.en_tramite),

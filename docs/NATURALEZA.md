@@ -134,7 +134,7 @@ Los datos son archivos JSON en `frontend/data/naturaleza/`, generados por los sc
 ## 3. Para programas y asistentes
 
 - **Descargas** (`/datos`): 51 tablas, en CSV (`/datos/<clave>`) y JSON (`?formato=json`). Temas: Bosques, Minería, Mar, Áreas protegidas, Incendios, Sanciones, Flora y fauna, Leyes y Congreso.
-- **Servidor MCP** (`/mcp`), versión 1.4.0, 18 herramientas de sólo lectura: `derechos_sobre_el_territorio` (comunidades, lotes y concesiones), `buscar`, `lo_ultimo`, `que_hay_aqui`, `bosque_perdido`, `mar`, `mineria_y_politica`, `series_historicas`, `ficha_region`, `ficha_provincia`, `ficha_distrito`, `ficha_area_protegida`, `ficha_especie`, `sancionado`, `ley`, `votacion_congreso`, `tablas` y `consultar_tabla`.
+- **Servidor MCP** (`/mcp`), versión 1.5.0, 19 herramientas de sólo lectura: `barcos_de_pesca` (cada barco con su ficha), `derechos_sobre_el_territorio` (comunidades, lotes y concesiones), `buscar`, `lo_ultimo`, `que_hay_aqui`, `bosque_perdido`, `mar`, `mineria_y_politica`, `series_historicas`, `ficha_region`, `ficha_provincia`, `ficha_distrito`, `ficha_area_protegida`, `ficha_especie`, `sancionado`, `ley`, `votacion_congreso`, `tablas` y `consultar_tabla`.
 - **Canal RSS** (`/hoy.xml`): «Lo último» en Atom, una entrada por tema con su fecha de corte y su fuente.
 - **Otros puntos de entrada**: `/satelite/aqui?lon=&lat=`, `/buscar/indice`, `/datos/catalogo`, `/sitemap.xml`.
 

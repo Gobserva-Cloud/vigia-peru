@@ -197,6 +197,9 @@ export default function AppConcesiones({ datos, base }: { datos: DatosConcesione
           <IconoPixel nombre="cerrar" tamano={13} />
         </button>
       </div>
+      <a href={rutaEn(base, `/concesiones-forestales/${el[0]}?desde=concesiones`)} className="nat-boton mt-2.5 inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-xl bg-granate px-3 text-meta font-semibold text-paper">
+        Abrir su página completa <IconoPixel nombre="flecha" tamano={11} />
+      </a>
       <div className="mt-2.5">
         <AntesAhoraLugar key={el[0]} lon={el[7]} lat={el[8]} ayer={datos.ayer} nombre={titulo(el)} enlaceVisor={rutaEn(base, `/satelite?c=${el[7].toFixed(3)},${el[8].toFixed(3)},12&capa=forestales&desde=concesiones`)} />
       </div>

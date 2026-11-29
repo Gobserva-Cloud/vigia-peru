@@ -68,7 +68,7 @@ const n = (v: number) => v.toLocaleString("es-PE");
 /** La misma imagen de radar, más grande, para la lupa. */
 const grande = (url: string) => url.replace("/600x360.png", "/1200x720.png");
 
-export default function AppMar({ datos, base, pestanaInicial }: { datos: DatosMar; base: string; pestanaInicial: string }) {
+export default function AppMar({ datos, base, pestanaInicial, barcoInicial }: { datos: DatosMar; base: string; pestanaInicial: string; barcoInicial?: number | null }) {
   const div = useRef<HTMLDivElement>(null);
   const mb = useMapaBase(div, { encuadre: [[-20.5, -87], [-2.5, -70]], maxZoom: 11 });
   const [pestana, setPestana] = useState(pestanaInicial);
@@ -286,7 +286,7 @@ export default function AppMar({ datos, base, pestanaInicial }: { datos: DatosMa
         <h2 className="font-display text-bloque font-bold text-ink">Barco por barco</h2>
         <p className="mt-0.5 text-micro leading-relaxed text-inkSoft">Elige uno y el mapa muestra dónde pescó, con quién se encontró, cuándo dejó de transmitir y a qué puertos entró. Algunos barcos peruanos transmiten un código mal puesto y salen con otra bandera.</p>
         <div className="mt-2">
-          <BarcosMar mb={mb} base={base} limite={datos.limite.anillo} franjaMillas={datos.franjaMillas} banderaInicial={banderaBarcos} />
+          <BarcosMar mb={mb} base={base} limite={datos.limite.anillo} franjaMillas={datos.franjaMillas} banderaInicial={banderaBarcos} barcoInicial={barcoInicial} />
         </div>
       </section>
       <p className="rounded-xl bg-paperSoft p-3 text-micro leading-relaxed text-inkSoft">

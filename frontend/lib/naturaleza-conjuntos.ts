@@ -20,6 +20,7 @@ import { alertas } from "./naturaleza-datos";
 import { sancionados } from "./naturaleza-empresas";
 import { especiesPorId, lugaresConsultado, lugaresDe } from "./naturaleza-especies";
 import { DEPARTAMENTOS } from "./naturaleza-regiones";
+import { nombreUbigeo } from "./naturaleza-ubigeos";
 import { barcos, mar, nombreBandera, barcosDetalle, fichasBarcos } from "./naturaleza-mar";
 import { comunidades, territorios } from "./naturaleza-territorios";
 import { mineria } from "./naturaleza-mineria";
@@ -375,8 +376,8 @@ export const CONJUNTOS: Conjunto[] = [
     fuente: "INGEMMET, catastro minero (GEOCATMIN)",
     licencia: "Dato público; referencial, según el INGEMMET",
     fecha: catastro.consultado,
-    columnas: ["ubigeo", "departamento", "tituladas", "tituladas_ha", "en_tramite", "en_tramite_ha"],
-    filas: () => catastro.distritos.map((d) => [d[0], DEPARTAMENTOS[d[0].slice(0, 2)] ?? null, d[1], d[2], d[3], d[4]]),
+    columnas: ["ubigeo", "departamento", "provincia", "distrito", "tituladas", "tituladas_ha", "en_tramite", "en_tramite_ha"],
+    filas: () => catastro.distritos.map((d) => [d[0], DEPARTAMENTOS[d[0].slice(0, 2)] ?? null, nombreUbigeo(d[0].slice(0, 4)), nombreUbigeo(d[0]), d[1], d[2], d[3], d[4]]),
   },
   {
     clave: "mineria-desde-1985",

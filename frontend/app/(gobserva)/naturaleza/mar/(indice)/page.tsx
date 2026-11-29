@@ -77,14 +77,14 @@ function MapaMar({ className }: { className?: string }) {
  * el sitio no dice qué barco o instalación sería el origen. Los barcos por AIS no están: su fuente pide clave.
  */
 export default async function Mar(
-  props: { searchParams?: Promise<{ ver?: string; lab?: string; anio?: string; pagina?: string; orden?: string }> }
+  props: { searchParams?: Promise<{ ver?: string; lab?: string; anio?: string; pagina?: string; orden?: string; barco?: string }> }
 ) {
   const searchParams = await props.searchParams;
   const base = await baseProducto("naturaleza");
   // El mapa es la entrada: «/mar», «?ver=barcos» y «?ver=manchas» abren la app de mapa en esa pestaña. Las tablas y lo que
   // no es de mapa (anchoveta, temperatura, cómo leerlo) van en páginas de tablero: «?ver=barcos-tabla», «?ver=pesca»…
   const ver = searchParams?.ver ?? "";
-  const enMapa = ver === "" || ver === "resumen" || ver === "barcos" || ver === "manchas" || ver === "mapa";
+  const enMapa = ver === "" || ver === "resumen" || ver === "barcos" || ver === "manchas" || ver === "entran" || ver === "mapa";
   const alias: Record<string, Vista> = { "barcos-tabla": "barcos", "manchas-tabla": "manchas" };
   const vista: Vista = alias[ver] ?? (VISTAS.some((v) => v.clave === ver) ? (ver as Vista) : "resumen");
   const ruta = (v: Vista, extra = "") => rutaEn(base, v === "resumen" ? "/mar" : `/mar?ver=${v === "barcos" ? "barcos-tabla" : v === "manchas" ? "manchas-tabla" : v}${extra}`);
@@ -169,7 +169,7 @@ export default async function Mar(
       atribucion: { texto: barcos.atribucion, url: barcos.fuente.url },
       consultado: fechaCorta(barcos.consultado),
     };
-    return <AppMar datos={datos} base={base} pestanaInicial={ver === "barcos" || ver === "manchas" ? ver : "resumen"} />;
+    return <AppMar datos={datos} base={base} pestanaInicial={ver === "barcos" || ver === "manchas" || ver === "entran" ? ver : "resumen"} barcoInicial={/^\d+$/.test(searchParams?.barco ?? "") ? Number(searchParams!.barco) : null} />;
   }
 
   return (

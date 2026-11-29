@@ -190,6 +190,9 @@ export default function AppPetroleo({ datos, base }: { datos: DatosPetroleo; bas
           <IconoPixel nombre="cerrar" tamano={13} />
         </button>
       </div>
+      <a href={rutaEn(base, `/petroleo/lotes/${encodeURIComponent(el.lote)}?desde=petroleo`)} className="nat-boton mt-2.5 inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-xl bg-granate px-3 text-meta font-semibold text-paper">
+        Abrir la página del lote <IconoPixel nombre="flecha" tamano={11} />
+      </a>
       <div className="mt-2.5">
         <AntesAhoraLugar key={el.lote} lon={el.lon} lat={el.lat} ayer={datos.ayer} nombre={`Lote ${el.lote}`} enlaceVisor={rutaEn(base, `/satelite?c=${el.lon.toFixed(3)},${el.lat.toFixed(3)},12&capa=lotes&desde=petroleo`)} />
       </div>

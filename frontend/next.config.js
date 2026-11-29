@@ -20,6 +20,9 @@ const nextConfig = {
   // que traza Next. En Windows la traza de `next/og` pierde su fuente y sus .wasm (el mismo
   // bug de rutas que se cuenta en app/icon.tsx), así que se agregan a mano. Cloud Run no
   // usa las trazas: ahí no cambia nada.
+  // Los metadatos llegan con la página, como en Next 14: en streaming (el modo por defecto de Next 15) la hidratación
+  // fallaba a veces con la caché del navegador caliente (error 418 de React) y la página se volvía a pintar entera.
+  htmlLimitedBots: /.*/,
   outputFileTracingIncludes: {
     "/{icon,apple-icon}": ["./node_modules/next/dist/compiled/@vercel/og/*.{ttf,wasm}"],
     "/**/opengraph-image-*": ["./node_modules/next/dist/compiled/@vercel/og/*.{ttf,wasm}"],

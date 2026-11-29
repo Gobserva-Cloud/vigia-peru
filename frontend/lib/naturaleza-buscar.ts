@@ -5,14 +5,18 @@
  */
 import "server-only";
 import { hectareas } from "@/components/naturaleza/comun";
+import { concesiones, nombreTipo } from "./naturaleza-concesiones";
 import { CONJUNTOS } from "./naturaleza-conjuntos";
 import { alertas } from "./naturaleza-datos";
 import { sancionados } from "./naturaleza-empresas";
 import { especiesPorId } from "./naturaleza-especies";
 import { LEYES_DETALLE } from "./naturaleza-leyes";
+import { fichasBarcos, nombreBandera } from "./naturaleza-mar";
+import { etapa, petroleo } from "./naturaleza-petroleo";
 import { provincias } from "./naturaleza-provincias";
-import { regiones } from "./naturaleza-regiones";
+import { DEPARTAMENTOS, regiones } from "./naturaleza-regiones";
 import { anp, metas } from "./naturaleza-resumen";
+import { territorios } from "./naturaleza-territorios";
 
 export interface Hallazgo {
   /** «region», «area», «distrito», «ley», «seccion», «especie», «sancionado», «datos». */
@@ -66,6 +70,11 @@ export function indice(): Hallazgo[] {
     ...SECCIONES.map(([n, d, r]) => ({ t: "seccion", n, d, r })),
     ...[...especiesPorId().values()].map((e) => ({ t: "especie", n: e.nombre, d: `${e.cientifico}. ${e.grupo}${e.estado ? `. ${e.estado.nombre}` : ""}`, r: `/flora-y-fauna/${e.id}` })),
     ...sancionados().map((s) => ({ t: "sancionado", n: s.nombre, d: `${s.tipo}. ${s.hechos.length} ${s.hechos.length === 1 ? "sanción reciente" : "sanciones recientes"}${s.departamentos.length ? `. ${s.departamentos.slice(0, 2).join(", ")}` : ""}`, r: `/quien-incumple/${s.clave}` })),
+    ...petroleo.lotes.map((l) => ({ t: "lote", n: `Lote ${l.lote}`, d: `${l.operador ?? "Sin operador en el registro"}. ${etapa(l.contrato) ?? "Contrato"}${l.zona ? `, ${l.zona.toLowerCase()}` : ""}. ${hectareas(l.ha)}`, r: `/petroleo/lotes/${encodeURIComponent(l.lote)}` })),
+    ...fichasBarcos.fichas.filter((f) => f.nombre).map((f) => ({ t: "barco", n: f.nombre as string, d: `Barco de pesca de ${nombreBandera(f.bandera ?? "SIN")}. ${(f.horas_dentro + f.horas_franja).toLocaleString("es-PE")} horas de pesca frente al Perú en un año`, r: `/mar/barcos/${f.id}` })),
+    ...territorios.comunidades.map((c) => ({ t: "comunidad", n: c[1], d: `Comunidad ${c[2] === "n" ? "nativa" : c[2] === "c" ? "campesina" : "indígena"}${c[3] ? ` del pueblo ${c[3]}` : ""}${c[5] && DEPARTAMENTOS[c[5].slice(0, 2)] ? `, ${DEPARTAMENTOS[c[5].slice(0, 2)]}` : ""}`, r: `/territorios-indigenas/${c[0]}` })),
+    // recorte: las concesiones forestales de 5 000 hectáreas o más; las demás se abren desde su mapa.
+    ...concesiones.concesiones.filter((f) => f[4] >= 5000 && f[2]).map((f) => ({ t: "concesion", n: f[2] as string, d: `Concesión de ${nombreTipo(f[1]).toLowerCase()}${f[3] && DEPARTAMENTOS[f[3]] ? ` en ${DEPARTAMENTOS[f[3]]}` : ""}. ${hectareas(f[4])}`, r: `/concesiones-forestales/${f[0]}` })),
     ...CONJUNTOS.map((c) => ({ t: "datos", n: c.titulo, d: `Tabla en CSV y JSON. ${c.fuente}`, r: `/datos#${c.tema.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").replace(/[^a-z]+/g, "-")}` })),
   ];
 }

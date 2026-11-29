@@ -43,7 +43,7 @@ export interface DatosMineria {
   sitios: { lon: number; lat: number; area: string | null; nombreArea: string | null; tipo: string; estado: string; lugar: string | null }[];
   reinfo: { total: number; actualizado: string | null };
   /** Las concesiones mineras del catastro del INGEMMET, en sumas: sin nombres de titulares. */
-  catastro?: { tituladas: string; tituladasHa: string; enTramite: string; enTramiteHa: string; metalicas: string; noMetalicas: string; regiones: { ubigeo: string; nombre: string; tituladas: number; ha: number; haTexto: string }[]; sobreAreas: { total: string; concesiones: string; ha: string; lista: { codigo: string; nombre: string; n: number; ha: number; haTexto: string; pct: string }[] }; fuente: { nombre: string; url: string }; consultado: string };
+  catastro?: { tituladas: string; tituladasHa: string; enTramite: string; enTramiteHa: string; metalicas: string; noMetalicas: string; regiones: { ubigeo: string; nombre: string; tituladas: number; ha: number; haTexto: string }[]; distritos: { ubigeo: string; nombre: string; donde: string; tituladas: number; ha: number; haTexto: string; conFicha: boolean }[]; sobreAreas: { total: string; concesiones: string; ha: string; lista: { codigo: string; nombre: string; n: number; ha: number; haTexto: string; pct: string }[] }; fuente: { nombre: string; url: string }; consultado: string };
   /** Aportes a la política: sólo para el enlace a su sección (/aportes). */
   financia: { aportantes: number } | null;
   consultado: string;
@@ -537,6 +537,13 @@ export default function AppMineria({ datos, base }: { datos: DatosMineria; base:
       <div className="mt-2 -mx-3">
         {cat.regiones.slice(0, 10).map((r) => (
           <FilaLugar key={r.ubigeo} titulo={r.nombre} detalle={`${formato.format(r.tituladas)} concesiones tituladas`} cifra={r.haTexto} barra={r.ha / Math.max(1, cat.regiones[0]?.ha ?? 1)} tono="oro" activa={depto === r.ubigeo} onClick={() => irADepto(r.ubigeo)} />
+        ))}
+      </div>
+      <h2 className="mt-5 font-display text-bloque font-bold text-ink">Los 10 distritos con más superficie titulada</h2>
+      <p className="mt-1 text-meta leading-relaxed text-inkSoft">Toca uno para abrir su ficha; si el distrito no tiene ficha propia, se abre la de su región.</p>
+      <div className="mt-2 -mx-3">
+        {cat.distritos.map((d) => (
+          <FilaLugar key={d.ubigeo} titulo={d.nombre} detalle={`${d.donde}. ${formato.format(d.tituladas)} concesiones tituladas`} cifra={d.haTexto} barra={d.ha / Math.max(1, cat.distritos[0]?.ha ?? 1)} tono="oro" onClick={() => window.location.assign(rutaEn(base, d.conFicha ? `/distritos/${d.ubigeo}?desde=mineria` : `/regiones/${d.ubigeo.slice(0, 2)}?desde=mineria`))} />
         ))}
       </div>
       <h2 className="mt-5 font-display text-bloque font-bold text-ink">Dentro de áreas protegidas</h2>

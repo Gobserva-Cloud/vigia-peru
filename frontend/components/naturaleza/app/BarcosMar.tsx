@@ -50,14 +50,14 @@ const APAGON = "rgb(200 150 255)";
 const PUERTO = "rgb(120 235 160)";
 type Capa = "pesca" | "encuentros" | "apagones" | "puertos";
 
-export function BarcosMar({ mb, base, limite, franjaMillas, banderaInicial }: { mb: MapaBase | null; base: string; limite: number[]; franjaMillas: number; banderaInicial?: string | null }) {
+export function BarcosMar({ mb, base, limite, franjaMillas, banderaInicial, barcoInicial }: { mb: MapaBase | null; base: string; limite: number[]; franjaMillas: number; banderaInicial?: string | null; /** El barco con el que se abre (viene de su página). */ barcoInicial?: number | null }) {
   const [fichas, setFichas] = useState<FichaBarco[] | null>(null);
   const [fallo, setFallo] = useState(false);
   const [zona, setZona] = useState<"todos" | "dentro" | "franja">("todos");
   const [bandera, setBandera] = useState<string | null>(banderaInicial ?? null);
   const [texto, setTexto] = useState("");
   const [orden, setOrden] = useState<"horas" | "apagones" | "encuentros">("horas");
-  const [elegido, setElegido] = useState<number | null>(null);
+  const [elegido, setElegido] = useState<number | null>(barcoInicial ?? null);
   const [ver, setVer] = useState<Record<Capa, boolean>>({ pesca: true, encuentros: true, apagones: true, puertos: true });
   const fichaRef = useRef<HTMLDivElement>(null);
   /** Qué se mira: los barcos uno por uno, o toda la flota con ficha junta por puertos, encuentros o vacíos de señal. */
@@ -379,6 +379,9 @@ export function BarcosMar({ mb, base, limite, franjaMillas, banderaInicial }: { 
             </button>
           </div>
 
+          <a href={`${base}/mar/barcos/${el.id}?desde=mar`} className="nat-boton mt-2.5 inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-xl bg-granate px-3 text-meta font-semibold text-paper">
+            Abrir la página de este barco <IconoPixel nombre="flecha" tamano={11} />
+          </a>
           <p className="mt-2.5 rounded-xl border border-line bg-paper px-3 py-2 text-meta leading-relaxed text-ink">
             {adentro.length ? (
               <>

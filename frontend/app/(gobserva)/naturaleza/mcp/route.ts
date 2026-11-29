@@ -18,7 +18,7 @@ import { FUENTES_SANCION, sancionados } from "@/lib/naturaleza-empresas";
 import { CATEGORIA_UICN, especiesPorId, lugaresDe } from "@/lib/naturaleza-especies";
 import { novedades } from "@/lib/naturaleza-hoy";
 import { LEYES_DETALLE } from "@/lib/naturaleza-leyes";
-import { barcos, mar, nombreBandera } from "@/lib/naturaleza-mar";
+import { barcos, fichasBarcos, mar, nombreBandera } from "@/lib/naturaleza-mar";
 import { mineria } from "@/lib/naturaleza-mineria";
 import { provincias } from "@/lib/naturaleza-provincias";
 import { DEPARTAMENTOS, regiones, ubigeoDe } from "@/lib/naturaleza-regiones";
@@ -27,7 +27,7 @@ import { anp, anpExtra, metas } from "@/lib/naturaleza-resumen";
 /**
  * El servidor MCP de Gobserva Naturaleza (https://naturaleza.gobserva.cloud/mcp), abierto y sin cuenta (2026-11-28, el
  * usuario: «tenemos que construir algún MCP de ello»). Habla JSON-RPC 2.0 sobre HTTP (el transporte «Streamable HTTP» del
- * Model Context Protocol, sin estado: cada POST se responde con un JSON) y expone dieciocho herramientas de sólo lectura sobre
+ * Model Context Protocol, sin estado: cada POST se responde con un JSON) y expone diecinueve herramientas de sólo lectura sobre
  * los mismos datos que el sitio. Cada respuesta trae su fuente y el enlace a la página, para que el asistente cite.
  *
  * Privacidad: lo mismo que el sitio. Las sanciones sólo nombran personas jurídicas; no hay DNI ni RUC 10; los congresistas
@@ -196,6 +196,78 @@ const HERRAMIENTAS: { name: string; description: string; inputSchema: object; ru
         temas: ["barcos", "manchas", "anchoveta", "temperatura"],
         url: `${H}/mar`,
         nota: "Las manchas son posibles, no derrames confirmados. Pide el detalle con `tema`.",
+      };
+    },
+  },
+  {
+    name: "barcos_de_pesca",
+    description: "Los barcos de pesca que la señal AIS dejó ver frente al Perú en los últimos doce meses, uno por uno (Global Fishing Watch): cuántas horas pescó cada uno dentro de las 200 millas y en la franja de alta mar de afuera, su bandera, sus permisos en registros públicos, a qué puertos entró, con qué barcos se encontró en altamar y cuándo dejó de transmitir. Úsala para «¿qué barcos chinos pescan frente al Perú?», «¿entró algún barco extranjero a las 200 millas?», «ficha del barco X» o «¿qué barcos apagaron su señal?». Sin `nombre` da la lista (filtra con `bandera` y `zona`); con `nombre` o `mmsi` da la ficha completa. No trae dueños ni armadores.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        nombre: { type: "string", description: "Opcional: nombre del barco, o parte." },
+        mmsi: { type: "string", description: "Opcional: el MMSI de 9 dígitos." },
+        bandera: { type: "string", description: "Opcional: código de tres letras (CHN, PER, ECU, ESP…) o el país en español." },
+        zona: { type: "string", enum: ["dentro", "franja"], description: "Opcional: «dentro» de las 200 millas o en la «franja» de alta mar de afuera." },
+        orden: { type: "string", enum: ["horas", "vacios", "encuentros"], description: "Opcional: por horas de pesca (por defecto), por vacíos de señal o por encuentros." },
+      },
+    },
+    run: (a) => {
+      const d = fichasBarcos;
+      const q = limpio(texto(a, "nombre"));
+      const mmsi = texto(a, "mmsi").replace(/\D/g, "");
+      const b = texto(a, "bandera");
+      const zona = texto(a, "zona");
+      const orden = texto(a, "orden");
+      const corta = (f: (typeof d.fichas)[number]) => ({
+        nombre: f.nombre,
+        bandera: f.bandera,
+        pais: nombreBandera(f.bandera ?? "SIN"),
+        mmsi: f.mmsi,
+        arte_de_pesca: f.arte,
+        horas_de_pesca_dentro_de_las_200_millas: f.horas_dentro,
+        horas_de_pesca_en_la_franja_de_afuera: f.horas_franja,
+        encuentros_con_otros_barcos: f.encuentros.total,
+        vacios_de_senal: f.apagones.total,
+        visitas_a_puerto: f.puertos.total,
+        url: `${H}/mar/barcos/${f.id}`,
+      });
+      const comun = { periodo: { desde: d.desde, hasta: d.hasta }, fuente: { ...d.fuente, consultado: d.consultado }, atribucion: "Powered by Global Fishing Watch. Licencia CC BY-NC 4.0: uso no comercial.", nota: `${d.nota} La pesca es aparente: la estima un modelo por cómo se mueve el barco. Pescar fuera de las 200 millas es legal. Un vacío de señal no prueba un apagado a propósito.` };
+      if (q || mmsi) {
+        const hallados = d.fichas.filter((f) => (mmsi ? f.mmsi === mmsi : limpio(f.nombre ?? "").includes(q)));
+        if (!hallados.length) return { error: "No hay un barco con ese nombre o MMSI entre los que tienen ficha.", cuantos_con_ficha: d.fichas.length, url: `${H}/mar?ver=entran` };
+        if (hallados.length > 1) return { coincidencias: hallados.slice(0, 15).map(corta), nota: "Hay varios: repite la consulta con el MMSI." };
+        const f = hallados[0];
+        return {
+          ...corta(f),
+          numero_omi: f.imo,
+          senal_de_llamada: f.senal,
+          eslora_m: f.eslora_m,
+          tonelaje_bruto_gt: f.tonelaje_gt,
+          transmite_desde: f.transmite_desde,
+          permisos_en_registros_publicos: f.permisos,
+          eventos_de_pesca: { total: f.pesca.total, los_mas_largos: f.pesca.puntos.slice(0, 15).map((x) => ({ lon: x[0], lat: x[1], dia: x[2], horas: x[3] })) },
+          encuentros: { total: f.encuentros.total, lista: f.encuentros.lista.map((e) => ({ dia: e.dia, lon: e.lon, lat: e.lat, horas: e.horas, con: e.con, bandera_del_otro: e.bandera_con ? nombreBandera(e.bandera_con) : null })) },
+          vacios_de_senal: { total: f.apagones.total, lista: f.apagones.lista.map((x) => ({ desde: x.desde, hasta: x.hasta, horas: x.horas, km_hasta_reaparecer: x.km, posible_apagado_a_proposito: x.intencional })) },
+          puertos: { total_de_visitas: f.puertos.total, lista: f.puertos.lista.slice(0, 20).map((x) => ({ dia: x.dia, puerto: x.puerto, pais: x.pais ? nombreBandera(x.pais) : null, horas: x.horas })) },
+          veces_casi_quieto_lejos_de_puerto: f.merodeos,
+          ...comun,
+        };
+      }
+      const cod = b ? (/^[A-Za-z]{3}$/.test(b) ? b.toUpperCase() : d.fichas.map((f) => f.bandera).find((c) => c && limpio(nombreBandera(c)) === limpio(b)) ?? "???") : null;
+      let lista = d.fichas.filter((f) => (!cod || f.bandera === cod) && (!zona || f.zonas.includes(zona as "dentro" | "franja")));
+      lista = [...lista].sort((x, y) => (orden === "vacios" ? y.apagones.total - x.apagones.total : orden === "encuentros" ? y.encuentros.total - x.encuentros.total : y.horas_dentro + y.horas_franja - (x.horas_dentro + x.horas_franja)));
+      const porBandera = new Map<string, number>();
+      for (const f of d.fichas) porBandera.set(f.bandera ?? "SIN", (porBandera.get(f.bandera ?? "SIN") ?? 0) + 1);
+      return {
+        barcos_con_ficha: d.fichas.length,
+        por_bandera: [...porBandera].sort((x, y) => y[1] - x[1]).map(([c, n]) => ({ bandera: c, pais: nombreBandera(c), barcos: n })),
+        hallados: lista.length,
+        // recorte: los 25 primeros según el orden pedido; la tabla descargable los trae todos.
+        barcos: lista.slice(0, 25).map(corta),
+        tabla_completa: `${H}/datos/mar-barcos-fichas`,
+        url: `${H}/mar?ver=entran`,
+        ...comun,
       };
     },
   },
@@ -475,7 +547,7 @@ function responder(p: Peticion): object | null {
       return ok({
         protocolVersion: p.params?.protocolVersion ?? "2025-03-26",
         capabilities: { tools: {} },
-        serverInfo: { name: "gobserva-naturaleza", title: "Gobserva Naturaleza", version: "1.4.0" },
+        serverInfo: { name: "gobserva-naturaleza", title: "Gobserva Naturaleza", version: "1.5.0" },
         instructions: "Datos abiertos sobre los bosques, la minería, las áreas protegidas, los incendios, las sanciones y las leyes ambientales del Perú. Empieza por «buscar» si sólo tienes un nombre y por «lo_ultimo» si te preguntan qué pasó hace poco. Cita siempre la fuente y el enlace que trae cada respuesta. Una alerta de deforestación es un punto, no hectáreas; un foco de calor no siempre es un incendio; una sanción puede haber sido apelada.",
       });
     case "ping":

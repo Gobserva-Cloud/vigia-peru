@@ -62,10 +62,10 @@ export default async function Datos() {
         </Caja>
 
         <Caja icono="satelite" titulo="Para programas y agentes" meta="Lo mismo en JSON, con CORS abierto. Es la base para conectar un asistente (MCP).">
-          <ul className="grid gap-2 text-meta leading-relaxed text-inkSoft sm:grid-cols-3">
+          <ul className="grid gap-2 text-meta leading-relaxed text-inkSoft sm:grid-cols-2 xl:grid-cols-4">
             <li className="rounded-xl border border-granate/40 bg-granate-50 p-3">
               <b className="block font-semibold text-ink">Servidor MCP</b>
-              Diecisiete herramientas para un asistente: buscar, lo último, qué hay en un punto, bosque perdido, el mar y sus barcos, minería y política, series desde 1985, fichas de región, provincia, distrito, área, especie y sancionado, ley, votación y tablas.
+              Diecinueve herramientas para un asistente: buscar, barcos de pesca uno por uno, derechos sobre el territorio, lo último, qué hay en un punto, bosque perdido, el mar y sus barcos, minería y política, series desde 1985, fichas de región, provincia, distrito, área, especie y sancionado, ley, votación y tablas.
               <a href={rutaEn(base, "/mcp")} className="mt-1 block break-all font-mono text-micro text-granate hover:underline">
                 naturaleza.gobserva.cloud/mcp
               </a>
@@ -75,6 +75,13 @@ export default async function Datos() {
               Qué conjuntos hay, sus columnas y las leyes con su historia y sus votaciones.
               <a href={rutaEn(base, "/datos/catalogo")} className="mt-1 block break-all font-mono text-micro text-granate hover:underline">
                 naturaleza.gobserva.cloud/datos/catalogo
+              </a>
+            </li>
+            <li className="rounded-xl border border-line p-3">
+              <b className="block font-semibold text-ink">La API, descrita</b>
+              OpenAPI 3.1: las tablas, qué hay en un punto, los barcos y las novedades, listas para un cliente o un cuaderno.
+              <a href={rutaEn(base, "/datos/openapi")} className="mt-1 block break-all font-mono text-micro text-granate hover:underline">
+                naturaleza.gobserva.cloud/datos/openapi
               </a>
             </li>
             <li className="rounded-xl border border-line p-3">

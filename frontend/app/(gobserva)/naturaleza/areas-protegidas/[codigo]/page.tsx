@@ -1,3 +1,4 @@
+import { DerechosArea } from "@/components/naturaleza/DerechosArea";
 import { catastroDeArea } from "@/lib/naturaleza-catastro";
 import type { Metadata } from "next";
 import especiesAnpJson from "@/data/naturaleza/anp_especies.json";
@@ -191,6 +192,7 @@ export default async function FichaArea(props: { params: Promise<{ codigo: strin
           <IconoPixel nombre="flecha" tamano={12} className="shrink-0 text-granate" />
         </Link>
       ) : null}
+      <DerechosArea className="mt-4" codigo={a.codigo} nombre={a.nombre} base={base} />
 
       <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
         <div className="min-w-0 space-y-4">

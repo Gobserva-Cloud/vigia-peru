@@ -1,6 +1,11 @@
 import { sitemapDe } from "@/lib/gobserva-seo";
+import { concesiones } from "@/lib/naturaleza-concesiones";
+import { fichasBarcos } from "@/lib/naturaleza-mar";
+import { petroleo } from "@/lib/naturaleza-petroleo";
+import { regiones } from "@/lib/naturaleza-regiones";
+import { anp } from "@/lib/naturaleza-resumen";
 
-/** El sitemap de naturaleza.gobserva.cloud: sus páginas fijas. */
+/** El sitemap de naturaleza.gobserva.cloud: sus páginas fijas y las fichas (regiones, áreas, lotes, barcos y concesiones grandes). */
 export const dynamic = "force-static";
 
 export function GET() {
@@ -31,5 +36,11 @@ export function GET() {
     { ruta: "/datos", prioridad: 0.8 },
     { ruta: "/aprende", prioridad: 0.8 },
     { ruta: "/fuentes", prioridad: 0.5 },
+    ...regiones().map((r) => ({ ruta: `/regiones/${r.ubigeo}`, prioridad: 0.7 })),
+    ...anp.areas.map((a) => ({ ruta: `/areas-protegidas/${a.codigo}`, prioridad: 0.6 })),
+    ...petroleo.lotes.map((l) => ({ ruta: `/petroleo/lotes/${encodeURIComponent(l.lote)}`, prioridad: 0.6 })),
+    ...fichasBarcos.fichas.map((f) => ({ ruta: `/mar/barcos/${f.id}`, prioridad: 0.5 })),
+    // recorte: las concesiones de 5 000 hectáreas o más, las mismas que trae el buscador.
+    ...concesiones.concesiones.filter((f) => f[4] >= 5000).map((f) => ({ ruta: `/concesiones-forestales/${f[0]}`, prioridad: 0.4 })),
   ]);
 }
