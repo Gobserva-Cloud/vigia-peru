@@ -17,7 +17,8 @@ export const dynamic = "force-dynamic";
  * El asistente público de Gobserva Salud (POST /salud/asistente). `?pregunta=` llega desde una ficha
  * (PreguntaRapida): queda escrita en el campo para que la persona la mande.
  */
-export default function PaginaAsistente({ searchParams }: { searchParams: { pregunta?: string | string[] } }) {
+export default async function PaginaAsistente(props: { searchParams: Promise<{ pregunta?: string | string[] }> }) {
+  const searchParams = await props.searchParams;
   const base = baseProducto("salud");
   const pregunta = typeof searchParams.pregunta === "string" ? searchParams.pregunta.trim().slice(0, 4000) : undefined;
   return <AsistenteSalud base={base} pregunta={pregunta || undefined} />;

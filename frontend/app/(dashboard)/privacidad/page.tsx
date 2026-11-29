@@ -100,7 +100,10 @@ const NO_HACEMOS: { icono: LucideIcon; texto: string }[] = [
  * 29733: "¿Apareces en Vigía? Pide una corrección". El enlace "¿Apareces aquí?" de cada análisis llega
  * con `?enlace=` para que la persona no tenga que copiar la dirección.
  */
-export default function PrivacidadPage({ searchParams }: { searchParams?: { enlace?: string | string[]; seccion?: string | string[] } }) {
+export default async function PrivacidadPage(
+  props: { searchParams?: Promise<{ enlace?: string | string[]; seccion?: string | string[] }> }
+) {
+  const searchParams = await props.searchParams;
   const crudo = Array.isArray(searchParams?.enlace) ? searchParams?.enlace[0] : searchParams?.enlace;
   const enlace = crudo && /^(https?:\/\/|\/)/.test(crudo) ? crudo.slice(0, 500) : "";
   const seccion = Array.isArray(searchParams?.seccion) ? searchParams?.seccion[0] : searchParams?.seccion;

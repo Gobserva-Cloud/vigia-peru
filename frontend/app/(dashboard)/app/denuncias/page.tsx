@@ -70,11 +70,12 @@ function coincideTexto(r: ApiReporte, buscado: string): boolean {
  *
  * Si el API falla, se dice y se ofrece reintentar: nunca denuncias de relleno.
  */
-export default async function DenunciasPage({
-  searchParams,
-}: {
-  searchParams?: Record<string, string | string[] | undefined>;
-}) {
+export default async function DenunciasPage(
+  props: {
+    searchParams?: Promise<Record<string, string | string[] | undefined>>;
+  }
+) {
+  const searchParams = await props.searchParams;
   const sp = searchParams ?? {};
   // `pagina` es el parámetro de todos los listados; `page` queda por los enlaces viejos.
   const query = parseDenunciasQuery({ ...sp, page: texto(sp.pagina) ?? texto(sp.page) });

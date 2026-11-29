@@ -15,7 +15,8 @@ import { TextoProtegido } from "@/components/alertas/Protegido";
 import { Severidad } from "@/components/ui/Severidad";
 import { Ayuda, BarraCompartir, EncabezadoPagina, FichaNoLeida, Migas, Pagina } from "@/components/patrones";
 
-export function generateMetadata({ params }: { params: { id: string } }): Metadata {
+export async function generateMetadata(props: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const params = await props.params;
   return { title: `Denuncia ${decodeURIComponent(params.id)}` };
 }
 
@@ -30,7 +31,8 @@ interface AlertaVinculada {
   monto_adjudicado?: number | string | null;
 }
 
-export default async function DenunciaDetallePage({ params }: { params: { id: string } }) {
+export default async function DenunciaDetallePage(props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   // Antes, si el API no respondía, esta página buscaba el id en REPORTES_MOCK y
   // mostraba una denuncia inventada como si fuera real. Ahora lo dice.
   let r: ApiReporte | null = null;

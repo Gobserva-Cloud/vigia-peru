@@ -23,10 +23,10 @@ export const metadata: Metadata = {
  * Geobosques en un mapa del Perú en cuadros), el visor satelital, la deforestación de 25 años, las áreas protegidas, los
  * incendios, quién fue sancionado y las normas y metas.
  */
-export default function LayoutNaturaleza({ children }: { children: ReactNode }) {
+export default async function LayoutNaturaleza({ children }: { children: ReactNode }) {
   const base = baseProducto("naturaleza");
   // La primera carga: si es la portada, la cabecera nace de vidrio (sobre la imagen del satélite).
-  const ruta = headers().get("x-gobserva-ruta")?.split("?")[0] ?? "";
+  const ruta = (await headers()).get("x-gobserva-ruta")?.split("?")[0] ?? "";
   const portada = (ruta.replace(/\/+$/, "") || "/") === "/";
   return (
     <MarcoProducto

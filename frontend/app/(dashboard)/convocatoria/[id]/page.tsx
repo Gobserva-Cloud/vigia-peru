@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
  * persistidos vía /api/agent/history). Solo redirige para no romper enlaces
  * viejos; el antiguo visor OCDS en vivo se retiró.
  */
-export default function ConvocatoriaLegacyRedirect({ params }: { params: { id: string } }) {
-  redirect(rutaContrato(params.id, "dictamen"));
+export default async function ConvocatoriaLegacyRedirect(props: { params: Promise<{ id: string }> }) {
+ const params = await props.params;
+ redirect(rutaContrato(params.id, "dictamen"));
 }

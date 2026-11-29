@@ -172,7 +172,8 @@ function Medidor({ emitido, tierra, meta }: { emitido: number; tierra: number; m
  *           agrupadas por día, de diez en diez y por entidad.
  *   Leyes   Las leyes clave del bosque y el clima, en tarjetas por orden de fecha.
  */
-export default function NormasYMetas({ searchParams }: { searchParams?: Params }) {
+export default async function NormasYMetas(props: { searchParams?: Promise<Params> }) {
+  const searchParams = await props.searchParams;
   const base = baseProducto("naturaleza");
   const ver = ["normas", "leyes", "votos"].includes(searchParams?.ver ?? "") ? searchParams!.ver! : "metas";
   const ruta = rutaEn(base, "/normas");

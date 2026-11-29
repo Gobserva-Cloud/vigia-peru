@@ -61,7 +61,8 @@ function tituloLista(f: FiltrosLista): string {
   return partes.join(" ");
 }
 
-export function generateMetadata({ searchParams }: Props): Metadata {
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  const searchParams = await props.searchParams;
   const f = filtrosDeUrl(searchParams);
   const filtrado = Object.values(f).some((v) => v != null);
   return {
@@ -80,7 +81,8 @@ export function generateMetadata({ searchParams }: Props): Metadata {
  * preguntas de la gente («Dónde», «Qué es», «Del Estado o privado», «Con sanción firme») que se aplican sin recargar y
  * atenúan la lista mientras llega la nueva, y la fuente una vez, al pie. GET /salud/establecimientos (10 min en caché).
  */
-export default async function Establecimientos({ searchParams }: Props) {
+export default async function Establecimientos(props: Props) {
+  const searchParams = await props.searchParams;
   const base = baseProducto("salud");
   const f = filtrosDeUrl(searchParams);
   const [primera, r] = await Promise.all([getEstablecimientos(paramsApi(f, POR_PAGINA)), getResumenSalud()]);

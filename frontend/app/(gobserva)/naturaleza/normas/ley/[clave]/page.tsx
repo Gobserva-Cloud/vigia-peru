@@ -26,7 +26,8 @@ function datos(clave: string) {
   return d && ley ? { d, ley } : null;
 }
 
-export function generateMetadata({ params }: { params: { clave: string } }): Metadata {
+export async function generateMetadata(props: { params: Promise<{ clave: string }> }): Promise<Metadata> {
+  const params = await props.params;
   const x = datos(params.clave);
   if (!x) return { title: "Ley" };
   return {
@@ -45,7 +46,8 @@ const fechaHito = (f: string) => (f.length === 4 ? f : `${diaMes(f)} de ${f.slic
  * histórico, línea de tiempo, qué sucedió, grafos»): qué dice en puntos, su línea de tiempo, el grafo de normas y
  * entidades, cómo se votó (si hay acta) y qué muestran los datos del sitio sobre lo que regula.
  */
-export default function PaginaLey({ params }: { params: { clave: string } }) {
+export default async function PaginaLey(props: { params: Promise<{ clave: string }> }) {
+  const params = await props.params;
   const x = datos(params.clave);
   if (!x) notFound();
   const { d, ley } = x;

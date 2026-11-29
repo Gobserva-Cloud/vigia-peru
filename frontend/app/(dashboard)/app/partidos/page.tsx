@@ -37,7 +37,10 @@ const VISTAS: Vista[] = ["gobiernos", "partidos", "mapa"];
 /** El nombre de cada vista, como en sus pestañas (DirectorioGobiernos): el último paso de la ruta. */
 const NOMBRE_VISTA: Record<Vista, string> = { gobiernos: "Quién gobierna", partidos: "Partidos", mapa: "En el mapa" };
 
-export default async function PartidosPage({ searchParams }: { searchParams?: { anio?: string | string[]; vista?: string | string[] } }) {
+export default async function PartidosPage(
+  props: { searchParams?: Promise<{ anio?: string | string[]; vista?: string | string[] }> }
+) {
+  const searchParams = await props.searchParams;
   const anio = anioDeUrl(searchParams?.anio);
   const pedida = Array.isArray(searchParams?.vista) ? searchParams?.vista[0] : searchParams?.vista;
   // «Contratos por partido» y «Todos los partidos» son ahora la misma tabla (DirectorioGobiernos la ordena por lo

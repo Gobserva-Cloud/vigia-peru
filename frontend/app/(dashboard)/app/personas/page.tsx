@@ -33,7 +33,10 @@ const DEPARTAMENTOS = REGIONES.map((r) => ({ ubigeo: REGION_UBIGEO[r.id], nombre
  * Cada pestaña lleva su conteo (§14.3): el resumen de su alcance (`size=0`, sin filas), el mismo que dicen sus cifras.
  * La de órdenes cuenta contrataciones (lo que lista), las otras dos, personas en planilla y plazas.
  */
-export default async function PersonasPage({ searchParams }: { searchParams?: Record<string, string | string[] | undefined> }) {
+export default async function PersonasPage(
+  props: { searchParams?: Promise<Record<string, string | string[] | undefined>> }
+) {
+  const searchParams = await props.searchParams;
   const ruta = "/app/personas";
   const dep = typeof searchParams?.dep === "string" && /^\d{2}$/.test(searchParams.dep) ? searchParams.dep : undefined;
   const entidad = typeof searchParams?.entidad === "string" && /^\d{11}$/.test(searchParams.entidad) ? searchParams.entidad : undefined;

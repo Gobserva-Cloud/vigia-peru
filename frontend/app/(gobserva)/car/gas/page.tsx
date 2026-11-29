@@ -20,7 +20,8 @@ type Datos = { fuentes: Record<"talleres" | "certificadoras" | "cilindros", Fuen
 const URL_CERTIFICADORAS = "https://www.gob.pe/12141-conocer-las-entidades-certificadoras-de-gnv-a-nivel-nacional";
 const NOMBRE_GAS: Record<string, string> = { GNV: "Gas natural (GNV)", GLP: "Gas licuado (GLP)" };
 
-export function generateMetadata({ searchParams }: { searchParams?: Params }): Metadata {
+export async function generateMetadata(props: { searchParams?: Promise<Params> }): Promise<Metadata> {
+  const searchParams = await props.searchParams;
   const f = filtrosDeUrl(searchParams);
   const filtrado = !!(f.region || f.q || f.tipo);
   return {
@@ -54,7 +55,8 @@ function Gases({ l }: { l: Local }) {
  * cilindros, de sus listas en Excel sin captcha: scripts/car/mtc.py) en pestañas, con la barra de filtros de Salud y el
  * tipo de gas. Lo de la inspección anual y el chip, de gob.pe (orientación 12141), leído el 22-11-2026.
  */
-export default async function Gas({ searchParams }: { searchParams?: Params }) {
+export default async function Gas(props: { searchParams?: Promise<Params> }) {
+  const searchParams = await props.searchParams;
   // Las listas del MTC, que la fuente mtc_car vuelve a bajar cada lunes (lib/car-datos.ts).
   const D = (await datosCar("gas")) as Datos;
   const base = baseProducto("car");

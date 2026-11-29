@@ -18,7 +18,8 @@ import { SENAL_PLAZA, getFichaPlaza, rutaPlaza, type FichaPlaza } from "@/lib/pl
 
 export const revalidate = 600;
 
-export async function generateMetadata({ params }: { params: { aviso: string } }): Promise<Metadata> {
+export async function generateMetadata(props: { params: Promise<{ aviso: string }> }): Promise<Metadata> {
+  const params = await props.params;
   const f = await getFichaPlaza(params.aviso);
   if (!f) return { title: "Plaza CAS" };
   const titulo = `${tituloNatural(f.plaza.titulo)}, plaza CAS de ${tituloNatural(f.plaza.entidad)}`;
@@ -39,7 +40,8 @@ export async function generateMetadata({ params }: { params: { aviso: string } }
  * 2026-10-27): lo que paga y pide, sus señales con su evidencia, lo que pagan otras entidades por el mismo título y las
  * otras plazas de la entidad con ese título. No trae datos de personas: se puede indexar.
  */
-export default async function FichaPlazaPage({ params }: { params: { aviso: string } }) {
+export default async function FichaPlazaPage(props: { params: Promise<{ aviso: string }> }) {
+  const params = await props.params;
   const f = await getFichaPlaza(params.aviso);
   if (!f) {
     if (!/^[0-9]{1,9}$/.test(params.aviso)) notFound();

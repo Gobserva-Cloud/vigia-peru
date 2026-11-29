@@ -32,7 +32,8 @@ type Props = { searchParams?: Record<string, string | string[] | undefined> };
  * quitan, el orden, guardar la búsqueda como alerta o bajarla, y cada plaza con su estrella para llevarla al tablero.
  * Todo en la URL: Atrás vuelve, un enlace se comparte y la ficha vuelve a estos filtros.
  */
-export default async function PlazasApp({ searchParams }: Props) {
+export default async function PlazasApp(props: Props) {
+  const searchParams = await props.searchParams;
   const base = baseProducto("empleo");
   const f = filtrosDeUrl(searchParams);
   // «Para ti» desde un enlace (?para=ti, sin el perfil en la URL): la lista espera a que el navegador lea el perfil.

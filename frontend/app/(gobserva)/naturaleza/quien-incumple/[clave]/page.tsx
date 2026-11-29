@@ -19,9 +19,10 @@ import { sanciones } from "@/lib/naturaleza-resumen";
 export const revalidate = 3600;
 const TAMANO = 10;
 
-type Props = { params: { clave: string }; searchParams?: { pagina?: string } };
+type Props = { params: Promise<{ clave: string }>; searchParams?: Promise<{ pagina?: string }> };
 
-export function generateMetadata({ params }: Props): Metadata {
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  const params = await props.params;
   const s = sancionado(decodeURIComponent(params.clave));
   if (!s) return { title: "Sancionado" };
   return {
@@ -42,7 +43,9 @@ const tonoMedida = (m: string | null): Tono => (!m ? "neutro" : /caducidad|paral
  * tiempo, quién lo sancionó y por qué, dónde, y la puerta a sus contratos con el Estado en Vigía si tiene RUC. Sólo
  * personas jurídicas.
  */
-export default function FichaSancionado({ params, searchParams }: Props) {
+export default async function FichaSancionado(props: Props) {
+  const searchParams = await props.searchParams;
+  const params = await props.params;
   const s = sancionado(decodeURIComponent(params.clave));
   if (!s) notFound();
   const base = baseProducto("naturaleza");

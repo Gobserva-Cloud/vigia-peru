@@ -66,7 +66,10 @@ function Fila({ nombre, detalle, valor, parte, suave, tono = "oro" }: { nombre: 
  * ONPE. De las personas sólo hay totales, y un grupo se desglosa únicamente con el mínimo de personas (con menos, las
  * listas públicas de la ONPE dejarían reconocerlas). Las empresas, que son personas jurídicas, sí se nombrarían.
  */
-export default function Aportes({ searchParams }: { searchParams?: { ver?: string; pagina?: string; org?: string } }) {
+export default async function Aportes(
+  props: { searchParams?: Promise<{ ver?: string; pagina?: string; org?: string }> }
+) {
+  const searchParams = await props.searchParams;
   const f = mineria.financia;
   if (!f) notFound();
   const base = baseProducto("naturaleza");

@@ -44,7 +44,8 @@ import { redDePersona } from "@/lib/redPersona";
 
 export const revalidate = 600;
 
-export async function generateMetadata({ params }: { params: { codigo: string } }): Promise<Metadata> {
+export async function generateMetadata(props: { params: Promise<{ codigo: string }> }): Promise<Metadata> {
+  const params = await props.params;
   const f = await getFichaFuncionario(params.codigo);
   return { title: f?.persona.nombre ? `${f.persona.nombre}, persona con cargo público` : "Persona con cargo público", robots: { index: false } };
 }
@@ -97,7 +98,11 @@ function EnlaceEntidad({ ruc, nombre }: { ruc: string | null | undefined; nombre
  * pestaña Familia: lo que obtuvo del Estado cada familiar que declaró (migración 351). Las otras dos direcciones
  * (/app/personas/<código> y /app/personas/planilla/<código>) redirigen aquí.
  */
-export default async function FuncionarioPage({ params, searchParams }: { params: { codigo: string }; searchParams?: Record<string, string | string[] | undefined> }) {
+export default async function FuncionarioPage(
+  props: { params: Promise<{ codigo: string }>; searchParams?: Promise<Record<string, string | string[] | undefined>> }
+) {
+  const searchParams = await props.searchParams;
+  const params = await props.params;
   const f = await getFichaFuncionario(params.codigo);
   if (!f) {
     if (!/^[0-9a-f]{12}$/.test(params.codigo)) notFound();

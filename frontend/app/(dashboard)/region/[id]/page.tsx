@@ -20,7 +20,8 @@ import { canonica, descripcion } from "@/lib/seo";
 import { uno } from "@/lib/utils";
 import { rutaApoyar } from "@/lib/rutas";
 
-export async function generateMetadata({ params }: { params: { id: string } }): Promise<Metadata> {
+export async function generateMetadata(props: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const params = await props.params;
   const r = regionDe(params.id);
   if (!r) return { title: "Región" };
   return {
@@ -50,7 +51,11 @@ const TAM = 20;
  *     del Inicio: cientos de filas debajo de todo lo demás.
  * Fuera del Inicio la cabecera se pliega al nombre (MarcoFicha): la lista empieza arriba.
  */
-export default async function RegionPage({ params, searchParams }: { params: { id: string }; searchParams?: Record<string, string | string[] | undefined> }) {
+export default async function RegionPage(
+  props: { params: Promise<{ id: string }>; searchParams?: Promise<Record<string, string | string[] | undefined>> }
+) {
+  const searchParams = await props.searchParams;
+  const params = await props.params;
   const r = regionDe(params.id);
   if (!r) notFound();
   const ruta = rutaRegion(r.ubigeo);

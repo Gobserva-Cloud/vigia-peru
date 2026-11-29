@@ -36,7 +36,8 @@ function tituloLista(f: FiltrosEmpleo): string {
   return partes.join(" ");
 }
 
-export function generateMetadata({ searchParams }: Props): Metadata {
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  const searchParams = await props.searchParams;
   const f = filtrosDeUrl(searchParams);
   const filtrado = Object.entries(f).some(([k, v]) => v != null && !(k === "orden" && v === "cierre") && !(k === "page" && v === 1));
   return {
@@ -57,7 +58,8 @@ export function generateMetadata({ searchParams }: Props): Metadata {
  * (AccionesBusqueda; antes iba entre los filtros y la lista, empujándola). Sin resultados: qué quitar y la alerta para
  * cuando aparezca. GET /empleo/plazas.
  */
-export default async function PlazasEmpleo({ searchParams }: Props) {
+export default async function PlazasEmpleo(props: Props) {
+  const searchParams = await props.searchParams;
   const base = baseProducto("empleo");
   const f = filtrosDeUrl(searchParams);
   const [d, cat] = await Promise.all([getPlazasEmpleo(f, POR_PAGINA), planesServidor("empleo")]);

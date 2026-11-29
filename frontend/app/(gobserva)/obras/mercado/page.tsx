@@ -33,9 +33,9 @@ import { COBROS_EN_PAUSA } from "@/lib/gobserva-planes";
 import { baseProducto } from "@/lib/gobserva-servidor";
 import { REGIONES_UBIGEO, nombreRegion } from "@/lib/licitaciones";
 
-type Props = { searchParams?: { region?: string; sector?: string } };
+type Props = { searchParams?: Promise<{ region?: string; sector?: string }> };
 
-const valido = (sp: Props["searchParams"]) => {
+const valido = (sp: Awaited<Props["searchParams"]>) => {
   const region = sp?.region && /^(0[1-9]|1\d|2[0-5])$/.test(sp.region) ? sp.region : undefined;
   const sector = sp?.sector && SECTORES.some((s) => s.clave === sp.sector) ? sp.sector : undefined;
   return { region, sector };
@@ -44,7 +44,8 @@ const valido = (sp: Props["searchParams"]) => {
 const titulo = (region?: string, sector?: string) =>
   `El mercado de obras públicas${sector ? ` de ${nombreSector(sector).toLocaleLowerCase("es-PE")}` : ""}${region ? ` en ${nombreRegion(region)}` : " del Perú"}`;
 
-export function generateMetadata({ searchParams }: Props): Metadata {
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  const searchParams = await props.searchParams;
   const { region, sector } = valido(searchParams);
   const qs = new URLSearchParams({ ...(region ? { region } : {}), ...(sector ? { sector } : {}) }).toString();
   return {
@@ -59,7 +60,8 @@ export function generateMetadata({ searchParams }: Props): Metadata {
  * zona (regiones o provincias), por sector y por tamaño; las paralizadas, sus causas y las más grandes; y quién gana las
  * obras y las supervisiones en 12 meses (CONOSCE). GET /proyectos/mercado (6 h en caché).
  */
-export default async function MercadoObras({ searchParams }: Props) {
+export default async function MercadoObras(props: Props) {
+  const searchParams = await props.searchParams;
   const base = baseProducto("obras");
   const ruta = (p: string) => rutaEn(base, p);
   const { region, sector } = valido(searchParams);

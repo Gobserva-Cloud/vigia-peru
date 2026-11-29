@@ -54,7 +54,8 @@ interface Tarjeta {
  * qué sanciona cada una y dónde (en cajas con barras) y las sanciones como tarjetas, de diez en diez. Sólo se nombran
  * personas jurídicas; las personas naturales sólo se cuentan. Búsqueda por nombre o RUC.
  */
-export default function QuienIncumple({ searchParams }: { searchParams?: Params }) {
+export default async function QuienIncumple(props: { searchParams?: Promise<Params> }) {
+  const searchParams = await props.searchParams;
   const base = baseProducto("naturaleza");
   const ver: Vista = VISTAS.includes(searchParams?.ver as Vista) ? (searchParams!.ver as Vista) : "bosques";
   const q = (searchParams?.q ?? "").trim().slice(0, 80);

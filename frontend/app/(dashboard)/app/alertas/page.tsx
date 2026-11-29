@@ -25,11 +25,12 @@ export const metadata = { title: "Señales" };
  *    (`en_revision` vs `revision`) y además la consulta excluye ese estado, así que
  *    devolvía cero siempre.
  */
-export default function AlertasRedirect({
-  searchParams,
-}: {
-  searchParams?: Record<string, string | string[] | undefined>;
-}) {
+export default async function AlertasRedirect(
+  props: {
+    searchParams?: Promise<Record<string, string | string[] | undefined>>;
+  }
+) {
+  const searchParams = await props.searchParams;
   const s = (k: string) => (typeof searchParams?.[k] === "string" ? (searchParams[k] as string) : undefined);
   const scoreMin = Number(s("scoreMin"));
   const severidad: NivelBandera | undefined =

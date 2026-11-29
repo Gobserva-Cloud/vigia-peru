@@ -27,7 +27,8 @@ type Props = { searchParams?: Record<string, string | string[] | undefined> };
 
 const texto = (v: string | string[] | undefined) => (typeof v === "string" ? v.trim().slice(0, 80) : "");
 
-export function generateMetadata({ searchParams }: Props): Metadata {
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  const searchParams = await props.searchParams;
   const q = texto(searchParams?.q);
   return {
     title: q ? `«${q}»: alertas DIGEMID y precio de referencia` : "Verifica un medicamento: alertas DIGEMID y precio de referencia",
@@ -44,7 +45,8 @@ export function generateMetadata({ searchParams }: Props): Metadata {
  * nombra), después los productos con su precio de referencia, 10 por página. Sin búsqueda: cómo verificar la caja y las
  * alertas más recientes. GET /salud/medicamentos (10 min en caché).
  */
-export default async function Medicamentos({ searchParams }: Props) {
+export default async function Medicamentos(props: Props) {
+  const searchParams = await props.searchParams;
   const base = baseProducto("salud");
   const q = texto(searchParams?.q);
   const pagina = Math.max(1, Number(texto(searchParams?.pagina)) || 1);

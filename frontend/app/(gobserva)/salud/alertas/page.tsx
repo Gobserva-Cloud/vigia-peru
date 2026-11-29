@@ -26,7 +26,8 @@ type Props = { searchParams?: Record<string, string | string[] | undefined> };
 const texto = (v: string | string[] | undefined) => (typeof v === "string" ? v.trim().slice(0, 80) : "");
 const tipoDe = (v: string | string[] | undefined): TipoAlerta | undefined => (ORDEN.includes(texto(v) as TipoAlerta) ? (texto(v) as TipoAlerta) : undefined);
 
-export function generateMetadata({ searchParams }: Props): Metadata {
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  const searchParams = await props.searchParams;
   const tipo = tipoDe(searchParams?.tipo);
   const q = texto(searchParams?.q);
   return {
@@ -42,7 +43,8 @@ export function generateMetadata({ searchParams }: Props): Metadata {
  * cuántas hay, la barra con el tipo (falsificados primero, con cuántas de cada uno) y la búsqueda por producto o lote, que
  * se aplican sin recargar. GET /salud/alertas (10 min en caché).
  */
-export default async function Alertas({ searchParams }: Props) {
+export default async function Alertas(props: Props) {
+  const searchParams = await props.searchParams;
   const base = baseProducto("salud");
   const tipo = tipoDe(searchParams?.tipo);
   const q = texto(searchParams?.q);

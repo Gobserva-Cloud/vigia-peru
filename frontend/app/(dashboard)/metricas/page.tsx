@@ -34,7 +34,10 @@ const uno = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
  * costó?, ¿qué corrió y cuándo? Todo sale de GET /transparencia (sólo agregados); lo que la base no tiene se dice
  * «no medido», nunca se rellena.
  */
-export default async function MetricasPage({ searchParams }: { searchParams?: Record<string, string | string[] | undefined> }) {
+export default async function MetricasPage(
+  props: { searchParams?: Promise<Record<string, string | string[] | undefined>> }
+) {
+  const searchParams = await props.searchParams;
   const seccion = uno(searchParams?.seccion);
   const pagina = Math.max(1, Math.floor(Number(uno(searchParams?.pagina))) || 1);
   // El gasto por día (GET /transparencia/gasto) va aparte: tiene su propia caché de 10 minutos.

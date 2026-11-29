@@ -24,7 +24,8 @@ const POR_PAGINA = 10;
 
 type Props = { searchParams?: Record<string, string | string[] | undefined> };
 
-export function generateMetadata({ searchParams }: Props): Metadata {
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  const searchParams = await props.searchParams;
   const f = filtrosSancionesDeUrl(searchParams);
   const filtrado = Object.values(f).some((v) => v != null);
   return {
@@ -41,7 +42,8 @@ export function generateMetadata({ searchParams }: Props): Metadata {
  * grandes, filtros sin forma»): la franja con lo que suma (antes un gráfico y cinco tarjetas antes de la primera sanción),
  * la barra de filtros con el año como un filtro más, y la lista con la fuente una vez al pie. GET /salud/sanciones.
  */
-export default async function Sanciones({ searchParams }: Props) {
+export default async function Sanciones(props: Props) {
+  const searchParams = await props.searchParams;
   const base = baseProducto("salud");
   const f = filtrosSancionesDeUrl(searchParams);
   const d = await getSanciones(paramsSanciones(f, POR_PAGINA));

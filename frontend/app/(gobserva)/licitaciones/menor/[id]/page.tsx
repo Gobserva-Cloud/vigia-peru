@@ -17,7 +17,8 @@ import { cn } from "@/lib/utils";
 
 const BUSCADOR_SEACE = "https://prod6.seace.gob.pe/buscador-publico/contrataciones";
 
-export async function generateMetadata({ params }: { params: { id: string } }): Promise<Metadata> {
+export async function generateMetadata(props: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const params = await props.params;
   const m = await getMenor(params.id);
   if (!m) return { title: "Contratación no encontrada" };
   const que = limpiar(m.descripcion).slice(0, 90) || "Contratación menor";
@@ -38,7 +39,8 @@ const fechaHora = (iso: string | null | undefined) =>
  * por los mismos ítems en contratos menores adjudicados y lo que esa entidad compró así en 12 meses y a quién (sólo
  * empresas: una persona natural se cuenta sin nombrarla). GET /licitaciones/menores/:id.
  */
-export default async function FichaMenor({ params }: { params: { id: string } }) {
+export default async function FichaMenor(props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const base = baseProducto("licitaciones");
   if (!/^\d{1,9}$/.test(params.id)) notFound();
   const m = await getMenor(params.id);

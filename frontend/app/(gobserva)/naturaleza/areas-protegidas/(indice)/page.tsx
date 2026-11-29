@@ -21,7 +21,8 @@ const AMBITOS = ["nacional", "regional", "privada", "zona_reservada"];
  * SERNANP en el mapa, con lo que pasa adentro, y el panel de lista, detalle, causas y capas
  * (components/naturaleza/app/AppAreas.tsx). ?ver= (deforestacion, mineria, todas), ?ambito= y ?area= eligen al abrir.
  */
-export default function AreasProtegidas({ searchParams }: { searchParams?: Params }) {
+export default async function AreasProtegidas(props: { searchParams?: Promise<Params> }) {
+  const searchParams = await props.searchParams;
   const base = baseProducto("naturaleza");
   const t = anp.totales;
   const d = t.deforestacion;

@@ -38,7 +38,8 @@ const CAMPO =
  * hoy», «nuevas»), los conteos por tipo y región como chips que suman el filtro, el orden (las que cierran antes o las
  * más recientes) y la paginación. GET /licitaciones/menores.
  */
-export default async function ContratosMenores({ searchParams }: { searchParams?: Params }) {
+export default async function ContratosMenores(props: { searchParams?: Promise<Params> }) {
+  const searchParams = await props.searchParams;
   const base = baseProducto("licitaciones");
   const enApp = enLaApp("licitaciones");
   const v: Partial<Record<(typeof CLAVES)[number], string>> = {};

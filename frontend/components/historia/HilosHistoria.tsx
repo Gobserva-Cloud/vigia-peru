@@ -34,7 +34,7 @@ const CLASES: { clave: Clase; texto: string }[] = [
 /** Clases LITERALES (Tailwind sólo genera las que ve escritas). */
 const RELLENO: Record<string, string> = { alta: "fill-crimson", media: "fill-amber", baja: "fill-mute", ninguna: "fill-ink/60" };
 
-function useAncho(ref: React.RefObject<HTMLElement>): number {
+function useAncho(ref: React.RefObject<HTMLElement | null>): number {
   const [w, setW] = useState(0);
   useEffect(() => {
     const el = ref.current;

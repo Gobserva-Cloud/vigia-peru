@@ -111,11 +111,12 @@ const enCurso = (p: Procesamiento) => p.estado !== "procesado" && p.estado !== "
  * entidad o partido, con sus propios filtros (`por`, `buscar`, `pag`, `anio`, `region`, `orden`): se arma sólo cuando se
  * abre (`PestanaAPedido`) y la barra de filtros de la auditoría se esconde mientras está abierta (`OcultaEnPestanas`).
  */
-export default async function AuditoriaPage({
-  searchParams,
-}: {
-  searchParams?: Record<string, string | string[] | undefined>;
-}) {
+export default async function AuditoriaPage(
+  props: {
+    searchParams?: Promise<Record<string, string | string[] | undefined>>;
+  }
+) {
+  const searchParams = await props.searchParams;
   const leer = (k: string) => {
     const v = searchParams?.[k];
     return (Array.isArray(v) ? v[0] : v) || undefined;

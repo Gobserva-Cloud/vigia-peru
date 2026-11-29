@@ -75,7 +75,10 @@ const RUTA = "/app/contratos";
  * cabecera van en esqueleto. Al filtrar, la navegación es una transición: lo anterior
  * queda atenuado hasta que llega lo nuevo, sin volver a los esqueletos.
  */
-export default async function ContratosPage({ searchParams }: { searchParams?: Record<string, string | string[] | undefined> }) {
+export default async function ContratosPage(
+  props: { searchParams?: Promise<Record<string, string | string[] | undefined>> }
+) {
+  const searchParams = await props.searchParams;
   const vistaParam = Array.isArray(searchParams?.vista) ? searchParams.vista[0] : searchParams?.vista;
   if (vistaParam === "ordenes") return <OrdenesVista searchParams={searchParams} />;
   if (vistaParam === "menores") return <MenoresVista searchParams={searchParams} />;

@@ -26,7 +26,8 @@ export const revalidate = 3600;
 
 const silueta = siluetaJson as unknown as { oeste: number; norte: number; escala: number };
 
-export function generateMetadata({ params }: { params: { ubigeo: string } }): Metadata {
+export async function generateMetadata(props: { params: Promise<{ ubigeo: string }> }): Promise<Metadata> {
+  const params = await props.params;
   const d = distrito(params.ubigeo);
   if (!d) return { title: "Distrito" };
   return {
@@ -41,7 +42,8 @@ export function generateMetadata({ params }: { params: { ubigeo: string } }): Me
  * cada uno con su puesto, lo que hay a 25 km de su centro (área protegida, focos de calor, minería, especies), su imagen
  * de satélite de 2000 y de ahora, y sus vecinos de región. El «qué hay aquí» del visor, en una página con dirección propia.
  */
-export default function FichaDistrito({ params }: { params: { ubigeo: string } }) {
+export default async function FichaDistrito(props: { params: Promise<{ ubigeo: string }> }) {
+  const params = await props.params;
   const d = distrito(params.ubigeo);
   if (!d) notFound();
   const base = baseProducto("naturaleza");

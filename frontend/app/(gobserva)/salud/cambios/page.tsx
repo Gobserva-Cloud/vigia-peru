@@ -37,7 +37,8 @@ const leer = (p: Props["searchParams"], k: string) => {
   return (Array.isArray(v) ? v[0] : v)?.trim();
 };
 
-export function generateMetadata({ searchParams }: Props): Metadata {
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  const searchParams = await props.searchParams;
   const campo = leer(searchParams, "campo");
   return {
     title: "Historial de actualizaciones de RENIPRESS",
@@ -55,7 +56,8 @@ const valor = (v: string | null) => (v == null || v === "" ? "sin dato" : v.leng
  * nuevo se compara con el anterior y queda lo que cambió (altas, bajas, estado, categoría, nombre, dirección…). Filtro por
  * clase de cambio (chips), línea de tiempo agrupada por fecha, 50 por página. GET /salud/cambios.
  */
-export default async function Cambios({ searchParams }: Props) {
+export default async function Cambios(props: Props) {
+  const searchParams = await props.searchParams;
   const base = baseProducto("salud");
   const campoUrl = leer(searchParams, "campo");
   const campo = CAMPOS.some((c) => c.clave === campoUrl) ? campoUrl : undefined;

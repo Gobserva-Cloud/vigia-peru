@@ -35,7 +35,10 @@ const TIPOS: { clave: Tipo; texto: string; singular: string; ruta: string }[] = 
  * Comparar (Gobserva Naturaleza): dos regiones, dos distritos o dos áreas protegidas, lado a lado con las mismas medidas.
  * «?a=17&b=25» abre con esas dos regiones, como siempre; «?tipo=distrito» o «?tipo=area» cambian qué se compara.
  */
-export default function Comparar({ searchParams }: { searchParams?: { a?: string; b?: string; tipo?: string } }) {
+export default async function Comparar(
+  props: { searchParams?: Promise<{ a?: string; b?: string; tipo?: string }> }
+) {
+  const searchParams = await props.searchParams;
   const base = baseProducto("naturaleza");
   const tipo: Tipo = TIPOS.some((t) => t.clave === searchParams?.tipo) ? (searchParams!.tipo as Tipo) : "region";
   const anioAlertas = alertas.anio.anio;

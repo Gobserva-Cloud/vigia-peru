@@ -15,9 +15,10 @@ import { cn } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
-type Props = { params: { id: string } };
+type Props = { params: Promise<{ id: string }> };
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  const params = await props.params;
   const p = await getPractica(params.id);
   if (!p) return { title: "Práctica no encontrada", robots: { index: false, follow: false } };
   return { title: `${puesto(p.titulo)} en ${entidadNombre(p.entidad)}`, robots: { index: false, follow: false } };
@@ -28,7 +29,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
  * o egresado, y las carreras), qué harás, cómo y por dónde postular (el correo institucional y la web que la entidad
  * publicó en Talento Perú) y el cronograma con lo que ya pasó tachado.
  */
-export default async function FichaPracticaPage({ params }: Props) {
+export default async function FichaPracticaPage(props: Props) {
+  const params = await props.params;
   const p = await getPractica(params.id);
   if (!p) notFound();
   const base = baseProducto("empleo");

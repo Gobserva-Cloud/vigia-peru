@@ -24,7 +24,8 @@ import { NoSePudoLeer, indicadores, pestanasPlanilla, prepararPlanilla } from "@
 
 export const revalidate = 600;
 
-export async function generateMetadata({ params }: { params: { codigo: string } }): Promise<Metadata> {
+export async function generateMetadata(props: { params: Promise<{ codigo: string }> }): Promise<Metadata> {
+  const params = await props.params;
   const f = await getFichaPlanilla(params.codigo);
   return { title: f?.persona.nombre ? `${f.persona.nombre}, en planilla` : "Persona en planilla", robots: { index: false } };
 }
@@ -42,7 +43,11 @@ export async function generateMetadata({ params }: { params: { codigo: string } 
  *   · Otras planillas: la misma persona en la planilla de otras entidades (antes, también al pie del Resumen).
  * No se indexa en buscadores (robots).
  */
-export default async function FichaPlanillaPage({ params, searchParams }: { params: { codigo: string }; searchParams?: Record<string, string | string[] | undefined> }) {
+export default async function FichaPlanillaPage(
+  props: { params: Promise<{ codigo: string }>; searchParams?: Promise<Record<string, string | string[] | undefined>> }
+) {
+  const searchParams = await props.searchParams;
+  const params = await props.params;
   const f = await getFichaPlanilla(params.codigo);
   if (!f) {
     if (!/^[0-9a-f]{12}$/.test(params.codigo)) notFound();

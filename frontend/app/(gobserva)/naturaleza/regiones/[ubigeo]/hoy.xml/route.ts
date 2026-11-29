@@ -13,7 +13,8 @@ const H = "https://naturaleza.gobserva.cloud";
 const x = (v: unknown) => String(v ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const n = (v: number) => v.toLocaleString("es-PE");
 
-export function GET(_: Request, { params }: { params: { ubigeo: string } }) {
+export async function GET(_: Request, props: { params: Promise<{ ubigeo: string }> }) {
+  const params = await props.params;
   const r = /^\d{2}$/.test(params.ubigeo) ? region(params.ubigeo) : null;
   if (!r) return new Response("No hay una región con ese código.", { status: 404, headers: { "content-type": "text/plain; charset=utf-8" } });
   const u = alertas.ultima;

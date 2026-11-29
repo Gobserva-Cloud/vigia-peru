@@ -410,7 +410,7 @@ function Nodo({
   );
 }
 
-function NodoVigia({ refNodo, elegido, onClick }: { refNodo: React.RefObject<HTMLButtonElement>; elegido: boolean; onClick: () => void }) {
+function NodoVigia({ refNodo, elegido, onClick }: { refNodo: React.RefObject<HTMLButtonElement | null>; elegido: boolean; onClick: () => void }) {
   return (
     <button
       ref={refNodo}

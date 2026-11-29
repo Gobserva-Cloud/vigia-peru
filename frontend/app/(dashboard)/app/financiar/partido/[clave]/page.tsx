@@ -13,7 +13,11 @@ import { EXPLICACION_PARTIDO, anioDeUrl, getDetallePartido, getRankingPartidos, 
 
 export const revalidate = 60;
 
-export async function generateMetadata({ params, searchParams }: { params: { clave: string }; searchParams?: { anio?: string } }) {
+export async function generateMetadata(
+  props: { params: Promise<{ clave: string }>; searchParams?: Promise<{ anio?: string }> }
+) {
+  const searchParams = await props.searchParams;
+  const params = await props.params;
   const anio = anioDeUrl(searchParams?.anio);
   const d = await getDetallePartido(params.clave, anio);
   if (!d) return { title: "Lo que falta leer de un partido" };
@@ -26,13 +30,14 @@ export async function generateMetadata({ params, searchParams }: { params: { cla
  * Desde el 2026-10-30 no se paga su lectura («S/ X por contrato» era una venta): a la derecha va el aporte al fondo
  * común (ApoyarAlcance). Un partido no queda como destino sugerido: la base guarda sólo un RUC o un ubigeo.
  */
-export default async function FinanciarPartidoPage({
-  params,
-  searchParams,
-}: {
-  params: { clave: string };
-  searchParams?: { anio?: string | string[] };
-}) {
+export default async function FinanciarPartidoPage(
+  props: {
+    params: Promise<{ clave: string }>;
+    searchParams?: Promise<{ anio?: string | string[] }>;
+  }
+) {
+  const searchParams = await props.searchParams;
+  const params = await props.params;
   const anio = anioDeUrl(searchParams?.anio);
   const [ranking, detalle, estado, pago] = await Promise.all([
     getRankingPartidos(anio),

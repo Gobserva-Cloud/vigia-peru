@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useState, use } from "react";
 import { Bot, CalendarClock, ChevronDown, FolderOpen, MessagesSquare, Trash2, User } from "lucide-react";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { useDialog } from "@/components/admin/Dialog";
@@ -33,7 +33,8 @@ import { ESTADO_INFORME, NOMBRE_MODELO, type InformeCompleto } from "@/component
  *
  * Fuente: GET /api/admin/chat/informes/:id; si corre, GET …/:id/eventos (NDJSON en vivo). Borrar: DELETE …/:id.
  */
-export default function InformeChatPage({ params }: { params: { id: string } }) {
+export default function InformeChatPage(props: { params: Promise<{ id: string }> }) {
+  const params = use(props.params);
   return (
     <AdminShell
       title="Informe del chat"

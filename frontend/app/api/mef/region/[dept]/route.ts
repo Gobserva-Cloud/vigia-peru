@@ -3,10 +3,8 @@ import { getRegionBudget } from "@/lib/mef-cache";
 
 export const dynamic = "force-dynamic";
 
-export async function GET(
-  _req: Request,
-  { params }: { params: { dept: string } },
-) {
+export async function GET(_req: Request, props: { params: Promise<{ dept: string }> }) {
+  const params = await props.params;
   const dept = decodeURIComponent(params.dept).toUpperCase();
   const data = await getRegionBudget(dept);
   if (!data) {

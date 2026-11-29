@@ -62,7 +62,7 @@ const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayout
  * `true` desde que el gráfico entra en pantalla por primera vez, si el
  * sistema permite movimiento. Nunca vuelve a `false`: se anima una sola vez.
  */
-function usarPrimeraVista(ref: React.RefObject<HTMLElement>, activo: boolean): boolean {
+function usarPrimeraVista(ref: React.RefObject<HTMLElement | null>, activo: boolean): boolean {
   const [visto, setVisto] = useState(false);
   useEffect(() => {
     const el = ref.current;
@@ -92,7 +92,7 @@ function usarPrimeraVista(ref: React.RefObject<HTMLElement>, activo: boolean): b
   return visto;
 }
 
-function usarAnchoDe(): [React.RefObject<HTMLDivElement>, number] {
+function usarAnchoDe(): [React.RefObject<HTMLDivElement | null>, number] {
   const ref = useRef<HTMLDivElement>(null);
   const [ancho, setAncho] = useState(0);
   useEffect(() => {

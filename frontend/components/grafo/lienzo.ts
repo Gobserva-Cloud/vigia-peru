@@ -14,8 +14,8 @@ import { useEffect, useLayoutEffect, useRef, type KeyboardEvent, type MouseEvent
  * siendo un clic: sólo cuando el puntero se mueve más de 4 px es un arrastre (y entonces el clic de después no cuenta).
  */
 export function useLienzoNavegable(
-  lienzo: RefObject<HTMLDivElement>,
-  contenido: RefObject<SVGSVGElement>,
+  lienzo: RefObject<HTMLDivElement | null>,
+  contenido: RefObject<SVGSVGElement | null>,
   escala: number,
   setEscala: (e: number) => void,
   { min, max, activo = true }: { min: number; max: number; activo?: boolean },

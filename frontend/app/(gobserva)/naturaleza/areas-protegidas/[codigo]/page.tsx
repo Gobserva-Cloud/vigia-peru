@@ -24,7 +24,8 @@ export const revalidate = 3600;
 
 const AMBITO: Record<string, string> = { nacional: "Área nacional", regional: "Área de conservación regional", privada: "Área de conservación privada", zona_reservada: "Zona reservada" };
 
-export function generateMetadata({ params }: { params: { codigo: string } }): Metadata {
+export async function generateMetadata(props: { params: Promise<{ codigo: string }> }): Promise<Metadata> {
+  const params = await props.params;
   const a = anp.areas.find((x) => x.codigo === params.codigo);
   if (!a) return { title: "Área protegida" };
   return {
@@ -50,7 +51,8 @@ const fechaLarga = (iso: string) => `${diaMes(iso)} de ${iso.slice(0, 4)}`;
  * habiendo texto plano con fondo plano?»): el encabezado con su categoría y ámbito, cuatro cifras, el antes y ahora desde el
  * satélite, el bosque perdido adentro año por año, la minería ilegal, los focos de calor y la norma que la creó.
  */
-export default function FichaArea({ params }: { params: { codigo: string } }) {
+export default async function FichaArea(props: { params: Promise<{ codigo: string }> }) {
+  const params = await props.params;
   const base = baseProducto("naturaleza");
   const a = anp.areas.find((x) => x.codigo === params.codigo);
   if (!a) notFound();

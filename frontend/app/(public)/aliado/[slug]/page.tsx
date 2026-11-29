@@ -37,7 +37,8 @@ type Seccion = (typeof SECCIONES)[number];
 
 const esSeccion = (v: string | undefined): v is Seccion => !!v && (SECCIONES as readonly string[]).includes(v);
 
-export async function generateMetadata({ params }: { params: { slug: string } }) {
+export async function generateMetadata(props: { params: Promise<{ slug: string }> }) {
+  const params = await props.params;
   const [data, puesto] = await Promise.all([getPerfilAliado(params.slug), puestoDe(params.slug)]);
   if (!data) return { title: "Aliado no encontrado" };
   const r = resumirContribuciones(data.contribuciones);
@@ -58,13 +59,14 @@ export async function generateMetadata({ params }: { params: { slug: string } })
   };
 }
 
-export default async function AliadoPage({
-  params,
-  searchParams,
-}: {
-  params: { slug: string };
-  searchParams?: { seccion?: string };
-}) {
+export default async function AliadoPage(
+  props: {
+    params: Promise<{ slug: string }>;
+    searchParams?: Promise<{ seccion?: string }>;
+  }
+) {
+  const searchParams = await props.searchParams;
+  const params = await props.params;
   const data = await getPerfilAliado(params.slug);
   if (!data) notFound();
   const { aliado, contribuciones } = data;

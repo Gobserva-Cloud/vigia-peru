@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { cookies } from "next/headers";
+import { cookies, type UnsafeUnwrappedCookies } from "next/headers";
 import { Hammer } from "lucide-react";
 import { BloqueMCP } from "@/components/gobserva/BloqueMCP";
 import { claseAccion } from "@/components/ui/EnlaceAccion";
@@ -47,7 +47,8 @@ const TEXTO = {
 
 export function EnConstruccion({ producto, base }: { producto: "empleo" | "licitaciones"; base: string }) {
   const t = TEXTO[producto];
-  const conSesion = cookies().get(COOKIE_SESION)?.value === "1";
+  const conSesion = (/* @next-codemod-error Await this API and update its callers; remove the temporary UnsafeUnwrappedCookies cast after repairing the migration. */
+  cookies() as unknown as UnsafeUnwrappedCookies).get(COOKIE_SESION)?.value === "1";
   const crear = rutaEn(base, `/entrar?crear=1&next=${encodeURIComponent("/cuenta")}`);
   return (
     <div className="container-page space-y-10 py-10 sm:space-y-12 sm:py-14">

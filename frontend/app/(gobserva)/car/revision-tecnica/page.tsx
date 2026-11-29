@@ -18,7 +18,8 @@ import { baseProducto } from "@/lib/gobserva-servidor";
 import { numero } from "@/lib/gobserva-salud";
 import { datosCar } from "@/lib/car-datos";
 
-export function generateMetadata({ searchParams }: { searchParams?: Params }): Metadata {
+export async function generateMetadata(props: { searchParams?: Promise<Params> }): Promise<Metadata> {
+  const searchParams = await props.searchParams;
   const f = filtrosDeUrl(searchParams);
   return {
     title: f.region ? `Revisión técnica: centros autorizados ${dondeDe(f)}` : "Revisión técnica: centros autorizados",
@@ -118,7 +119,8 @@ const TIPOS_LINEA = ["MIXTO", "COMBINADO", "MENOR", "LIVIANO", "PESADO"];
  * captcha; la fuente mtc_car la vuelve a bajar cada lunes: lib/car-datos.ts) en casillas, con la barra de filtros de Salud (región, provincia,
  * distrito, tipo de línea, con aviso). Al lado, la consulta oficial de la revisión técnica de una placa.
  */
-export default async function RevisionTecnica({ searchParams }: { searchParams?: Params }) {
+export default async function RevisionTecnica(props: { searchParams?: Promise<Params> }) {
+  const searchParams = await props.searchParams;
   const d = (await datosCar("citv")) as { url: string; generadoAl: string | null; fuente: string; centros: Centro[] };
   const CENTROS: CentroLocal[] = d.centros.map((c) => ({ ...c, nombre: c.razonSocial }));
   const base = baseProducto("car");

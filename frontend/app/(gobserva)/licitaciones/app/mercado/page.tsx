@@ -23,7 +23,8 @@ const EJEMPLOS = ["tóner", "cemento", "uniformes", "limpieza", "combustible", "
  * Mercado: lo que el Estado compró de un rubro en 12 meses (CONOSCE): cuánto, cuándo, quién compra, quién gana, cuántos
  * compiten y dónde. Para decidir si entrar y a qué precio. Los ganadores sólo con nombre si son empresas (RUC 20).
  */
-export default async function Mercado({ searchParams }: { searchParams?: { q?: string } }) {
+export default async function Mercado(props: { searchParams?: Promise<{ q?: string }> }) {
+  const searchParams = await props.searchParams;
   const base = baseProducto("licitaciones");
   const q = (searchParams?.q ?? "").trim().slice(0, 80);
   const valido = q.length >= 3;

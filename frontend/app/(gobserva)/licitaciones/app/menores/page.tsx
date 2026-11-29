@@ -24,7 +24,10 @@ export const dynamic = "force-dynamic";
  * Los contratos menores abiertos (≤8 UIT, el SEACE nuevo) dentro de la app: lo que todavía se puede cotizar, con buscar,
  * tipo, región y cuándo cierran (todo en la URL), cuánto falta para que cierre cada uno y seguirlos al tablero.
  */
-export default async function Menores({ searchParams }: { searchParams?: Record<string, string | string[] | undefined> }) {
+export default async function Menores(
+  props: { searchParams?: Promise<Record<string, string | string[] | undefined>> }
+) {
+  const searchParams = await props.searchParams;
   const base = baseProducto("licitaciones");
   const f = leerMenores(searchParams ?? {});
   const r = await getMenores(aApiMenores(f));

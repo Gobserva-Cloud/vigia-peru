@@ -1,7 +1,7 @@
 "use client";
 
 import { rutaContrato } from "@/lib/rutas";
-import { Suspense, useMemo } from "react";
+import { Suspense, useMemo, use } from "react";
 import Link from "next/link";
 import { AlertTriangle, ArrowLeft, ExternalLink, RotateCcw } from "lucide-react";
 import { AdminShell } from "@/components/admin/AdminShell";
@@ -150,7 +150,8 @@ function Ficha({ id }: { id: string }) {
   );
 }
 
-export default function RevisionDetallePage({ params }: { params: { id: string } }) {
+export default function RevisionDetallePage(props: { params: Promise<{ id: string }> }) {
+  const params = use(props.params);
   // usePestana lee la URL (useSearchParams) y pide un límite de Suspense; mientras tanto, el esqueleto de la ficha.
   return (
     <Suspense

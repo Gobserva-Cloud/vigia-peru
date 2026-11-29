@@ -4,6 +4,7 @@ import { baseProducto } from "@/lib/gobserva-servidor";
 
 export const metadata: Metadata = { title: "Recibo", robots: { index: false, follow: false } };
 
-export default function Page({ params }: { params: { numero: string } }) {
+export default async function Page(props: { params: Promise<{ numero: string }> }) {
+  const params = await props.params;
   return <Recibo producto="obras" base={baseProducto("obras")} numero={decodeURIComponent(params.numero)} />;
 }

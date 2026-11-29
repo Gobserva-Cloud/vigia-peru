@@ -36,7 +36,8 @@ import { tildesEnTitulo } from "@/lib/tildes";
 import { TIPO_DOCUMENTO, getFicha, haceDias, limpiar, nombreRegion, ordenarDocumentos, rubroDe, sinValorHabitual, type Ficha } from "@/lib/licitaciones";
 import { cn } from "@/lib/utils";
 
-export async function generateMetadata({ params }: { params: { ocid: string } }): Promise<Metadata> {
+export async function generateMetadata(props: { params: Promise<{ ocid: string }> }): Promise<Metadata> {
+  const params = await props.params;
   const f = await getFicha(decodeURIComponent(params.ocid));
   if (!f) return { title: "Oportunidad no encontrada" };
   const objeto = limpiar(f.objeto).slice(0, 90) || "Convocatoria";
@@ -56,7 +57,8 @@ export async function generateMetadata({ params }: { params: { ocid: string } })
  * debajo de los cuatro datos y la entidad antes de los precios (la columna lateral se reparte con `order`).
  * GET /licitaciones/oportunidades/:ocid.
  */
-export default async function FichaOportunidad({ params }: { params: { ocid: string } }) {
+export default async function FichaOportunidad(props: { params: Promise<{ ocid: string }> }) {
+  const params = await props.params;
   const base = baseProducto("licitaciones");
   const f = await getFicha(decodeURIComponent(params.ocid));
   if (!f) notFound();

@@ -30,7 +30,8 @@ export function generateStaticParams() {
   return Object.keys(DEPARTAMENTOS).map((ubigeo) => ({ ubigeo }));
 }
 
-export function generateMetadata({ params }: { params: { ubigeo: string } }): Metadata {
+export async function generateMetadata(props: { params: Promise<{ ubigeo: string }> }): Promise<Metadata> {
+  const params = await props.params;
   const r = region(params.ubigeo);
   if (!r) return { title: "Región" };
   return {
@@ -46,7 +47,8 @@ const puesto = (n: number | null) => (n ? `${n}.º del país` : undefined);
  * La ficha de una región (Gobserva Naturaleza, 2026-11-28): todo lo que el sitio sabe de un departamento, junto, y desde
  * cada bloque la puerta al mapa de ese tema ya encuadrado en la región (con su «volver»).
  */
-export default function FichaRegion({ params }: { params: { ubigeo: string } }) {
+export default async function FichaRegion(props: { params: Promise<{ ubigeo: string }> }) {
+  const params = await props.params;
   const r = region(params.ubigeo);
   if (!r) notFound();
   const cat = catastroDe(r.ubigeo);

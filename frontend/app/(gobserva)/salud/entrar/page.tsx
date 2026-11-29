@@ -6,7 +6,10 @@ import { baseProducto } from "@/lib/gobserva-servidor";
 export const metadata: Metadata = { title: "Entrar", robots: { index: false, follow: false } };
 
 /** Entrar o crear la cuenta gratis de Gobserva Salud (2026-11-21): su propio grupo en Cognito, sin planes. */
-export default function Page({ searchParams }: { searchParams: Record<string, string | string[] | undefined> }) {
+export default async function Page(
+  props: { searchParams: Promise<Record<string, string | string[] | undefined>> }
+) {
+  const searchParams = await props.searchParams;
   const next = typeof searchParams.next === "string" ? searchParams.next : null;
   return (
     <Suspense>

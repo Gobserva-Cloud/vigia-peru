@@ -26,7 +26,10 @@ export const revalidate = 600;
  * El servidor pide sólo el ranking de partidos (la primera pestaña y las cifras de arriba); cada otra pestaña pide lo
  * suyo al abrirse (components/entidad/PoderVista.tsx). Antes eran cinco consultas en cada visita.
  */
-export default async function PoderPage({ searchParams }: { searchParams?: Record<string, string | string[] | undefined> }) {
+export default async function PoderPage(
+  props: { searchParams?: Promise<Record<string, string | string[] | undefined>> }
+) {
+  const searchParams = await props.searchParams;
   // La pestaña va en `?seccion=`, como en toda la app (antes `?vista=`, y `?seccion=entidades` abría Partidos): los
   // enlaces viejos con `?vista=` siguen abriendo la suya.
   const pedida = uno(searchParams?.seccion) ?? uno(searchParams?.vista);

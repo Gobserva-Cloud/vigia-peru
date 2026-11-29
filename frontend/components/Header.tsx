@@ -395,8 +395,8 @@ function ContenidoEnlace({ n, leyendo }: { n: (typeof NAV)[number]; leyendo: num
  * los de menor prioridad aunque sean más cortos: la barra no salta de un orden a otro según el ancho.
  */
 function useEnlacesQueEntran(
-  lista: React.RefObject<HTMLElement>,
-  regla: React.RefObject<HTMLElement>,
+  lista: React.RefObject<HTMLElement | null>,
+  regla: React.RefObject<HTMLElement | null>,
   alMedir: (entran: Set<string>) => void,
 ) {
   useLayoutEffect(() => {

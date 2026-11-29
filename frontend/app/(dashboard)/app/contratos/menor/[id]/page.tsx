@@ -23,7 +23,8 @@ export const revalidate = 300;
 const idDe = (s: string) => (/^\d{1,10}$/.test(s) ? Number(s) : null);
 const corto = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1).trimEnd()}…` : s);
 
-export async function generateMetadata({ params }: { params: { id: string } }): Promise<Metadata> {
+export async function generateMetadata(props: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const params = await props.params;
   const id = idDe(params.id);
   const f = id ? await getFichaMenor(id) : null;
   if (!f) return { title: "Contrato menor no encontrado" };
@@ -53,7 +54,8 @@ export async function generateMetadata({ params }: { params: { id: string } }): 
  * capítulo 5 (la página la dibuja en los dos lugares y esconde uno; no lleva ids). Desde xl y no desde lg: con la barra
  * lateral del sitio, a 1024 px la historia quedaba en ~600 px y la comparación de dos columnas, apretada.
  */
-export default async function FichaMenorPagina({ params }: { params: { id: string } }) {
+export default async function FichaMenorPagina(props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const id = idDe(params.id);
   const f = id ? await getFichaMenor(id) : null;
   if (!f) notFound();

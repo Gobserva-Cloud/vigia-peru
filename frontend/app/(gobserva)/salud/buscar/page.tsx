@@ -27,7 +27,8 @@ const leerQ = (p: Props["searchParams"]) => {
   return ((Array.isArray(v) ? v[0] : v) ?? "").trim().slice(0, 120);
 };
 
-export function generateMetadata({ searchParams }: Props): Metadata {
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  const searchParams = await props.searchParams;
   const q = leerQ(searchParams);
   return {
     title: q ? `Verificar «${q}»` : "Verificar un establecimiento o a un médico",
@@ -44,7 +45,8 @@ export function generateMetadata({ searchParams }: Props): Metadata {
  * sanciones firmes de instituciones sin establecimiento (aseguradoras, por ejemplo). Si no hay nada, la nota de la API: los
  * médicos se verifican en el CMP; aquí nunca se buscan personas por su nombre.
  */
-export default async function Buscar({ searchParams }: Props) {
+export default async function Buscar(props: Props) {
+  const searchParams = await props.searchParams;
   const base = baseProducto("salud");
   const q = leerQ(searchParams);
   const ruta = (p: string) => rutaEn(base, p);

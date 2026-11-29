@@ -34,7 +34,10 @@ export const dynamic = "force-dynamic";
  * la URL (el botón Atrás deshace cada paso y un enlace se comparte tal cual), las búsquedas guardadas y la señal de
  * riesgo en cada fila.
  */
-export default async function Bandeja({ searchParams }: { searchParams?: Record<string, string | string[] | undefined> }) {
+export default async function Bandeja(
+  props: { searchParams?: Promise<Record<string, string | string[] | undefined>> }
+) {
+  const searchParams = await props.searchParams;
   const base = baseProducto("licitaciones");
   const fuente = getFuente();
   const leidos = leerFiltros(searchParams ?? {});

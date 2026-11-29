@@ -40,7 +40,8 @@ const PAGINA_BASE =
  * resultados con su orden y las acciones de la búsqueda (alerta, Excel), y la lista en filas con el valor y el plazo de
  * consultas alineados. Paginación numerada que vuelve al inicio de la lista. GET /licitaciones/oportunidades.
  */
-export default async function Oportunidades({ searchParams }: { searchParams?: Params }) {
+export default async function Oportunidades(props: { searchParams?: Promise<Params> }) {
+  const searchParams = await props.searchParams;
   const base = baseProducto("licitaciones");
   const enApp = enLaApp("licitaciones");
   const v: ValoresFiltro & { page?: string } = {};

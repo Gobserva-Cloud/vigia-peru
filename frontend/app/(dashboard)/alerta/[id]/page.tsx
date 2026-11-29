@@ -7,7 +7,8 @@ import { redirect } from "next/navigation";
  * /api/agent/history). Esta ruta solo redirige para no romper enlaces viejos
  * ni renderizar el antiguo dossier mock.
  */
-export default function AlertaLegacyRedirect({ params }: { params: { id: string } }) {
-  const ocid = decodeURIComponent(params.id).replace(/^OECE-/i, "");
-  redirect(rutaContrato(ocid, "dictamen"));
+export default async function AlertaLegacyRedirect(props: { params: Promise<{ id: string }> }) {
+ const params = await props.params;
+ const ocid = decodeURIComponent(params.id).replace(/^OECE-/i, "");
+ redirect(rutaContrato(ocid, "dictamen"));
 }

@@ -41,14 +41,15 @@ const SERVIR = "https://app.servir.gob.pe/DifusionOfertasExterno/faces/consultas
 /** Las primeras convocatorias de «la misma plaza» a la vista; las demás, en «Ver N más» (la lista entera, sin recorte mudo). */
 const MISMA_A_LA_VISTA = 8;
 
-type Props = { params: { aviso: string } };
+type Props = { params: Promise<{ aviso: string }> };
 
 /** Un texto de SERVIR que no dice nada («.», «-», vacío) no es un requisito. */
 const conTexto = (t: string | null | undefined) => (t && t.replace(/[^\p{L}\p{N}]/gu, "").length >= 3 ? t.trim() : null);
 /** SERVIR escribe los requisitos en mayúsculas con viñetas sueltas: en oración, cada viñeta en su línea. */
 const legible = (t: string) => puesto(t.replace(/\s*[•▪●]\s*/g, "\n").replace(/^\n+/, ""));
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  const params = await props.params;
   const d = await getFichaPlaza(params.aviso);
   if (!d) return { title: "Plaza no encontrada" };
   const p = d.plaza;
@@ -103,7 +104,8 @@ function jobPosting(d: FichaPlaza) {
  * (las señales de Vigía, sin nombres de personas), cómo postular en tres pasos y la misma plaza en esta entidad. En el
  * celular, al bajar, una barra con el sueldo y «Postular» queda a mano del pulgar. GET /plazas/:aviso.
  */
-export default async function FichaPlazaEmpleo({ params }: Props) {
+export default async function FichaPlazaEmpleo(props: Props) {
+  const params = await props.params;
   const [d, cat] = await Promise.all([getFichaPlaza(params.aviso), planesServidor("empleo")]);
   if (!d) notFound();
   const base = baseProducto("empleo");

@@ -29,9 +29,10 @@ function faltan(horas: number): string {
   return dias === 1 ? "Falta 1 día" : `Faltan ${dias} días`;
 }
 
-type Props = { params: { id: string }; searchParams?: { volver?: string } };
+type Props = { params: Promise<{ id: string }>; searchParams?: Promise<{ volver?: string }> };
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  const params = await props.params;
   const m = /^\d{1,9}$/.test(params.id) ? await getMenor(params.id) : null;
   return { title: m ? `${m.codigo}: ${limpiar(m.descripcion).slice(0, 60)}` : "Contrato menor no encontrado", robots: { index: false, follow: false } };
 }
@@ -42,7 +43,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
  * copiar el enlace) y las cuatro cifras que deciden si cotizar. Debajo, en cajas: qué se compra, lo que se pagó antes
  * por lo mismo, cómo cotizar paso a paso y el comprador (a quién le compró en 12 meses; sólo empresas).
  */
-export default async function DetalleMenor({ params, searchParams }: Props) {
+export default async function DetalleMenor(props: Props) {
+  const searchParams = await props.searchParams;
+  const params = await props.params;
   const base = baseProducto("licitaciones");
   if (!/^\d{1,9}$/.test(params.id)) notFound();
   const m = await getMenor(params.id);

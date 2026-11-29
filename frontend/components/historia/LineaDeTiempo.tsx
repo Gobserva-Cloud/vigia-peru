@@ -89,7 +89,7 @@ function decir(s: SerieHistoria, p: SerieHistoria["puntos"][number]): string {
 const peor = (xs: EventoHistoria[]) => xs.reduce<string>((m, e) => ((PESO[e.severidad ?? ""] ?? 0) > (PESO[m] ?? 0) ? (e.severidad as string) : m), "ninguna");
 
 /** El ancho del contenedor (para repartir los meses). */
-function useAncho(ref: React.RefObject<HTMLElement>): number {
+function useAncho(ref: React.RefObject<HTMLElement | null>): number {
   const [w, setW] = useState(0);
   useEffect(() => {
     const el = ref.current;

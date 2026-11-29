@@ -39,7 +39,8 @@ function lugarPlano(c: Pick<Comprobante, "zona" | "entidad" | "partido">): strin
   return esRucPersona(c.entidad.ruc) ? "de una entidad" : `de ${c.entidad.nombre}`;
 }
 
-export async function generateMetadata({ params }: { params: { codigo: string } }) {
+export async function generateMetadata(props: { params: Promise<{ codigo: string }> }) {
+  const params = await props.params;
   const codigo = params.codigo.toUpperCase();
   const c = await getComprobante(codigo);
   if (!c) {
@@ -139,14 +140,15 @@ const bandera = (s: string | null): "alta" | "media" | "baja" | null =>
  * centrada de antes (el tablero de contratos necesita el ancho). Avisos y notas, en
  * una línea con su ⓘ (§10.7).
  */
-export default async function ImpactoPage({
-  params,
-  searchParams,
-}: {
-  params: { codigo: string };
-  /** `?seccion=contratos` abre la pestaña del tablero. */
-  searchParams?: { seccion?: string | string[] };
-}) {
+export default async function ImpactoPage(
+  props: {
+    params: Promise<{ codigo: string }>;
+    /** `?seccion=contratos` abre la pestaña del tablero. */
+    searchParams?: Promise<{ seccion?: string | string[] }>;
+  }
+) {
+  const searchParams = await props.searchParams;
+  const params = await props.params;
   const c = await getComprobante(params.codigo);
   if (!c) {
     // Un aporte para seguir vigilando (migración 206) tiene su propio comprobante, sin contratos.

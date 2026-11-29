@@ -27,7 +27,10 @@ const limpia = (s: string) => s.toLowerCase().normalize("NFD").replace(/\p{M}/gu
  * Los distritos (Gobserva Naturaleza, 2026-11-28): el índice de las fichas por distrito. Se busca por nombre o provincia,
  * se filtra por región y la lista va de diez en diez; el mapa pinta cada distrito de la lista filtrada como un cuadro.
  */
-export default function Distritos({ searchParams }: { searchParams?: { q?: string; region?: string; pagina?: string } }) {
+export default async function Distritos(
+  props: { searchParams?: Promise<{ q?: string; region?: string; pagina?: string }> }
+) {
+  const searchParams = await props.searchParams;
   const base = baseProducto("naturaleza");
   const todos = distritos();
   const q = (searchParams?.q ?? "").slice(0, 60);

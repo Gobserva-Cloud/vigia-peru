@@ -22,7 +22,8 @@ export const revalidate = 3600;
  * últimos días, con el panel de regiones, distritos, meses y capas (components/naturaleza/app/AppDeforestacion.tsx).
  * ?departamento=XX abre con esa región elegida (la portada enlaza así); ?ver=historia, con la pérdida por año.
  */
-export default function Deforestacion({ searchParams }: { searchParams?: Params }) {
+export default async function Deforestacion(props: { searchParams?: Promise<Params> }) {
+  const searchParams = await props.searchParams;
   const base = baseProducto("naturaleza");
   const u = alertas.ultima;
   const a = alertas.anio;

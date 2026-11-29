@@ -18,7 +18,10 @@ export const revalidate = 600;
  * antecedentes). Buscador por nombre o RUC; filtros por antecedentes, rubro, región, monto, inhabilitadas y visitas.
  * Cada fila abre /empresa/<RUC>.
  */
-export default function EmpresasPage({ searchParams }: { searchParams?: Record<string, string | string[] | undefined> }) {
+export default async function EmpresasPage(
+  props: { searchParams?: Promise<Record<string, string | string[] | undefined>> }
+) {
+  const searchParams = await props.searchParams;
   const ruta = "/app/empresas";
   return (
     <Pagina>

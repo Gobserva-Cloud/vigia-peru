@@ -30,7 +30,8 @@ const TEXTO: Record<string, string> = {
  * datos que llevan a su ficha, la advertencia para no leerla mal, la fecha y la fuente. A la izquierda, el índice y el
  * botón para copiar todo como texto con sus fuentes (para un informe, un boletín o una clase).
  */
-export default function Hoy({ searchParams }: { searchParams?: { ver?: string } }) {
+export default async function Hoy(props: { searchParams?: Promise<{ ver?: string }> }) {
+  const searchParams = await props.searchParams;
   const base = baseProducto("naturaleza");
   const todas = novedades();
   const activa = todas.find((n) => n.clave === searchParams?.ver) ?? null;

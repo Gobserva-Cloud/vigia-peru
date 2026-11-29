@@ -31,7 +31,11 @@ const nombreCorto = (d: string | null, categoria: string | null) => {
   return oracion(antes || categoria || "Producto del catálogo");
 };
 
-export async function generateMetadata({ params, searchParams }: { params: { ficha: string }; searchParams?: Record<string, string | string[] | undefined> }): Promise<Metadata> {
+export async function generateMetadata(
+  props: { params: Promise<{ ficha: string }>; searchParams?: Promise<Record<string, string | string[] | undefined>> }
+): Promise<Metadata> {
+  const searchParams = await props.searchParams;
+  const params = await props.params;
   const f = await getFichaCatalogo(params.ficha, ANIO_OK(searchParams?.anio));
   if (!f?.producto) return { title: "Producto del catálogo" };
   const titulo = nombreCorto(f.producto.descripcion, f.producto.categoria);
@@ -52,7 +56,11 @@ const COLUMNAS: Columna[] = [
   { clave: "fecha", titulo: "Publicada", ancho: "104px", desde: "md", apilar: "con-rotulo" },
 ];
 
-export default async function ProductoCatalogo({ params, searchParams }: { params: { ficha: string }; searchParams?: Record<string, string | string[] | undefined> }) {
+export default async function ProductoCatalogo(
+  props: { params: Promise<{ ficha: string }>; searchParams?: Promise<Record<string, string | string[] | undefined>> }
+) {
+  const searchParams = await props.searchParams;
+  const params = await props.params;
   const pedido = ANIO_OK(searchParams?.anio);
   const f = await getFichaCatalogo(params.ficha, pedido);
   if (!f) notFound();

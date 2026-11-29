@@ -18,7 +18,8 @@ const seccionDe = (sp?: Params): VistaApoyo => {
 };
 
 /** Cada pestaña con su título y su descripción; la de los aportes (nombres de quienes aportan), sin indexar. */
-export function generateMetadata({ searchParams }: { searchParams?: Params }): Metadata {
+export async function generateMetadata(props: { searchParams?: Promise<Params> }): Promise<Metadata> {
+  const searchParams = await props.searchParams;
   const seccion = seccionDe(searchParams);
   // Siempre sin consulta (lib/seo.ts): robots.txt deja fuera las variantes con `?`, así que las pestañas son la misma URL.
   const base = { alternates: canonica("/app/apoyar") };
@@ -65,7 +66,8 @@ export const revalidate = 60;
  * Las pestañas son enlaces (`VistasApoyo`): cada una tiene sus propios filtros y su paginación en la URL, y el servidor
  * pide sólo lo de la abierta. Ninguna lectura que falla queda en caché (`noStore` en cada sección).
  */
-export default function ApoyarPage({ searchParams }: { searchParams?: Params }) {
+export default async function ApoyarPage(props: { searchParams?: Promise<Params> }) {
+  const searchParams = await props.searchParams;
   const seccion = seccionDe(searchParams);
   const pagina = Math.max(1, Number.parseInt(uno(searchParams?.pagina) ?? "1", 10) || 1);
 

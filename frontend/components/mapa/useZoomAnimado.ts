@@ -33,7 +33,7 @@ const useLayoutEffectCliente = typeof window !== "undefined" ? useLayoutEffect :
  *
  * `listo`: el `<g>` ya existe (la geometría llegó). Con movimiento reducido, salta sin animar.
  */
-export function useZoomAnimado(ref: RefObject<SVGGElement>, destino: Encuadre, listo: boolean): boolean {
+export function useZoomAnimado(ref: RefObject<SVGGElement | null>, destino: Encuadre, listo: boolean): boolean {
   const actual = useRef<Encuadre>(ENCUADRE_PAIS);
   const [animando, setAnimando] = useState(false);
 

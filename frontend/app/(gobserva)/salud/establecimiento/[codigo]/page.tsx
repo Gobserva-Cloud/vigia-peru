@@ -27,12 +27,13 @@ import { getFichaIpress, nombrePropio, rutaFicha } from "@/lib/gobserva-salud";
 /** La ficha se pide a la API con 15 minutos de caché (getFichaIpress); la página se arma en cada pedido (el host da la base). */
 export const revalidate = 900;
 
-type Props = { params: { codigo: string }; searchParams: { seccion?: string | string[]; ver?: string | string[] } };
+type Props = { params: Promise<{ codigo: string }>; searchParams: Promise<{ seccion?: string | string[]; ver?: string | string[] }> };
 
 /** El código como lo guarda RENIPRESS: 8 cifras con ceros a la izquierda. */
 const codigoDe = (crudo: string) => (/^\d{1,8}$/.test(crudo) ? crudo.padStart(8, "0") : null);
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  const params = await props.params;
   const codigo = codigoDe(params.codigo);
   const f = codigo ? await getFichaIpress(codigo) : null;
   if (!f) return { title: "Establecimiento no encontrado", robots: { index: false } };
@@ -59,7 +60,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
  * 2026-11-21 (el usuario: «demasiado atosigante, sin jerarquías, sin diseños»): la frase se decía tres veces y había
  * tres tarjetas de «Pregúntale al asistente»; ahora una de cada una. 7,3 → 5,4 pantallas en la computadora.
  */
-export default async function FichaEstablecimiento({ params, searchParams }: Props) {
+export default async function FichaEstablecimiento(props: Props) {
+  const searchParams = await props.searchParams;
+  const params = await props.params;
   const codigo = codigoDe(params.codigo);
   if (!codigo) notFound();
   const f = await getFichaIpress(codigo);

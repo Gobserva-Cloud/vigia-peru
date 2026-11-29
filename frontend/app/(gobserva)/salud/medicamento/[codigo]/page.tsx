@@ -26,14 +26,15 @@ const VARIANTES_MARCA = new Set(["FORTE", "ANTIGRIPAL", "NF", "PLUS", "MAX", "UL
 
 export const revalidate = 3600;
 
-type Props = { params: { codigo: string }; searchParams: { seccion?: string | string[] } };
+type Props = { params: Promise<{ codigo: string }>; searchParams: Promise<{ seccion?: string | string[] }> };
 
 function titulo(f: FichaMedicamento): string {
   const p = f.producto;
   return [nombreMed(p.nombre), concentracionLegible(p.concentracion)].filter(Boolean).join(" ");
 }
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  const params = await props.params;
   const f = await getMedicamento(params.codigo);
   if (!f) return { title: "Medicamento no encontrado", robots: { index: false } };
   const p = f.producto;
@@ -59,7 +60,9 @@ function Dato({ t, children, mono }: { t: string; children: React.ReactNode; mon
  * sobre su registro sanitario (lo primero que importa); en pestañas, sus datos, los que tienen el mismo principio activo
  * ordenados por precio, las alertas, sus otras presentaciones y cómo verificar la caja. GET /salud/medicamento/:codigo.
  */
-export default async function FichaMedicamentoPagina({ params, searchParams }: Props) {
+export default async function FichaMedicamentoPagina(props: Props) {
+  const searchParams = await props.searchParams;
+  const params = await props.params;
   const f = await getMedicamento(params.codigo);
   if (!f) notFound();
   const base = baseProducto("salud");

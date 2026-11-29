@@ -21,7 +21,8 @@ export const revalidate = 3600;
 const POR_PAGINA = 10;
 
 /** Las provincias (v2, Fase 2): el índice de sus fichas, por alertas de bosque, con filtro por región y de diez en diez. */
-export default function Provincias({ searchParams }: { searchParams?: { region?: string; pagina?: string } }) {
+export default async function Provincias(props: { searchParams?: Promise<{ region?: string; pagina?: string }> }) {
+  const searchParams = await props.searchParams;
   const base = baseProducto("naturaleza");
   const todas = provincias();
   const region = /^\d{2}$/.test(searchParams?.region ?? "") && todas.some((p) => p.ubigeoRegion === searchParams!.region) ? searchParams!.region! : "";

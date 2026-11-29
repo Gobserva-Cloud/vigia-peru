@@ -150,7 +150,10 @@ async function getSemana(semana?: string): Promise<Semana | null> {
   }
 }
 
-export default async function NovedadesPage({ searchParams }: { searchParams?: Record<string, string | string[] | undefined> }) {
+export default async function NovedadesPage(
+  props: { searchParams?: Promise<Record<string, string | string[] | undefined>> }
+) {
+  const searchParams = await props.searchParams;
   const pedida = uno(searchParams?.semana);
   const verUrl = uno(searchParams?.ver);
   const ver = PESTANAS.find((p) => p === verUrl);

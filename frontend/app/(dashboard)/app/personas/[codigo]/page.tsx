@@ -60,7 +60,8 @@ import { NoSePudoLeer, indicadores, pestanasContratada } from "@/components/pers
 
 export const revalidate = 600;
 
-export async function generateMetadata({ params }: { params: { codigo: string } }): Promise<Metadata> {
+export async function generateMetadata(props: { params: Promise<{ codigo: string }> }): Promise<Metadata> {
+  const params = await props.params;
   const f = await getFichaPersona(params.codigo);
   return { title: f?.persona.nombre ? `${f.persona.nombre}, persona contratada` : "Persona contratada", robots: { index: false } };
 }
@@ -81,7 +82,11 @@ const CORTO_SENAL = Object.fromEntries(TIPOS_SENAL.map((t) => [t, SENAL[t].corto
  *   · Entidades: dónde trabajó; cada una abre su panel con lo que le pagó, sus años y sus señales.
  * No se indexa en buscadores (robots): es una persona privada.
  */
-export default async function PersonaPage({ params, searchParams }: { params: { codigo: string }; searchParams?: Record<string, string | string[] | undefined> }) {
+export default async function PersonaPage(
+  props: { params: Promise<{ codigo: string }>; searchParams?: Promise<Record<string, string | string[] | undefined>> }
+) {
+  const searchParams = await props.searchParams;
+  const params = await props.params;
   const f = await getFichaPersona(params.codigo);
   if (!f) {
     if (!/^[0-9a-f]{12}$/.test(params.codigo)) notFound();

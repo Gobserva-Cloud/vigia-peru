@@ -19,7 +19,8 @@ import { cn } from "@/lib/utils";
 
 export const revalidate = 60;
 
-export async function generateMetadata({ params }: { params: { ubigeo: string } }) {
+export async function generateMetadata(props: { params: Promise<{ ubigeo: string }> }) {
+  const params = await props.params;
   const d = await getZona(params.ubigeo);
   return { title: d ? `Lo que falta leer en ${d.zona.nombre}` : "Zona no encontrada" };
 }
@@ -57,14 +58,15 @@ const PRIORIDAD: Record<EstadoProc, number> = {
  * El aporte va primero en el celular (se llega desde «Ayuda a vigilar») y pegado a la derecha desde `xl`: entre 1024 y
  * 1280 px, con la barra lateral, la columna de datos quedaba en ~220 px y las tablas no cabían.
  */
-export default async function ZonaPage({
-  params,
-  searchParams,
-}: {
-  params: { ubigeo: string };
-  /** `?seccion=` abre esa pestaña: vivo, zonas o aliados. */
-  searchParams?: { seccion?: string | string[] };
-}) {
+export default async function ZonaPage(
+  props: {
+    params: Promise<{ ubigeo: string }>;
+    /** `?seccion=` abre esa pestaña: vivo, zonas o aliados. */
+    searchParams?: Promise<{ seccion?: string | string[] }>;
+  }
+) {
+  const searchParams = await props.searchParams;
+  const params = await props.params;
   const [d, pago] = await Promise.all([getZona(params.ubigeo), getPago()]);
   if (!d) notFound();
   const { zona, breadcrumb } = d;

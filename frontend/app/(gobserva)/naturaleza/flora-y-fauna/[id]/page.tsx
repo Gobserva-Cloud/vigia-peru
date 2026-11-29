@@ -25,7 +25,8 @@ export function generateStaticParams() {
   return [...especiesPorId().keys()].map((id) => ({ id: String(id) }));
 }
 
-export function generateMetadata({ params }: { params: { id: string } }): Metadata {
+export async function generateMetadata(props: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const params = await props.params;
   const e = especiesPorId().get(Number(params.id));
   if (!e) return { title: "Especie" };
   return {
@@ -40,7 +41,8 @@ export function generateMetadata({ params }: { params: { id: string } }): Metada
  * observaciones confirmadas de iNaturalist, el mapa de dónde se la ha visto, las regiones y áreas protegidas, y en qué
  * meses del año. Cada región y cada área llevan a su ficha.
  */
-export default function FichaEspecie({ params }: { params: { id: string } }) {
+export default async function FichaEspecie(props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const todas = especiesPorId();
   const e = todas.get(Number(params.id));
   if (!e) notFound();

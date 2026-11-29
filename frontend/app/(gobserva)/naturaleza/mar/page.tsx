@@ -76,7 +76,10 @@ function MapaMar({ className }: { className?: string }) {
  * abiertas y sin clave. Las manchas son «posibles»: las ve un modelo en imágenes de radar y no son derrames confirmados;
  * el sitio no dice qué barco o instalación sería el origen. Los barcos por AIS no están: su fuente pide clave.
  */
-export default function Mar({ searchParams }: { searchParams?: { ver?: string; lab?: string; anio?: string; pagina?: string; orden?: string } }) {
+export default async function Mar(
+  props: { searchParams?: Promise<{ ver?: string; lab?: string; anio?: string; pagina?: string; orden?: string }> }
+) {
+  const searchParams = await props.searchParams;
   const base = baseProducto("naturaleza");
   // El mapa es la entrada: «/mar», «?ver=barcos» y «?ver=manchas» abren la app de mapa en esa pestaña. Las tablas y lo que
   // no es de mapa (anchoveta, temperatura, cómo leerlo) van en páginas de tablero: «?ver=barcos-tabla», «?ver=pesca»…

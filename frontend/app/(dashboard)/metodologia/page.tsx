@@ -195,7 +195,8 @@ function Tarjetas({ items, tono = "marca" }: { items: { icono: LucideIcon; titul
  *   3. «Cuánto cuesta vigilar»: el gasto de 30 días por día y por componente; el detalle, en Métricas.
  *   4. Las preguntas de siempre en pestañas: del registro a la señal, el puntaje, lo que no prueba, fuentes.
  */
-export default async function MetodologiaPage({ searchParams }: { searchParams?: { seccion?: string | string[] } }) {
+export default async function MetodologiaPage(props: { searchParams?: Promise<{ seccion?: string | string[] }> }) {
+  const searchParams = await props.searchParams;
   const seccion = Array.isArray(searchParams?.seccion) ? searchParams?.seccion[0] : searchParams?.seccion;
   const [ahora, gasto] = await Promise.all([getAhora(), getGasto()]);
   return (

@@ -5,7 +5,10 @@ import { baseProducto } from "@/lib/gobserva-servidor";
 
 export const metadata: Metadata = { title: "Entrar", robots: { index: false, follow: false } };
 
-export default function Page({ searchParams }: { searchParams: Record<string, string | string[] | undefined> }) {
+export default async function Page(
+  props: { searchParams: Promise<Record<string, string | string[] | undefined>> }
+) {
+  const searchParams = await props.searchParams;
   const next = typeof searchParams.next === "string" ? searchParams.next : null;
   return (
     <Suspense>

@@ -17,7 +17,8 @@ import { cn } from "@/lib/utils";
 
 export const revalidate = 900;
 
-export async function generateMetadata({ params }: { params: { tipo: string; clave: string } }): Promise<Metadata> {
+export async function generateMetadata(props: { params: Promise<{ tipo: string; clave: string }> }): Promise<Metadata> {
+  const params = await props.params;
   const c = await getCasoPatron(params.tipo, params.clave);
   if (!c || c === "error") return { title: "Caso de un patrón" };
   // Un caso nombra a personas (con un apellido tapado): no se indexa, como las fichas de personas.
@@ -41,7 +42,8 @@ const COLOR: Record<SeveridadCaso, string> = { alta: "text-crimsonTexto", media:
  * (con lo de cada año en columnas), quiénes son en red, por qué llama la atención, cada orden con su enlace y qué revisar
  * con sus fuentes. El mismo molde para todos los patrones (lib/casoPatron.ts).
  */
-export default async function CasoPatronPagina({ params }: { params: { tipo: string; clave: string } }) {
+export default async function CasoPatronPagina(props: { params: Promise<{ tipo: string; clave: string }> }) {
+  const params = await props.params;
   const c = await getCasoPatron(params.tipo, params.clave);
   if (!c) notFound();
   if (c === "error") {

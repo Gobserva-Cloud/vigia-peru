@@ -25,7 +25,10 @@ function ayerEnLima(): string {
 }
 
 /** El visor satelital (Gobserva Naturaleza): los lugares de la última entrega de Geobosques y las capas abiertas. */
-export default function Satelite({ searchParams }: { searchParams?: { lugar?: string; capa?: string; anp?: string } }) {
+export default async function Satelite(
+  props: { searchParams?: Promise<{ lugar?: string; capa?: string; anp?: string }> }
+) {
+  const searchParams = await props.searchParams;
   const base = baseProducto("naturaleza");
   const lugares = alertas.ultima.distritos.map((d) => ({
     ubigeo: d.ubigeo,

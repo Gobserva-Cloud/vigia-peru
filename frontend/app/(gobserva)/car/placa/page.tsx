@@ -11,11 +11,12 @@ import { claseAccion } from "@/components/ui/EnlaceAccion";
 import { rutaEn, urlCanonica } from "@/lib/gobserva";
 import { baseProducto } from "@/lib/gobserva-servidor";
 
-type Props = { searchParams?: { p?: string | string[]; seccion?: string | string[] } };
+type Props = { searchParams?: Promise<{ p?: string | string[]; seccion?: string | string[] }> };
 
 const texto = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? "";
 
-export function generateMetadata({ searchParams }: Props): Metadata {
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  const searchParams = await props.searchParams;
   const p = placaDe(texto(searchParams?.p));
   return {
     title: p ? `Placa ${placaLegible(p)}: dónde verificarla` : "Verificar una placa",
@@ -108,7 +109,8 @@ function AntesDePagar() {
  * página pone la placa dibujada y lista para copiar, y cada consulta como una casilla con lo que responde y su botón,
  * separadas por lo que vas a hacer (comprarlo o subirte). Sin la placa, el formulario y lo que se puede consultar.
  */
-export default function PaginaPlaca({ searchParams }: Props) {
+export default async function PaginaPlaca(props: Props) {
+  const searchParams = await props.searchParams;
   const base = baseProducto("car");
   const crudo = texto(searchParams?.p);
   const p = placaDe(crudo);

@@ -99,7 +99,8 @@ const ETIQUETAS: Record<string, string> = { historia: "Historia", patrones: "Ant
 /** Una sociedad anónima (S.A., S.A.C., S.A.A.): una empresa del Estado aunque su tipo declarado diga otra cosa (Petroperú). */
 const SOCIEDAD = /\bS\.?\s?A\.?(?:\s?[AC]\.?)?\s*$/i;
 
-export async function generateMetadata({ params }: { params: { ruc: string } }): Promise<Metadata> {
+export async function generateMetadata(props: { params: Promise<{ ruc: string }> }): Promise<Metadata> {
+  const params = await props.params;
   const r = /^\d{11}$/.test(params.ruc) ? await getEntidad(params.ruc).catch(() => null) : null;
   const nombre = r?.entidad?.nombre as string | undefined;
   if (!nombre) return { title: `Entidad ${params.ruc}` };
@@ -118,14 +119,15 @@ export async function generateMetadata({ params }: { params: { ruc: string } }):
 /** Las que cumplen `vacia`, al final, cada grupo en su orden. */
 const alFinal = <T,>(xs: readonly T[], vacia: (x: T) => boolean): T[] => [...xs.filter((x) => !vacia(x)), ...xs.filter(vacia)];
 
-export default async function EntidadProfile({
-  params,
-  searchParams,
-}: {
-  params: { ruc: string };
-  /** Los filtros de sus listas (los de contratos, con los mismos parámetros que /app/contratos). */
-  searchParams?: Busqueda;
-}) {
+export default async function EntidadProfile(
+  props: {
+    params: Promise<{ ruc: string }>;
+    /** Los filtros de sus listas (los de contratos, con los mismos parámetros que /app/contratos). */
+    searchParams?: Promise<Busqueda>;
+  }
+) {
+  const searchParams = await props.searchParams;
+  const params = await props.params;
   // Sólo un RUC: el parámetro va a rutas de la API que la web pide como Worker propio; con «..%2F…» armaba otra ruta
   // (auditoría del 2026-11-17).
   if (!/^\d{11}$/.test(params.ruc)) notFound();

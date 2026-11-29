@@ -25,12 +25,13 @@ export const dynamic = "force-dynamic";
 /** Las ofertas laborales del Estado en SERVIR. */
 const SERVIR = "https://app.servir.gob.pe/DifusionOfertasExterno/faces/consultas/ofertas_laborales.xhtml";
 
-type Props = { params: { aviso: string }; searchParams: Record<string, string | string[] | undefined> };
+type Props = { params: Promise<{ aviso: string }>; searchParams: Record<string, string | string[] | undefined> };
 
 /** SERVIR escribe los requisitos en mayúsculas con viñetas sueltas: en oración, cada viñeta en su línea. */
 const legible = (t: string) => puesto(t.replace(/\s*[•▪●]\s*/g, "\n").replace(/^\n+/, ""));
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  const params = await props.params;
   const d = await getFichaPlaza(params.aviso);
   if (!d) return { title: "Plaza no encontrada", robots: { index: false, follow: false } };
   return { title: `${puesto(d.plaza.titulo)} en ${entidadNombre(d.plaza.entidad)}`, robots: { index: false, follow: false } };
@@ -47,7 +48,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
  *
  * «Plazas» vuelve a la lista con los filtros (?volver=); ?tab= o #ancla abren una pestaña.
  */
-export default async function DetallePlaza({ params, searchParams }: Props) {
+export default async function DetallePlaza(props: Props) {
+  const searchParams = await props.searchParams;
+  const params = await props.params;
   const d = await getFichaPlaza(params.aviso);
   if (!d) notFound();
   const base = baseProducto("empleo");

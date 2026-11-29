@@ -26,7 +26,10 @@ type Orden = "total" | "ultimo" | "parte";
  * Arriba, el gráfico del país o de un departamento (cada año o acumulado); abajo, los 15 departamentos con bosque
  * amazónico, ordenables por lo perdido en total, en el último año o como parte de su bosque.
  */
-export default function Hectareas({ searchParams }: { searchParams?: { orden?: string; departamento?: string } }) {
+export default async function Hectareas(
+  props: { searchParams?: Promise<{ orden?: string; departamento?: string }> }
+) {
+  const searchParams = await props.searchParams;
   const base = baseProducto("naturaleza");
   const p = perdidaHa;
   const ultimo = p.anios[p.anios.length - 1];

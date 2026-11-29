@@ -77,11 +77,12 @@ const BAJADA: Record<string, string> = {
  * Las tres consultas van por separado (`allSettled`): si cae el resumen, la lista sigue, y lo que no llegó se dice
  * en una línea en vez de desaparecer sin aviso.
  */
-export default async function EntidadesPage({
-  searchParams,
-}: {
-  searchParams?: Record<string, string | string[] | undefined>;
-}) {
+export default async function EntidadesPage(
+  props: {
+    searchParams?: Promise<Record<string, string | string[] | undefined>>;
+  }
+) {
+  const searchParams = await props.searchParams;
   const sp = searchParams ?? {};
   // `pagina` es el parámetro de todos los listados; `page` queda por los enlaces viejos.
   const query = { ...parseEntidadesQuery({ ...sp, page: texto(sp.pagina) ?? texto(sp.page) }), tipo: undefined };

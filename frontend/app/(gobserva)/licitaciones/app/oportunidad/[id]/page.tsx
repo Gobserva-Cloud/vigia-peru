@@ -20,9 +20,10 @@ import { baseProducto } from "@/lib/gobserva-servidor";
 
 export const dynamic = "force-dynamic";
 
-type Props = { params: { id: string }; searchParams?: { tab?: string; volver?: string } };
+type Props = { params: Promise<{ id: string }>; searchParams?: Promise<{ tab?: string; volver?: string }> };
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  const params = await props.params;
   const o = await getFuente().oportunidad(decodeURIComponent(params.id));
   return { title: o ? `${o.codigo ?? o.id}: ${limpiar(o.objeto).slice(0, 60)}` : "Proceso no encontrado", robots: { index: false, follow: false } };
 }
@@ -31,7 +32,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
  * El detalle de un proceso: la cabecera con lo que decide si mirar más, y ocho pestañas en la URL (?tab=). «Bandeja»
  * vuelve con los mismos filtros (?volver=, la búsqueda de la bandeja tal cual, validada).
  */
-export default async function Detalle({ params, searchParams }: Props) {
+export default async function Detalle(props: Props) {
+  const searchParams = await props.searchParams;
+  const params = await props.params;
   const base = baseProducto("licitaciones");
   const id = decodeURIComponent(params.id);
   const o = await getFuente().oportunidad(id);

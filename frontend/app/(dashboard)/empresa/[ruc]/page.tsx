@@ -76,7 +76,8 @@ import { uno } from "@/lib/utils";
 
 export const revalidate = 600;
 
-export async function generateMetadata({ params }: { params: { ruc: string } }): Promise<Metadata> {
+export async function generateMetadata(props: { params: Promise<{ ruc: string }> }): Promise<Metadata> {
+  const params = await props.params;
   const f = await getFichaEmpresa(params.ruc);
   if (!f) return { title: "Empresa" };
   const e = f.empresa;
@@ -137,7 +138,11 @@ const sinSeccion = (sp: Busqueda): Record<string, string | undefined> =>
  *     públicas, y si después la entidad le dio algo).
  * Los enlaces de antes (`?seccion=contratos`, `ordenes`, `menores`, `socios`, `visitas`) se redirigen a su pestaña y vista.
  */
-export default async function EmpresaPage({ params, searchParams: sp }: { params: { ruc: string }; searchParams?: Busqueda }) {
+export default async function EmpresaPage(
+  props: { params: Promise<{ ruc: string }>; searchParams?: Promise<Busqueda> }
+) {
+  const sp = await props.searchParams;
+  const params = await props.params;
   if (!esRucEmpresa(params.ruc)) notFound();
   const pedida = uno(sp?.seccion);
   const vieja = SECCIONES_VIEJAS.find((s) => s === pedida);

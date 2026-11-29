@@ -65,9 +65,10 @@ import { baseProducto } from "@/lib/gobserva-servidor";
 import { limpiar, nombreRegion } from "@/lib/licitaciones";
 import { cn } from "@/lib/utils";
 
-type Props = { params: { cui: string } };
+type Props = { params: Promise<{ cui: string }> };
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  const params = await props.params;
   const f = await getFichaObras(params.cui);
   if (!f) return { title: "Proyecto no encontrado" };
   const nombre = nombreProyecto(f.nombre, f.lugar);
@@ -280,7 +281,8 @@ function cifraFase(f: FichaObras): CifraTira {
  * ganó, los contratistas juntos, proyectos parecidos, dónde seguir y las fuentes oficiales. Sin nombres de personas
  * naturales. GET /proyectos/ficha/:cui.
  */
-export default async function FichaProyecto({ params }: Props) {
+export default async function FichaProyecto(props: Props) {
+  const params = await props.params;
   const f = await getFichaObras(params.cui);
   if (!f) notFound();
   const base = baseProducto("obras");

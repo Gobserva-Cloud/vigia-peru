@@ -26,7 +26,8 @@ type Props = { searchParams?: Record<string, string | string[] | undefined> };
  * (para estudiantes) y las profesionales (para egresados) que publican las entidades en Talento Perú, con su subvención.
  * Arriba la modalidad como pestañas, la búsqueda y la región; cada práctica abre su ficha. Todo en la URL.
  */
-export default async function PracticasApp({ searchParams }: Props) {
+export default async function PracticasApp(props: Props) {
+  const searchParams = await props.searchParams;
   const base = baseProducto("empleo");
   const f = filtrosPracticas(searchParams);
   const d = await getPracticas(f, POR_PAGINA);

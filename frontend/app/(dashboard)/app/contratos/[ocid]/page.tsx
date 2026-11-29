@@ -29,13 +29,14 @@ export const revalidate = 60;
 
 const vistaDe = (v: unknown): VistaContrato => (v === "dictamen" || v === "vivo" ? v : "ficha");
 
-export async function generateMetadata({
-  params,
-  searchParams,
-}: {
-  params: { ocid: string };
-  searchParams?: { vista?: string | string[] };
-}): Promise<Metadata> {
+export async function generateMetadata(
+  props: {
+    params: Promise<{ ocid: string }>;
+    searchParams?: Promise<{ vista?: string | string[] }>;
+  }
+): Promise<Metadata> {
+  const searchParams = await props.searchParams;
+  const params = await props.params;
   const { contrato: c } = await resolverContrato(decodeURIComponent(params.ocid));
   if (!c) return { title: "Contrato no encontrado" };
   const vista = vistaDe(searchParams?.vista);
@@ -77,13 +78,14 @@ export async function generateMetadata({
  * Las señales y el puntaje se cuentan UNA vez para toda la página (lecturaContrato.ts), con el informe como fuente: la
  * ficha lo pide también cuando la lectura está publicada (en la caché de datos, el mismo pedido que el dictamen).
  */
-export default async function ContratoPage({
-  params,
-  searchParams,
-}: {
-  params: { ocid: string };
-  searchParams?: { seccion?: string | string[]; vista?: string | string[]; tab?: string | string[]; desde?: string | string[] };
-}) {
+export default async function ContratoPage(
+  props: {
+    params: Promise<{ ocid: string }>;
+    searchParams?: Promise<{ seccion?: string | string[]; vista?: string | string[]; tab?: string | string[]; desde?: string | string[] }>;
+  }
+) {
+  const searchParams = await props.searchParams;
+  const params = await props.params;
   const param = decodeURIComponent(params.ocid);
   const seccion = typeof searchParams?.seccion === "string" ? searchParams.seccion : undefined;
   const desde = leerDesde(searchParams);
@@ -95,7 +97,7 @@ export default async function ContratoPage({
   const [{ contrato: base, redirigirA }, vivoResumen, catalogo] = await Promise.all([
     resolverContrato(param),
     getResumenVivo(60),
-    getCatalogoReglas().catch(() => ({}) as CatalogoReglas),
+    getCatalogoReglas().catch(() => (({}) as CatalogoReglas)),
   ]);
   // La pestaña pedida sobrevive a la redirección del código SEACE a su OCID.
   if (redirigirA) redirect(rutaContrato(redirigirA, vista, { seccion, tab }));

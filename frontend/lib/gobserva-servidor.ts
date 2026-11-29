@@ -1,4 +1,4 @@
-import { cookies, headers } from "next/headers";
+import { cookies, headers, type UnsafeUnwrappedCookies, type UnsafeUnwrappedHeaders } from "next/headers";
 import { COOKIE_SESION, PRODUCTOS_CON_APP, baseDe, type Producto } from "@/lib/gobserva";
 
 /**
@@ -6,7 +6,8 @@ import { COOKIE_SESION, PRODUCTOS_CON_APP, baseDe, type Producto } from "@/lib/g
  * su subdominio y "/empleo" en otro host. Lee las cabeceras: la página que la usa se arma en cada pedido.
  */
 export function baseProducto(producto: Producto): string {
-  return baseDe(producto, headers().get("host"));
+  return baseDe(producto, (/* @next-codemod-error Await this API and update its callers; remove the temporary UnsafeUnwrappedHeaders cast after repairing the migration. */
+  headers() as unknown as UnsafeUnwrappedHeaders).get("host"));
 }
 
 /**
@@ -14,5 +15,6 @@ export function baseProducto(producto: Producto): string {
  * MarcoProducto, para que una página ajuste lo suyo (sin el cartel de venta, con el ancho de la app).
  */
 export function enLaApp(producto: Producto): boolean {
-  return PRODUCTOS_CON_APP.includes(producto) && cookies().get(COOKIE_SESION)?.value === "1";
+  return PRODUCTOS_CON_APP.includes(producto) && (/* @next-codemod-error Await this API and update its callers; remove the temporary UnsafeUnwrappedCookies cast after repairing the migration. */
+  cookies() as unknown as UnsafeUnwrappedCookies).get(COOKIE_SESION)?.value === "1";
 }

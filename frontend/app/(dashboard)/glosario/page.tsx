@@ -64,7 +64,8 @@ function letraDe(nombre: string): string {
   return /^[A-Z]$/.test(sinTilde) ? sinTilde : "#";
 }
 
-export default function GlosarioPage({ searchParams }: { searchParams?: { q?: string | string[] } }) {
+export default async function GlosarioPage(props: { searchParams?: Promise<{ q?: string | string[] }> }) {
+  const searchParams = await props.searchParams;
   const q = Array.isArray(searchParams?.q) ? searchParams?.q[0] : searchParams?.q;
   const filas: FilaFiltrable[] = Object.entries(GLOSARIO).map(([clave, t]) => {
     const nombre = nombreTermino(t.termino);

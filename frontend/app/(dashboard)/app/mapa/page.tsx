@@ -28,11 +28,12 @@ const TABS: ZonaTab[] = ["resumen", "cola", "entidades", "alertas", "denuncias",
  * diciendo "Elige tu región" después de que el usuario eligió una es un encabezado que
  * miente sobre dónde está.
  */
-export default function MapaPage({
-  searchParams,
-}: {
-  searchParams?: { region?: string; tab?: string };
-}) {
+export default async function MapaPage(
+  props: {
+    searchParams?: Promise<{ region?: string; tab?: string }>;
+  }
+) {
+  const searchParams = await props.searchParams;
   const region = searchParams?.region?.toLowerCase() ?? null;
   const tab = TABS.includes(searchParams?.tab as ZonaTab) ? (searchParams?.tab as ZonaTab) : undefined;
 

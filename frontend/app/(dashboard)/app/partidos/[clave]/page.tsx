@@ -53,7 +53,11 @@ import { uno } from "@/lib/utils";
 
 export const revalidate = 120;
 
-export async function generateMetadata({ params, searchParams }: { params: { clave: string }; searchParams?: { anio?: string } }) {
+export async function generateMetadata(
+  props: { params: Promise<{ clave: string }>; searchParams?: Promise<{ anio?: string }> }
+) {
+  const searchParams = await props.searchParams;
+  const params = await props.params;
   const d = await getDetallePartido(params.clave, anioDeUrl(searchParams?.anio));
   if (!d) return { title: "Partido" };
   return {
@@ -90,7 +94,11 @@ const VISTAS_CONTRATOS = ["lista", "meses", "vigia"] as const;
  * Se asocia al GANADOR de la elección: una vacancia o un reemplazo dentro del período no está registrado (el aviso, una
  * vez, al pie).
  */
-export default async function PartidoPage({ params, searchParams }: { params: { clave: string }; searchParams?: Record<string, string | string[] | undefined> }) {
+export default async function PartidoPage(
+  props: { params: Promise<{ clave: string }>; searchParams?: Promise<Record<string, string | string[] | undefined>> }
+) {
+  const searchParams = await props.searchParams;
+  const params = await props.params;
   const anio = anioDeUrl(searchParams?.anio);
   const ruta = `/app/partidos/${params.clave}`;
   const seccionUrl = uno(searchParams?.seccion);

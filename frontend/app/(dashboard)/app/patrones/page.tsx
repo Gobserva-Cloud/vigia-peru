@@ -23,13 +23,16 @@ export const revalidate = 600;
  * El servidor no pide ninguna lista: sólo el catálogo de señales (para nombrarlas) y lo que dice la URL. Cada pestaña
  * pide lo suyo a la API al abrirse (components/investigar/PatronesVista.tsx), así una visita es una consulta y no cinco.
  */
-export default async function PatronesPage({ searchParams }: { searchParams?: Record<string, string | string[] | undefined> }) {
+export default async function PatronesPage(
+  props: { searchParams?: Promise<Record<string, string | string[] | undefined>> }
+) {
+  const searchParams = await props.searchParams;
   const pedida = uno(searchParams?.seccion);
   const activa = pedida && pedida in SECCIONES_PATRONES ? pedida : undefined;
   const regla = uno(searchParams?.regla);
 
   // El nombre legible de cada señal, como en el resto de la app. Sin catálogo, la vista arma el nombre del identificador.
-  const cat = await getCatalogoReglas().catch(() => ({}) as CatalogoReglas);
+  const cat = await getCatalogoReglas().catch(() => (({}) as CatalogoReglas));
   const etiquetas: Record<string, string> = {};
   for (const id of [...Object.keys(cat), "red_flag_documental"]) etiquetas[id] = etiquetaRegla(id, cat);
 

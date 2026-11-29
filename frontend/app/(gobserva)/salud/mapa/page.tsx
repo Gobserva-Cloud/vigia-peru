@@ -10,7 +10,8 @@ export const dynamic = "force-dynamic";
 
 type Props = { searchParams?: Record<string, string | string[] | undefined> };
 
-export function generateMetadata({ searchParams }: Props): Metadata {
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  const searchParams = await props.searchParams;
   const f = filtrosDeUrl(searchParams);
   return {
     title: "Mapa de establecimientos de salud",
@@ -26,7 +27,8 @@ export function generateMetadata({ searchParams }: Props): Metadata {
  * puntos a /v1/salud/mapa con los filtros, que viajan en la URL). El servidor sólo pasa datos planos: los filtros de la
  * URL, las fechas de las fuentes y la cobertura del detalle (GET /salud/resumen).
  */
-export default async function MapaPagina({ searchParams }: Props) {
+export default async function MapaPagina(props: Props) {
+  const searchParams = await props.searchParams;
   const base = baseProducto("salud");
   const f = filtrosDeUrl(searchParams);
   const r = await getResumenSalud();

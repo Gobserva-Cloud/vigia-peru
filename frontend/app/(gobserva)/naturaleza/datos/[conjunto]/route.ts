@@ -10,7 +10,8 @@ export const revalidate = 3600;
 
 const CORS = { "access-control-allow-origin": "*", "cache-control": "public, max-age=3600" };
 
-export function GET(req: Request, { params }: { params: { conjunto: string } }) {
+export async function GET(req: Request, props: { params: Promise<{ conjunto: string }> }) {
+  const params = await props.params;
   const c = CONJUNTOS.find((x) => x.clave === params.conjunto);
   if (!c) {
     return Response.json({ error: "No existe ese conjunto de datos.", conjuntos: CONJUNTOS.map((x) => x.clave) }, { status: 404, headers: CORS });

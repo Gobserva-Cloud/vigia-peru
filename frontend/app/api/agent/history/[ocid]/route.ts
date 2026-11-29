@@ -70,7 +70,8 @@ const sha1 = (s: string | Buffer) => createHash("sha1").update(s).digest("base64
 
 const noEncontrado = (query: string) => NextResponse.json({ error: "not_found", query }, { status: 404 });
 
-export async function GET(req: Request, { params }: { params: { ocid: string } }) {
+export async function GET(req: Request, props: { params: Promise<{ ocid: string }> }) {
+  const params = await props.params;
   const clave = claveDossier(params.ocid);
   if (!clave) return noEncontrado("");
   const soloTraza = new URL(req.url).searchParams.get("traza") === "1";

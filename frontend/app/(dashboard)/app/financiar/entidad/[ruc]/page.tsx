@@ -19,7 +19,8 @@ export const revalidate = 60;
 /** El nombre para textos planos (título de la pestaña, compartir): nunca el de una persona natural. */
 const nombrePlano = (d: EntidadFinanciableDetalle) => (esRucPersona(d.entidad.ruc) ? "esta entidad" : d.entidad.nombre);
 
-export async function generateMetadata({ params }: { params: { ruc: string } }) {
+export async function generateMetadata(props: { params: Promise<{ ruc: string }> }) {
+  const params = await props.params;
   const d = await getEntidadFinanciable(params.ruc);
   if (d === "no_encontrada") return { title: "Entidad no encontrada" };
   if (!d) return { title: "Lo que falta leer de una entidad" };
@@ -40,14 +41,15 @@ export async function generateMetadata({ params }: { params: { ruc: string } }) 
  * aporte al fondo común con la entidad como destino sugerido (ApoyarAlcance). La cola se lee con ese fondo, lo más grave
  * primero; «Quién financió» es lo que se pagó con el modelo anterior.
  */
-export default async function FinanciarEntidadPage({
-  params,
-  searchParams,
-}: {
-  params: { ruc: string };
-  /** `?seccion=aliados` abre esa pestaña. */
-  searchParams?: { seccion?: string | string[] };
-}) {
+export default async function FinanciarEntidadPage(
+  props: {
+    params: Promise<{ ruc: string }>;
+    /** `?seccion=aliados` abre esa pestaña. */
+    searchParams?: Promise<{ seccion?: string | string[] }>;
+  }
+) {
+  const searchParams = await props.searchParams;
+  const params = await props.params;
   const [d, pago] = await Promise.all([getEntidadFinanciable(params.ruc), getPago()]);
   if (d === "no_encontrada") notFound();
   if (!d) return <NoSePudoLeer ruc={params.ruc} />;

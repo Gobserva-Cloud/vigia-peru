@@ -24,7 +24,8 @@ export const revalidate = 3600;
 
 const silueta = siluetaJson as unknown as { oeste: number; norte: number; escala: number };
 
-export function generateMetadata({ params }: { params: { id: string } }): Metadata {
+export async function generateMetadata(props: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const params = await props.params;
   const c = comunidad(Number(params.id));
   if (!c) return { title: "Comunidad" };
   return {
@@ -38,7 +39,8 @@ export function generateMetadata({ params }: { params: { id: string } }): Metada
  * La ficha de una comunidad (v2, Fase 4): su pueblo, su superficie, lo que cae adentro (focos de calor, minería ilegal) y
  * lo que hay alrededor, con su imagen de satélite de 2000 y de ahora. Sólo el nombre de la comunidad: nunca personas.
  */
-export default function FichaComunidad({ params }: { params: { id: string } }) {
+export default async function FichaComunidad(props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const c = /^\d+$/.test(params.id) ? comunidad(Number(params.id)) : null;
   if (!c) notFound();
   const base = baseProducto("naturaleza");

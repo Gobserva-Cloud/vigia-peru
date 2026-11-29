@@ -45,7 +45,8 @@ function iconoDe(clave: string): NombreIconoPixel {
  * grupo) con cuántas especies tiene cada una; a la derecha, en la primera página, la especie que abre la vista en una caja
  * grande (foto, estado, resumen y registros) y, debajo, las demás en tarjetas con su foto real, de doce en doce.
  */
-export default function FloraYFauna({ searchParams }: { searchParams?: Params }) {
+export default async function FloraYFauna(props: { searchParams?: Promise<Params> }) {
+  const searchParams = await props.searchParams;
   const base = baseProducto("naturaleza");
   const ruta = rutaEn(base, "/flora-y-fauna");
   const o = especies.oficiales;

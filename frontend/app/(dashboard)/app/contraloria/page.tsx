@@ -24,7 +24,10 @@ export const metadata: Metadata = {
  * Debajo, el mapa de lo observado (migración 314): cuánto perjuicio cuantifican las observaciones leídas, por tema, y las
  * entidades con más; `?tema=` deja el ranking en un tema. Si la API no lo tiene, la página queda como antes.
  */
-export default async function ContraloriaPage({ searchParams }: { searchParams?: Record<string, string | string[] | undefined> }) {
+export default async function ContraloriaPage(
+  props: { searchParams?: Promise<Record<string, string | string[] | undefined>> }
+) {
+  const searchParams = await props.searchParams;
   const q = uno(searchParams?.q) ?? "";
   const resumen = await getResumenControl(uno(searchParams?.tema));
   return (

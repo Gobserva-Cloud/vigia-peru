@@ -28,14 +28,15 @@ import { Respuesta, Respuestas } from "@/components/salud/Respuestas";
 /** El resultado se pide a la API con 15 minutos de caché (getMedico); la página se arma en cada pedido (la base). */
 export const revalidate = 900;
 
-type Props = { params: { colegiatura: string }; searchParams?: { seccion?: string | string[] } };
+type Props = { params: Promise<{ colegiatura: string }>; searchParams?: Promise<{ seccion?: string | string[] }> };
 
 const numeroDe = (crudo: string) => {
   const n = decodeURIComponent(crudo).replace(/\D/g, "").replace(/^0+/, "");
   return n && n.length <= 7 ? n : null;
 };
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  const params = await props.params;
   const n = numeroDe(params.colegiatura);
   if (!n) return { title: "Colegiatura no válida", robots: { index: false } };
   return {
@@ -133,7 +134,9 @@ function Establecimiento({ x, base }: { x: Medico["responsableDe"][number]; base
  * El detalle, en pestañas: los pasos para confirmarlo en el CMP (tarjetas que se deslizan), los establecimientos donde
  * figura como responsable y las fuentes con cuánto revisamos. Las aclaraciones van en ventanas de ayuda (ⓘ), no en párrafos.
  */
-export default async function ResultadoMedico({ params, searchParams }: Props) {
+export default async function ResultadoMedico(props: Props) {
+  const searchParams = await props.searchParams;
+  const params = await props.params;
   const n = numeroDe(params.colegiatura);
   if (!n) notFound();
   const m = await getMedico(n);

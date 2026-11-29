@@ -5,7 +5,8 @@ export const dynamic = "force-dynamic";
 
 const ARCHIVO = new RegExp(`^(?:(paginas)|(${TIPOS_FICHA.join("|")})-([1-9]\\d{0,3}))\\.xml$`);
 
-export async function GET(_req: Request, { params }: { params: { archivo: string } }) {
+export async function GET(_req: Request, props: { params: Promise<{ archivo: string }> }) {
+  const params = await props.params;
   const m = ARCHIVO.exec(params.archivo);
   if (!m) return new Response("No existe ese archivo del sitemap.", { status: 404 });
   const urls = m[1] ? await urlsDePaginas() : await urlsDeFichas(m[2] as TipoFicha, Number(m[3]));

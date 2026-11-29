@@ -73,11 +73,12 @@ const RUTA = "/app/hallazgos";
  * filtro volvía a montar la vista: la barra desaparecía y el buscador se desmontaba mientras
  * se escribía.
  */
-export default async function HallazgosPage({
-  searchParams,
-}: {
-  searchParams?: Record<string, string | string[] | undefined>;
-}) {
+export default async function HallazgosPage(
+  props: {
+    searchParams?: Promise<Record<string, string | string[] | undefined>>;
+  }
+) {
+  const searchParams = await props.searchParams;
   const query = parseSenalesQuery(searchParams);
 
   return (
@@ -124,7 +125,7 @@ function Esperando() {
 const ETIQUETA_NIVEL: Record<NivelBandera, string> = { alta: "Alta", media: "Media", baja: "Baja" };
 const NIVELES: NivelBandera[] = ["alta", "media", "baja"];
 
-const catalogo = () => getCatalogoReglas().catch(() => ({}) as CatalogoReglas);
+const catalogo = () => getCatalogoReglas().catch(() => (({}) as CatalogoReglas));
 
 /** Un enlace a esta página con estos parámetros (datos planos, para los `href` de la paginación). */
 function hrefSenales(params: Record<string, string | undefined>): string {

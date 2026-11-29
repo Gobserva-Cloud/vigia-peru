@@ -259,7 +259,8 @@ function Mosaico({ etiqueta, className, children }: { etiqueta: string; classNam
   return <ul aria-label={etiqueta} className={`-mx-4 -mb-4 grid gap-px border-t border-line bg-line sm:-mx-5 sm:-mb-5 ${className ?? ""}`}>{children}</ul>;
 }
 
-export default function FuentesPage({ searchParams }: { searchParams?: { seccion?: string | string[] } }) {
+export default async function FuentesPage(props: { searchParams?: Promise<{ seccion?: string | string[] }> }) {
+  const searchParams = await props.searchParams;
   const seccion = Array.isArray(searchParams?.seccion) ? searchParams?.seccion[0] : searchParams?.seccion;
   return (
     <Pagina>

@@ -20,7 +20,8 @@ const URL_TRAMITE = "https://www.gob.pe/23030-obtener-primera-licencia-de-conduc
 const URL_ESCUELA = "https://www.gob.pe/195-llevar-curso-de-conductores-para-obtener-licencia-de-conducir-brevete";
 const URL_RECORD = "https://licencias.mtc.gob.pe/";
 
-export function generateMetadata({ searchParams }: { searchParams?: Params }): Metadata {
+export async function generateMetadata(props: { searchParams?: Promise<Params> }): Promise<Metadata> {
+  const searchParams = await props.searchParams;
   const f = filtrosDeUrl(searchParams);
   const filtrado = !!(f.region || f.q);
   return {
@@ -40,7 +41,8 @@ const SECCIONES = ["medicos", "evaluacion", "escuelas"] as const;
  * sus listas en Excel sin captcha: scripts/car/mtc.py) en pestañas, con la misma barra de filtros de Salud (región,
  * provincia, distrito). Los requisitos vienen de gob.pe (trámite 23030 y servicio 195), leídos el 22-11-2026.
  */
-export default async function Licencia({ searchParams }: { searchParams?: Params }) {
+export default async function Licencia(props: { searchParams?: Promise<Params> }) {
+  const searchParams = await props.searchParams;
   // Las listas del MTC, que la fuente mtc_car vuelve a bajar cada lunes (lib/car-datos.ts).
   const D = (await datosCar("licencia")) as Datos;
   const base = baseProducto("car");

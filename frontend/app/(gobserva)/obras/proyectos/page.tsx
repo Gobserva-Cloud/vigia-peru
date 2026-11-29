@@ -51,7 +51,8 @@ function tituloLista(f: FiltrosObras): string {
   return partes.join(" ");
 }
 
-export function generateMetadata({ searchParams }: Props): Metadata {
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  const searchParams = await props.searchParams;
   const f = filtrosDeUrl(searchParams);
   const filtrado = Object.entries(f).some(([k, v]) => v != null && k !== "pestana");
   return {
@@ -71,7 +72,8 @@ export function generateMetadata({ searchParams }: Props): Metadata {
  * que ponen o quitan ese filtro), una fila por proyecto con su costo alineado a la derecha y el paginador.
  * GET /proyectos/lista.
  */
-export default async function Proyectos({ searchParams }: Props) {
+export default async function Proyectos(props: Props) {
+  const searchParams = await props.searchParams;
   const base = baseProducto("obras");
   const f = filtrosDeUrl(searchParams);
   const pestana = f.pestana ?? "se_vienen";

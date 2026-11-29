@@ -18,7 +18,8 @@ import { tituloNatural } from "@/lib/landing";
 import { RUBROS_EJEMPLO, getMercado, limpiar } from "@/lib/licitaciones";
 import { cn } from "@/lib/utils";
 
-export async function generateMetadata({ searchParams }: { searchParams?: { q?: string } }): Promise<Metadata> {
+export async function generateMetadata(props: { searchParams?: Promise<{ q?: string }> }): Promise<Metadata> {
+  const searchParams = await props.searchParams;
   const q = (searchParams?.q ?? "").trim().slice(0, 80);
   return {
     title: q ? `Mercado de «${q}» en el Estado` : "Inteligencia de mercado",
@@ -38,7 +39,8 @@ const DEPARTAMENTOS_A_LA_VISTA = 9;
  * las empresas), el monto por mes con su tabla, quién compra (enlaza a sus oportunidades), quién gana (sólo empresas), en
  * qué departamentos (todos) y las últimas adjudicaciones. GET /licitaciones/mercado (6 h en caché).
  */
-export default async function Mercado({ searchParams }: { searchParams?: { q?: string } }) {
+export default async function Mercado(props: { searchParams?: Promise<{ q?: string }> }) {
+  const searchParams = await props.searchParams;
   const base = baseProducto("licitaciones");
   const enApp = enLaApp("licitaciones");
   const ruta = (p: string) => rutaEn(base, p);

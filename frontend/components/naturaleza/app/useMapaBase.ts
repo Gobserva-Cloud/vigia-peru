@@ -19,7 +19,7 @@ export interface MapaBase {
   departamentos: Map<string, Leaflet.LatLngBounds>;
 }
 
-export function useMapaBase(div: RefObject<HTMLDivElement>, opciones?: { encuadre?: Leaflet.LatLngBoundsExpression; maxZoom?: number }): MapaBase | null {
+export function useMapaBase(div: RefObject<HTMLDivElement | null>, opciones?: { encuadre?: Leaflet.LatLngBoundsExpression; maxZoom?: number }): MapaBase | null {
   const [base, setBase] = useState<MapaBase | null>(null);
   useEffect(() => {
     let vivo = true;

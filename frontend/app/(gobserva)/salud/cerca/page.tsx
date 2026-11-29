@@ -21,7 +21,10 @@ export const metadata: Metadata = {
  * El botón de la portada llega con ?ubicar=1 y la ubicación se pide al abrir; sin eso, con el botón. Al lado (debajo en
  * el celular), qué revisar ya adentro: la ficha, la colegiatura de quien atiende y qué hacer si algo no cuadra.
  */
-export default async function CercaDeTi({ searchParams }: { searchParams: { ubicar?: string; necesidad?: string; seguro?: string; h24?: string } }) {
+export default async function CercaDeTi(
+  props: { searchParams: Promise<{ ubicar?: string; necesidad?: string; seguro?: string; h24?: string }> }
+) {
+  const searchParams = await props.searchParams;
   const base = baseProducto("salud");
   const r = await getResumenSalud();
   return (

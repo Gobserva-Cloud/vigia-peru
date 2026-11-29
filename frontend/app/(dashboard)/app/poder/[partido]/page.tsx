@@ -12,7 +12,8 @@ import { tituloNatural } from "@/lib/landing";
 import { clavePartido, getPoderPartido } from "@/lib/poder";
 import { canonica, descripcion } from "@/lib/seo";
 
-export async function generateMetadata({ params }: { params: { partido: string } }): Promise<Metadata> {
+export async function generateMetadata(props: { params: Promise<{ partido: string }> }): Promise<Metadata> {
+  const params = await props.params;
   const partido = decodeURIComponent(params.partido);
   const nombre = tituloNatural(partido);
   return {
@@ -29,7 +30,8 @@ export async function generateMetadata({ params }: { params: { partido: string }
  * Un partido en el mapa de poder: las entidades que gobierna hoy, agrupadas por departamento con sus totales (todas,
  * también las que no tienen indicios), y las empresas ligadas a él que se repiten en varias de ellas.
  */
-export default async function PoderPartidoPage({ params }: { params: { partido: string } }) {
+export default async function PoderPartidoPage(props: { params: Promise<{ partido: string }> }) {
+  const params = await props.params;
   const r = await getPoderPartido(decodeURIComponent(params.partido));
   if (!r?.partido) notFound();
   const { partido: p, entidades } = r;

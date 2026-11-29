@@ -24,7 +24,8 @@ const silueta = siluetaJson as unknown as { oeste: number; norte: number; escala
 const x = (lon: number) => (lon - silueta.oeste) * silueta.escala;
 const y = (lat: number) => (silueta.norte - lat) * silueta.escala;
 
-export function generateMetadata({ params }: { params: { ubigeo: string } }): Metadata {
+export async function generateMetadata(props: { params: Promise<{ ubigeo: string }> }): Promise<Metadata> {
+  const params = await props.params;
   const p = provincia(params.ubigeo);
   if (!p) return { title: "Provincia" };
   return {
@@ -38,7 +39,8 @@ export function generateMetadata({ params }: { params: { ubigeo: string } }): Me
  * La ficha de una provincia (v2, Fase 2): la suma de sus distritos, sólo con lo que ya se tiene (alertas de bosque y
  * focos de calor). Sirve de escalón entre la región y el distrito.
  */
-export default function FichaProvincia({ params }: { params: { ubigeo: string } }) {
+export default async function FichaProvincia(props: { params: Promise<{ ubigeo: string }> }) {
+  const params = await props.params;
   const p = provincia(params.ubigeo);
   if (!p) notFound();
   const base = baseProducto("naturaleza");

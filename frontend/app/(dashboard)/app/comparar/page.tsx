@@ -96,7 +96,8 @@ async function resolver(texto: string | undefined): Promise<{ ruc: string | null
   return { ruc: opciones.length === 1 ? opciones[0].ruc : null, opciones };
 }
 
-export default async function CompararPage({ searchParams }: { searchParams?: Busqueda }) {
+export default async function CompararPage(props: { searchParams?: Promise<Busqueda> }) {
+  const searchParams = await props.searchParams;
   const qa = uno(searchParams?.a);
   const qb = uno(searchParams?.b);
   const [ra, rb] = await Promise.all([resolver(qa), resolver(qb)]);

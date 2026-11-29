@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { cookies, headers } from "next/headers";
+import { cookies, headers, type UnsafeUnwrappedCookies, type UnsafeUnwrappedHeaders } from "next/headers";
 import type { ReactNode } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { BotonModo } from "@/components/ui/BotonModo";
@@ -52,10 +52,12 @@ export function MarcoProducto({
   children: ReactNode;
 }) {
   // Salud se ve como app para todos (PRODUCTOS_APP_ABIERTA); Empleo y Licitaciones, sólo con la sesión abierta.
-  const ruta = headers().get("x-gobserva-ruta")?.split("?")[0] ?? null;
+  const ruta = (/* @next-codemod-error Await this API and update its callers; remove the temporary UnsafeUnwrappedHeaders cast after repairing the migration. */
+  headers() as unknown as UnsafeUnwrappedHeaders).get("x-gobserva-ruta")?.split("?")[0] ?? null;
   const landing = ruta != null && RUTAS_LANDING.includes(ruta.replace(/\/+$/, "") || "/");
   // Con la app en construcción (lib/gobserva.ts), Empleo y Licitaciones se ven siempre con el marco de la portada.
-  const conApp = !APP_EN_CONSTRUCCION && PRODUCTOS_CON_APP.includes(producto) && cookies().get(COOKIE_SESION)?.value === "1";
+  const conApp = !APP_EN_CONSTRUCCION && PRODUCTOS_CON_APP.includes(producto) && (/* @next-codemod-error Await this API and update its callers; remove the temporary UnsafeUnwrappedCookies cast after repairing the migration. */
+  cookies() as unknown as UnsafeUnwrappedCookies).get(COOKIE_SESION)?.value === "1";
   if (!landing && (PRODUCTOS_APP_ABIERTA.includes(producto) || conApp)) {
     return (
       <MarcoApp producto={producto} base={base}>
@@ -66,7 +68,8 @@ export function MarcoProducto({
   const p = PRODUCTOS[producto];
   // Con la sesión abierta, una acción para crear la cuenta («Crear cuenta», «Recibir alertas» → /entrar) sobra: la
   // cabecera ya dice «Mi cuenta».
-  const conSesion = cookies().get(COOKIE_SESION)?.value === "1";
+  const conSesion = (/* @next-codemod-error Await this API and update its callers; remove the temporary UnsafeUnwrappedCookies cast after repairing the migration. */
+  cookies() as unknown as UnsafeUnwrappedCookies).get(COOKIE_SESION)?.value === "1";
   const accionVisible = conSesion && accion.ruta.startsWith("/entrar") ? null : accion;
   // Un menú de seis secciones o más (Licitaciones, Salud) no entra junto a la marca hasta los 1280 px (medido a 1024).
   const largo = menu.length > 5;
