@@ -91,7 +91,9 @@ export default function RootLayout({
       <body>
         {/* El script del modo va primero en el <body> y no en un <head> escrito a mano (2026-11-30): corre igual antes de
             que se pinte nada, y así el <head> queda entero para React, que desde Next 15 fallaba a veces al hidratarlo. */}
-        <script dangerouslySetInnerHTML={{ __html: SCRIPT_MODO }} />
+        {/* Con `type` escrito: al hidratar, React empareja los <script> por src, type y crossOrigin, y los que Next inyecta
+            al hacer streaming no llevan type. Así no confunde éste con uno de aquéllos. */}
+        <script type="text/javascript" dangerouslySetInnerHTML={{ __html: SCRIPT_MODO }} />
         <DatosEstructurados datos={DATOS_SITIO} />
         <AuthProvider>
           {children}
