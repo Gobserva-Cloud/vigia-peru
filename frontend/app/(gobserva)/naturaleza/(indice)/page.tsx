@@ -33,7 +33,8 @@ import { anp, incendios, normas, sanciones } from "@/lib/naturaleza-resumen";
 import { mineria } from "@/lib/naturaleza-mineria";
 
 export const metadata: Metadata = {
-  title: { absolute: "Gobserva Naturaleza: el bosque está cambiando, nosotros lo observamos" },
+  title: { absolute: "Gobserva Naturaleza: la naturaleza del Perú, vigilada y a la vista de todos" },
+  description: "Satélites, radares y registros del Estado en un solo mapa: el bosque que se tala, el oro que se saca, el fuego, el mar y quién tiene derechos sobre cada territorio del Perú. Abierto, sin cuenta y con la fuente de cada cifra.",
   alternates: { canonical: "https://naturaleza.gobserva.cloud/" },
 };
 
