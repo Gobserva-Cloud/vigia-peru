@@ -1,13 +1,14 @@
 "use client";
 
 import "leaflet/dist/leaflet.css";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type * as Leaflet from "leaflet";
 import { rutaEn } from "@/lib/gobserva";
 import { cn } from "@/lib/utils";
 import { AntesAhoraLugar } from "../AntesAhoraLugar";
 import { IconoPixel } from "../IconoPixel";
 import { SERNANP, SERNANP_BORDES, capaArcgis, esc, huecoImagen } from "../mapa/capas";
+import { Aviso, Bloque, CifraViva, FilaFiltro, Segmentos } from "./Bloques";
 import { Espacio, FilaLugar, InterruptorCapa, PanelApp } from "./Espacio";
 import { atenuarFondo, useMapaBase, volar, useLeyenda } from "./useMapaBase";
 
@@ -24,6 +25,8 @@ export interface LoteApp {
   zona: string | null;
   suscrito: string | null;
   ha: string;
+  /** La superficie en hectáreas, para sumar. */
+  haN: number;
   lon: number;
   lat: number;
   nativas: number;
@@ -56,6 +59,14 @@ export default function AppPetroleo({ datos, base }: { datos: DatosPetroleo; bas
   const [elegido, setElegido] = useState<string | null>(null);
   const [leyenda, setLeyenda] = useLeyenda();
   const [tramo, setTramo] = useState<number | null>(null);
+  // Los filtros del resumen: con qué se cruza el lote, la etapa de su contrato y la empresa que lo opera.
+  const [cruce, setCruce] = useState<"todos" | "comunidades" | "areas">("todos");
+  const [etapa, setEtapa] = useState<"todas" | "exploracion" | "explotacion">("todas");
+  const [operador, setOperador] = useState<string | null>(null);
+  const esEtapa = (l: LoteApp, e: "exploracion" | "explotacion") => (e === "explotacion" ? /explot/i.test(l.contrato ?? "") : /explor/i.test(l.contrato ?? ""));
+  const pasa = (l: LoteApp) => (cruce === "todos" || (cruce === "comunidades" ? l.nativas + l.campesinas > 0 : l.areas.length > 0)) && (etapa === "todas" || esEtapa(l, etapa)) && (!operador || l.operador === operador);
+  const firma = `${cruce}|${etapa}|${operador ?? ""}`;
+  const firmaPintada = useRef(firma);
   // La ficha del lote elegido sube sola a la vista.
   const fichaRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -75,9 +86,16 @@ export default function AppPetroleo({ datos, base }: { datos: DatosPetroleo; bas
         delete s.current[clave];
       }
     };
+    // Al cambiar un filtro, los lotes se vuelven a pintar.
+    if (s.current.lotes && firmaPintada.current !== firma) {
+      s.current.lotes.remove();
+      delete s.current.lotes;
+    }
+    firmaPintada.current = firma;
     poner("lotes", capas.lotes, () => {
       const grupo = L.layerGroup();
       for (const l of datos.lotes) {
+        if (!pasa(l)) continue;
         const c = color(l);
         for (const a of l.anillos) {
           const linea: [number, number][] = [];
@@ -111,7 +129,8 @@ export default function AppPetroleo({ datos, base }: { datos: DatosPetroleo; bas
       return grupo;
     });
     poner("anp", capas.anp, () => capaArcgis(L, SERNANP, SERNANP_BORDES, { pane: "bordes", maxZoom: 16, opacity: 0.9, attribution: "Áreas protegidas: SERNANP" }));
-  }, [mb, capas.lotes, capas.oleoducto, capas.anp, datos]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mb, capas.lotes, capas.oleoducto, capas.anp, datos, firma]);
 
   // Las comunidades, sólo si se piden: son seis mil puntos y se bajan aparte.
   useEffect(() => {
@@ -228,21 +247,95 @@ export default function AppPetroleo({ datos, base }: { datos: DatosPetroleo; bas
     </div>
   ) : null;
 
+  const vistos = datos.lotes.filter(pasa);
+  const filtrado = cruce !== "todos" || etapa !== "todas" || operador !== null;
+  // Las empresas operadoras, de más a menos superficie, contando los otros dos filtros.
+  const operadores = useMemo(() => {
+    const m = new Map<string, { nombre: string; lotes: number; ha: number }>();
+    for (const l of datos.lotes) {
+      if (!l.operador) continue;
+      if (!((cruce === "todos" || (cruce === "comunidades" ? l.nativas + l.campesinas > 0 : l.areas.length > 0)) && (etapa === "todas" || esEtapa(l, etapa)))) continue;
+      const x = m.get(l.operador) ?? { nombre: l.operador, lotes: 0, ha: 0 };
+      x.lotes++;
+      x.ha += l.haN;
+      m.set(l.operador, x);
+    }
+    return [...m.values()].sort((a, b) => b.ha - a.ha);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [datos.lotes, cruce, etapa]);
+  const comVistas = vistos.reduce((s2, l) => s2 + l.nativas + l.campesinas, 0);
+  const haVistas = vistos.reduce((s2, l) => s2 + l.haN, 0);
+  const maxVisto = Math.max(1, ...vistos.map((l) => l.nativas + l.campesinas));
+
   const resumen = (
-    <div className="space-y-4">
+    <div className="space-y-3">
       {fichaLote}
-      <p className="text-meta leading-relaxed text-inkSoft">Cada polígono es un lote con contrato para explorar o sacar petróleo o gas. En rojo, los que tienen comunidades indígenas adentro; en amarillo, los que se superponen a un área protegida.</p>
-      <section aria-labelledby="pet-com">
-        <h2 id="pet-com" className="font-display text-bloque font-bold text-ink">
-          Lotes con comunidades adentro
-        </h2>
-        <div className="mt-2 -mx-3">
-          {conComunidades.map((l) => (
-            <FilaLugar key={l.lote} titulo={`Lote ${l.lote}`} detalle={l.operador ?? undefined} cifra={`${n(l.nativas + l.campesinas)} comunidades`} barra={(l.nativas + l.campesinas) / maxCom} tono="fuego" activa={elegido === l.lote} onClick={() => ir(l)} />
+      <CifraViva
+        valor={`${n(vistos.length)} ${vistos.length === 1 ? "lote" : "lotes"}`}
+        texto={
+          <>
+            en el mapa: {n(Math.round(haVistas))} hectáreas y <b className="font-semibold text-ink">{n(comVistas)} comunidades indígenas</b> con su centro adentro{operador ? `, operados por ${operador}` : ""}.
+          </>
+        }
+        filtrado={filtrado}
+        alQuitar={() => {
+          setCruce("todos");
+          setEtapa("todas");
+          setOperador(null);
+        }}
+      />
+
+      <Bloque icono="lugar" titulo="Con qué se cruzan" pista="En rojo, los lotes con comunidades adentro; en amarillo, los que se superponen a un área protegida." id="pet-cruce">
+        <Segmentos
+          etiqueta="Cruce"
+          valor={cruce}
+          alCambiar={setCruce}
+          opciones={[
+            { clave: "todos", texto: "Todos", cuenta: datos.lotes.length },
+            { clave: "comunidades", texto: "Con comunidades", cuenta: conComunidades.length },
+            { clave: "areas", texto: "Sobre área protegida", cuenta: conAreas.length },
+          ]}
+        />
+      </Bloque>
+
+      <Bloque icono="normas" titulo="Etapa del contrato" pista="Explorar es buscar; explotar es sacar petróleo o gas." id="pet-etapa">
+        <Segmentos
+          etiqueta="Etapa"
+          valor={etapa}
+          alCambiar={setEtapa}
+          opciones={[
+            { clave: "todas", texto: "Todas" },
+            { clave: "exploracion", texto: "Exploración", cuenta: datos.lotes.filter((l) => esEtapa(l, "exploracion")).length },
+            { clave: "explotacion", texto: "Explotación", cuenta: datos.lotes.filter((l) => esEtapa(l, "explotacion")).length },
+          ]}
+        />
+      </Bloque>
+
+      <Bloque icono="quien" titulo="Quién opera" pista="Toca una empresa y el mapa deja sólo sus lotes. Tócala otra vez para verlas todas." id="pet-operador">
+        <ul className="space-y-1">
+          {/* recorte: las ocho empresas con más superficie; la pestaña «Todos los lotes» trae a todas. */}
+          {operadores.slice(0, 8).map((o) => (
+            <li key={o.nombre}>
+              <FilaFiltro nombre={o.nombre} cifra={`${n(o.lotes)} ${o.lotes === 1 ? "lote" : "lotes"}`} proporcion={o.ha / Math.max(1, operadores[0]?.ha ?? 1)} color="rgb(120 190 255)" activa={operador === o.nombre} apagada={!!operador && operador !== o.nombre} alTocar={() => setOperador(operador === o.nombre ? null : o.nombre)} />
+            </li>
           ))}
+        </ul>
+      </Bloque>
+
+      <Bloque icono="explorar" titulo="Los lotes que ves" pista="Ordenados por comunidades adentro. Toca uno y el mapa vuela hasta él." id="pet-lista">
+        <div className="-mx-1.5">
+          {/* recorte: diez lotes; la pestaña «Todos los lotes» los trae todos. */}
+          {[...vistos]
+            .sort((a, b) => b.nativas + b.campesinas - (a.nativas + a.campesinas))
+            .slice(0, 10)
+            .map((l) => (
+              <FilaLugar key={l.lote} titulo={`Lote ${l.lote}`} detalle={l.operador ?? undefined} cifra={l.nativas + l.campesinas ? `${n(l.nativas + l.campesinas)} comunidades` : l.ha} barra={(l.nativas + l.campesinas) / maxVisto} tono="fuego" activa={elegido === l.lote} onClick={() => ir(l)} />
+            ))}
+          {!vistos.length ? <p className="px-1.5 py-2 text-meta text-inkSoft">Ningún lote cumple esos filtros.</p> : null}
         </div>
-      </section>
-      <p className="rounded-xl bg-paperSoft p-3 text-micro leading-relaxed text-inkSoft">Tener un lote no es contaminar, y un lote no tiene pozos en toda su superficie. El cruce dice dónde coinciden un contrato y un territorio, no qué pasó ahí.</p>
+      </Bloque>
+
+      <Aviso titulo="Tener un lote no es contaminar.">Un lote no tiene pozos en toda su superficie: el cruce dice dónde coinciden un contrato y un territorio, no qué pasó ahí.</Aviso>
     </div>
   );
 

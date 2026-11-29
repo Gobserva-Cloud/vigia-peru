@@ -33,7 +33,7 @@ export default async function PetroleoYGas() {
   const base = await baseProducto("naturaleza");
   const t = petroleo.totales;
   const datos: DatosPetroleo = {
-    lotes: petroleo.lotes.map((l) => ({ lote: l.lote, operador: l.operador, contrato: l.contrato, zona: l.zona, suscrito: l.suscrito, ha: hectareas(l.ha), lon: l.lon, lat: l.lat, nativas: l.nativas, campesinas: l.campesinas, areas: l.areas, focos: l.focos, anillos: l.anillos })),
+    lotes: petroleo.lotes.map((l) => ({ lote: l.lote, operador: l.operador, contrato: l.contrato, zona: l.zona, suscrito: l.suscrito, ha: hectareas(l.ha), haN: l.ha, lon: l.lon, lat: l.lat, nativas: l.nativas, campesinas: l.campesinas, areas: l.areas, focos: l.focos, anillos: l.anillos })),
     oleoducto: { km: petroleo.oleoducto.km, nativas: petroleo.oleoducto.nativas_a_5km, tramos: petroleo.oleoducto.tramos.map((x) => ({ tramo: x.tramo, desde: x.desde, hasta: x.hasta, km: x.km, nativas: x.nativas_a_5km, lineas: x.lineas })) },
     cifras: [
       { valor: numero(t.lotes), etiqueta: `lotes con contrato: ${hectareas(t.ha)}`, tono: "acento", ir: "lotes" },

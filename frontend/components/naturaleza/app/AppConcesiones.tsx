@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 import { AntesAhoraLugar } from "../AntesAhoraLugar";
 import { IconoPixel } from "../IconoPixel";
 import { SERNANP, SERNANP_BORDES, capaArcgis, esc, huecoImagen } from "../mapa/capas";
+import { Aviso, Bloque, CifraViva, FilaFiltro, Segmentos } from "./Bloques";
 import { Espacio, FilaLugar, InterruptorCapa, PanelApp } from "./Espacio";
 import { atenuarFondo, useMapaBase, volar, useLeyenda } from "./useMapaBase";
 
@@ -50,6 +51,17 @@ export default function AppConcesiones({ datos, base }: { datos: DatosConcesione
   const [fallo, setFallo] = useState(false);
   const [tipo, setTipo] = useState<string | null>(null);
   const [anp, setAnp] = useState(false);
+  // Los otros filtros del resumen: si el contrato sigue vigente, con qué se cruza y en qué región está.
+  const [vigencia, setVigencia] = useState<"todas" | "vigentes" | "vencidas">("todas");
+  const [cruce, setCruce] = useState<"todas" | "areas" | "comunidades" | "fuego">("todas");
+  const [region, setRegion] = useState<string | null>(null);
+  const esteAnio = new Date().getFullYear();
+  const pasa = (f: Fila) =>
+    (!tipo || f[1] === tipo) &&
+    (vigencia === "todas" || (f[6] != null && (vigencia === "vigentes" ? f[6] >= esteAnio : f[6] < esteAnio))) &&
+    (cruce === "todas" || (cruce === "areas" ? f[10].length > 0 : cruce === "comunidades" ? f[9] > 0 : f[11] > 0)) &&
+    (!region || f[3] === region);
+  const firma = `${tipo ?? ""}|${vigencia}|${cruce}|${region ?? ""}`;
   const [resaltar, setResaltar] = useState(true);
   const [elegido, setElegido] = useState<number | null>(null);
   const [leyenda, setLeyenda] = useLeyenda();
@@ -80,7 +92,7 @@ export default function AppConcesiones({ datos, base }: { datos: DatosConcesione
     const grupo = L.layerGroup();
     const lienzo = L.canvas({ pane: "capas" });
     for (const f of filas) {
-      if (tipo && f[1] !== tipo) continue;
+      if (!pasa(f)) continue;
       const c = COLOR[f[1]] ?? "rgb(200 200 200)";
       for (const a of f[12]) {
         const linea: [number, number][] = [];
@@ -101,7 +113,8 @@ export default function AppConcesiones({ datos, base }: { datos: DatosConcesione
     return () => {
       grupo.remove();
     };
-  }, [mb, filas, tipo, nombreTipo, nombreRegion, nombreArea]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mb, filas, firma, nombreTipo, nombreRegion, nombreArea]);
 
   useEffect(() => {
     if (!mb) return;
@@ -145,7 +158,34 @@ export default function AppConcesiones({ datos, base }: { datos: DatosConcesione
 
   const conAreas = useMemo(() => (filas ?? []).filter((f) => f[10].length), [filas]);
   const conComunidades = useMemo(() => (filas ?? []).filter((f) => f[9] > 0).sort((a, b) => b[9] - a[9]), [filas]);
-  const grandes = useMemo(() => (filas ?? []).filter((f) => !tipo || f[1] === tipo).slice(0, 10), [filas, tipo]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const vistas = useMemo(() => (filas ?? []).filter(pasa), [filas, firma]);
+  const grandes = useMemo(() => [...vistas].sort((a, b) => b[4] - a[4]).slice(0, 10), [vistas]);
+  // Cuántas hay de cada tipo y de cada región con los demás filtros puestos.
+  const porTipo = useMemo(() => {
+    const m = new Map<string, { n: number; ha: number }>();
+    for (const f of filas ?? []) {
+      if (!((vigencia === "todas" || (f[6] != null && (vigencia === "vigentes" ? f[6] >= esteAnio : f[6] < esteAnio))) && (cruce === "todas" || (cruce === "areas" ? f[10].length > 0 : cruce === "comunidades" ? f[9] > 0 : f[11] > 0)) && (!region || f[3] === region))) continue;
+      const x = m.get(f[1]) ?? { n: 0, ha: 0 };
+      x.n++;
+      x.ha += f[4];
+      m.set(f[1], x);
+    }
+    return m;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [filas, vigencia, cruce, region]);
+  const porRegion = useMemo(() => {
+    const m = new Map<string, { n: number; ha: number }>();
+    for (const f of filas ?? []) {
+      if (!f[3] || !((!tipo || f[1] === tipo) && (vigencia === "todas" || (f[6] != null && (vigencia === "vigentes" ? f[6] >= esteAnio : f[6] < esteAnio))) && (cruce === "todas" || (cruce === "areas" ? f[10].length > 0 : cruce === "comunidades" ? f[9] > 0 : f[11] > 0)))) continue;
+      const x = m.get(f[3]) ?? { n: 0, ha: 0 };
+      x.n++;
+      x.ha += f[4];
+      m.set(f[3], x);
+    }
+    return [...m.entries()].map(([codigo, v]) => ({ codigo, ...v })).sort((a, b) => b.ha - a.ha);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [filas, tipo, vigencia, cruce]);
   const maxHa = Math.max(1, ...datos.tipos.map((t) => t.ha));
   const maxReg = Math.max(1, ...datos.regiones.map((r) => r.ha));
   const anio = new Date().getFullYear();
@@ -233,49 +273,99 @@ export default function AppConcesiones({ datos, base }: { datos: DatosConcesione
     </div>
   ) : null;
 
+  const filtrado = tipo !== null || vigencia !== "todas" || cruce !== "todas" || region !== null;
+  const haVistas = vistas.reduce((s, f) => s + f[4], 0);
+  const maxTipo = Math.max(1, ...[...porTipo.values()].map((x) => x.ha));
+
   const resumen = (
-    <div className="space-y-4">
+    <div className="space-y-3">
       {ficha}
       {cargando}
-      <section aria-labelledby="con-tipos">
-        <h2 id="con-tipos" className="font-display text-bloque font-bold text-ink">
-          Para qué se dieron
-        </h2>
-        <p className="mt-1 text-meta leading-relaxed text-inkSoft">Toca un tipo para ver sólo ese en el mapa.</p>
-        <ul className="mt-2 grid gap-2">
-          {datos.tipos.map((t) => (
-            <li key={t.clave}>
-              <button type="button" aria-pressed={tipo === t.clave} onClick={() => setTipo((v) => (v === t.clave ? null : t.clave))} className={cn("nat-boton w-full rounded-xl border bg-paperSoft px-3 py-2.5 text-left", tipo === t.clave ? "border-granate" : "border-line hover:border-granate/50")}>
-                <span className="flex items-center gap-2">
-                  <span aria-hidden className="h-3.5 w-3.5 shrink-0 rounded-[2px]" style={{ backgroundColor: COLOR[t.clave] }} />
-                  <span className="min-w-0 flex-1 text-dato font-semibold text-ink">{t.nombre}</span>
-                  <span className="font-display text-dato font-bold tabular-nums text-ink">{t.haTexto}</span>
-                </span>
-                <span aria-hidden className="mt-2 block h-1.5 overflow-hidden rounded-full bg-paperDeep">
-                  <span className="block h-full rounded-full" style={{ width: `${Math.max(2, (t.ha / maxHa) * 100)}%`, backgroundColor: COLOR[t.clave] }} />
-                </span>
-                <span className="mt-1.5 block text-micro text-inkSoft">
-                  {n(t.n)} concesiones{t.conAreas ? `, ${n(t.conAreas)} sobre un área protegida` : ""}
-                  {t.conComunidades ? `, ${n(t.conComunidades)} con comunidades adentro` : ""}
-                </span>
-              </button>
-            </li>
-          ))}
-        </ul>
-      </section>
       {filas ? (
-        <section aria-labelledby="con-grandes">
-          <h2 id="con-grandes" className="font-display text-bloque font-bold text-ink">
-            Las 10 más grandes{tipo ? `: ${(nombreTipo[tipo] ?? "").toLowerCase()}` : ""}
-          </h2>
-          <div className="mt-2 -mx-3">
+        <CifraViva
+          valor={`${n(vistas.length)} ${vistas.length === 1 ? "concesión" : "concesiones"}`}
+          texto={
+            <>
+              en el mapa: <b className="font-semibold text-ink">{ha(Math.round(haVistas))}</b> de bosque público{tipo ? `, de ${(nombreTipo[tipo] ?? "").toLowerCase()}` : ""}
+              {region ? `, en ${nombreRegion[region] ?? region}` : ""}.
+            </>
+          }
+          filtrado={filtrado}
+          alQuitar={() => {
+            setTipo(null);
+            setVigencia("todas");
+            setCruce("todas");
+            setRegion(null);
+          }}
+        />
+      ) : null}
+
+      <Bloque icono="deforestacion" titulo="Para qué se dieron" pista="Toca un tipo y el mapa deja sólo ese color." id="con-tipos">
+        <ul className="space-y-1">
+          {datos.tipos.map((t2) => {
+            const x = porTipo.get(t2.clave) ?? { n: 0, ha: 0 };
+            return (
+              <li key={t2.clave}>
+                <FilaFiltro nombre={t2.nombre} detalle={`${n(filas ? x.n : t2.n)} concesiones`} cifra={ha(Math.round(filas ? x.ha : t2.ha))} proporcion={(filas ? x.ha : t2.ha) / (filas ? maxTipo : maxHa)} color={COLOR[t2.clave]} activa={tipo === t2.clave} apagada={!!tipo && tipo !== t2.clave} alTocar={() => setTipo((v) => (v === t2.clave ? null : t2.clave))} />
+              </li>
+            );
+          })}
+        </ul>
+      </Bloque>
+
+      <Bloque icono="normas" titulo="¿Sigue vigente el contrato?" pista="Según la fecha de fin que trae el registro del SERFOR." id="con-vigencia">
+        <Segmentos
+          etiqueta="Vigencia"
+          valor={vigencia}
+          alCambiar={setVigencia}
+          opciones={[
+            { clave: "todas", texto: "Todas" },
+            { clave: "vigentes", texto: "Vigentes" },
+            { clave: "vencidas", texto: "Ya vencidas" },
+          ]}
+        />
+      </Bloque>
+
+      <Bloque icono="alerta" titulo="Con qué se cruzan" pista="Un cruce no es una falta: es dónde mirar." id="con-cruce">
+        <Segmentos
+          etiqueta="Cruce"
+          columnas={2}
+          valor={cruce}
+          alCambiar={setCruce}
+          opciones={[
+            { clave: "todas", texto: "Todas" },
+            { clave: "areas", texto: "Sobre área protegida" },
+            { clave: "comunidades", texto: "Con comunidades adentro" },
+            { clave: "fuego", texto: "Con fuego esta semana" },
+          ]}
+        />
+      </Bloque>
+
+      {filas ? (
+        <Bloque icono="lugar" titulo="En qué región" pista="Toca una región para quedarte con las suyas." id="con-region">
+          <ul className="space-y-1">
+            {/* recorte: las seis regiones con más superficie; la pestaña «Regiones» las trae todas. */}
+            {porRegion.slice(0, 6).map((r) => (
+              <li key={r.codigo}>
+                <FilaFiltro nombre={nombreRegion[r.codigo] ?? r.codigo} detalle={`${n(r.n)} concesiones`} cifra={ha(Math.round(r.ha))} proporcion={r.ha / Math.max(1, porRegion[0]?.ha ?? 1)} color="rgb(90 225 150)" activa={region === r.codigo} apagada={!!region && region !== r.codigo} alTocar={() => setRegion(region === r.codigo ? null : r.codigo)} />
+              </li>
+            ))}
+          </ul>
+        </Bloque>
+      ) : null}
+
+      {filas ? (
+        <Bloque icono="explorar" titulo="Las 10 más grandes que ves" pista="Toca una y el mapa vuela hasta ella." id="con-grandes">
+          <div className="-mx-1.5">
             {grandes.map((f) => (
               <FilaLugar key={f[0]} titulo={titulo(f)} detalle={detalle(f)} cifra={ha(f[4])} barra={f[4] / Math.max(1, grandes[0]?.[4] ?? 1)} activa={elegido === f[0]} onClick={() => ir(f)} />
             ))}
+            {!grandes.length ? <p className="px-1.5 py-2 text-meta text-inkSoft">Ninguna concesión cumple esos filtros.</p> : null}
           </div>
-        </section>
+        </Bloque>
       ) : null}
-      <p className="rounded-xl bg-paperSoft p-3 text-micro leading-relaxed text-inkSoft">Una concesión es un derecho que el Estado da sobre un bosque público: no es una falta. El registro del SERFOR no publica aquí quién es el titular.</p>
+
+      <Aviso titulo="Una concesión no es una falta.">Es un derecho que el Estado da sobre un bosque público, por un plazo y con un plan de manejo. El registro del SERFOR no trae al titular, y aquí no se agrega.</Aviso>
     </div>
   );
 
