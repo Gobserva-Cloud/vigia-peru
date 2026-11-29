@@ -14,15 +14,13 @@ const nextConfig = {
   // tsc --noEmit está limpio: un error de tipos vuelve a frenar el build.
   typescript: { ignoreBuildErrors: false },
   eslint: { ignoreDuringBuilds: true },
-  experimental: {
-    // Réplica en Cloudflare Workers (CLOUDFLARE.md): OpenNext arma el worker con los archivos
-    // que traza Next. En Windows la traza de `next/og` pierde su fuente y sus .wasm (el mismo
-    // bug de rutas que se cuenta en app/icon.tsx), así que se agregan a mano. Cloud Run no
-    // usa las trazas: ahí no cambia nada.
-    outputFileTracingIncludes: {
-      "/{icon,apple-icon}": ["./node_modules/next/dist/compiled/@vercel/og/*.{ttf,wasm}"],
-      "/**/opengraph-image-*": ["./node_modules/next/dist/compiled/@vercel/og/*.{ttf,wasm}"],
-    },
+  // Réplica en Cloudflare Workers (CLOUDFLARE.md): OpenNext arma el worker con los archivos
+  // que traza Next. En Windows la traza de `next/og` pierde su fuente y sus .wasm (el mismo
+  // bug de rutas que se cuenta en app/icon.tsx), así que se agregan a mano. Cloud Run no
+  // usa las trazas: ahí no cambia nada.
+  outputFileTracingIncludes: {
+    "/{icon,apple-icon}": ["./node_modules/next/dist/compiled/@vercel/og/*.{ttf,wasm}"],
+    "/**/opengraph-image-*": ["./node_modules/next/dist/compiled/@vercel/og/*.{ttf,wasm}"],
   },
   // Build de la réplica en Workers (open-next.config.ts pone VIGIA_DESTINO=cloudflare): ahí
   // lib/gcs.ts y lib/fetch-largo.ts van por la API REST y el fetch del runtime, y nunca cargan
