@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 import { Responsables } from "./Responsables";
 import { IconoPixel } from "../IconoPixel";
 import { CAMINOS, CAMINOS_LINEAS, GEOBOSQUES, GFW_ALERTAS, GFW_PERDIDA, SERNANP, SERNANP_BORDES, capaArcgis, capaDecodificada, capasGeobosques, rgbVar, esc } from "../mapa/capas";
+import { Aviso, Bloque, CifraViva, Segmentos } from "./Bloques";
 import { Espacio, FilaLugar, InterruptorCapa, PanelApp } from "./Espacio";
 import { PerdidaAnual, type SeriePerdida } from "./PerdidaAnual";
 import { useMapaBase, volar } from "./useMapaBase";
@@ -109,6 +110,9 @@ export default function AppDeforestacion({
   const [capas, setCapas] = useState({ regiones: !historia, geobosques: true, perdida: historia, integradas: false, anp: false, imagen: true, caminos: false, resaltar: true });
   const [pestana, setPestana] = useState(departamentoInicial ? "distritos" : "regiones");
   const [depto, setDepto] = useState<string | null>(departamentoInicial);
+  // Qué se cuenta en la lista de regiones y si se ven todas.
+  const [medida, setMedida] = useState<"anio" | "ultima">("anio");
+  const [todasRegiones, setTodasRegiones] = useState(false);
   const [distrito, setDistrito] = useState<string | null>(null);
   const [busca, setBusca] = useState("");
   const [pagina, setPagina] = useState(1);
@@ -482,27 +486,64 @@ export default function AppDeforestacion({
       </div>
     ) : null;
 
+  const ordenadas = [...datos.departamentos].sort((a, b) => (medida === "ultima" ? b.ultima - a.ultima : b.alertas - a.alertas));
+  const maxMedida = Math.max(1, ...ordenadas.map((d) => (medida === "ultima" ? d.ultima : d.alertas)));
+  const elDepto = depto ? datos.departamentos.find((d) => d.ubigeo === depto) ?? null : null;
+  const totalAnio = datos.departamentos.reduce((s2, d) => s2 + d.alertas, 0);
+  const totalUltima = datos.departamentos.reduce((s2, d) => s2 + d.ultima, 0);
+
   const regiones = (
-    <div>
-      <p className="text-meta leading-relaxed text-inkSoft">
-        Alertas de pérdida de bosque de {datos.anio} por departamento, hasta el {datos.ultima.hastaLargo}. Al elegir uno, el mapa va ahí y la pestaña Distritos muestra los suyos.
-      </p>
-      <div className="-mx-3 mt-3">
-        {datos.departamentos.map((d) => (
-          <FilaLugar
-            key={d.ubigeo}
-            titulo={d.nombre}
-            detalle={d.ultima ? `${n(d.ultima)} en la última entrega` : "Ninguna en la última entrega"}
-            cifra={n(d.alertas)}
-            barra={d.alertas / maxDep}
-            tono="perdida"
-            activa={depto === d.ubigeo}
-            onClick={() => {
-              elegirDepto(d.ubigeo);
-            }}
-          />
-        ))}
-      </div>
+    <div className="space-y-3">
+      <CifraViva
+        valor={n(elDepto ? (medida === "ultima" ? elDepto.ultima : elDepto.alertas) : medida === "ultima" ? totalUltima : totalAnio)}
+        texto={
+          <>
+            alertas de pérdida de bosque {medida === "ultima" ? "en la última entrega" : `en ${datos.anio}`}, {elDepto ? <b className="font-semibold text-ink">en {elDepto.nombre}</b> : "en todo el país"}. Datos hasta el {datos.ultima.hastaLargo}.
+          </>
+        }
+        filtrado={!!depto}
+        alQuitar={() => elegirDepto(null)}
+      />
+
+      <Bloque icono="incendios" titulo="Qué contar" pista="Todo lo del año, o sólo lo que llegó en la última entrega de quince días." id="def-medida">
+        <Segmentos
+          etiqueta="Medida"
+          columnas={2}
+          valor={medida}
+          alCambiar={setMedida}
+          opciones={[
+            { clave: "anio", texto: `Todo ${datos.anio}`, cuenta: totalAnio },
+            { clave: "ultima", texto: "La última entrega", cuenta: totalUltima },
+          ]}
+        />
+      </Bloque>
+
+      <Bloque icono="lugar" titulo="Por región" pista="Toca una y el mapa va ahí; la pestaña Distritos muestra los suyos." id="def-regiones">
+        <div className="-mx-1.5">
+          {/* recorte: diez regiones; el botón de abajo las abre todas. */}
+          {(todasRegiones ? ordenadas : ordenadas.slice(0, 10)).map((d) => (
+            <FilaLugar
+              key={d.ubigeo}
+              titulo={d.nombre}
+              detalle={medida === "ultima" ? `${n(d.alertas)} en todo ${datos.anio}` : d.ultima ? `${n(d.ultima)} en la última entrega` : "Ninguna en la última entrega"}
+              cifra={n(medida === "ultima" ? d.ultima : d.alertas)}
+              barra={(medida === "ultima" ? d.ultima : d.alertas) / maxMedida}
+              tono="perdida"
+              activa={depto === d.ubigeo}
+              onClick={() => {
+                elegirDepto(d.ubigeo);
+              }}
+            />
+          ))}
+        </div>
+        {ordenadas.length > 10 ? (
+          <button type="button" onClick={() => setTodasRegiones((v) => !v)} aria-expanded={todasRegiones} className="nat-boton mt-2 flex min-h-11 w-full items-center justify-center rounded-xl border border-line bg-paperSoft px-4 text-meta font-semibold text-ink hover:border-granate/60">
+            {todasRegiones ? "Ver sólo las 10 primeras" : `Ver las ${ordenadas.length}`}
+          </button>
+        ) : null}
+      </Bloque>
+
+      <Aviso titulo="Una alerta no es una hectárea.">Es un punto donde el satélite vio caer bosque este año: avisa pronto. La hectárea es la medida oficial de cada año y llega después.</Aviso>
     </div>
   );
 

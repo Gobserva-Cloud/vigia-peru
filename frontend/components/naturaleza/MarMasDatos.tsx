@@ -5,6 +5,7 @@ import { numero } from "@/lib/formato";
 import { fichasBarcos, nombreBandera } from "@/lib/naturaleza-mar";
 import { permisos } from "@/lib/naturaleza-permisos";
 import { IconoPixel } from "./IconoPixel";
+import { Capturable } from "./app/Capturable";
 import { Caja, Chip } from "./app/ui";
 
 interface Arte {
@@ -133,6 +134,7 @@ export function MarMasDatos({ base }: { base: string }) {
           </Caja>
         ) : null}
         <Caja icono="ave" titulo="Con qué pescan" meta="Horas de pesca por arte en el último año. Afuera casi todo es potera, que busca pota; adentro, muchos barcos no declaran su arte.">
+          <Capturable nombre="mar-artes-de-pesca" titulo="Con qué se pesca dentro y junto a las 200 millas del Perú" fuente="Global Fishing Watch (CC BY-NC). Horas de pesca aparente por arte, últimos doce meses.">
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
               <p className="mb-2 text-micro font-semibold text-inkSoft">Dentro de las 200 millas</p>
@@ -143,6 +145,7 @@ export function MarMasDatos({ base }: { base: string }) {
               <Barras lista={extra.artes.franja} tono="fuego" />
             </div>
           </div>
+          </Capturable>
         </Caja>
 
         <Caja icono="satelite" titulo="Barco por barco" meta={`${numero(fichasBarcos.fichas.length)} barcos tienen página propia: dónde pescaron, sus puertos, sus encuentros y los vacíos de su señal.`}>
