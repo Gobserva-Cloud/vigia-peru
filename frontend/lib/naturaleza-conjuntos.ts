@@ -17,6 +17,7 @@ import { sancionados } from "./naturaleza-empresas";
 import { especiesPorId, lugaresConsultado, lugaresDe } from "./naturaleza-especies";
 import { DEPARTAMENTOS } from "./naturaleza-regiones";
 import { barcos, mar, nombreBandera } from "./naturaleza-mar";
+import { comunidades, territorios } from "./naturaleza-territorios";
 import { mineria } from "./naturaleza-mineria";
 import { anp, incendios, metas, normas, sanciones } from "./naturaleza-resumen";
 
@@ -27,7 +28,7 @@ const mineriaHistoria = mineriaHistoriaJson as unknown as { consultado: string; 
 export interface Conjunto {
   clave: string;
   titulo: string;
-  tema: "Mar" | "Bosques" | "Minería" | "Áreas protegidas" | "Flora y fauna" | "Incendios" | "Sanciones" | "Leyes y Congreso";
+  tema: "Territorios indígenas" | "Mar" | "Bosques" | "Minería" | "Áreas protegidas" | "Flora y fauna" | "Incendios" | "Sanciones" | "Leyes y Congreso";
   que: string;
   fuente: string;
   licencia: string;
@@ -193,6 +194,39 @@ export const CONJUNTOS: Conjunto[] = [
         },
       ]
     : []),
+  {
+    clave: "comunidades-indigenas",
+    titulo: "Comunidades nativas y campesinas",
+    tema: "Territorios indígenas",
+    que: "Una comunidad por fila: su nombre, tipo, pueblo indígena, si tiene título, su distrito, su centro, las hectáreas de su polígono y los focos de calor de 7 días y los sitios de minería ilegal que caen adentro. Sólo nombres colectivos.",
+    fuente: "Ministerio de Cultura, Base de Datos de Pueblos Indígenas u Originarios",
+    licencia: "Dato público del Estado; referencial y no constitutivo de derechos",
+    fecha: territorios.consultado,
+    columnas: ["id", "comunidad", "tipo", "pueblo", "titulada", "ubigeo", "region", "longitud", "latitud", "hectareas", "focos_7d_adentro", "sitios_mineria_ilegal_adentro", "area_protegida"],
+    filas: () => comunidades().map((c) => [c.id, c.nombre, c.tipo, c.pueblo, c.titulada ? "sí" : "no", c.ubigeo, c.region, c.lon, c.lat, c.ha, c.focos, c.sitios, c.anp]),
+  },
+  {
+    clave: "pueblos-indigenas",
+    titulo: "Pueblos indígenas, por número de comunidades",
+    tema: "Territorios indígenas",
+    que: "Cuántas comunidades tiene cada pueblo indígena en el registro y cuántas hectáreas suman sus polígonos.",
+    fuente: "Ministerio de Cultura, Base de Datos de Pueblos Indígenas u Originarios",
+    licencia: "Dato público del Estado; referencial",
+    fecha: territorios.consultado,
+    columnas: ["pueblo", "comunidades", "hectareas"],
+    filas: () => territorios.por_pueblo.map((p) => [p.pueblo, p.n, p.ha]),
+  },
+  {
+    clave: "reservas-piaci",
+    titulo: "Reservas para pueblos en aislamiento y contacto inicial",
+    tema: "Territorios indígenas",
+    que: "Las reservas indígenas y territoriales, creadas y solicitadas, con su categoría, su departamento y su superficie. Sólo el dato oficial de cada reserva.",
+    fuente: "Ministerio de Cultura, Base de Datos de Pueblos Indígenas u Originarios",
+    licencia: "Dato público del Estado; referencial",
+    fecha: territorios.consultado,
+    columnas: ["reserva", "categoria", "departamento", "hectareas"],
+    filas: () => territorios.reservas.map((r) => [r.nombre, r.categoria, r.departamento, r.ha]),
+  },
   {
     clave: "mar-pesca-por-bandera",
     titulo: "Horas de pesca por bandera, dentro y junto a las 200 millas",

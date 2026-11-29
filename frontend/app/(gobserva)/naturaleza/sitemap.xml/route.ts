@@ -22,6 +22,7 @@ export function GET() {
     { ruta: "/regiones", prioridad: 0.9 },
     { ruta: "/regiones/comparar", prioridad: 0.7 },
     { ruta: "/distritos", prioridad: 0.8 },
+    { ruta: "/territorios-indigenas", prioridad: 0.8 },
     { ruta: "/provincias", prioridad: 0.7 },
     { ruta: "/deforestacion/hectareas", prioridad: 0.8 },
     { ruta: "/hoy", prioridad: 0.9 },

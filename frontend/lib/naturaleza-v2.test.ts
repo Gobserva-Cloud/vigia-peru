@@ -119,7 +119,7 @@ test("procedencia: cada archivo dice cuándo se generó y cada cifra tiene fuent
     if (/^(silueta|regiones_mapa)\.json$/.test(f)) continue;
     assert.match(String(leer(f).consultado ?? ""), /^\d{4}-\d{2}-\d{2}/, `${f}: sin fecha de generación («consultado»)`);
   }
-  const datos = Object.fromEntries(["alertas", "anp", "caminos", "especies", "incendios", "mar", "mar_barcos", "metas", "mineria", "normas", "perdida_ha", "sanciones", "votaciones"].map((n) => [n, leer(`${n}.json`)]));
+  const datos = Object.fromEntries(["alertas", "anp", "caminos", "especies", "incendios", "mar", "mar_barcos", "metas", "mineria", "normas", "perdida_ha", "sanciones", "territorios", "votaciones"].map((n) => [n, leer(`${n}.json`)]));
   const lista = procedencias(datos);
   assert.ok(lista.length >= 17, `sólo ${lista.length} procedencias`);
   assert.equal(new Set(lista.map((p) => p.clave)).size, lista.length, "claves repetidas");

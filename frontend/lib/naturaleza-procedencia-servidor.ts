@@ -15,10 +15,11 @@ import mineria from "@/data/naturaleza/mineria.json";
 import normas from "@/data/naturaleza/normas.json";
 import perdida_ha from "@/data/naturaleza/perdida_ha.json";
 import sanciones from "@/data/naturaleza/sanciones.json";
+import territoriosJson from "@/data/naturaleza/territorios.json";
 import votaciones from "@/data/naturaleza/votaciones.json";
 import { frescura, procedencias, type ClaveProcedencia, type Procedencia } from "./naturaleza-procedencia";
 
-export const PROCEDENCIAS: Procedencia[] = procedencias({ alertas, anp, caminos, especies, incendios, mar, mar_barcos, metas, mineria, normas, perdida_ha, sanciones, votaciones });
+export const PROCEDENCIAS: Procedencia[] = procedencias({ alertas, anp, caminos, especies, incendios, mar, mar_barcos, metas, mineria, normas, perdida_ha, sanciones, territorios: { consultado: territoriosJson.consultado, fuente: territoriosJson.fuente }, votaciones });
 const POR_CLAVE = new Map(PROCEDENCIAS.map((p) => [p.clave, p]));
 
 /** Hoy en Lima (UTC−5), AAAA-MM-DD. */

@@ -56,6 +56,7 @@ export const GRUPOS_MENU: GrupoMenu[] = [
       { ruta: "/provincias", etiqueta: "Provincias", icono: "lugar", texto: "La suma de sus distritos" },
       { ruta: "/distritos", etiqueta: "Distritos", icono: "lugar", texto: "Busca el tuyo y mira qué hay alrededor" },
       { ruta: "/areas-protegidas", etiqueta: "Áreas protegidas", icono: "areas", texto: "Lo que pasa dentro de cada una" },
+      { ruta: "/territorios-indigenas", etiqueta: "Territorios indígenas", icono: "lugar", texto: "Comunidades nativas y campesinas, y reservas" },
       { ruta: "/regiones/comparar", etiqueta: "Comparar", icono: "explorar", texto: "Dos regiones, dos distritos o dos áreas, lado a lado" },
     ],
   },

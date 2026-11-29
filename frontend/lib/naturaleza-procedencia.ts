@@ -31,7 +31,8 @@ export type ClaveProcedencia =
   | "mar-manchas"
   | "mar-anchoveta"
   | "mar-temperatura"
-  | "mar-barcos";
+  | "mar-barcos"
+  | "territorios";
 
 export interface Procedencia {
   clave: ClaveProcedencia;
@@ -54,7 +55,7 @@ type J = Record<string, any>; // eslint-disable-line @typescript-eslint/no-expli
 
 /** Arma la lista a partir de los archivos ya leídos: `datos.alertas` es alertas.json, `datos.perdida_ha` es perdida_ha.json… */
 export function procedencias(datos: Record<string, J>): Procedencia[] {
-  const { alertas, perdida_ha, caminos, incendios, mineria, anp, especies, sanciones, normas, metas, votaciones, mar, mar_barcos } = datos;
+  const { alertas, perdida_ha, caminos, incendios, mineria, anp, especies, sanciones, normas, metas, votaciones, mar, mar_barcos, territorios } = datos;
   const dia = (s: unknown) => String(s ?? "").slice(0, 10);
   const lista: Procedencia[] = [
     { clave: "alertas", que: "Alertas de pérdida de bosque", fuente: alertas.fuente.nombre, url: alertas.fuente.url, corte: dia(alertas.anio.hasta), generado: dia(alertas.consultado), frecuencia: "mensual" },
@@ -86,6 +87,9 @@ export function procedencias(datos: Record<string, J>): Procedencia[] {
     // «hasta» es el primer día que ya no entra: el corte es el día anterior.
     const corte = new Date(Date.parse(`${dia(mar_barcos.hasta)}T00:00:00Z`) - 86_400_000).toISOString().slice(0, 10);
     lista.push({ clave: "mar-barcos", que: "Horas de pesca aparente por bandera, dentro y junto a las 200 millas", fuente: mar_barcos.fuente.nombre, url: mar_barcos.fuente.url, corte, generado: dia(mar_barcos.consultado), frecuencia: "mensual" });
+  }
+  if (territorios) {
+    lista.push({ clave: "territorios", que: "Comunidades nativas y campesinas, y reservas indígenas", fuente: territorios.fuente.nombre, url: territorios.fuente.url, corte: dia(territorios.consultado), generado: dia(territorios.consultado), frecuencia: "anual" });
   }
   if (mineria.financia) {
     lista.push({ clave: "aportes", que: "Aportes a la política de personas del REINFO", fuente: "REINFO (INGEMMET y MINEM) y ONPE Claridad", url: mineria.financia.fuentes[1].url, corte: dia(mineria.financia.consultado), generado: dia(mineria.financia.consultado), frecuencia: "anual" });
