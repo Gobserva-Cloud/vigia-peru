@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 import { Responsables } from "./Responsables";
 import { ultimaClara, type Sensor } from "../fechasSatelite";
 import { IconoPixel } from "../IconoPixel";
-import { SERNANP, SERNANP_BORDES, capaArcgis, capaDecodificada, esc, recorte } from "../mapa/capas";
+import { SERNANP, SERNANP_BORDES, COLOR_TITULADA, COLOR_TRAMITE, INGEMMET, INGEMMET_CONCESIONES, capaArcgis, capaDecodificada, esc, recorte } from "../mapa/capas";
 import { Espacio, FilaLugar, InterruptorCapa, PanelApp } from "./Espacio";
 import { MineriaHistoria, type SerieMineria } from "./MineriaHistoria";
 import { atenuarFondo, useMapaBase, volar } from "./useMapaBase";
@@ -69,6 +69,19 @@ export default function AppMineria({ datos, base }: { datos: DatosMineria; base:
   const [resaltar, setResaltar] = useState(false);
   useEffect(() => atenuarFondo(mb, resaltar), [mb, resaltar]);
   const [pestana, setPestana] = useState("resumen");
+  const [verCatastro, setVerCatastro] = useState(false);
+
+  // Las concesiones mineras del catastro: se prenden solas al abrir su pestaña, para que lo que se lee se vea.
+  useEffect(() => {
+    if (pestana === "concesiones") setVerCatastro(true);
+  }, [pestana]);
+  useEffect(() => {
+    if (!mb || !verCatastro) return;
+    const capa = capaArcgis(mb.L, INGEMMET, INGEMMET_CONCESIONES, { pane: "capas", minZoom: 7, maxZoom: 16, opacity: 0.95, attribution: "Concesiones mineras: INGEMMET" }).addTo(mb.mapa);
+    return () => {
+      capa.remove();
+    };
+  }, [mb, verCatastro]);
   const [area, setArea] = useState<string | null>(null);
   const [lugar, setLugar] = useState<number | null>(null);
   const [depto, setDepto] = useState<string | null>(null);
@@ -366,6 +379,17 @@ export default function AppMineria({ datos, base }: { datos: DatosMineria; base:
           <li className="flex items-center gap-2">
             <span aria-hidden className="h-3 w-3 rounded-full border border-ink/60 bg-white" /> Otro sitio registrado
           </li>
+          {verCatastro ? (
+            <>
+              <li className="flex items-center gap-2">
+                <span aria-hidden className="h-3 w-3 rounded-[2px] border" style={{ borderColor: `rgb(${COLOR_TITULADA.join(" ")})`, backgroundColor: `rgb(${COLOR_TITULADA.join(" ")} / 0.35)` }} /> Concesión minera titulada
+              </li>
+              <li className="flex items-center gap-2">
+                <span aria-hidden className="h-3 w-3 rounded-[2px] border" style={{ borderColor: `rgb(${COLOR_TRAMITE.join(" ")})`, backgroundColor: `rgb(${COLOR_TRAMITE.join(" ")} / 0.35)` }} /> Petitorio en trámite
+              </li>
+              <li className="text-inkSoft">Las concesiones se ven al acercarte.</li>
+            </>
+          ) : null}
         </ul>
         {capas.imagen && (mostrada || buscaImagen) ? (
           <p className="mt-2 border-t border-line pt-2 font-mono text-micro text-inkSoft" aria-live="polite">
@@ -491,6 +515,9 @@ export default function AppMineria({ datos, base }: { datos: DatosMineria; base:
   const cat = datos.catastro;
   const panelCatastro = cat ? (
     <div>
+      <div className="-mx-3 mb-2">
+        <InterruptorCapa activa={verCatastro} alCambiar={setVerCatastro} color={`rgb(${COLOR_TITULADA.join(" ")})`} nombre="Ver las concesiones en el mapa" texto="Tituladas en amarillo y petitorios en trámite en celeste. Acércate para verlas." />
+      </div>
       <p className="text-meta leading-relaxed text-inkSoft">Lo que el Estado ya entregó para minería, según el catastro del INGEMMET. No es lo mismo que la minería que ve el satélite: una concesión es un derecho, no una mina en operación.</p>
       <div className="mt-3 grid grid-cols-2 gap-2">
         {[
@@ -635,6 +662,7 @@ export default function AppMineria({ datos, base }: { datos: DatosMineria; base:
         nombre="Sitios de minería ilegal"
         texto="SERNANP: los que registra en áreas protegidas y sus alrededores, con su estado."
       />
+      <InterruptorCapa activa={verCatastro} alCambiar={setVerCatastro} color={`rgb(${COLOR_TITULADA.join(" ")})`} nombre="Concesiones mineras" texto="INGEMMET: tituladas en amarillo y petitorios en trámite en celeste. Sin nombres de titulares. Se ven al acercarte." />
       <InterruptorCapa activa={capas.anp} alCambiar={(v) => setCapas((c) => ({ ...c, anp: v }))} color="rgb(120 230 150)" nombre="Áreas protegidas" texto="SERNANP, sólo el borde." />
       <InterruptorCapa
         activa={capas.imagen}

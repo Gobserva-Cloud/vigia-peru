@@ -110,7 +110,7 @@ La navegación tiene cinco grupos. Ninguna dirección cambió respecto de la v1.
 | Territorios indígenas | 6 398 comunidades (2 558 nativas), 74 pueblos, 14 reservas | Ministerio de Cultura | nov. 2026 |
 | Lotes de petróleo y gas | 31 con contrato; 131 comunidades con su centro dentro de 10 lotes; 8 sobre un área protegida; oleoducto de 1 099 km | Perupetro | nov. 2026 |
 | Convenios de conservación | 380 comunidades firmaron con el Programa Bosques; 92 convenios vigentes, con 1 827 270 ha de bosque comprometidas. Pestaña y capa en Territorios indígenas | Programa Bosques (MINAM) | 29 nov. 2026 |
-| Concesiones mineras | 43 047 tituladas (16 831 502 ha) y 19 342 en trámite; 452 caen dentro de 53 áreas protegidas (115 078 ha). Sólo sumas, sin titulares | INGEMMET | 29 nov. 2026 |
+| Concesiones mineras | 43 047 tituladas (16 831 502 ha) y 19 342 en trámite; 452 caen dentro de 53 áreas protegidas (115 078 ha). Sumas sin titulares, y los polígonos dibujados por el servidor del INGEMMET sin etiquetas | INGEMMET | 29 nov. 2026 |
 | Concesiones forestales | 1 776, que suman 9 259 309 ha; 24 se superponen a un área protegida y 19 tienen comunidades adentro | SERFOR | 29 nov. 2026 |
 | Especies | 19 735 registradas; 138 con ficha y mapa | MINAM e iNaturalist | nov. 2026 |
 | Sanciones | 5 704 del OSINFOR, 6 281 del SERFOR y 14 937 del OEFA | Registros de cada entidad | 2026 (OEFA: abr. 2024) |
@@ -142,7 +142,6 @@ Los datos son archivos JSON en `frontend/data/naturaleza/`, generados por los sc
 
 | Tema | Estado |
 |---|---|
-| Concesiones mineras en el mapa | Están en sumas (por región, distrito y área protegida) en la pestaña «Concesiones» de Minería; falta dibujar los polígonos. |
 | Conflictos socioambientales | Sólo en PDF; falta decidir si se aprueba un lector de PDF. |
 | Plantilla común de fichas | Las fichas ya comparten cifras y navegación, pero no una plantilla única. |
 | Embeber, exportar imagen, OpenAPI, novedades | Sin empezar. El RSS de «Lo último» ya está; y el de cada región (`/regiones/<ubigeo>/hoy.xml`). |

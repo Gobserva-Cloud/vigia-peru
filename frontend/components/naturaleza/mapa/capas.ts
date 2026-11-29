@@ -82,6 +82,38 @@ export function rgbVar(nombre: string): [number, number, number] {
   return [v[0] || 0, v[1] || 0, v[2] || 0];
 }
 
+/**
+ * El catastro minero del INGEMMET, dibujado por su propio servidor: sólo las concesiones tituladas (amarillo) y los
+ * petitorios en trámite (celeste). Se le pide con un estilo propio y SIN etiquetas: el servidor rotula por defecto con el
+ * nombre de la concesión y del titular, que muchas veces son personas, y eso aquí no se muestra.
+ */
+export const INGEMMET = "https://geocatmin.ingemmet.gob.pe/arcgis/rest/services/SERV_CATASTRO_MINERO_WGS84/MapServer";
+export const COLOR_TITULADA = [255, 200, 60] as const;
+export const COLOR_TRAMITE = [120, 200, 255] as const;
+const simboloCatastro = (c: readonly number[]) => ({ type: "esriSFS", style: "esriSFSSolid", color: [...c, 70], outline: { type: "esriSLS", style: "esriSLSSolid", color: [...c, 255], width: 1 } });
+export const INGEMMET_CONCESIONES =
+  "&dynamicLayers=" +
+  encodeURIComponent(
+    JSON.stringify([
+      {
+        id: 0,
+        source: { type: "mapLayer", mapLayerId: 0 },
+        definitionExpression: "LEYENDA IN ('TITULADO','TRAMITE')",
+        drawingInfo: {
+          showLabels: false,
+          renderer: {
+            type: "uniqueValue",
+            field1: "LEYENDA",
+            uniqueValueInfos: [
+              { value: "TITULADO", symbol: simboloCatastro(COLOR_TITULADA) },
+              { value: "TRAMITE", symbol: simboloCatastro(COLOR_TRAMITE) },
+            ],
+          },
+        },
+      },
+    ]),
+  );
+
 /** Una capa de teselas que pide cada tesela al `export` de un MapServer de ArcGIS (Geobosques, SERNANP). */
 export function capaArcgis(L: typeof Leaflet, base: string, extra: string | ((z: number) => string), opciones: Leaflet.TileLayerOptions): Leaflet.TileLayer {
   const retina = typeof window !== "undefined" && window.devicePixelRatio > 1;
