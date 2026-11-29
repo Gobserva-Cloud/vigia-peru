@@ -101,6 +101,17 @@ La navegación tiene cinco grupos. Ninguna dirección cambió respecto de la v1.
 
 ---
 
+### Sumado el 2026-11-29
+
+- **Next 15** (React 19, OpenNext 1.20) en producción. Los metadatos van con la página (`htmlLimitedBots`).
+- **Mar**: el panel va en bloques con controles que cambian el mapa (dentro o afuera, país, mes con reproducción, capa del radar). `mar_extra.json` trae la pesca de cada cuadro mes a mes, el radar sin señal por cuadro y por mes, las horas por mes adentro y por arte. 234 barcos con ficha (`/mar/barcos/<mmsi>`, el MMSI es el identificador), con su recorrido en el tiempo. Página de cada puerto (`/mar/puertos/<id>`).
+- **Permisos de pesca** (`mar_permisos.json`, `scripts/naturaleza/mar_permisos.py`): las resoluciones de la DGPCHDI de PRODUCE que nombran a cada barco de otra bandera que pescó dentro, leídas de gob.pe (sólo `busquedas.json` sin `sheet`, que su robots.txt prohíbe; un pedido cada 3 s). Se guarda sólo la nave. El cruce con los días de pesca dice «sin plazo publicado», nunca «ilegal».
+- **Fichas propias**: concesión forestal (`/concesiones-forestales/<id>`), lote (`/petroleo/lotes/<lote>`), sitio Ramsar (`/areas-protegidas/ramsar/<id>`, 14 sitios de la capa del MINAM).
+- **Quién tiene derechos**: en la ficha de región, provincia, distrito, área protegida y comunidad.
+- **Paneles en bloques** (`components/naturaleza/app/Bloques.tsx`): Mar, Petróleo, Concesiones forestales y Territorios. Cada bloque tiene cabecera y un control que repinta el mapa; arriba, la cifra de lo filtrado.
+- **Minería**: con las concesiones a la vista, tocar el mapa pregunta al catastro (JSONP, sólo estado, sustancia, hectáreas y fecha: el titular no se pide).
+- **Qué hay de nuevo** (`/novedades`, `lib/naturaleza-novedades-sitio.ts`): lista escrita a mano de lo que el sitio sumó.
+
 ## 2. Los datos y sus cifras
 
 | Tema | Cifra hoy | Fuente | Hasta |
@@ -134,9 +145,11 @@ Los datos son archivos JSON en `frontend/data/naturaleza/`, generados por los sc
 ## 3. Para programas y asistentes
 
 - **Descargas** (`/datos`): 51 tablas, en CSV (`/datos/<clave>`) y JSON (`?formato=json`). Temas: Bosques, Minería, Mar, Áreas protegidas, Incendios, Sanciones, Flora y fauna, Leyes y Congreso.
-- **Servidor MCP** (`/mcp`), versión 1.5.0, 19 herramientas de sólo lectura: `barcos_de_pesca` (cada barco con su ficha), `derechos_sobre_el_territorio` (comunidades, lotes y concesiones), `buscar`, `lo_ultimo`, `que_hay_aqui`, `bosque_perdido`, `mar`, `mineria_y_politica`, `series_historicas`, `ficha_region`, `ficha_provincia`, `ficha_distrito`, `ficha_area_protegida`, `ficha_especie`, `sancionado`, `ley`, `votacion_congreso`, `tablas` y `consultar_tabla`.
+- **Servidor MCP** (`/mcp`), versión 1.6.0, 21 herramientas de sólo lectura: `permisos_de_pesca` (resoluciones de PRODUCE por barco, cruzadas con sus días de pesca), `sitios_ramsar`, `barcos_de_pesca` (cada barco con su ficha), `derechos_sobre_el_territorio` (comunidades, lotes y concesiones), `buscar`, `lo_ultimo`, `que_hay_aqui`, `bosque_perdido`, `mar`, `mineria_y_politica`, `series_historicas`, `ficha_region`, `ficha_provincia`, `ficha_distrito`, `ficha_area_protegida`, `ficha_especie`, `sancionado`, `ley`, `votacion_congreso`, `tablas` y `consultar_tabla`.
 - **Canal RSS** (`/hoy.xml`): «Lo último» en Atom, una entrada por tema con su fecha de corte y su fuente.
 - **Otros puntos de entrada**: `/satelite/aqui?lon=&lat=`, `/buscar/indice`, `/datos/catalogo`, `/sitemap.xml`.
+- **OpenAPI** (`/datos/openapi`): la descripción 3.1 de las tablas, de «qué hay en un punto», de `/mar/barcos`, de `/mar/extra` y de las novedades.
+- **Tarjetas para insertar** (`/embeber/region/<ubigeo>`, `/embeber/area/<codigo>`, `/embeber/barco/<mmsi>`, `/embeber/lote/<lote>`): HTML sin scripts, lo único del sitio que se deja meter en un iframe (`next.config.js`).
 
 ---
 
@@ -155,7 +168,8 @@ Los datos son archivos JSON en `frontend/data/naturaleza/`, generados por los sc
 |---|---|
 | Conflictos socioambientales | Sólo en PDF; falta decidir si se aprueba un lector de PDF. |
 | Plantilla común de fichas | Las fichas ya comparten cifras y navegación, pero no una plantilla única. |
-| Embeber, exportar imagen, OpenAPI, novedades | Sin empezar. El RSS de «Lo último» ya está; y el de cada región (`/regiones/<ubigeo>/hoy.xml`). |
+| Error 418 de React en producción | Desde Next 15, algunas cargas con la caché del navegador caliente fallan la hidratación de la raíz y la página se repinta sola. Sin causa hallada; no se reproduce en `next dev`. |
+| Paneles en bloques | Faltan Incendios, Minería, Deforestación y Áreas, que ya tienen controles propios. |
 | El sitio leyendo de la base D1 | Las tablas están cargadas; falta conectar el sitio. |
 | Cortafuegos del MCP | Sigue respondiendo sólo con la cabecera de prueba. |
 | Tarea programada de datos | Los scripts se corren a mano; las fuentes diarias se atrasan. |
