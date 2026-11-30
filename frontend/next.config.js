@@ -104,7 +104,7 @@ const nextConfig = {
     ];
     return [
       { source: "/:path*", headers: seguridad },
-      // Las tarjetas para insertar de Naturaleza (lib/naturaleza-embeber.ts) son lo único que se deja meter en un
+      // Las tarjetas para insertar de Naturaleza (lib/naturaleza/embeber.ts) son lo único que se deja meter en un
       // iframe ajeno: son HTML sin scripts ni sesión. La regla de abajo gana a la de arriba para las mismas cabeceras.
       ...["/embeber/:path*", "/naturaleza/embeber/:path*"].map((source) => ({
         source,

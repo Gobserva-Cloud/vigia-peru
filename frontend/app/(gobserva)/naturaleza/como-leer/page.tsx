@@ -1,15 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { IconoPixel } from "@/components/naturaleza/IconoPixel";
-import type { NombreIconoPixel } from "@/components/naturaleza/iconosPixel";
-import { Frescura } from "@/components/naturaleza/app/Cifra";
-import { Caja, Tablero } from "@/components/naturaleza/app/ui";
+import { IconoPixel } from "@/components/naturaleza/pixel/IconoPixel";
+import type { NombreIconoPixel } from "@/components/naturaleza/pixel/iconosPixel";
+import { Frescura } from "@/components/naturaleza/piezas/Cifra";
+import { Caja, Tablero } from "@/components/naturaleza/piezas/ui";
 import { rutaEn, urlCanonica } from "@/lib/gobserva";
 import { baseProducto } from "@/lib/gobserva-servidor";
-import { fechaCorta } from "@/lib/naturaleza-datos";
-import { LECTURA } from "@/lib/naturaleza-lectura";
-import { FRECUENCIA_TEXTO, frescura } from "@/lib/naturaleza-procedencia";
-import { PROCEDENCIAS, hoyLima } from "@/lib/naturaleza-procedencia-servidor";
+import { fechaCorta } from "@/lib/naturaleza/datos";
+import { LECTURA } from "@/lib/naturaleza/lectura";
+import { FRECUENCIA_TEXTO, frescura } from "@/lib/naturaleza/procedencia";
+import { PROCEDENCIAS, hoyLima } from "@/lib/naturaleza/procedencia-servidor";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {

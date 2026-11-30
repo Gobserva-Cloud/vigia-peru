@@ -1,4 +1,4 @@
-import { paraMapa } from "@/lib/naturaleza-territorios";
+import { paraMapa } from "@/lib/naturaleza/territorios";
 
 /**
  * Las comunidades para el mapa de Territorios indígenas: una por fila, compactas. La app las pide al abrirse, para que la

@@ -5,7 +5,7 @@ que se pintan con los colores del tema), éstas son ilustraciones: cada una tien
 
 Cada criatura es una lista de cuadros; cada cuadro, filas de caracteres; cada carácter, un color de PALETA ('.' vacío).
 Este script valida los tamaños, dibuja una hoja de contacto (para revisar el dibujo a ojo) y escribe
-frontend/components/naturaleza/criaturas.ts.
+frontend/components/naturaleza/pixel/criaturas.ts.
 
     python frontend/scripts/pixel/criaturas.py            # hoja de contacto + criaturas.ts
 """
@@ -611,7 +611,7 @@ def escribir_ts() -> None:
     for nombre, cuadros in C.items():
         lineas.append(f"  {nombre}: {json.dumps(cuadros)},")
     lineas += ["} satisfies Record<string, string[][]>;", "", "export type NombreCriatura = keyof typeof CRIATURAS;", ""]
-    p = pathlib.Path(__file__).resolve().parents[2] / "components" / "naturaleza" / "criaturas.ts"
+    p = pathlib.Path(__file__).resolve().parents[2] / "components" / "naturaleza" / "pixel" / "criaturas.ts"
     p.write_text("\n".join(lineas), encoding="utf-8")
     print("criaturas.ts:", p.stat().st_size, "bytes")
 

@@ -1,4 +1,4 @@
-import { concesiones } from "@/lib/naturaleza-concesiones";
+import { concesiones } from "@/lib/naturaleza/concesiones";
 
 /**
  * Las concesiones forestales para el mapa: una por fila, compactas, con su contorno. La app las pide al abrirse, para que

@@ -1,6 +1,6 @@
 import { TAMANO_OG, imagenOg } from "@/components/gobserva/imagenOg";
-import { alertas } from "@/lib/naturaleza-datos";
-import { provincia } from "@/lib/naturaleza-provincias";
+import { alertas } from "@/lib/naturaleza/datos";
+import { provincia } from "@/lib/naturaleza/provincias";
 
 /** La tarjeta que se ve al compartir esta ficha (WhatsApp, redes): su nombre y sus cifras del día, de los mismos datos. */
 export const alt = "La ficha de una provincia en Gobserva Naturaleza";

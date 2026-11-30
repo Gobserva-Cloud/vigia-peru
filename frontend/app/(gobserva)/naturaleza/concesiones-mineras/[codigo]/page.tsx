@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Migas } from "@/components/patrones/Migas";
-import { FichaConcesionMinera } from "@/components/naturaleza/FichaConcesionMinera";
-import { RecordarVista, VolverDesde } from "@/components/naturaleza/app/Volver";
+import { FichaConcesionMinera } from "@/components/naturaleza/fichas/FichaConcesionMinera";
+import { RecordarVista, VolverDesde } from "@/components/naturaleza/piezas/Volver";
 import { rutaEn, urlCanonica } from "@/lib/gobserva";
 import { baseProducto } from "@/lib/gobserva-servidor";
-import { aqui } from "@/lib/naturaleza-aqui";
-import { centroConcesion, codigoValido, leerConcesion, urlConcesion, type ConcesionFicha } from "@/lib/naturaleza-catastro-minero";
-import { crucesConcesion } from "@/lib/naturaleza-cruces-concesion";
-import { derechosEn } from "@/lib/naturaleza-derechos";
+import { aqui } from "@/lib/naturaleza/aqui";
+import { centroConcesion, codigoValido, leerConcesion, urlConcesion, type ConcesionFicha } from "@/lib/naturaleza/catastro-minero";
+import { crucesConcesion } from "@/lib/naturaleza/cruces-concesion";
+import { derechosEn } from "@/lib/naturaleza/derechos";
 
 export const revalidate = 86400;
 
@@ -37,7 +37,7 @@ export async function generateMetadata(props: { params: Promise<{ codigo: string
 /**
  * La ficha de una concesión minera (Gobserva Naturaleza, 2026-11-30). Se llega desde el mapa de minería (tocar una
  * concesión) o con su código. El servidor le pregunta al catastro del INGEMMET; si no responde, la ficha lo pregunta desde
- * el navegador. Ver components/naturaleza/FichaConcesionMinera.tsx.
+ * el navegador. Ver components/naturaleza/fichas/FichaConcesionMinera.tsx.
  */
 export default async function PaginaConcesionMinera(props: { params: Promise<{ codigo: string }> }) {
   const { codigo: crudo } = await props.params;
@@ -54,7 +54,7 @@ export default async function PaginaConcesionMinera(props: { params: Promise<{ c
 
   return (
     <div className="container-page pb-14 pt-5 sm:pt-7">
-      <Migas items={[{ etiqueta: "Inicio", href: rutaEn(base, "/") }, { etiqueta: "Minería ilegal", href: rutaEn(base, "/mineria-ilegal") }, { etiqueta: `Concesión ${codigo}` }]} />
+      <Migas items={[{ etiqueta: "Inicio", href: rutaEn(base, "/") }, { etiqueta: "Concesiones mineras", href: rutaEn(base, "/concesiones-mineras") }, { etiqueta: `Concesión ${codigo}` }]} />
       <VolverDesde className="mt-3" />
       <RecordarVista />
       <FichaConcesionMinera codigo={codigo} inicial={encontrada} crucesIniciales={cruces} base={base} ayer={ayer} hoy={hoy} />

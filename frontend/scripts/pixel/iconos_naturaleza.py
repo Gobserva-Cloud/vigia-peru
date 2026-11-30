@@ -1,7 +1,7 @@
 """
 Los íconos en pixel art de Gobserva Naturaleza (el menú, los capítulos de la portada, los indicadores): 12 × 12, de un solo
 color (toman el del texto: `currentColor`), dibujados a mano para leerse a 15 o 18 px. Escribe
-frontend/components/naturaleza/iconosPixel.ts y una hoja de contacto en %TEMP%/pixel-gobserva/iconos.png.
+frontend/components/naturaleza/pixel/iconosPixel.ts y una hoja de contacto en %TEMP%/pixel-gobserva/iconos.png.
 
     python frontend/scripts/pixel/iconos_naturaleza.py
 
@@ -512,7 +512,7 @@ def escribir_ts() -> None:
     for n, filas in I.items():
         lineas.append(f"  {n}: {json.dumps(filas)},")
     lineas += ["} satisfies Record<string, string[]>;", "", "export type NombreIconoPixel = keyof typeof ICONOS_PIXEL;", ""]
-    p = pathlib.Path(__file__).resolve().parents[2] / "components" / "naturaleza" / "iconosPixel.ts"
+    p = pathlib.Path(__file__).resolve().parents[2] / "components" / "naturaleza" / "pixel" / "iconosPixel.ts"
     p.write_text("\n".join(lineas), encoding="utf-8")
     print("iconosPixel.ts:", p.stat().st_size, "bytes")
 

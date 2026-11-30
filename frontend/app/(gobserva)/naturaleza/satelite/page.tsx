@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 import { Migas } from "@/components/patrones/Migas";
-import { VisorSatelite } from "@/components/naturaleza/VisorSatelite";
-import { IconoPixel } from "@/components/naturaleza/IconoPixel";
-import { VolverDesde } from "@/components/naturaleza/app/Volver";
+import { VisorSatelite } from "@/components/naturaleza/satelite/VisorSatelite";
+import { IconoPixel } from "@/components/naturaleza/pixel/IconoPixel";
+import { VolverDesde } from "@/components/naturaleza/piezas/Volver";
 import { rutaEn, urlCanonica } from "@/lib/gobserva";
 import { baseProducto } from "@/lib/gobserva-servidor";
-import { alertas } from "@/lib/naturaleza-datos";
-import { hectareas } from "@/components/naturaleza/comun";
-import { mineria } from "@/lib/naturaleza-mineria";
-import { anp, incendios } from "@/lib/naturaleza-resumen";
+import { alertas } from "@/lib/naturaleza/datos";
+import { hectareas } from "@/components/naturaleza/marco/comun";
+import { mineria } from "@/lib/naturaleza/mineria";
+import { anp, incendios } from "@/lib/naturaleza/resumen";
 
 export const metadata: Metadata = {
   title: "El Perú desde el satélite",

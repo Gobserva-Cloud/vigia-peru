@@ -1,6 +1,5 @@
 import type * as Leaflet from "leaflet";
-import { GIBS } from "../fechasSatelite";
-import { leerConcesion, urlConcesion, type ConcesionFicha } from "@/lib/naturaleza-catastro-minero";
+import { GIBS } from "../satelite/fechasSatelite";
 
 /**
  * Las capas de Leaflet que comparten el visor satelital y las apps de Gobserva Naturaleza (minería, deforestación,
@@ -260,83 +259,4 @@ export function huecoImagen(lon: number, lat: number, titulo: string): string {
   // Mientras se busca la reciente, se ve ya el mosaico Landsat de 2000 (sin nubes y al instante): nunca un cuadro vacío.
   const base = recorte((z, x, y) => `${GIBS}/Landsat_WELD_CorrectedReflectance_TrueColor_Global_Annual/default/2000-12-01/GoogleMapsCompatible_Level12/${z}/${y}/${x}.jpg`, lon, lat, 11, 260, 150, { titulo: `${titulo}: mosaico Landsat de 2000`, zmax: 12 });
   return `<div data-imagen-de="${lon.toFixed(4)},${lat.toFixed(4)}" data-titulo="${esc(titulo)}">${base}<p class="nat-popup-pie">Imagen de 2000 (NASA, Landsat). Buscando la más reciente sin nubes…</p></div>`;
-}
-
-export interface ConcesionMinera {
-  /** El código del derecho minero: lleva a su ficha. */
-  codigo: string | null;
-  estado: string;
-  /** «M» metálica, «N» no metálica. */
-  sustancia: string | null;
-  ha: number;
-  anio: number | null;
-}
-
-/**
- * Las concesiones mineras que cubren un punto, preguntadas al catastro del INGEMMET al tocar el mapa. Sólo se piden el
- * código, el estado, la sustancia, las hectáreas y la fecha de formulación: el nombre de la concesión y el de su titular (muchas veces
- * una persona) no se piden, así que nunca llegan al navegador. El servidor no permite pedidos entre sitios, pero sí
- * responde como script (JSONP), que es como se le pregunta aquí.
- */
-export function consultarCatastro(lon: number, lat: number): Promise<ConcesionMinera[]> {
-  return new Promise((bien, mal) => {
-    const nombre = `__catastro_${Date.now()}_${Math.floor(Math.random() * 1e6)}`;
-    const s = document.createElement("script");
-    const limpiar = () => {
-      delete (window as unknown as Record<string, unknown>)[nombre];
-      s.remove();
-      window.clearTimeout(tope);
-    };
-    const tope = window.setTimeout(() => {
-      limpiar();
-      mal(new Error("el catastro no respondió"));
-    }, 15000);
-    (window as unknown as Record<string, unknown>)[nombre] = (d: { features?: { attributes: Record<string, unknown> }[] }) => {
-      limpiar();
-      bien(
-        (d.features ?? []).map((f) => {
-          const a = f.attributes;
-          const fecha = typeof a.FEC_DENU === "number" ? new Date(a.FEC_DENU).getUTCFullYear() : null;
-          return { codigo: a.CODIGOU ? String(a.CODIGOU).trim() : null, estado: String(a.LEYENDA ?? "").trim(), sustancia: a.SUSTANCIA ? String(a.SUSTANCIA).trim() : null, ha: Number(a.HECTAGIS) || 0, anio: fecha && fecha > 1900 ? fecha : null };
-        }),
-      );
-    };
-    s.onerror = () => {
-      limpiar();
-      mal(new Error("el catastro no respondió"));
-    };
-    s.src = `${INGEMMET}/0/query?geometry=${lon.toFixed(5)},${lat.toFixed(5)}&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=CODIGOU,LEYENDA,SUSTANCIA,HECTAGIS,FEC_DENU&returnGeometry=false&f=json&callback=${nombre}`;
-    document.head.appendChild(s);
-  });
-}
-
-/**
- * Una concesión minera por su código, con su límite, preguntada al catastro del INGEMMET como script (JSONP), igual que
- * consultarCatastro. Sólo los campos sin nombres (lib/naturaleza-catastro-minero.ts). Devuelve null si el código no existe.
- */
-export function consultarConcesion(codigo: string): Promise<ConcesionFicha | null> {
-  return new Promise((bien, mal) => {
-    const nombre = `__concesion_${Date.now()}_${Math.floor(Math.random() * 1e6)}`;
-    const s = document.createElement("script");
-    const limpiar = () => {
-      delete (window as unknown as Record<string, unknown>)[nombre];
-      s.remove();
-      window.clearTimeout(tope);
-    };
-    const tope = window.setTimeout(() => {
-      limpiar();
-      mal(new Error("el catastro no respondió"));
-    }, 20000);
-    (window as unknown as Record<string, unknown>)[nombre] = (d: { features?: { attributes: Record<string, unknown>; geometry?: { rings?: number[][][] } }[] }) => {
-      limpiar();
-      const f = d.features?.[0];
-      bien(f ? leerConcesion(f) : null);
-    };
-    s.onerror = () => {
-      limpiar();
-      mal(new Error("el catastro no respondió"));
-    };
-    s.src = urlConcesion(codigo, nombre);
-    document.head.appendChild(s);
-  });
 }

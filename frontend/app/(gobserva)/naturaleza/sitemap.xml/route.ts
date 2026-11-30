@@ -1,11 +1,11 @@
 import { sitemapDe } from "@/lib/gobserva-seo";
-import { concesiones } from "@/lib/naturaleza-concesiones";
-import { fichasBarcos } from "@/lib/naturaleza-mar";
-import { petroleo } from "@/lib/naturaleza-petroleo";
-import { puertos } from "@/lib/naturaleza-puertos";
-import { ramsar } from "@/lib/naturaleza-ramsar";
-import { regiones } from "@/lib/naturaleza-regiones";
-import { anp } from "@/lib/naturaleza-resumen";
+import { concesiones } from "@/lib/naturaleza/concesiones";
+import { fichasBarcos } from "@/lib/naturaleza/mar";
+import { petroleo } from "@/lib/naturaleza/petroleo";
+import { puertos } from "@/lib/naturaleza/puertos";
+import { ramsar } from "@/lib/naturaleza/ramsar";
+import { regiones } from "@/lib/naturaleza/regiones";
+import { anp } from "@/lib/naturaleza/resumen";
 
 /** El sitemap de naturaleza.gobserva.cloud: sus páginas fijas y las fichas (regiones, áreas, lotes, barcos y concesiones grandes). */
 export const dynamic = "force-static";
@@ -22,6 +22,7 @@ export function GET() {
     { ruta: "/mar", prioridad: 0.8 },
     { ruta: "/petroleo", prioridad: 0.8 },
     { ruta: "/concesiones-forestales", prioridad: 0.8 },
+    { ruta: "/concesiones-mineras", prioridad: 0.7 },
     { ruta: "/quien-incumple", prioridad: 0.8 },
     { ruta: "/normas", prioridad: 0.7 },
     { ruta: "/quien-responde", prioridad: 0.7 },

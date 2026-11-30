@@ -1,23 +1,23 @@
-import { DerechosLugar } from "@/components/naturaleza/DerechosLugar";
-import { AQuienAcudir } from "@/components/naturaleza/AQuienAcudir";
+import { DerechosLugar } from "@/components/naturaleza/fichas/DerechosLugar";
+import { AQuienAcudir } from "@/components/naturaleza/fichas/AQuienAcudir";
 import type { Metadata } from "next";
 import siluetaJson from "@/data/naturaleza/silueta.json";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Migas } from "@/components/patrones/Migas";
-import { AntesAhoraLugar } from "@/components/naturaleza/AntesAhoraLugar";
-import { IconoPixel } from "@/components/naturaleza/IconoPixel";
-import { Cifra } from "@/components/naturaleza/app/Cifra";
-import { MapaRegiones } from "@/components/naturaleza/app/MapaRegiones";
-import { Caja, Chip, Puntos } from "@/components/naturaleza/app/ui";
-import { RecordarVista, VolverDesde } from "@/components/naturaleza/app/Volver";
-import { TablaDatos } from "@/components/naturaleza/comun";
+import { AntesAhoraLugar } from "@/components/naturaleza/satelite/AntesAhoraLugar";
+import { IconoPixel } from "@/components/naturaleza/pixel/IconoPixel";
+import { Cifra } from "@/components/naturaleza/piezas/Cifra";
+import { MapaRegiones } from "@/components/naturaleza/apps/MapaRegiones";
+import { Caja, Chip, Puntos } from "@/components/naturaleza/piezas/ui";
+import { RecordarVista, VolverDesde } from "@/components/naturaleza/piezas/Volver";
+import { TablaDatos } from "@/components/naturaleza/marco/comun";
 import { rutaEn, urlCanonica } from "@/lib/gobserva";
 import { baseProducto } from "@/lib/gobserva-servidor";
 import { numero } from "@/lib/formato";
-import { alertas, diaMes } from "@/lib/naturaleza-datos";
-import { provincia, provincias } from "@/lib/naturaleza-provincias";
-import { DEPARTAMENTOS } from "@/lib/naturaleza-regiones";
+import { alertas, diaMes } from "@/lib/naturaleza/datos";
+import { provincia, provincias } from "@/lib/naturaleza/provincias";
+import { DEPARTAMENTOS } from "@/lib/naturaleza/regiones";
 
 export const revalidate = 3600;
 

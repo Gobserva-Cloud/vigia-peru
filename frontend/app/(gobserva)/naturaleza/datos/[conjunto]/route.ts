@@ -1,4 +1,4 @@
-import { CONJUNTOS, aCsv } from "@/lib/naturaleza-conjuntos";
+import { CONJUNTOS, aCsv } from "@/lib/naturaleza/conjuntos";
 
 /**
  * Un conjunto de datos de Gobserva Naturaleza (/datos/alertas-por-distrito): en CSV para descargar (por defecto) o en JSON

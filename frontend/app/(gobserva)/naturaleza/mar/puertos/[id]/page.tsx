@@ -1,21 +1,21 @@
-import { AccionesFicha } from "@/components/naturaleza/app/AccionesFicha";
+import { AccionesFicha } from "@/components/naturaleza/piezas/AccionesFicha";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Migas } from "@/components/patrones/Migas";
-import { AntesAhoraLugar } from "@/components/naturaleza/AntesAhoraLugar";
-import { FormaMapa } from "@/components/naturaleza/FormaMapa";
-import { IconoPixel } from "@/components/naturaleza/IconoPixel";
-import { Capturable } from "@/components/naturaleza/app/Capturable";
-import { Caja, Chip, CifraCaja, Puntos } from "@/components/naturaleza/app/ui";
-import { RecordarVista, VolverDesde } from "@/components/naturaleza/app/Volver";
-import { FuenteDato } from "@/components/naturaleza/comun";
+import { AntesAhoraLugar } from "@/components/naturaleza/satelite/AntesAhoraLugar";
+import { FormaMapa } from "@/components/naturaleza/fichas/FormaMapa";
+import { IconoPixel } from "@/components/naturaleza/pixel/IconoPixel";
+import { Capturable } from "@/components/naturaleza/piezas/Capturable";
+import { Caja, Chip, CifraCaja, Puntos } from "@/components/naturaleza/piezas/ui";
+import { RecordarVista, VolverDesde } from "@/components/naturaleza/piezas/Volver";
+import { FuenteDato } from "@/components/naturaleza/marco/comun";
 import { rutaEn, urlCanonica } from "@/lib/gobserva";
 import { baseProducto } from "@/lib/gobserva-servidor";
 import { numero } from "@/lib/formato";
-import { fechaCorta } from "@/lib/naturaleza-datos";
-import { fichasBarcos, mar, nombreBandera } from "@/lib/naturaleza-mar";
-import { puerto, puertos } from "@/lib/naturaleza-puertos";
+import { fechaCorta } from "@/lib/naturaleza/datos";
+import { fichasBarcos, mar, nombreBandera } from "@/lib/naturaleza/mar";
+import { puerto, puertos } from "@/lib/naturaleza/puertos";
 
 export const revalidate = 86400;
 

@@ -1,7 +1,7 @@
 import fichasJson from "@/data/naturaleza/mar_barcos_fichas.json";
-import { enAnillo } from "@/lib/naturaleza-geo";
-import { mar, nombreBandera } from "@/lib/naturaleza-mar";
-import { cruzar, permisoDe } from "@/lib/naturaleza-permisos";
+import { enAnillo } from "@/lib/naturaleza/geo";
+import { mar, nombreBandera } from "@/lib/naturaleza/mar";
+import { cruzar, permisoDe } from "@/lib/naturaleza/permisos";
 
 /**
  * Las fichas de los barcos de pesca para la app del mar: la nave, sus permisos y lo que su señal dejó ver en el año

@@ -1,17 +1,17 @@
 import type { Metadata } from "next";
 import { PieProducto } from "@/components/gobserva/MarcoProducto";
-import { FUENTES_NATURALEZA } from "@/lib/naturaleza-fuentes";
-import { IconoPixel } from "@/components/naturaleza/IconoPixel";
-import type { NombreIconoPixel } from "@/components/naturaleza/iconosPixel";
-import { Caja, Tablero } from "@/components/naturaleza/app/ui";
-import { EstadoFuentes } from "@/components/naturaleza/app/Cifra";
+import { FUENTES_NATURALEZA } from "@/lib/naturaleza/fuentes";
+import { IconoPixel } from "@/components/naturaleza/pixel/IconoPixel";
+import type { NombreIconoPixel } from "@/components/naturaleza/pixel/iconosPixel";
+import { Caja, Tablero } from "@/components/naturaleza/piezas/ui";
+import { EstadoFuentes } from "@/components/naturaleza/piezas/Cifra";
 import Link from "next/link";
 import { rutaEn, urlCanonica } from "@/lib/gobserva";
 import { baseProducto } from "@/lib/gobserva-servidor";
-import { alertas, diaMes, perdida } from "@/lib/naturaleza-datos";
-import { anp, incendios, metas, normas, sanciones } from "@/lib/naturaleza-resumen";
-import { especies } from "@/lib/naturaleza-especies";
-import { mineria } from "@/lib/naturaleza-mineria";
+import { alertas, diaMes, perdida } from "@/lib/naturaleza/datos";
+import { anp, incendios, metas, normas, sanciones } from "@/lib/naturaleza/resumen";
+import { especies } from "@/lib/naturaleza/especies";
+import { mineria } from "@/lib/naturaleza/mineria";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {

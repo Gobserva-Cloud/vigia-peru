@@ -1,1 +1,1 @@
-export { default } from "@/components/naturaleza/Cargando";
+export { default } from "@/components/naturaleza/marco/Cargando";

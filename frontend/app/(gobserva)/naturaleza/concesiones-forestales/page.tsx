@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import AppConcesiones, { type DatosConcesiones } from "@/components/naturaleza/app/AppConcesiones";
-import { hectareas } from "@/components/naturaleza/comun";
+import AppConcesiones, { type DatosConcesiones } from "@/components/naturaleza/apps/AppConcesiones";
+import { hectareas } from "@/components/naturaleza/marco/comun";
 import { urlCanonica } from "@/lib/gobserva";
 import { baseProducto } from "@/lib/gobserva-servidor";
 import { numero } from "@/lib/formato";
-import { concesiones } from "@/lib/naturaleza-concesiones";
-import { fechaCorta } from "@/lib/naturaleza-datos";
+import { concesiones } from "@/lib/naturaleza/concesiones";
+import { fechaCorta } from "@/lib/naturaleza/datos";
 
 export const metadata: Metadata = {
   title: "Concesiones forestales: el bosque público que el Estado dio en concesión",

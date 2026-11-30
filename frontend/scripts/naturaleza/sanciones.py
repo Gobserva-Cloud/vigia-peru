@@ -208,10 +208,18 @@ def osinfor(texto: str, meta: dict) -> tuple[dict, list[dict]]:
         juridicas.add(llave(nombre))
         empresas.append({
             "nombre": nombre, "ruc": None, "departamento": departamento(f["DEPARTAMENTO"]), "anio": f["_anio"],
-            "infraccion": corto(f["INFRACCIONES"], 80), "multa_uit": round(numero(f["MONTO_MULTA"]), 3) or None,
+            "infraccion": espacios(f["INFRACCIONES"]) or None, "multa_uit": round(numero(f["MONTO_MULTA"]), 3) or None,
             "medida": SANCION.get(f["SANCION"], f["SANCION"].capitalize())
                       + (" y caducidad" if f["CADUCIDAD"] == "SI" and f["SANCION"] != "CADUCIDAD" else ""),
             "titulo": modalidad(f["MODALIDAD"]), "resolucion": espacios(f["RD_TERMINO"]),
+            # El permiso sancionado: su código, su modalidad y su área; dónde; el año de la supervisión que lo detectó; y
+            # si la sanción se reconsideró (la misma OSINFOR) o se apeló (Tribunal Forestal y de Fauna Silvestre).
+            "provincia": espacios(f["PROVINCIA"]).title() or None, "distrito": espacios(f["DISTRITO"]).title() or None,
+            "ubigeo": f["UBIGEO"] if re.fullmatch(r"\d{6}", f["UBIGEO"] or "") else None,
+            "titulo_hab": espacios(f["TITULO"]) or None, "area_ha": round(numero(f["AREA_OTORGADA"]), 2) or None,
+            "supervision": int(f["ANIO_SUPERV"]) if re.fullmatch(r"\d{4}", f["ANIO_SUPERV"] or "") else None,
+            "reconsideracion": espacios(f["NUM_RESODIREC_RR"]) or None, "apelacion": espacios(f["NUM_RESODIREC_TFFS"]) or None,
+            "caducidad": f["CADUCIDAD"] == "SI" or None,
             "_orden": (f["_anio"] or 0, f["RD_TERMINO"]),
         })
     empresas.sort(key=lambda e: e["_orden"], reverse=True)
@@ -331,6 +339,25 @@ def oefa(texto: str, meta: dict) -> tuple[dict, list[dict]]:
             "resolucion": espacios(f["NRO_RD"]),
         })
         r["_tipos"][espacios(f["TIPO_INFRACCION"])] += 1
+        DETALLE_OEFA[r["resolucion"]].append({k: v for k, v in {
+            "tipo": espacios(f["TIPO_INFRACCION"]).strip("-") or None,
+            "detalle": espacios(f["DETALLE_INFRACCION"]).strip("-") or None,
+            "norma": espacios(f["NORMA_TIPIFICADORA"]).strip("-") or None,
+            "sancion": espacios(f["TIPO_SANCION"]).strip("-") or None,
+            "multa_uit": round(numero(f["CANTIDAD_MULTA"]), 3) or None,
+            "medida": espacios(f["MEDIDA_DICTADA"]).strip("-") or None,
+        }.items() if v})
+        # Lo que rodea a la resolución (expediente, supervisión, recurso) también va aparte, con su detalle.
+        m = META_OEFA[r["resolucion"]]
+        if f["TIPO_RECURSO_IMPUGNATIVO"].strip("- "):
+            m["recurso"] = espacios(f["TIPO_RECURSO_IMPUGNATIVO"]).capitalize()
+            if f["ACTO_RESUELVE"].strip("- "):
+                m["resuelve"] = espacios(f["ACTO_RESUELVE"])
+                m["resuelve_fecha"] = fecha_ymd(f["FECHA_ACTO"])
+        if f["NRO_EXPEDIENTE"].strip("- "):
+            m.setdefault("expediente", espacios(f["NRO_EXPEDIENTE"]))
+        if fecha_ymd(f["FECHA_INICIO_SUP"]):
+            m.setdefault("supervision", [fecha_ymd(f["FECHA_INICIO_SUP"]), fecha_ymd(f["FECHA_FIN_SUP"])])
         r["infracciones"] += 1
         r["multa_uit"] += numero(f["CANTIDAD_MULTA"])
         for m in (f["TIPO_SANCION"], f["MEDIDA_DICTADA"]):
@@ -367,6 +394,30 @@ def oefa(texto: str, meta: dict) -> tuple[dict, list[dict]]:
         "empresas": empresas[:TOPE],
     }
     return salida, empresas
+
+
+# El detalle de cada infracción del OEFA, por resolución: no va en sanciones.json (pesaría unos 6 MB en el servidor) sino en
+# archivos estáticos repartidos por un número que sale de la resolución (shard_oefa), que la ficha pide sólo si los necesita.
+DETALLE_OEFA: dict[str, list[dict]] = defaultdict(list)
+META_OEFA: dict[str, dict] = defaultdict(dict)
+PARTES_OEFA = 64
+
+
+def shard_oefa(resolucion: str) -> int:
+    """La parte en que va una resolución: la suma de sus códigos de carácter, módulo 64 (igual en lib/naturaleza/sancion.ts)."""
+    return sum(ord(ch) for ch in resolucion) % PARTES_OEFA
+
+
+def escribir_detalle_oefa():
+    import json
+    carpeta = Path(__file__).resolve().parents[2] / "public" / "naturaleza" / "sanciones-oefa"
+    carpeta.mkdir(parents=True, exist_ok=True)
+    partes: dict[int, dict] = defaultdict(dict)
+    for rd, lista in DETALLE_OEFA.items():
+        partes[shard_oefa(rd)][rd] = {**META_OEFA.get(rd, {}), "infracciones": lista}
+    for n in range(PARTES_OEFA):
+        (carpeta / f"{n:02d}.json").write_text(json.dumps(partes.get(n, {}), ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    print(f"detalle OEFA: {len(DETALLE_OEFA)} resoluciones en {PARTES_OEFA} archivos")
 
 
 # El RUC de cada nombre (normalizado) en SERFOR y OEFA, para ponérselo a las empresas de OSINFOR, que no lo traen.
@@ -447,6 +498,7 @@ def main():
     for clave in ("osinfor", "serfor", "oefa"):
         datos[clave]["empresas"] = [{k: v for k, v in e.items() if v not in (None, "")} for e in datos[clave]["empresas"]]
     escribir("sanciones", datos)
+    escribir_detalle_oefa()
     for clave in ("osinfor", "serfor", "oefa"):
         d = datos[clave]
         print(f"{clave}: {d['total']} filas, corte {d['corte']}, {d['personas_naturales']} personas naturales (sólo "

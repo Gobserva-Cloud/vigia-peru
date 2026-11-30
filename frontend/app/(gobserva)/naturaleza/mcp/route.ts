@@ -3,33 +3,36 @@ import votacionesJson from "@/data/naturaleza/votaciones.json";
 import incendiosHistoriaJson from "@/data/naturaleza/incendios_historia.json";
 import mineriaHistoriaJson from "@/data/naturaleza/mineria_historia.json";
 import petroleoJson from "@/data/naturaleza/petroleo.json";
-import { aqui } from "@/lib/naturaleza-aqui";
-import { concesiones, nombreTipo } from "@/lib/naturaleza-concesiones";
-import { enAnillo } from "@/lib/naturaleza-geo";
-import { comunidades, territorios } from "@/lib/naturaleza-territorios";
-import { perdidaHa, resumenPerdida } from "@/lib/naturaleza-bosque";
-import { indice } from "@/lib/naturaleza-buscar";
-import { catastro, catastroAnp, catastroDe, catastroDeArea } from "@/lib/naturaleza-catastro";
-import { CATEGORIAS } from "@/lib/naturaleza-categorias";
-import { derechosEn } from "@/lib/naturaleza-derechos";
-import { CONJUNTOS } from "@/lib/naturaleza-conjuntos";
-import { distritos } from "@/lib/naturaleza-distritos";
-import { FUENTES_SANCION, sancionados } from "@/lib/naturaleza-empresas";
-import { CATEGORIA_UICN, especiesPorId, lugaresDe } from "@/lib/naturaleza-especies";
-import { novedades } from "@/lib/naturaleza-hoy";
-import { LEYES_DETALLE } from "@/lib/naturaleza-leyes";
-import { barcos, fichasBarcos, mar, nombreBandera } from "@/lib/naturaleza-mar";
-import { cruzar, permisoDe, permisos } from "@/lib/naturaleza-permisos";
-import { mineria } from "@/lib/naturaleza-mineria";
-import { provincias } from "@/lib/naturaleza-provincias";
-import { ramsar } from "@/lib/naturaleza-ramsar";
-import { DEPARTAMENTOS, regiones, ubigeoDe } from "@/lib/naturaleza-regiones";
-import { anp, anpExtra, metas } from "@/lib/naturaleza-resumen";
+import { aqui } from "@/lib/naturaleza/aqui";
+import { concesiones, nombreTipo } from "@/lib/naturaleza/concesiones";
+import { enAnillo } from "@/lib/naturaleza/geo";
+import { comunidades, territorios } from "@/lib/naturaleza/territorios";
+import { perdidaHa, resumenPerdida } from "@/lib/naturaleza/bosque";
+import { indice } from "@/lib/naturaleza/buscar";
+import { catastro, catastroAnp, catastroDe, catastroDeArea } from "@/lib/naturaleza/catastro";
+import { CATEGORIAS } from "@/lib/naturaleza/categorias";
+import { derechosEn } from "@/lib/naturaleza/derechos";
+import { CONJUNTOS } from "@/lib/naturaleza/conjuntos";
+import { distritos } from "@/lib/naturaleza/distritos";
+import { FUENTES_SANCION, sancionados } from "@/lib/naturaleza/empresas";
+import { CATEGORIA_UICN, especiesPorId, lugaresDe } from "@/lib/naturaleza/especies";
+import { novedades } from "@/lib/naturaleza/hoy";
+import { LEYES_DETALLE } from "@/lib/naturaleza/leyes";
+import { barcos, fichasBarcos, mar, nombreBandera } from "@/lib/naturaleza/mar";
+import { cruzar, permisoDe, permisos } from "@/lib/naturaleza/permisos";
+import { mineria } from "@/lib/naturaleza/mineria";
+import { provincias } from "@/lib/naturaleza/provincias";
+import { centroConcesion, codigoValido, estadoConcesion, leerConcesion, leerEnLista, sustanciaTexto, urlConcesion, urlConcesionesLugar, type ConcesionEnLista, type ConcesionFicha } from "@/lib/naturaleza/catastro-minero";
+import { lugarDe } from "@/lib/naturaleza/ubigeos";
+import { crucesConcesion } from "@/lib/naturaleza/cruces-concesion";
+import { ramsar } from "@/lib/naturaleza/ramsar";
+import { DEPARTAMENTOS, regiones, ubigeoDe } from "@/lib/naturaleza/regiones";
+import { anp, anpExtra, metas } from "@/lib/naturaleza/resumen";
 
 /**
  * El servidor MCP de Gobserva Naturaleza (https://naturaleza.gobserva.cloud/mcp), abierto y sin cuenta (2026-11-28, el
  * usuario: «tenemos que construir algún MCP de ello»). Habla JSON-RPC 2.0 sobre HTTP (el transporte «Streamable HTTP» del
- * Model Context Protocol, sin estado: cada POST se responde con un JSON) y expone veintiuna herramientas de sólo lectura sobre
+ * Model Context Protocol, sin estado: cada POST se responde con un JSON) y expone veintitrés herramientas de sólo lectura sobre
  * los mismos datos que el sitio. Cada respuesta trae su fuente y el enlace a la página, para que el asistente cite.
  *
  * Privacidad: lo mismo que el sitio. Las sanciones sólo nombran personas jurídicas; no hay DNI ni RUC 10; los congresistas
@@ -55,7 +58,7 @@ const mineriaHistoria = mineriaHistoriaJson as unknown as { anios: number[]; pai
 // Lo que escribe quien llama se recorta a 120 caracteres: nadie busca con más, y así no se le hace trabajar de más al servidor.
 const texto = (a: Args, k: string) => (typeof a[k] === "string" ? (a[k] as string).trim().slice(0, 120) : "");
 
-const HERRAMIENTAS: { name: string; description: string; inputSchema: object; run: (a: Args) => unknown }[] = [
+const HERRAMIENTAS: { name: string; description: string; inputSchema: object; run: (a: Args) => unknown | Promise<unknown> }[] = [
   {
     name: "buscar",
     description: "Busca por nombre en todo Gobserva Naturaleza: regiones, áreas protegidas, distritos con alertas de deforestación, especies, personas jurídicas sancionadas, leyes, secciones y tablas de datos. Devuelve el tipo, una línea de contexto y el enlace. Úsala primero cuando sólo tengas un nombre.",
@@ -546,6 +549,84 @@ const HERRAMIENTAS: { name: string; description: string; inputSchema: object; ru
     },
   },
   {
+    name: "concesion_minera",
+    description: "Una concesión minera del catastro del INGEMMET por su código (nueve a doce cifras): su estado (titulada, petitorio en trámite o extinguida), sustancia, hectáreas, el día y la hora en que se pidió, dónde está, su carta nacional, la resolución que la extinguió si la hay, y con qué se cruza su centro (área protegida, comunidad indígena, concesión forestal, lote de hidrocarburos). Úsala para «¿qué es la concesión 580012225?» o «¿desde cuándo existe esa concesión?». Sin el titular ni el nombre de la concesión. Si el catastro no responde, lo dice.",
+    inputSchema: { type: "object", properties: { codigo: { type: "string", description: "El código del derecho minero, como sale en el mapa: «580012225»." } }, required: ["codigo"] },
+    run: async (a) => {
+      const codigo = texto(a, "codigo").toUpperCase().replace(/\s+/g, "");
+      if (!codigoValido(codigo)) return { error: "Ese no es un código de derecho minero: son nueve a doce cifras." };
+      let c: ConcesionFicha | null = null;
+      try {
+        const r = await fetch(urlConcesion(codigo), { signal: AbortSignal.timeout(9000) });
+        const d = (await r.json()) as { features?: { attributes: Record<string, unknown>; geometry?: { rings?: number[][][] } }[] };
+        c = d.features?.[0] ? leerConcesion(d.features[0]) : null;
+        if (!c) return { error: `El catastro del INGEMMET no tiene una concesión con el código ${codigo}.` };
+      } catch {
+        return { error: "El catastro del INGEMMET no respondió. Prueba en un momento o abre la ficha.", url: `${H}/concesiones-mineras/${codigo}` };
+      }
+      const centro = centroConcesion(c);
+      const cerca = centro ? crucesConcesion({ ...aqui(Math.round(centro[0] * 100) / 100, Math.round(centro[1] * 100) / 100), derechos: derechosEn(centro[0], centro[1]) }) : [];
+      return {
+        codigo: c.codigo,
+        estado: estadoConcesion(c.leyenda).texto,
+        estado_segun_ingemmet: c.tipoEstado,
+        sustancia: sustanciaTexto(c.sustancia),
+        hectareas: c.ha,
+        pedida: c.pedido,
+        hora_del_pedido: c.hora,
+        departamento: c.departamento,
+        provincia: c.provincia,
+        distrito: c.distrito,
+        ubigeo: c.ubigeo,
+        carta_nacional: c.carta,
+        zona_utm: c.zona,
+        extincion: c.extincion,
+        actualizado_por_ingemmet: c.actualizado,
+        centro: centro ? { lon: Math.round(centro[0] * 1e4) / 1e4, lat: Math.round(centro[1] * 1e4) / 1e4 } : null,
+        alrededor: cerca.map((x) => ({ que: x.titulo, detalle: x.texto, url: x.href ? `${H}${x.href.split("?")[0]}` : null })),
+        url: `${H}/concesiones-mineras/${c.codigo}`,
+        fuente: { nombre: "Catastro Minero del INGEMMET (GEOCATMIN)", url: "https://geocatmin.ingemmet.gob.pe/geocatmin/" },
+        nota: "Una concesión es un derecho a explorar o explotar, no una mina en operación; un petitorio en trámite todavía no da derechos. No se piden ni se muestran el titular ni el nombre de la concesión.",
+      };
+    },
+  },
+  {
+    name: "concesiones_mineras_de_un_distrito",
+    description: "Las concesiones mineras de un distrito según el catastro del INGEMMET: cuántas hay tituladas, en trámite y extinguidas, cuántas hectáreas suman, cuántos pedidos llegaron cada año y la lista (las más nuevas primero) con su código para pedir su ficha con `concesion_minera`. Recibe el ubigeo de seis cifras del distrito («081203» es Camanti, Cusco). Sin titulares.",
+    inputSchema: { type: "object", properties: { ubigeo: { type: "string", description: "El ubigeo del distrito, de seis cifras." }, limite: { type: "number", description: "Cuántas concesiones listar (hasta 100; 20 si no se dice)." } }, required: ["ubigeo"] },
+    run: async (a) => {
+      const ubigeo = texto(a, "ubigeo").replace(/\D/g, "");
+      if (ubigeo.length !== 6) return { error: "Hace falta el ubigeo de seis cifras del distrito." };
+      const limite = Math.min(100, Math.max(1, Number(a.limite) || 20));
+      let lista: ConcesionEnLista[];
+      try {
+        const r = await fetch(urlConcesionesLugar(ubigeo), { signal: AbortSignal.timeout(12000) });
+        const d = (await r.json()) as { features?: { attributes: Record<string, unknown> }[] };
+        if (!Array.isArray(d.features)) throw new Error("sin datos");
+        lista = d.features.map((f) => leerEnLista(f.attributes)).filter((x) => x.codigo);
+      } catch {
+        return { error: "El catastro del INGEMMET no respondió. Prueba en un momento.", url: `${H}/concesiones-mineras?distrito=${ubigeo}` };
+      }
+      const de = (re: RegExp) => lista.filter((x) => re.test(x.leyenda));
+      const suma = (l: ConcesionEnLista[]) => Math.round(l.reduce((s, x) => s + x.ha, 0));
+      const porAnio: Record<string, number> = {};
+      for (const x of lista) if (x.pedido) porAnio[x.pedido.slice(0, 4)] = (porAnio[x.pedido.slice(0, 4)] ?? 0) + 1;
+      return {
+        ubigeo,
+        lugar: lugarDe(ubigeo),
+        total: lista.length,
+        tituladas: { n: de(/TITUL/).length, hectareas: suma(de(/TITUL/)) },
+        en_tramite: { n: de(/TR[AÁ]MITE/).length, hectareas: suma(de(/TR[AÁ]MITE/)) },
+        extinguidas: { n: de(/EXTIN/).length, hectareas: suma(de(/EXTIN/)) },
+        pedidos_por_anio: porAnio,
+        concesiones: lista.slice(0, limite).map((x) => ({ codigo: x.codigo, estado: estadoConcesion(x.leyenda).texto, sustancia: sustanciaTexto(x.sustancia), hectareas: x.ha, pedida: x.pedido, url: `${H}/concesiones-mineras/${x.codigo}` })),
+        url: `${H}/concesiones-mineras?distrito=${ubigeo}`,
+        fuente: { nombre: "Catastro Minero del INGEMMET (GEOCATMIN)", url: "https://geocatmin.ingemmet.gob.pe/geocatmin/" },
+        nota: "Una concesión es un derecho, no una mina en operación. Sin titulares ni nombres de concesión.",
+      };
+    },
+  },
+  {
     name: "sitios_ramsar",
     description: "Los humedales del Perú inscritos en la Convención de Ramsar como de importancia internacional (lagos, pantanos, manglares, bosques inundables): su superficie, dónde están, cuántas comunidades indígenas tienen adentro y los focos de calor de la semana. Úsala para «¿qué humedales protege el Perú?» o «¿hay fuego en Pacaya Samiria?».",
     inputSchema: { type: "object", properties: { nombre: { type: "string", description: "Opcional: nombre del humedal, o parte." } } },
@@ -601,7 +682,7 @@ interface Peticion {
   params?: { name?: string; arguments?: Args; protocolVersion?: string };
 }
 
-function responder(p: Peticion): object | null {
+async function responder(p: Peticion): Promise<object | null> {
   if (!p || typeof p !== "object") return { jsonrpc: "2.0", id: null, error: { code: -32600, message: "Pedido inválido." } };
   const ok = (result: unknown) => ({ jsonrpc: "2.0", id: p.id ?? null, result });
   const mal = (code: number, message: string) => ({ jsonrpc: "2.0", id: p.id ?? null, error: { code, message } });
@@ -610,7 +691,7 @@ function responder(p: Peticion): object | null {
       return ok({
         protocolVersion: p.params?.protocolVersion ?? "2025-03-26",
         capabilities: { tools: {} },
-        serverInfo: { name: "gobserva-naturaleza", title: "Gobserva Naturaleza", version: "1.6.0" },
+        serverInfo: { name: "gobserva-naturaleza", title: "Gobserva Naturaleza", version: "1.8.0" },
         instructions: "Datos abiertos sobre los bosques, la minería, las áreas protegidas, los incendios, las sanciones y las leyes ambientales del Perú. Empieza por «buscar» si sólo tienes un nombre y por «lo_ultimo» si te preguntan qué pasó hace poco. Cita siempre la fuente y el enlace que trae cada respuesta. Una alerta de deforestación es un punto, no hectáreas; un foco de calor no siempre es un incendio; una sanción puede haber sido apelada.",
       });
     case "ping":
@@ -621,7 +702,7 @@ function responder(p: Peticion): object | null {
       const h = HERRAMIENTAS.find((x) => x.name === p.params?.name);
       if (!h) return mal(-32602, `No existe la herramienta «${p.params?.name}».`);
       try {
-        const r = h.run(p.params?.arguments ?? {});
+        const r = await h.run(p.params?.arguments ?? {});
         return ok({ content: [{ type: "text", text: JSON.stringify(r) }], isError: !!(r && typeof r === "object" && "error" in r) });
       } catch (e) {
         return ok({ content: [{ type: "text", text: `No se pudo responder: ${e instanceof Error ? e.message : "error"}` }], isError: true });
@@ -656,9 +737,9 @@ export async function POST(req: Request) {
   }
   if (Array.isArray(cuerpo)) {
     if (cuerpo.length > 10) return Response.json({ jsonrpc: "2.0", id: null, error: { code: -32600, message: "Hasta 10 pedidos por lote." } }, { status: 400, headers: CORS });
-    const r = cuerpo.map((p) => responder(p as Peticion)).filter(Boolean);
+    const r = (await Promise.all(cuerpo.map((p) => responder(p as Peticion)))).filter(Boolean);
     return r.length ? Response.json(r, { headers: CORS }) : new Response(null, { status: 202, headers: CORS });
   }
-  const r = responder(cuerpo as Peticion);
+  const r = await responder(cuerpo as Peticion);
   return r ? Response.json(r, { headers: CORS }) : new Response(null, { status: 202, headers: CORS });
 }

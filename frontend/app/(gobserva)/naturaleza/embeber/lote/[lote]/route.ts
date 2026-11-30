@@ -1,8 +1,8 @@
-import { hectareas } from "@/components/naturaleza/comun";
-import { tarjetaHtml } from "@/lib/naturaleza-embeber";
-import { etapa, lote as buscarLote } from "@/lib/naturaleza-petroleo";
+import { hectareas } from "@/components/naturaleza/marco/comun";
+import { tarjetaHtml } from "@/lib/naturaleza/embeber";
+import { etapa, lote as buscarLote } from "@/lib/naturaleza/petroleo";
 
-/** La tarjeta de un lote de petróleo o gas para insertar en otra web (lib/naturaleza-embeber.ts). */
+/** La tarjeta de un lote de petróleo o gas para insertar en otra web (lib/naturaleza/embeber.ts). */
 export const revalidate = 86400;
 
 export async function GET(_req: Request, props: { params: Promise<{ lote: string }> }) {

@@ -1,6 +1,6 @@
 import { TAMANO_OG, imagenOg } from "@/components/gobserva/imagenOg";
-import { alertas } from "@/lib/naturaleza-datos";
-import { distrito } from "@/lib/naturaleza-distritos";
+import { alertas } from "@/lib/naturaleza/datos";
+import { distrito } from "@/lib/naturaleza/distritos";
 
 /** La tarjeta que se ve al compartir esta ficha (WhatsApp, redes): su nombre y sus cifras del día, de los mismos datos. */
 export const alt = "La ficha de un distrito en Gobserva Naturaleza";

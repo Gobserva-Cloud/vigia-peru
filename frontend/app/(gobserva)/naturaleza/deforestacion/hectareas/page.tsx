@@ -1,16 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { IconoPixel } from "@/components/naturaleza/IconoPixel";
-import { CopiarTexto } from "@/components/naturaleza/app/CopiarTexto";
-import { Capturable } from "@/components/naturaleza/app/Capturable";
-import { PerdidaAnual } from "@/components/naturaleza/app/PerdidaAnual";
-import { Caja, Chip, Tablero, Puntos } from "@/components/naturaleza/app/ui";
-import { hectareas } from "@/components/naturaleza/comun";
-import { PieProcedencia } from "@/components/naturaleza/app/Cifra";
+import { IconoPixel } from "@/components/naturaleza/pixel/IconoPixel";
+import { CopiarTexto } from "@/components/naturaleza/piezas/CopiarTexto";
+import { Capturable } from "@/components/naturaleza/piezas/Capturable";
+import { PerdidaAnual } from "@/components/naturaleza/apps/PerdidaAnual";
+import { Caja, Chip, Tablero, Puntos } from "@/components/naturaleza/piezas/ui";
+import { hectareas } from "@/components/naturaleza/marco/comun";
+import { PieProcedencia } from "@/components/naturaleza/piezas/Cifra";
 import { rutaEn, urlCanonica } from "@/lib/gobserva";
 import { baseProducto } from "@/lib/gobserva-servidor";
 import { numero } from "@/lib/formato";
-import { CANCHA_HA, perdidaHa, resumenPerdida } from "@/lib/naturaleza-bosque";
+import { CANCHA_HA, perdidaHa, resumenPerdida } from "@/lib/naturaleza/bosque";
 
 export const metadata: Metadata = {
   title: "El bosque perdido en hectáreas, 2001–2024",

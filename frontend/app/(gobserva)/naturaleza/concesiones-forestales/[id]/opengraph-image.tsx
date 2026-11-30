@@ -1,6 +1,6 @@
 import { TAMANO_OG, imagenOg } from "@/components/gobserva/imagenOg";
-import { concesiones, nombreTipo } from "@/lib/naturaleza-concesiones";
-import { DEPARTAMENTOS } from "@/lib/naturaleza-regiones";
+import { concesiones, nombreTipo } from "@/lib/naturaleza/concesiones";
+import { DEPARTAMENTOS } from "@/lib/naturaleza/regiones";
 
 /** La tarjeta que se ve al compartir la página de una concesión forestal. */
 export const alt = "Una concesión forestal del Perú, en Gobserva Naturaleza";

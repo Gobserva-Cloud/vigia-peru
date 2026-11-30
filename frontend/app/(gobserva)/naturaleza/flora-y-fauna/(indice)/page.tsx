@@ -1,16 +1,16 @@
 import type { Metadata } from "next";
 import { ArrowUpRight } from "lucide-react";
 import { Paginacion } from "@/components/gobserva/ui/Paginacion";
-import { CriaturaPixel } from "@/components/naturaleza/CriaturaPixel";
-import { EstadoEspecie, TarjetaEspecie } from "@/components/naturaleza/Especie";
-import { IconoPixel } from "@/components/naturaleza/IconoPixel";
-import type { NombreIconoPixel } from "@/components/naturaleza/iconosPixel";
-import { Caja, Chip, Fecha, Tablero } from "@/components/naturaleza/app/ui";
+import { CriaturaPixel } from "@/components/naturaleza/pixel/CriaturaPixel";
+import { EstadoEspecie, TarjetaEspecie } from "@/components/naturaleza/fichas/Especie";
+import { IconoPixel } from "@/components/naturaleza/pixel/IconoPixel";
+import type { NombreIconoPixel } from "@/components/naturaleza/pixel/iconosPixel";
+import { Caja, Chip, Fecha, Tablero } from "@/components/naturaleza/piezas/ui";
 import { rutaEn, urlCanonica } from "@/lib/gobserva";
 import { baseProducto } from "@/lib/gobserva-servidor";
 import { numero } from "@/lib/formato";
-import { fechaCorta } from "@/lib/naturaleza-datos";
-import { AMENAZA, especies, type Especie } from "@/lib/naturaleza-especies";
+import { fechaCorta } from "@/lib/naturaleza/datos";
+import { AMENAZA, especies, type Especie } from "@/lib/naturaleza/especies";
 
 type Params = { ver?: string; pagina?: string };
 

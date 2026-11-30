@@ -1,16 +1,16 @@
-import { distrito } from "@/lib/naturaleza-distritos";
-import { lugarDe } from "@/lib/naturaleza-ubigeos";
+import { distrito } from "@/lib/naturaleza/distritos";
+import { lugarDe } from "@/lib/naturaleza/ubigeos";
 import historiaJson from "@/data/naturaleza/mineria_historia.json";
-import { catastro, catastroAnp } from "@/lib/naturaleza-catastro";
-import { hectareas } from "@/components/naturaleza/comun";
+import { catastro, catastroAnp } from "@/lib/naturaleza/catastro";
+import { hectareas } from "@/components/naturaleza/marco/comun";
 import { numero } from "@/lib/formato";
 import type { Metadata } from "next";
-import AppMineria, { type DatosMineria } from "@/components/naturaleza/app/AppMineria";
+import AppMineria, { type DatosMineria } from "@/components/naturaleza/apps/AppMineria";
 import { urlCanonica } from "@/lib/gobserva";
 import { baseProducto } from "@/lib/gobserva-servidor";
-import { alertas } from "@/lib/naturaleza-datos";
-import { mineria, nombreLugar } from "@/lib/naturaleza-mineria";
-import { anp } from "@/lib/naturaleza-resumen";
+import { alertas } from "@/lib/naturaleza/datos";
+import { mineria, nombreLugar } from "@/lib/naturaleza/mineria";
+import { anp } from "@/lib/naturaleza/resumen";
 
 export const metadata: Metadata = {
   title: "Minería ilegal",
@@ -24,7 +24,7 @@ export const revalidate = 3600;
 /**
  * Minería ilegal (Gobserva Naturaleza), rehecha como app el 2026-11-27 (el usuario: «mapa de minería ilegal no hay ni
  * nada… que se note tipo app»): el mapa de las cicatrices de minería año por año (Amazon Mining Watch), los sitios del
- * SERNANP y las áreas protegidas, con el panel de resumen, lugares y áreas (components/naturaleza/app/AppMineria.tsx).
+ * SERNANP y las áreas protegidas, con el panel de resumen, lugares y áreas (components/naturaleza/apps/AppMineria.tsx).
  */
 const historia = historiaJson as unknown as { anios: number[]; pais: number[]; departamentos: { ubigeo: string; nombre: string; ha: number[] }[]; fuente: { nombre: string; url: string }; nota: string };
 

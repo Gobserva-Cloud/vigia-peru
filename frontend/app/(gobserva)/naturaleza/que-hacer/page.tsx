@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { IconoPixel } from "@/components/naturaleza/IconoPixel";
-import type { NombreIconoPixel } from "@/components/naturaleza/iconosPixel";
-import { ArmaDenuncia } from "@/components/naturaleza/ArmaDenuncia";
-import { Tablero } from "@/components/naturaleza/app/ui";
+import { IconoPixel } from "@/components/naturaleza/pixel/IconoPixel";
+import type { NombreIconoPixel } from "@/components/naturaleza/pixel/iconosPixel";
+import { ArmaDenuncia } from "@/components/naturaleza/fichas/ArmaDenuncia";
+import { Tablero } from "@/components/naturaleza/piezas/ui";
 import { cn } from "@/lib/utils";
 import { rutaEn, urlCanonica } from "@/lib/gobserva";
 import { baseProducto } from "@/lib/gobserva-servidor";

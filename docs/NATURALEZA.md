@@ -108,11 +108,11 @@ La navegación tiene cinco grupos. Ninguna dirección cambió respecto de la v1.
 - **Permisos de pesca** (`mar_permisos.json`, `scripts/naturaleza/mar_permisos.py`): las resoluciones de la DGPCHDI de PRODUCE que nombran a cada barco de otra bandera que pescó dentro, leídas de gob.pe (sólo `busquedas.json` sin `sheet`, que su robots.txt prohíbe; un pedido cada 3 s). Se guarda sólo la nave. El cruce con los días de pesca dice «sin plazo publicado», nunca «ilegal».
 - **Fichas propias**: concesión forestal (`/concesiones-forestales/<id>`), lote (`/petroleo/lotes/<lote>`), sitio Ramsar (`/areas-protegidas/ramsar/<id>`, 14 sitios de la capa del MINAM).
 - **Quién tiene derechos**: en la ficha de región, provincia, distrito, área protegida y comunidad.
-- **Paneles en bloques** (`components/naturaleza/app/Bloques.tsx`): los ocho mapas (Mar, Petróleo, Concesiones forestales, Territorios, Deforestación, Incendios, Minería y Áreas). Cada bloque tiene cabecera y un control que repinta el mapa; arriba, la cifra de lo filtrado.
+- **Paneles en bloques** (`components/naturaleza/piezas/Bloques.tsx`): los ocho mapas (Mar, Petróleo, Concesiones forestales, Territorios, Deforestación, Incendios, Minería y Áreas). Cada bloque tiene cabecera y un control que repinta el mapa; arriba, la cifra de lo filtrado.
 - **Minería**: con las concesiones a la vista, tocar el mapa pregunta al catastro (JSONP, sólo estado, sustancia, hectáreas y fecha: el titular no se pide).
-- **Qué hay de nuevo** (`/novedades`, `lib/naturaleza-novedades-sitio.ts`): lista escrita a mano de lo que el sitio sumó.
+- **Qué hay de nuevo** (`/novedades`, `lib/naturaleza/novedades-sitio.ts`): lista escrita a mano de lo que el sitio sumó.
 - **Índices en tarjetas**: la flota (`/mar/flota`), los puertos (`/mar/puertos`) y los lotes (`/petroleo/lotes`), paginados de a doce.
-- **Acciones de ficha** (`components/naturaleza/app/AccionesFicha.tsx`): compartir, citar e imprimir o guardar en PDF, en las fichas de barco, puerto, lote, concesión y humedal. La hoja impresa sale sin cabecera, pie ni botones (`globals.css`, `@media print`).
+- **Acciones de ficha** (`components/naturaleza/piezas/AccionesFicha.tsx`): compartir, citar e imprimir o guardar en PDF, en las fichas de barco, puerto, lote, concesión y humedal. La hoja impresa sale sin cabecera, pie ni botones (`globals.css`, `@media print`).
 - **Deforestación** en bloques: qué contar (todo el año o la última entrega), diez regiones con «ver todas» y la cifra de lo elegido.
 - **Hidratación**: el script del modo va primero en el `<body>` con `type` escrito, no en un `<head>` a mano; la cabecera usa un id fijo. Medido con unas 200 cargas por tanda: de 6,5 % (14 de 216) a cerca de 3 % (12 de 396) de páginas que React repinta. El `type` no cambió la cifra de forma medible; la causa de lo que queda sigue sin hallarse.
 
@@ -149,7 +149,7 @@ Los datos son archivos JSON en `frontend/data/naturaleza/`, generados por los sc
 ## 3. Para programas y asistentes
 
 - **Descargas** (`/datos`): 51 tablas, en CSV (`/datos/<clave>`) y JSON (`?formato=json`). Temas: Bosques, Minería, Mar, Áreas protegidas, Incendios, Sanciones, Flora y fauna, Leyes y Congreso.
-- **Servidor MCP** (`/mcp`), versión 1.6.0, 21 herramientas de sólo lectura: `permisos_de_pesca` (resoluciones de PRODUCE por barco, cruzadas con sus días de pesca), `sitios_ramsar`, `barcos_de_pesca` (cada barco con su ficha), `derechos_sobre_el_territorio` (comunidades, lotes y concesiones), `buscar`, `lo_ultimo`, `que_hay_aqui`, `bosque_perdido`, `mar`, `mineria_y_politica`, `series_historicas`, `ficha_region`, `ficha_provincia`, `ficha_distrito`, `ficha_area_protegida`, `ficha_especie`, `sancionado`, `ley`, `votacion_congreso`, `tablas` y `consultar_tabla`.
+- **Servidor MCP** (`/mcp`), versión 1.8.0, 23 herramientas de sólo lectura: `concesion_minera` (una concesión del catastro del INGEMMET por su código, sin titular, con lo que la rodea), `concesiones_mineras_de_un_distrito`, `permisos_de_pesca` (resoluciones de PRODUCE por barco, cruzadas con sus días de pesca), `sitios_ramsar`, `barcos_de_pesca` (cada barco con su ficha), `derechos_sobre_el_territorio` (comunidades, lotes y concesiones), `buscar`, `lo_ultimo`, `que_hay_aqui`, `bosque_perdido`, `mar`, `mineria_y_politica`, `series_historicas`, `ficha_region`, `ficha_provincia`, `ficha_distrito`, `ficha_area_protegida`, `ficha_especie`, `sancionado`, `ley`, `votacion_congreso`, `tablas` y `consultar_tabla`.
 - **Canal RSS** (`/hoy.xml`): «Lo último» en Atom, una entrada por tema con su fecha de corte y su fuente.
 - **Otros puntos de entrada**: `/satelite/aqui?lon=&lat=`, `/buscar/indice`, `/datos/catalogo`, `/sitemap.xml`.
 - **OpenAPI** (`/datos/openapi`): la descripción 3.1 de las tablas, de «qué hay en un punto», de `/mar/barcos`, de `/mar/extra` y de las novedades.
@@ -163,6 +163,32 @@ Los datos son archivos JSON en `frontend/data/naturaleza/`, generados por los sc
 - **Fuentes abiertas**: sin captchas ni cuentas para el visitante. Una sola fuente pide clave (Global Fishing Watch): la usa únicamente el script que baja los datos, desde el entorno, y su licencia es de uso no comercial.
 - **No se inventa nada**: cada cifra sale de un archivo generado desde su fuente, con su fecha; las pruebas del CI revisan que las tablas cuadren.
 - **Avisos honestos**: una alerta no es una hectárea; un foco no es un incendio; una mancha en el radar no es un derrame; estar en el REINFO no prueba minería ilegal; pescar fuera de las 200 millas es legal.
+
+---
+
+## 4b. Cómo está ordenado el código
+
+Todo lo de Naturaleza vive en tres lugares del frontend. La regla para cambiar algo: el dato se arregla en su script o en `lib/naturaleza/`, la forma en `components/naturaleza/piezas/`, y la página sólo junta.
+
+| Carpeta | Qué va | Ejemplos |
+|---|---|---|
+| `app/(gobserva)/naturaleza/` | Las rutas: cada página lee datos de `lib/naturaleza/` y arma piezas. Sin lógica de datos propia. | `quien-incumple/(indice)/page.tsx`, `concesiones-mineras/[codigo]/page.tsx` |
+| `lib/naturaleza/` | Los datos y su lógica, sin interfaz. Los que llevan `import "server-only"` leen archivos grandes y sólo corren en el servidor; los demás (`formato.ts`, `sancion.ts`, `catastro-minero.ts`, `menu.ts`) sirven a los dos lados. | `resumen.ts` (los JSON de `data/naturaleza`), `formato.ts` (hectáreas, fechas, «hace 3 días»), `catastro-minero.ts` (el INGEMMET, sin titulares), `sancion.ts` (medidas, UIT en soles, numerales de cada infracción) |
+| `components/naturaleza/piezas/` | Las piezas de la interfaz que se repiten: marco de página (`Tablero`, `Caja`, `Chip`), recorrido (`Recorrido`, `SiguientePaso`), elegir y ver (`Elegir`), cifras con su procedencia (`Cifra`), copiar, citar, volver. | `ui.tsx` exporta también los colores por tono (`TEXTO_TONO`, `PLACA_TONO`) |
+| `components/naturaleza/apps/` | Las secciones con mapa (Leaflet) y lo que sólo ellas usan. | `AppMineria.tsx`, `AppMar.tsx`, `useMapaBase.ts` |
+| `components/naturaleza/fichas/` | Las partes de las fichas de lugares, concesiones, sancionados y especies. | `FichaConcesionMinera.tsx`, `ConcesionesDelDistrito.tsx`, `DetalleOefa.tsx`, `DerechosLugar.tsx` |
+| `components/naturaleza/satelite/` | El visor y todo lo que pide imágenes a la NASA. | `VisorSateliteCliente.tsx`, `fechasSatelite.ts`, `EvolucionConcesion.tsx` |
+| `components/naturaleza/pixel/` | El pixel art: íconos y criaturas (los generan `scripts/pixel/*.py`). | `IconoPixel.tsx`, `iconosPixel.ts`, `criaturas.ts` |
+| `components/naturaleza/portada/`, `marco/`, `mapa/` | La portada; la cabecera, el pie y el buscador; las capas de los mapas. | `NovedadesPortada.tsx`, `CabeceraNaturaleza.tsx`, `mapa/capas.ts` |
+| `scripts/naturaleza/` | Los scripts en Python que bajan cada fuente y escriben `data/naturaleza/*.json` (y lo pesado en `public/naturaleza/`). | `sanciones.py` escribe `sanciones.json` y el detalle del OEFA en `public/naturaleza/sanciones-oefa/NN.json` |
+
+Convenciones:
+
+- **Elegir y ver.** Una lista que se explora va con `Elegir` (piezas): el servidor dibuja cada botón y cada detalle, y el componente sólo decide cuál se ve, deja la elección en la dirección (`?a=…`) y trae el detalle a la vista en el celular. No se escribe otro maestro-detalle a mano.
+- **Lo pesado, fuera del servidor.** Un detalle que sólo se ve al abrir algo (el detalle de cada infracción del OEFA, las teselas de minería) va en `public/naturaleza/` partido en archivos y se pide desde el navegador. `sanciones.json` no debe pasar de 3 MB: el despliegue arma el servidor con poca memoria.
+- **Servicios sin CORS** (el catastro del INGEMMET) se piden con `lib/jsonp.ts`, nunca con un `<script>` escrito a mano.
+- **Formatos en un solo lugar**: hectáreas, fechas largas y «hace cuánto» salen de `lib/naturaleza/formato.ts`; las fechas cortas de `lib/naturaleza/datos.ts`.
+- **Importar con `@/`** entre carpetas; relativo (`./`, `../`) sólo dentro de la misma familia (`fichas` con `pixel`, por ejemplo).
 
 ---
 

@@ -1,5 +1,5 @@
 import { TAMANO_OG, imagenOg } from "@/components/gobserva/imagenOg";
-import { etapa, lote as buscarLote } from "@/lib/naturaleza-petroleo";
+import { etapa, lote as buscarLote } from "@/lib/naturaleza/petroleo";
 
 /** La tarjeta que se ve al compartir la página de un lote de petróleo o gas. */
 export const alt = "Un lote de petróleo o gas del Perú, en Gobserva Naturaleza";

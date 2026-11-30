@@ -1,23 +1,23 @@
-import { AccionesFicha } from "@/components/naturaleza/app/AccionesFicha";
-import { Insertar } from "@/components/naturaleza/Insertar";
+import { AccionesFicha } from "@/components/naturaleza/piezas/AccionesFicha";
+import { Insertar } from "@/components/naturaleza/fichas/Insertar";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Migas } from "@/components/patrones/Migas";
-import { FormaMapa, LeyendaForma, type PuntoForma } from "@/components/naturaleza/FormaMapa";
-import { IconoPixel } from "@/components/naturaleza/IconoPixel";
-import { PermisoPeru } from "@/components/naturaleza/PermisoPeru";
-import { Capturable } from "@/components/naturaleza/app/Capturable";
-import { Caja, Chip, CifraCaja, Puntos } from "@/components/naturaleza/app/ui";
-import { RecordarVista, VolverDesde } from "@/components/naturaleza/app/Volver";
-import { FuenteDato } from "@/components/naturaleza/comun";
+import { FormaMapa, LeyendaForma, type PuntoForma } from "@/components/naturaleza/fichas/FormaMapa";
+import { IconoPixel } from "@/components/naturaleza/pixel/IconoPixel";
+import { PermisoPeru } from "@/components/naturaleza/fichas/PermisoPeru";
+import { Capturable } from "@/components/naturaleza/piezas/Capturable";
+import { Caja, Chip, CifraCaja, Puntos } from "@/components/naturaleza/piezas/ui";
+import { RecordarVista, VolverDesde } from "@/components/naturaleza/piezas/Volver";
+import { FuenteDato } from "@/components/naturaleza/marco/comun";
 import { rutaEn, urlCanonica } from "@/lib/gobserva";
 import { baseProducto } from "@/lib/gobserva-servidor";
 import { numero } from "@/lib/formato";
-import { fechaCorta } from "@/lib/naturaleza-datos";
-import { enAnillo } from "@/lib/naturaleza-geo";
-import { fichasBarcos, mar, nombreBandera } from "@/lib/naturaleza-mar";
-import { idPuerto } from "@/lib/naturaleza-puerto-id";
+import { fechaCorta } from "@/lib/naturaleza/datos";
+import { enAnillo } from "@/lib/naturaleza/geo";
+import { fichasBarcos, mar, nombreBandera } from "@/lib/naturaleza/mar";
+import { idPuerto } from "@/lib/naturaleza/puerto-id";
 
 export const revalidate = 86400;
 

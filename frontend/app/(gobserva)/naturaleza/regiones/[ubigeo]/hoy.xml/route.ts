@@ -1,6 +1,6 @@
-import { alertas, rangoFechas } from "@/lib/naturaleza-datos";
-import { region } from "@/lib/naturaleza-regiones";
-import { incendios } from "@/lib/naturaleza-resumen";
+import { alertas, rangoFechas } from "@/lib/naturaleza/datos";
+import { region } from "@/lib/naturaleza/regiones";
+import { incendios } from "@/lib/naturaleza/resumen";
 
 /**
  * Lo último de una región como canal Atom (v2, Fase 5): la última entrega de alertas de bosque y los focos de calor de la

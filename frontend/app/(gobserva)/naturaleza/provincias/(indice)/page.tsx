@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { IconoPixel } from "@/components/naturaleza/IconoPixel";
-import { PieProcedencia } from "@/components/naturaleza/app/Cifra";
-import { Caja, Tablero } from "@/components/naturaleza/app/ui";
+import { IconoPixel } from "@/components/naturaleza/pixel/IconoPixel";
+import { PieProcedencia } from "@/components/naturaleza/piezas/Cifra";
+import { Caja, Tablero } from "@/components/naturaleza/piezas/ui";
 import { rutaEn, urlCanonica } from "@/lib/gobserva";
 import { baseProducto } from "@/lib/gobserva-servidor";
 import { numero } from "@/lib/formato";
-import { alertas } from "@/lib/naturaleza-datos";
-import { provincias } from "@/lib/naturaleza-provincias";
-import { DEPARTAMENTOS } from "@/lib/naturaleza-regiones";
+import { alertas } from "@/lib/naturaleza/datos";
+import { provincias } from "@/lib/naturaleza/provincias";
+import { DEPARTAMENTOS } from "@/lib/naturaleza/regiones";
 
 export const metadata: Metadata = {
   title: "Provincias con alertas de pérdida de bosque",

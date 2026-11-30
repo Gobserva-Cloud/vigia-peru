@@ -4,22 +4,28 @@ import { notFound } from "next/navigation";
 import { ArrowUpRight } from "lucide-react";
 import { Paginacion } from "@/components/gobserva/ui/Paginacion";
 import { Migas } from "@/components/patrones/Migas";
-import { IconoPixel } from "@/components/naturaleza/IconoPixel";
-import { Caja, Chip, Fecha, type Tono, Puntos } from "@/components/naturaleza/app/ui";
-import { Cifra } from "@/components/naturaleza/app/Cifra";
-import { RecordarVista, VolverDesde } from "@/components/naturaleza/app/Volver";
+import { IconoPixel } from "@/components/naturaleza/pixel/IconoPixel";
+import { Caja, Chip, Fecha, type Tono, Puntos } from "@/components/naturaleza/piezas/ui";
+import { Cifra } from "@/components/naturaleza/piezas/Cifra";
+import { CopiarTexto } from "@/components/naturaleza/piezas/CopiarTexto";
+import { Elegir } from "@/components/naturaleza/piezas/Elegir";
+import { DetalleOefa } from "@/components/naturaleza/fichas/DetalleOefa";
+import { RecordarVista, VolverDesde } from "@/components/naturaleza/piezas/Volver";
 import { fichaEmpresaVigia, rutaEn, urlCanonica } from "@/lib/gobserva";
 import { baseProducto } from "@/lib/gobserva-servidor";
 import { numero } from "@/lib/formato";
-import { fechaCorta } from "@/lib/naturaleza-datos";
-import { FUENTES_SANCION, sancionado, type FuenteSancion, type Hecho } from "@/lib/naturaleza-empresas";
-import { ubigeoDe } from "@/lib/naturaleza-regiones";
-import { sanciones } from "@/lib/naturaleza-resumen";
+import { fechaCorta } from "@/lib/naturaleza/datos";
+import { FUENTES_SANCION, sancionado, type FuenteSancion, type Hecho } from "@/lib/naturaleza/empresas";
+import { ubigeoDe } from "@/lib/naturaleza/regiones";
+import { sanciones } from "@/lib/naturaleza/resumen";
+import { diccionario, enSoles, medidasDe, partir } from "@/lib/naturaleza/sancion";
+import { hectareas } from "@/lib/naturaleza/formato";
+import { cn } from "@/lib/utils";
 
 export const revalidate = 3600;
 const TAMANO = 10;
 
-type Props = { params: Promise<{ clave: string }>; searchParams?: Promise<{ pagina?: string }> };
+type Props = { params: Promise<{ clave: string }>; searchParams?: Promise<{ pagina?: string; s?: string }> };
 
 export async function generateMetadata(props: Props): Promise<Metadata> {
   const params = await props.params;
@@ -37,6 +43,177 @@ const BARRA: Record<FuenteSancion, string> = { osinfor: "bg-[rgb(var(--nat-perdi
 const uit = (n: number) => `${n.toLocaleString("es-PE", { maximumFractionDigits: 2 })} UIT`;
 const cuando = (f: string | null) => (!f ? "Sin fecha" : f.length === 4 ? f : fechaCorta(f));
 const tonoMedida = (m: string | null): Tono => (!m ? "neutro" : /caducidad|paraliz|clausur/i.test(m) ? "fuego" : /multa/i.test(m) ? "oro" : "neutro");
+
+const soles = (n: number) => `S/ ${n.toLocaleString("es-PE")}`;
+const GRAVEDAD: Record<string, string> = { leve: "bg-paperDeep text-ink", grave: "bg-[rgb(var(--nat-oro)/0.18)] text-ink", "muy grave": "bg-[rgb(var(--nat-fuego)/0.16)] text-ink" };
+
+/** Un bloque del detalle: un ícono, un título y lo que va adentro. */
+function Parte({ icono, titulo, children }: { icono: "quien" | "normas" | "lugar" | "alerta" | "fuentes" | "mineria"; titulo: string; children: React.ReactNode }) {
+  return (
+    <section className="border-t border-line px-4 py-3.5 sm:px-5">
+      <h4 className="mb-2 flex items-center gap-2 text-dato font-semibold text-ink">
+        <IconoPixel nombre={icono} tamano={14} className="text-granate" /> {titulo}
+      </h4>
+      {children}
+    </section>
+  );
+}
+
+/** Dónde abrir el documento de una resolución, según la entidad (data/naturaleza/infracciones.json → documentos). */
+function Documento({ h }: { h: Hecho }) {
+  const doc = diccionario.documentos?.[h.fuente];
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      {doc?.urls?.[0] ? (
+        <a href={doc.urls[0].replace("{resolucion}", encodeURIComponent(h.resolucion ?? ""))} target="_blank" rel="noopener noreferrer" className="nat-boton inline-flex min-h-11 items-center gap-2 rounded-xl bg-granate px-4 text-meta font-semibold text-paper">
+          Buscar la resolución en {FUENTES_SANCION[h.fuente].sigla} <ArrowUpRight size={14} aria-hidden />
+        </a>
+      ) : null}
+      {h.resolucion ? (
+        <div className="w-56 max-w-full">
+          <CopiarTexto texto={h.resolucion} etiqueta="Copiar el número" />
+        </div>
+      ) : null}
+      <p className="w-full text-micro leading-relaxed text-inkSoft">{doc?.como ?? "Con el número, la entidad la entrega por su mesa de partes o por transparencia."}</p>
+    </div>
+  );
+}
+
+/** Una sanción entera: qué le impusieron y cuánto es en soles, por qué (cada numeral explicado), el permiso, lo que pasó después y el documento. */
+function DetalleHecho({ h, base }: { h: Hecho; base: string }) {
+  const medidas = medidasDe(h.medida);
+  const anio = h.fecha ? h.fecha.slice(0, 4) : null;
+  const plata = h.multaUit ? enSoles(h.multaUit, anio) : null;
+  const normas = h.fuente === "osinfor" ? partir(h.infraccion) : [];
+  return (
+    <article className="overflow-hidden rounded-2xl border border-line bg-paper">
+      <header className="px-4 pb-3 pt-4 sm:px-5">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <Chip tono={TONO[h.fuente]}>{FUENTES_SANCION[h.fuente].sigla}</Chip>
+          <Fecha>{cuando(h.fecha)}</Fecha>
+          {h.infracciones > 1 ? <Chip tono="fuego">{h.infracciones} infracciones</Chip> : null}
+        </div>
+        <h3 className="mt-2 break-all font-mono text-bloque font-bold leading-snug text-ink">{h.resolucion ?? "Resolución sin número en el registro"}</h3>
+      </header>
+
+      <Parte icono="mineria" titulo="Qué le impusieron">
+        {h.multaUit ? (
+          <div className="mb-3 flex flex-wrap items-end gap-x-4 gap-y-1 rounded-xl border border-[rgb(var(--nat-oro)/0.45)] bg-[rgb(var(--nat-oro)/0.08)] p-3">
+            <p className="font-display text-cifra font-bold leading-none tabular-nums text-ink">{uit(h.multaUit)}</p>
+            <p className="text-meta text-inkSoft">
+              {plata ? (
+                <>
+                  unos <b className="font-semibold text-ink">{soles(plata.soles)}</b>, con la UIT de {plata.anio} ({soles(plata.uitAnio)})
+                </>
+              ) : (
+                "de multa"
+              )}
+            </p>
+          </div>
+        ) : null}
+        {medidas.length ? (
+          <ul className="space-y-2">
+            {medidas.map((m) => (
+              <li key={m.nombre} className="flex gap-2.5">
+                <Chip tono={m.tono}>{m.nombre}</Chip>
+                <span className="min-w-0 text-meta leading-relaxed text-inkSoft">{m.que}</span>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="text-meta text-inkSoft">{h.fuente === "serfor" ? "El registro del SERFOR no dice qué sanción fue ni de cuánto: está en la resolución." : "El registro no dice la medida."}</p>
+        )}
+      </Parte>
+
+      <Parte icono="normas" titulo="Por qué">
+        {h.fuente === "oefa" && h.resolucion ? (
+          <DetalleOefa resolucion={h.resolucion} />
+        ) : normas.length ? (
+          <div className="space-y-3">
+            {normas.map((n) => (
+              <div key={n.clave}>
+                <p className="text-micro font-semibold text-inkSoft">
+                  {n.nombre ?? n.clave}
+                  {n.fuente ? (
+                    <a href={n.fuente} target="_blank" rel="noopener noreferrer" className="ml-1.5 font-semibold text-granate hover:underline">
+                      Leer la norma
+                    </a>
+                  ) : null}
+                </p>
+                <ul className="mt-1.5 space-y-1.5">
+                  {n.items.map((it) => (
+                    <li key={it.codigo} className="flex gap-2.5 rounded-xl border border-line bg-paperSoft p-2.5">
+                      <span className="grid h-7 min-w-7 shrink-0 place-items-center rounded-md bg-paper px-1.5 font-mono text-micro font-bold text-ink ring-1 ring-inset ring-line">{it.codigo}</span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-meta leading-relaxed text-ink">{it.texto ?? "Este numeral todavía no está en nuestro resumen de la norma: búscalo en su texto oficial."}</span>
+                        {it.gravedad || it.multa ? (
+                          <span className="mt-1 flex flex-wrap gap-1.5">
+                            {it.gravedad ? <span className={cn("rounded-md px-1.5 py-0.5 text-micro font-semibold", GRAVEDAD[it.gravedad] ?? "bg-paperDeep text-ink")}>Infracción {it.gravedad}</span> : null}
+                            {it.multa ? <span className="rounded-md bg-paperDeep px-1.5 py-0.5 font-mono text-micro text-ink">{it.multa} UIT</span> : null}
+                          </span>
+                        ) : null}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        ) : h.infraccion ? (
+          <p className="text-meta leading-relaxed text-ink">{h.infraccion}</p>
+        ) : (
+          <p className="text-meta text-inkSoft">El registro {h.fuente === "serfor" ? "del SERFOR" : ""} no dice la infracción: está en la resolución.</p>
+        )}
+      </Parte>
+
+      {h.permiso?.codigo || h.lugar?.distrito || h.organo || h.sector ? (
+        <Parte icono="lugar" titulo={h.fuente === "osinfor" ? "El permiso y dónde" : h.fuente === "oefa" ? "La actividad" : "Quién la impuso"}>
+          <dl className="grid gap-x-4 gap-y-2 text-meta sm:grid-cols-2">
+            {(
+              [
+                ["Permiso", h.permiso?.modalidad ?? null],
+                ["Código del permiso", h.permiso?.codigo ?? null],
+                ["Área otorgada", h.permiso?.areaHa ? hectareas(h.permiso.areaHa) : null],
+                ["Supervisado en", h.supervision ? String(h.supervision) : null],
+                ["Dónde", [h.lugar?.distrito, h.lugar?.provincia, h.departamento].filter(Boolean).join(", ") || null],
+                ["Sector", h.sector ?? null],
+                ["Unidad fiscalizada", h.unidad ?? null],
+                ["Órgano", h.organo ?? null],
+                ["Ámbito", h.ambito ?? null],
+              ] as const
+            )
+              .filter(([, v]) => v)
+              .map(([k, v]) => (
+                <div key={k} className="min-w-0">
+                  <dt className="text-micro font-semibold text-inkSoft">{k}</dt>
+                  <dd className="break-words text-ink">{v}</dd>
+                </div>
+              ))}
+          </dl>
+          {h.lugar?.distrito && h.departamento && ubigeoDe(h.departamento) ? (
+            <Link href={rutaEn(base, `/regiones/${ubigeoDe(h.departamento)}?desde=sanciones`)} className="mt-2 inline-flex min-h-9 items-center gap-1.5 text-micro font-semibold text-granate hover:underline">
+              Qué pasa en {h.departamento} <IconoPixel nombre="flecha" tamano={10} />
+            </Link>
+          ) : null}
+        </Parte>
+      ) : null}
+
+      {h.recursos ? (
+        <Parte icono="alerta" titulo="Lo que pasó después">
+          <ul className="space-y-1.5 text-meta leading-relaxed text-ink">
+            {h.recursos.reconsideracion ? <li>Pidió una reconsideración al OSINFOR, que la resolvió con la <span className="font-mono">{h.recursos.reconsideracion}</span>.</li> : null}
+            {h.recursos.apelacion ? <li>Apeló ante el Tribunal Forestal y de Fauna Silvestre, que resolvió con la <span className="font-mono">{h.recursos.apelacion}</span>.</li> : null}
+          </ul>
+          <p className="mt-1.5 text-micro text-inkSoft">El registro no dice si la sanción se confirmó o se anuló: está en esas resoluciones.</p>
+        </Parte>
+      ) : null}
+
+      <Parte icono="fuentes" titulo="El documento">
+        <Documento h={h} />
+      </Parte>
+    </article>
+  );
+}
 
 /**
  * La ficha de un sancionado (Gobserva Naturaleza, 2026-11-28): todas sus sanciones de las tres fuentes en una línea de
@@ -65,6 +242,10 @@ export default async function FichaSancionado(props: Props) {
   const anios = [...porAnio.entries()].sort((a, b) => a[0].localeCompare(b[0]));
   const maxAnio = Math.max(1, ...anios.map((a) => a[1]));
   const masEnRegistro = !!s.enRegistro && s.enRegistro.total > s.hechos.length;
+  // La suma de las multas en soles, con la UIT del año de cada una (sólo si se conoce la de todos esos años).
+  const conMulta = s.hechos.filter((h) => h.multaUit);
+  const enSolesLista = conMulta.map((h) => enSoles(h.multaUit!, h.fecha));
+  const enSolesTotal = enSolesLista.length && enSolesLista.every(Boolean) ? enSolesLista.reduce((t, x) => t + x!.soles, 0) : null;
   const total = masEnRegistro ? s.enRegistro!.total : s.hechos.length;
 
   const frase =
@@ -110,7 +291,7 @@ export default async function FichaSancionado(props: Props) {
 
       <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Cifra base={base} procedencia="sanciones" icono="quien" tono="fuego" valor={numero(total)} etiqueta={masEnRegistro ? "sanciones en todo el registro" : total === 1 ? "sanción reciente" : "sanciones recientes"} nota={masEnRegistro ? `${numero(s.hechos.length)} con detalle aquí` : undefined} />
-        <Cifra base={base} procedencia="sanciones" icono="mineria" tono={s.multaUit ? "oro" : "neutro"} valor={s.multaUit ? uit(s.multaUit) : "Sin multa"} etiqueta="en multas, en estas sanciones" nota={s.multaUit ? "UIT: la unidad con que el Estado fija multas" : "El SERFOR no publica el monto"} />
+        <Cifra base={base} procedencia="sanciones" icono="mineria" tono={s.multaUit ? "oro" : "neutro"} valor={s.multaUit ? uit(s.multaUit) : "Sin multa"} etiqueta="en multas, en estas sanciones" nota={s.multaUit ? (enSolesTotal ? `Unos ${soles(enSolesTotal)}, con la UIT de cada año` : "UIT: la unidad con que el Estado fija multas") : "El SERFOR no publica el monto"} />
         <Cifra base={base} procedencia="sanciones" icono="normas" tono="acento" valor={numero(fuentes.length)} etiqueta={fuentes.length === 1 ? "entidad la sancionó" : "entidades la sancionaron"} nota={fuentes.map((f) => FUENTES_SANCION[f].sigla).join(", ")} />
         <Cifra base={base} procedencia="sanciones" icono="lugar" valor={s.primera && s.ultima && s.primera.slice(0, 4) !== s.ultima.slice(0, 4) ? `${s.primera.slice(0, 4)} a ${s.ultima.slice(0, 4)}` : s.ultima ? s.ultima.slice(0, 4) : "Sin fecha"} etiqueta="años de sus sanciones" nota={s.departamentos.length ? s.departamentos.slice(0, 3).join(", ") : undefined} />
       </div>
@@ -122,46 +303,38 @@ export default async function FichaSancionado(props: Props) {
             icono="quien"
             tono="fuego"
             titulo="Sus sanciones, de la más reciente a la más antigua"
-            meta={`${numero(s.hechos.length)} en los registros de las tres entidades${paginas > 1 ? `, de diez en diez` : ""}.`}
+            meta={`${numero(s.hechos.length)} en los registros de las tres entidades${paginas > 1 ? `, de diez en diez` : ""}. Elige una para ver qué le impusieron, por qué y su documento.`}
             cuerpo="p-3 sm:p-4"
           >
-            <ol className="relative space-y-3 before:absolute before:bottom-2 before:left-[0.9375rem] before:top-2 before:w-px before:bg-line">
-              {visibles.map((h: Hecho, i) => (
-                <li key={`${h.resolucion}-${i}`} className="relative pl-10">
-                  <span aria-hidden className={`absolute left-[0.5625rem] top-4 h-3.5 w-3.5 rounded-[3px] border-2 border-paper ${BARRA[h.fuente]}`} />
-                  <article className="rounded-xl border border-line bg-paperSoft p-3.5">
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <Fecha>{cuando(h.fecha)}</Fecha>
-                      <Chip tono={TONO[h.fuente]}>{FUENTES_SANCION[h.fuente].sigla}</Chip>
-                      {h.medida ? <Chip tono={tonoMedida(h.medida)}>{h.medida}</Chip> : null}
-                      {h.infracciones > 1 ? <Chip tono="fuego">{h.infracciones} infracciones</Chip> : null}
-                      {h.multaUit ? <span className="ml-auto font-display text-cuerpo font-bold tabular-nums text-ink">{uit(h.multaUit)}</span> : null}
-                    </div>
-                    {h.infraccion ? <p className="mt-2 text-meta leading-relaxed text-ink">{h.infraccion}</p> : null}
-                    <dl className="mt-2 space-y-1 text-micro">
-                      {h.detalle.length ? (
-                        <div className="flex gap-2">
-                          <dt className="shrink-0 font-semibold text-inkSoft">{h.fuente === "osinfor" ? "Permiso" : h.fuente === "oefa" ? "Sector y unidad" : "La impuso"}</dt>
-                          <dd className="min-w-0 break-words text-ink">{h.detalle.join(". ")}</dd>
-                        </div>
-                      ) : null}
-                      {h.departamento ? (
-                        <div className="flex gap-2">
-                          <dt className="shrink-0 font-semibold text-inkSoft">Dónde</dt>
-                          <dd className="text-ink">{h.departamento}</dd>
-                        </div>
-                      ) : null}
-                      {h.resolucion ? (
-                        <div className="flex gap-2">
-                          <dt className="shrink-0 font-semibold text-inkSoft">Resolución</dt>
-                          <dd className="min-w-0 break-all font-mono text-ink">{h.resolucion}</dd>
-                        </div>
-                      ) : null}
-                    </dl>
-                  </article>
-                </li>
-              ))}
-            </ol>
+            <Elegir
+              key={pag}
+              param="s"
+              inicial={searchParams?.s}
+              nombre="Sus sanciones"
+              pasos
+              claseRaiz="grid gap-3 xl:grid-cols-[minmax(0,0.9fr)_minmax(0,1.3fr)]"
+              claseLista="grid content-start gap-1.5"
+              claseDetalle="xl:sticky xl:top-24 xl:self-start"
+              opciones={visibles.map((h: Hecho, i) => ({
+                clave: `${(pag - 1) * TAMANO + i + 1}`,
+                etiqueta: h.resolucion ?? `Sanción ${(pag - 1) * TAMANO + i + 1}`,
+                boton: (
+                  <span className="flex items-center gap-3 px-3 py-2.5">
+                    <span aria-hidden className={`h-3 w-3 shrink-0 rounded-[3px] ${BARRA[h.fuente]}`} />
+                    <span className="min-w-0 flex-1">
+                      <span className="flex flex-wrap items-center gap-x-2 text-micro text-inkSoft">
+                        <span className="font-semibold text-ink">{FUENTES_SANCION[h.fuente].sigla}</span>
+                        <span className="font-mono">{cuando(h.fecha)}</span>
+                        {h.medida ? <span>{h.medida}</span> : null}
+                      </span>
+                      <span className="mt-0.5 block truncate font-mono text-micro text-ink">{h.resolucion ?? "Sin número"}</span>
+                    </span>
+                    {h.multaUit ? <span className="shrink-0 font-mono text-micro font-bold tabular-nums text-ink">{uit(h.multaUit)}</span> : null}
+                  </span>
+                ),
+                detalle: <DetalleHecho h={h} base={base} />,
+              }))}
+            />
             {paginas > 1 ? (
               <div className="mt-3 border-t border-line px-1 pt-3">
                 <Paginacion pagina={pag} paginas={paginas} total={s.hechos.length} tamano={TAMANO} nombre="sanciones" href={(n) => (n > 1 ? `${ruta}?pagina=${n}#sanciones` : `${ruta}#sanciones`)} />
@@ -215,13 +388,15 @@ export default async function FichaSancionado(props: Props) {
           ) : null}
 
           {medidas.size ? (
-            <Caja icono="quien" tono="oro" titulo="Qué le impusieron">
-              <ul className="flex flex-wrap gap-1.5">
+            <Caja icono="quien" tono="oro" titulo="Qué le impusieron" meta="Cuántas veces cada medida, y qué quiere decir.">
+              <ul className="space-y-2.5">
                 {[...medidas.entries()].sort((a, b) => b[1] - a[1]).map(([m, n]) => (
                   <li key={m}>
-                    <Chip tono={tonoMedida(m)}>
-                      {m} <span className="font-mono">{n}</span>
-                    </Chip>
+                    <p className="flex items-center justify-between gap-2">
+                      <Chip tono={tonoMedida(m)}>{m}</Chip>
+                      <span className="font-mono text-micro font-bold tabular-nums text-ink">{n}</span>
+                    </p>
+                    <p className="mt-1 text-micro leading-relaxed text-inkSoft">{medidasDe(m).map((x) => x.que).join(" ")}</p>
                   </li>
                 ))}
               </ul>

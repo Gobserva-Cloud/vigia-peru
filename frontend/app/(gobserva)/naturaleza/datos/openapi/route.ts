@@ -1,4 +1,4 @@
-import { CONJUNTOS } from "@/lib/naturaleza-conjuntos";
+import { CONJUNTOS } from "@/lib/naturaleza/conjuntos";
 
 /**
  * La descripción OpenAPI 3.1 de la API abierta de Gobserva Naturaleza (/datos/openapi): las tablas para descargar, qué hay

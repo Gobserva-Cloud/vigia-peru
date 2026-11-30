@@ -1,18 +1,18 @@
-import { derechosDe } from "@/lib/naturaleza-derechos-lugar";
+import { derechosDe } from "@/lib/naturaleza/derechos-lugar";
 import type { Metadata } from "next";
 import incendiosHistoriaJson from "@/data/naturaleza/incendios_historia.json";
 import mineriaHistoriaJson from "@/data/naturaleza/mineria_historia.json";
-import { Comparador, type Comparable, type Medida } from "@/components/naturaleza/app/Comparador";
-import { Tablero } from "@/components/naturaleza/app/ui";
+import { Comparador, type Comparable, type Medida } from "@/components/naturaleza/apps/Comparador";
+import { Tablero } from "@/components/naturaleza/piezas/ui";
 import { rutaEn, urlCanonica } from "@/lib/gobserva";
 import { baseProducto } from "@/lib/gobserva-servidor";
-import { perdidaDe, perdidaHa } from "@/lib/naturaleza-bosque";
-import { aqui } from "@/lib/naturaleza-aqui";
-import { alertas } from "@/lib/naturaleza-datos";
-import { distritos } from "@/lib/naturaleza-distritos";
-import { especiesDeArea, especiesDeRegion } from "@/lib/naturaleza-especies";
-import { regiones } from "@/lib/naturaleza-regiones";
-import { anp } from "@/lib/naturaleza-resumen";
+import { perdidaDe, perdidaHa } from "@/lib/naturaleza/bosque";
+import { aqui } from "@/lib/naturaleza/aqui";
+import { alertas } from "@/lib/naturaleza/datos";
+import { distritos } from "@/lib/naturaleza/distritos";
+import { especiesDeArea, especiesDeRegion } from "@/lib/naturaleza/especies";
+import { regiones } from "@/lib/naturaleza/regiones";
+import { anp } from "@/lib/naturaleza/resumen";
 
 export const metadata: Metadata = {
   title: "Comparar dos regiones, dos distritos o dos áreas protegidas",

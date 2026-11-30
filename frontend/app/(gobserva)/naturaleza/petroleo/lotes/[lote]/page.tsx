@@ -1,22 +1,22 @@
-import { AccionesFicha } from "@/components/naturaleza/app/AccionesFicha";
-import { Insertar } from "@/components/naturaleza/Insertar";
+import { AccionesFicha } from "@/components/naturaleza/piezas/AccionesFicha";
+import { Insertar } from "@/components/naturaleza/fichas/Insertar";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Migas } from "@/components/patrones/Migas";
-import { AntesAhoraLugar } from "@/components/naturaleza/AntesAhoraLugar";
-import { FormaMapa } from "@/components/naturaleza/FormaMapa";
-import { IconoPixel } from "@/components/naturaleza/IconoPixel";
-import { Relacionado, alrededorDe, type ItemRelacionado } from "@/components/naturaleza/Relacionado";
-import { Caja, Chip, CifraCaja, Puntos } from "@/components/naturaleza/app/ui";
-import { RecordarVista, VolverDesde } from "@/components/naturaleza/app/Volver";
-import { FuenteDato, hectareas } from "@/components/naturaleza/comun";
+import { AntesAhoraLugar } from "@/components/naturaleza/satelite/AntesAhoraLugar";
+import { FormaMapa } from "@/components/naturaleza/fichas/FormaMapa";
+import { IconoPixel } from "@/components/naturaleza/pixel/IconoPixel";
+import { Relacionado, alrededorDe, type ItemRelacionado } from "@/components/naturaleza/fichas/Relacionado";
+import { Caja, Chip, CifraCaja, Puntos } from "@/components/naturaleza/piezas/ui";
+import { RecordarVista, VolverDesde } from "@/components/naturaleza/piezas/Volver";
+import { FuenteDato, hectareas } from "@/components/naturaleza/marco/comun";
 import { rutaEn, urlCanonica } from "@/lib/gobserva";
 import { baseProducto } from "@/lib/gobserva-servidor";
 import { numero } from "@/lib/formato";
-import { aqui } from "@/lib/naturaleza-aqui";
-import { fechaCorta } from "@/lib/naturaleza-datos";
-import { etapa, lote as buscarLote, petroleo } from "@/lib/naturaleza-petroleo";
+import { aqui } from "@/lib/naturaleza/aqui";
+import { fechaCorta } from "@/lib/naturaleza/datos";
+import { etapa, lote as buscarLote, petroleo } from "@/lib/naturaleza/petroleo";
 
 export const revalidate = 86400;
 

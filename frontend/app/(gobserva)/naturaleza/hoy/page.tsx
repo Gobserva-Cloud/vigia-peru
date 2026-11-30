@@ -1,16 +1,17 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CopiarTexto } from "@/components/naturaleza/app/CopiarTexto";
-import { Elegir } from "@/components/naturaleza/app/Elegir";
-import { IconoPixel } from "@/components/naturaleza/IconoPixel";
-import { Fecha, Tablero } from "@/components/naturaleza/app/ui";
-import { RecordarVista } from "@/components/naturaleza/app/Volver";
-import { ResumenFrescura } from "@/components/naturaleza/app/Cifra";
+import { CopiarTexto } from "@/components/naturaleza/piezas/CopiarTexto";
+import { Elegir } from "@/components/naturaleza/piezas/Elegir";
+import { IconoPixel } from "@/components/naturaleza/pixel/IconoPixel";
+import { Fecha, PLACA_TONO as PLACA, TEXTO_TONO as TEXTO, Tablero } from "@/components/naturaleza/piezas/ui";
+import { RecordarVista } from "@/components/naturaleza/piezas/Volver";
+import { ResumenFrescura } from "@/components/naturaleza/piezas/Cifra";
 import { rutaEn, urlCanonica } from "@/lib/gobserva";
 import { baseProducto } from "@/lib/gobserva-servidor";
-import { fechaCorta } from "@/lib/naturaleza-datos";
-import { novedades, novedadesComoTexto, type Novedad } from "@/lib/naturaleza-hoy";
-import { hoyLima } from "@/lib/naturaleza-procedencia-servidor";
+import { fechaCorta } from "@/lib/naturaleza/datos";
+import { novedades, novedadesComoTexto, type Novedad } from "@/lib/naturaleza/hoy";
+import { haceCuanto } from "@/lib/naturaleza/formato";
+import { hoyLima } from "@/lib/naturaleza/procedencia-servidor";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
@@ -20,26 +21,6 @@ export const metadata: Metadata = {
 };
 
 export const revalidate = 3600;
-
-const TEXTO: Record<string, string> = {
-  acento: "text-granate",
-  fuego: "text-[rgb(var(--nat-fuego))]",
-  oro: "text-[rgb(var(--nat-oro))]",
-  perdida: "text-[rgb(var(--nat-perdida-3))]",
-};
-const PLACA: Record<string, string> = {
-  acento: "bg-granate-50 text-granate",
-  fuego: "bg-[rgb(var(--nat-fuego)/0.12)] text-[rgb(var(--nat-fuego))]",
-  oro: "bg-[rgb(var(--nat-oro)/0.14)] text-[rgb(var(--nat-oro))]",
-  perdida: "bg-[rgb(var(--nat-perdida-3)/0.12)] text-[rgb(var(--nat-perdida-3))]",
-};
-
-/** Cuánto hace que llegó un dato, en palabras, y en cuántos de cinco cuadros de frescura. */
-function haceCuanto(fecha: string, hoy: string): { texto: string; cuadros: number } {
-  const d = Math.max(0, Math.round((Date.parse(hoy) - Date.parse(fecha)) / 864e5));
-  const texto = d === 0 ? "hoy" : d === 1 ? "ayer" : d < 14 ? `hace ${d} días` : d < 60 ? `hace ${Math.round(d / 7)} semanas` : `hace ${Math.round(d / 30)} meses`;
-  return { texto, cuadros: d <= 2 ? 5 : d <= 7 ? 4 : d <= 31 ? 3 : d <= 90 ? 2 : 1 };
-}
 
 function Frescor({ cuadros }: { cuadros: number }) {
   return (

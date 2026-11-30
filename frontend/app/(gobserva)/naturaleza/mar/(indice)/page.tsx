@@ -1,21 +1,21 @@
-import { MarMasDatos } from "@/components/naturaleza/MarMasDatos";
-import { VisorImagen } from "@/components/naturaleza/app/VisorImagen";
+import { MarMasDatos } from "@/components/naturaleza/fichas/MarMasDatos";
+import { VisorImagen } from "@/components/naturaleza/piezas/VisorImagen";
 import type { Metadata } from "next";
 import siluetaJson from "@/data/naturaleza/silueta.json";
 import Link from "next/link";
-import { IconoPixel } from "@/components/naturaleza/IconoPixel";
-import type { NombreIconoPixel } from "@/components/naturaleza/iconosPixel";
-import AppMar, { type DatosMar } from "@/components/naturaleza/app/AppMar";
-import { Cifra, PieProcedencia } from "@/components/naturaleza/app/Cifra";
-import { Caja, Chip, Fecha, Tablero, Puntos } from "@/components/naturaleza/app/ui";
-import { RecordarVista } from "@/components/naturaleza/app/Volver";
-import { TablaDatos, hectareas } from "@/components/naturaleza/comun";
+import { IconoPixel } from "@/components/naturaleza/pixel/IconoPixel";
+import type { NombreIconoPixel } from "@/components/naturaleza/pixel/iconosPixel";
+import AppMar, { type DatosMar } from "@/components/naturaleza/apps/AppMar";
+import { Cifra, PieProcedencia } from "@/components/naturaleza/piezas/Cifra";
+import { Caja, Chip, Fecha, Tablero, Puntos } from "@/components/naturaleza/piezas/ui";
+import { RecordarVista } from "@/components/naturaleza/piezas/Volver";
+import { TablaDatos, hectareas } from "@/components/naturaleza/marco/comun";
 import { rutaEn, urlCanonica } from "@/lib/gobserva";
 import { baseProducto } from "@/lib/gobserva-servidor";
 import { numero } from "@/lib/formato";
-import { fechaCorta } from "@/lib/naturaleza-datos";
-import { AREAS_MARINAS, barcos, imagenRadar, mar, nombreBandera, barcosDetalle } from "@/lib/naturaleza-mar";
-import { anp } from "@/lib/naturaleza-resumen";
+import { fechaCorta } from "@/lib/naturaleza/datos";
+import { AREAS_MARINAS, barcos, imagenRadar, mar, nombreBandera, barcosDetalle } from "@/lib/naturaleza/mar";
+import { anp } from "@/lib/naturaleza/resumen";
 
 export const metadata: Metadata = {
   title: "El mar del Perú: posibles manchas de petróleo, pesca y temperatura",

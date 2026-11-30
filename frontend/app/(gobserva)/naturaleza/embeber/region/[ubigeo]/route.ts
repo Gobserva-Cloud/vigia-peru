@@ -1,9 +1,9 @@
-import { hectareas } from "@/components/naturaleza/comun";
-import { alertas } from "@/lib/naturaleza-datos";
-import { tarjetaHtml } from "@/lib/naturaleza-embeber";
-import { region } from "@/lib/naturaleza-regiones";
+import { hectareas } from "@/components/naturaleza/marco/comun";
+import { alertas } from "@/lib/naturaleza/datos";
+import { tarjetaHtml } from "@/lib/naturaleza/embeber";
+import { region } from "@/lib/naturaleza/regiones";
 
-/** La tarjeta de una región para insertar en otra web (lib/naturaleza-embeber.ts). */
+/** La tarjeta de una región para insertar en otra web (lib/naturaleza/embeber.ts). */
 export const revalidate = 3600;
 
 export async function GET(_req: Request, props: { params: Promise<{ ubigeo: string }> }) {

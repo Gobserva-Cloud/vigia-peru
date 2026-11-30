@@ -4,17 +4,17 @@ import { notFound } from "next/navigation";
 import { ArrowUpRight } from "lucide-react";
 import siluetaJson from "@/data/naturaleza/silueta.json";
 import { Migas } from "@/components/patrones/Migas";
-import { MapaRegiones } from "@/components/naturaleza/app/MapaRegiones";
-import { Caja, Chip, Puntos } from "@/components/naturaleza/app/ui";
-import { Cifra } from "@/components/naturaleza/app/Cifra";
-import { RecordarVista, VolverDesde } from "@/components/naturaleza/app/Volver";
+import { MapaRegiones } from "@/components/naturaleza/apps/MapaRegiones";
+import { Caja, Chip, Puntos } from "@/components/naturaleza/piezas/ui";
+import { Cifra } from "@/components/naturaleza/piezas/Cifra";
+import { RecordarVista, VolverDesde } from "@/components/naturaleza/piezas/Volver";
 import { rutaEn, urlCanonica } from "@/lib/gobserva";
 import { baseProducto } from "@/lib/gobserva-servidor";
 import { numero } from "@/lib/formato";
-import { fechaCorta, nombreMes } from "@/lib/naturaleza-datos";
-import { AMENAZA, CATEGORIA_UICN, especiesPorId, lugaresConsultado, lugaresDe } from "@/lib/naturaleza-especies";
-import { DEPARTAMENTOS } from "@/lib/naturaleza-regiones";
-import { anp } from "@/lib/naturaleza-resumen";
+import { fechaCorta, nombreMes } from "@/lib/naturaleza/datos";
+import { AMENAZA, CATEGORIA_UICN, especiesPorId, lugaresConsultado, lugaresDe } from "@/lib/naturaleza/especies";
+import { DEPARTAMENTOS } from "@/lib/naturaleza/regiones";
+import { anp } from "@/lib/naturaleza/resumen";
 
 export const revalidate = 3600;
 

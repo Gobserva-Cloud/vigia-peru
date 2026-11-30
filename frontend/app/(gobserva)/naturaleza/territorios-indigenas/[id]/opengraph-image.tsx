@@ -1,5 +1,5 @@
 import { TAMANO_OG, imagenOg } from "@/components/gobserva/imagenOg";
-import { comunidad } from "@/lib/naturaleza-territorios";
+import { comunidad } from "@/lib/naturaleza/territorios";
 
 /** La tarjeta que se ve al compartir esta ficha (WhatsApp, redes): su nombre y sus cifras del día, de los mismos datos. */
 export const alt = "La ficha de una comunidad en Gobserva Naturaleza";

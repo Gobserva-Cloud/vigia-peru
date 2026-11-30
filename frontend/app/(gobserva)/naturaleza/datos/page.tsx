@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
-import { IconoPixel } from "@/components/naturaleza/IconoPixel";
-import type { NombreIconoPixel } from "@/components/naturaleza/iconosPixel";
-import { ExploradorDatos, type ConjuntoVista } from "@/components/naturaleza/app/ExploradorDatos";
-import { Tablero } from "@/components/naturaleza/app/ui";
+import { IconoPixel } from "@/components/naturaleza/pixel/IconoPixel";
+import type { NombreIconoPixel } from "@/components/naturaleza/pixel/iconosPixel";
+import { ExploradorDatos, type ConjuntoVista } from "@/components/naturaleza/piezas/ExploradorDatos";
+import { Tablero } from "@/components/naturaleza/piezas/ui";
 import { rutaEn, urlCanonica } from "@/lib/gobserva";
 import { baseProducto } from "@/lib/gobserva-servidor";
 import { numero } from "@/lib/formato";
-import { CONJUNTOS, type Conjunto } from "@/lib/naturaleza-conjuntos";
-import { fechaCorta } from "@/lib/naturaleza-datos";
+import { CONJUNTOS, type Conjunto } from "@/lib/naturaleza/conjuntos";
+import { fechaCorta } from "@/lib/naturaleza/datos";
 
 export const metadata: Metadata = {
   title: "Datos para descargar",
@@ -28,7 +28,7 @@ const celda = (v: unknown) => {
 
 /**
  * Datos para descargar (Gobserva Naturaleza; rehecha el 2026-11-30): los conjuntos se exploran por tema y uno a la vez,
- * con sus primeras filas a la vista (components/naturaleza/app/ExploradorDatos.tsx). Debajo, lo mismo para programas y
+ * con sus primeras filas a la vista (components/naturaleza/piezas/ExploradorDatos.tsx). Debajo, lo mismo para programas y
  * agentes. En la barra, las tres cosas a mirar antes de usar un dato.
  */
 export default async function Datos(props: { searchParams?: Promise<{ tema?: string; c?: string }> }) {
@@ -118,7 +118,7 @@ export default async function Datos(props: { searchParams?: Promise<{ tema?: str
           <ul className="grid divide-y divide-line sm:grid-cols-2 sm:divide-y-0 xl:grid-cols-4 xl:divide-x">
             {(
               [
-                ["Servidor MCP", "Veintiuna herramientas para un asistente: fichas, barcos, permisos, series y tablas.", "/mcp"],
+                ["Servidor MCP", "Veintitrés herramientas para un asistente: fichas, barcos, permisos, concesiones mineras, series y tablas.", "/mcp"],
                 ["El catálogo", "Qué conjuntos hay, sus columnas, y las leyes con su historia.", "/datos/catalogo"],
                 ["La API, descrita", "OpenAPI 3.1, lista para un cliente o un cuaderno.", "/datos/openapi"],
                 ["Cada tabla", "Agrega formato=json; pagina con limite y desde.", "/datos/areas-protegidas?formato=json&limite=5"],

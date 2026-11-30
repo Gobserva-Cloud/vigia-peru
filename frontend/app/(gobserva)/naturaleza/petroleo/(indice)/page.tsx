@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import petroleoJson from "@/data/naturaleza/petroleo.json";
-import AppPetroleo, { type DatosPetroleo } from "@/components/naturaleza/app/AppPetroleo";
-import { hectareas } from "@/components/naturaleza/comun";
+import AppPetroleo, { type DatosPetroleo } from "@/components/naturaleza/apps/AppPetroleo";
+import { hectareas } from "@/components/naturaleza/marco/comun";
 import { urlCanonica } from "@/lib/gobserva";
 import { baseProducto } from "@/lib/gobserva-servidor";
 import { numero } from "@/lib/formato";
-import { fechaCorta } from "@/lib/naturaleza-datos";
+import { fechaCorta } from "@/lib/naturaleza/datos";
 
 export const metadata: Metadata = {
   title: "Petróleo y gas: los lotes, el oleoducto y los territorios que cruzan",

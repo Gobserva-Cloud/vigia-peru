@@ -1,5 +1,5 @@
 import { TAMANO_OG, imagenOg } from "@/components/gobserva/imagenOg";
-import { sitioRamsar } from "@/lib/naturaleza-ramsar";
+import { sitioRamsar } from "@/lib/naturaleza/ramsar";
 
 /** La tarjeta que se ve al compartir la ficha de un sitio Ramsar. */
 export const alt = "Un humedal de importancia internacional del Perú, en Gobserva Naturaleza";

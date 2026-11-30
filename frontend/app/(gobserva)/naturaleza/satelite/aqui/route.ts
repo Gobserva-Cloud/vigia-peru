@@ -1,5 +1,5 @@
-import { aqui } from "@/lib/naturaleza-aqui";
-import { derechosEn } from "@/lib/naturaleza-derechos";
+import { aqui } from "@/lib/naturaleza/aqui";
+import { derechosEn } from "@/lib/naturaleza/derechos";
 
 /**
  * Qué hay en un punto del mapa (el visor satelital lo pide al mover el mapa): /satelite/aqui?lon=-70.02&lat=-12.97.

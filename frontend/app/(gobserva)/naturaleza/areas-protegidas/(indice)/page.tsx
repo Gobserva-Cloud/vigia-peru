@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import AppAreas, { type DatosAreas } from "@/components/naturaleza/app/AppAreas";
+import AppAreas, { type DatosAreas } from "@/components/naturaleza/apps/AppAreas";
 import { urlCanonica } from "@/lib/gobserva";
 import { baseProducto } from "@/lib/gobserva-servidor";
-import { anp, incendios, anpExtra } from "@/lib/naturaleza-resumen";
+import { anp, incendios, anpExtra } from "@/lib/naturaleza/resumen";
 
 type Params = { ver?: string; ambito?: string; area?: string };
 
@@ -19,7 +19,7 @@ const AMBITOS = ["nacional", "regional", "privada", "zona_reservada"];
 /**
  * Áreas protegidas (Gobserva Naturaleza), rehecha como app el 2026-11-27 (el usuario: «que se note tipo app»): las 265 del
  * SERNANP en el mapa, con lo que pasa adentro, y el panel de lista, detalle, causas y capas
- * (components/naturaleza/app/AppAreas.tsx). ?ver= (deforestacion, mineria, todas), ?ambito= y ?area= eligen al abrir.
+ * (components/naturaleza/apps/AppAreas.tsx). ?ver= (deforestacion, mineria, todas), ?ambito= y ?area= eligen al abrir.
  */
 export default async function AreasProtegidas(props: { searchParams?: Promise<Params> }) {
   const searchParams = await props.searchParams;

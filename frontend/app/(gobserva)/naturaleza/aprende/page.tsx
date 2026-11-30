@@ -1,18 +1,19 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { IconoPixel } from "@/components/naturaleza/IconoPixel";
-import type { NombreIconoPixel } from "@/components/naturaleza/iconosPixel";
-import { CriaturaPixel } from "@/components/naturaleza/CriaturaPixel";
-import { Elegir } from "@/components/naturaleza/app/Elegir";
-import { Tablero } from "@/components/naturaleza/app/ui";
+import { IconoPixel } from "@/components/naturaleza/pixel/IconoPixel";
+import type { NombreIconoPixel } from "@/components/naturaleza/pixel/iconosPixel";
+import { CriaturaPixel } from "@/components/naturaleza/pixel/CriaturaPixel";
+import { Elegir } from "@/components/naturaleza/piezas/Elegir";
+import { Tablero } from "@/components/naturaleza/piezas/ui";
 import { rutaEn, urlCanonica } from "@/lib/gobserva";
+import { claveDe } from "@/lib/naturaleza/formato";
 import { baseProducto } from "@/lib/gobserva-servidor";
 import { numero } from "@/lib/formato";
-import { perdidaHa } from "@/lib/naturaleza-bosque";
-import { alertas } from "@/lib/naturaleza-datos";
-import { especies } from "@/lib/naturaleza-especies";
-import { mineria } from "@/lib/naturaleza-mineria";
-import { anp, incendios } from "@/lib/naturaleza-resumen";
+import { perdidaHa } from "@/lib/naturaleza/bosque";
+import { alertas } from "@/lib/naturaleza/datos";
+import { especies } from "@/lib/naturaleza/especies";
+import { mineria } from "@/lib/naturaleza/mineria";
+import { anp, incendios } from "@/lib/naturaleza/resumen";
 
 export const metadata: Metadata = {
   title: "Para el aula y para investigar",
@@ -305,16 +306,6 @@ export default async function Aprende(props: { searchParams?: Promise<{ a?: stri
       </div>
     </Tablero>
   );
-}
-
-/** «Cuarenta años de un mismo lugar» → «cuarenta-anos-de-un-mismo-lugar»: la clave en la dirección. */
-function claveDe(s: string) {
-  return s
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/\p{M}/gu, "")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "");
 }
 
 /** La duración en cuadros: cada uno, cinco minutos. */

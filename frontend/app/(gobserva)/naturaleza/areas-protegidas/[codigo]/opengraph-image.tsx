@@ -1,5 +1,5 @@
 import { TAMANO_OG, imagenOg } from "@/components/gobserva/imagenOg";
-import { anp } from "@/lib/naturaleza-resumen";
+import { anp } from "@/lib/naturaleza/resumen";
 
 /** La tarjeta que se ve al compartir esta ficha (WhatsApp, redes): su nombre y sus cifras del día, de los mismos datos. */
 export const alt = "La ficha de un área protegida en Gobserva Naturaleza";

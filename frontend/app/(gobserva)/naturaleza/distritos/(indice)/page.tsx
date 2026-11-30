@@ -1,15 +1,15 @@
 import type { Metadata } from "next";
 import siluetaJson from "@/data/naturaleza/silueta.json";
 import Link from "next/link";
-import { IconoPixel } from "@/components/naturaleza/IconoPixel";
-import { MapaRegiones } from "@/components/naturaleza/app/MapaRegiones";
-import { Caja, Chip, Tablero } from "@/components/naturaleza/app/ui";
+import { IconoPixel } from "@/components/naturaleza/pixel/IconoPixel";
+import { MapaRegiones } from "@/components/naturaleza/apps/MapaRegiones";
+import { Caja, Chip, Tablero } from "@/components/naturaleza/piezas/ui";
 import { rutaEn, urlCanonica } from "@/lib/gobserva";
 import { baseProducto } from "@/lib/gobserva-servidor";
 import { numero } from "@/lib/formato";
-import { alertas, diaMes } from "@/lib/naturaleza-datos";
-import { distritos } from "@/lib/naturaleza-distritos";
-import { DEPARTAMENTOS } from "@/lib/naturaleza-regiones";
+import { alertas, diaMes } from "@/lib/naturaleza/datos";
+import { distritos } from "@/lib/naturaleza/distritos";
+import { DEPARTAMENTOS } from "@/lib/naturaleza/regiones";
 
 export const metadata: Metadata = {
   title: "Distritos con alertas de pérdida de bosque",

@@ -1,10 +1,10 @@
 import historiaJson from "@/data/naturaleza/incendios_historia.json";
 import type { Metadata } from "next";
-import AppIncendios, { type DatosIncendios, type FocoApp } from "@/components/naturaleza/app/AppIncendios";
+import AppIncendios, { type DatosIncendios, type FocoApp } from "@/components/naturaleza/apps/AppIncendios";
 import { urlCanonica } from "@/lib/gobserva";
 import { baseProducto } from "@/lib/gobserva-servidor";
-import { diaMes, fechaCorta } from "@/lib/naturaleza-datos";
-import { anp, incendios } from "@/lib/naturaleza-resumen";
+import { diaMes, fechaCorta } from "@/lib/naturaleza/datos";
+import { anp, incendios } from "@/lib/naturaleza/resumen";
 
 export const metadata: Metadata = {
   title: "Incendios y focos de calor",
@@ -26,7 +26,7 @@ function ayerEnLima(): string {
 /**
  * Incendios (Gobserva Naturaleza), rehecha como app el 2026-11-27 (el usuario: «que se note tipo app, no tipo landing»):
  * el mapa de los focos de calor VIIRS de NASA FIRMS de 7 días con sus filtros y el panel por región, por área protegida,
- * los más intensos y por día (components/naturaleza/app/AppIncendios.tsx). Aquí se arman los datos, compactos.
+ * los más intensos y por día (components/naturaleza/apps/AppIncendios.tsx). Aquí se arman los datos, compactos.
  */
 const historia = historiaJson as unknown as { anios: number[]; pais: number[]; hasta: string; por_mes: { anio: number; meses: number[] }[]; departamentos: { ubigeo: string; nombre: string; focos: number[] }[]; nota: string; fuente: { nombre: string; url: string } };
 

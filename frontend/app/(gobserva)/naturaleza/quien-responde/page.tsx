@@ -1,18 +1,18 @@
 import type { Metadata } from "next";
 import votacionesJson from "@/data/naturaleza/votaciones.json";
 import Link from "next/link";
-import { IconoPixel } from "@/components/naturaleza/IconoPixel";
-import type { NombreIconoPixel } from "@/components/naturaleza/iconosPixel";
-import { PieProcedencia } from "@/components/naturaleza/app/Cifra";
-import { Responsables } from "@/components/naturaleza/app/Responsables";
-import { Caja, Tablero } from "@/components/naturaleza/app/ui";
+import { IconoPixel } from "@/components/naturaleza/pixel/IconoPixel";
+import type { NombreIconoPixel } from "@/components/naturaleza/pixel/iconosPixel";
+import { PieProcedencia } from "@/components/naturaleza/piezas/Cifra";
+import { Responsables } from "@/components/naturaleza/piezas/Responsables";
+import { Caja, Tablero } from "@/components/naturaleza/piezas/ui";
 import { rutaEn, urlCanonica } from "@/lib/gobserva";
 import { baseProducto } from "@/lib/gobserva-servidor";
 import { numero } from "@/lib/formato";
-import { mineria } from "@/lib/naturaleza-mineria";
-import type { ClaveProcedencia } from "@/lib/naturaleza-procedencia";
-import { ENTIDADES_QUE_RESPONDEN, OTRAS_ENTIDADES } from "@/lib/naturaleza-responsables";
-import { normas, sanciones } from "@/lib/naturaleza-resumen";
+import { mineria } from "@/lib/naturaleza/mineria";
+import type { ClaveProcedencia } from "@/lib/naturaleza/procedencia";
+import { ENTIDADES_QUE_RESPONDEN, OTRAS_ENTIDADES } from "@/lib/naturaleza/responsables";
+import { normas, sanciones } from "@/lib/naturaleza/resumen";
 
 export const metadata: Metadata = {
   title: "Quién responde por el bosque",

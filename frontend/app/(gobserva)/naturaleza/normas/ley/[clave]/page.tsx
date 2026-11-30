@@ -3,16 +3,16 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import votacionesJson from "@/data/naturaleza/votaciones.json";
 import { Migas } from "@/components/patrones/Migas";
-import { IconoPixel } from "@/components/naturaleza/IconoPixel";
-import { Caja, Chip, Fecha } from "@/components/naturaleza/app/ui";
-import { Cifra } from "@/components/naturaleza/app/Cifra";
-import { RecordarVista, VolverDesde } from "@/components/naturaleza/app/Volver";
+import { IconoPixel } from "@/components/naturaleza/pixel/IconoPixel";
+import { Caja, Chip, Fecha } from "@/components/naturaleza/piezas/ui";
+import { Cifra } from "@/components/naturaleza/piezas/Cifra";
+import { RecordarVista, VolverDesde } from "@/components/naturaleza/piezas/Volver";
 import { rutaEn, urlCanonica } from "@/lib/gobserva";
 import { baseProducto } from "@/lib/gobserva-servidor";
-import { diaMes } from "@/lib/naturaleza-datos";
-import { GrafoLey, LineaDeTiempo } from "@/components/naturaleza/app/LeyInteractiva";
-import { LEYES_DETALLE } from "@/lib/naturaleza-leyes";
-import { metas } from "@/lib/naturaleza-resumen";
+import { diaMes } from "@/lib/naturaleza/datos";
+import { GrafoLey, LineaDeTiempo } from "@/components/naturaleza/piezas/LeyInteractiva";
+import { LEYES_DETALLE } from "@/lib/naturaleza/leyes";
+import { metas } from "@/lib/naturaleza/resumen";
 
 export const revalidate = 3600;
 

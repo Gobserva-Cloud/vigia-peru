@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
-import AppTerritorios, { type DatosTerritorios } from "@/components/naturaleza/app/AppTerritorios";
-import { hectareas } from "@/components/naturaleza/comun";
+import AppTerritorios, { type DatosTerritorios } from "@/components/naturaleza/apps/AppTerritorios";
+import { hectareas } from "@/components/naturaleza/marco/comun";
 import { urlCanonica } from "@/lib/gobserva";
 import { baseProducto } from "@/lib/gobserva-servidor";
 import { numero } from "@/lib/formato";
-import { fechaCorta } from "@/lib/naturaleza-datos";
-import { DEPARTAMENTOS } from "@/lib/naturaleza-regiones";
-import { convenios } from "@/lib/naturaleza-convenios";
-import { territorios } from "@/lib/naturaleza-territorios";
+import { fechaCorta } from "@/lib/naturaleza/datos";
+import { DEPARTAMENTOS } from "@/lib/naturaleza/regiones";
+import { convenios } from "@/lib/naturaleza/convenios";
+import { territorios } from "@/lib/naturaleza/territorios";
 
 export const metadata: Metadata = {
   title: "Territorios indígenas: comunidades nativas y campesinas, y reservas",

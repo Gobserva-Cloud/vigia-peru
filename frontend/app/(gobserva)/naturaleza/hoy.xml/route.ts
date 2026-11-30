@@ -1,4 +1,4 @@
-import { novedades } from "@/lib/naturaleza-hoy";
+import { novedades } from "@/lib/naturaleza/hoy";
 
 /**
  * «Lo último» como canal Atom (v2, Fase 5): una entrada por tema, con la misma cifra, la misma fecha de corte y la misma

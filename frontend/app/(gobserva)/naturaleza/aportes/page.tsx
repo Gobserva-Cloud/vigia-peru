@@ -1,17 +1,17 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { IconoPixel } from "@/components/naturaleza/IconoPixel";
-import type { NombreIconoPixel } from "@/components/naturaleza/iconosPixel";
-import { Cifra, PieProcedencia } from "@/components/naturaleza/app/Cifra";
-import { CopiarTexto } from "@/components/naturaleza/app/CopiarTexto";
-import { Caja, Tablero, Puntos } from "@/components/naturaleza/app/ui";
-import { RecordarVista } from "@/components/naturaleza/app/Volver";
-import { TablaDatos } from "@/components/naturaleza/comun";
+import { IconoPixel } from "@/components/naturaleza/pixel/IconoPixel";
+import type { NombreIconoPixel } from "@/components/naturaleza/pixel/iconosPixel";
+import { Cifra, PieProcedencia } from "@/components/naturaleza/piezas/Cifra";
+import { CopiarTexto } from "@/components/naturaleza/piezas/CopiarTexto";
+import { Caja, Tablero, Puntos } from "@/components/naturaleza/piezas/ui";
+import { RecordarVista } from "@/components/naturaleza/piezas/Volver";
+import { TablaDatos } from "@/components/naturaleza/marco/comun";
 import { rutaEn, urlCanonica } from "@/lib/gobserva";
 import { baseProducto } from "@/lib/gobserva-servidor";
 import { numero } from "@/lib/formato";
-import { mineria, nombreLugar } from "@/lib/naturaleza-mineria";
+import { mineria, nombreLugar } from "@/lib/naturaleza/mineria";
 
 export const metadata: Metadata = {
   title: "Minería y política: aportes y candidaturas de inscritos en el REINFO",

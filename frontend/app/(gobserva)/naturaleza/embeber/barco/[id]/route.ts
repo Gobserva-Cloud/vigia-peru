@@ -1,7 +1,7 @@
-import { tarjetaHtml } from "@/lib/naturaleza-embeber";
-import { fichasBarcos, nombreBandera } from "@/lib/naturaleza-mar";
+import { tarjetaHtml } from "@/lib/naturaleza/embeber";
+import { fichasBarcos, nombreBandera } from "@/lib/naturaleza/mar";
 
-/** La tarjeta de un barco de pesca para insertar en otra web (lib/naturaleza-embeber.ts). Sólo la nave. */
+/** La tarjeta de un barco de pesca para insertar en otra web (lib/naturaleza/embeber.ts). Sólo la nave. */
 export const revalidate = 86400;
 
 export async function GET(_req: Request, props: { params: Promise<{ id: string }> }) {

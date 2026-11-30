@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Migas } from "@/components/patrones/Migas";
-import { IconoPixel } from "@/components/naturaleza/IconoPixel";
-import { Chip } from "@/components/naturaleza/app/ui";
+import { IconoPixel } from "@/components/naturaleza/pixel/IconoPixel";
+import { Chip } from "@/components/naturaleza/piezas/ui";
 import { rutaEn, urlCanonica } from "@/lib/gobserva";
 import { baseProducto } from "@/lib/gobserva-servidor";
-import { fechaCorta } from "@/lib/naturaleza-datos";
-import { NOVEDADES_SITIO } from "@/lib/naturaleza-novedades-sitio";
+import { fechaCorta } from "@/lib/naturaleza/datos";
+import { NOVEDADES_SITIO } from "@/lib/naturaleza/novedades-sitio";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {

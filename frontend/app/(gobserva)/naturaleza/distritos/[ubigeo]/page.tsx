@@ -1,27 +1,29 @@
-import { DerechosLugar } from "@/components/naturaleza/DerechosLugar";
-import { AQuienAcudir } from "@/components/naturaleza/AQuienAcudir";
+import { DerechosLugar } from "@/components/naturaleza/fichas/DerechosLugar";
+import { AQuienAcudir } from "@/components/naturaleza/fichas/AQuienAcudir";
+import { ConcesionesDelDistrito } from "@/components/naturaleza/fichas/ConcesionesDelDistrito";
+import { catastro } from "@/lib/naturaleza/catastro";
 import type { Metadata } from "next";
 import siluetaJson from "@/data/naturaleza/silueta.json";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Migas } from "@/components/patrones/Migas";
-import { AntesAhoraLugar } from "@/components/naturaleza/AntesAhoraLugar";
-import { MiniaturasEspecies } from "@/components/naturaleza/Especie";
-import { IconoPixel } from "@/components/naturaleza/IconoPixel";
-import type { NombreIconoPixel } from "@/components/naturaleza/iconosPixel";
-import { MapaRegiones } from "@/components/naturaleza/app/MapaRegiones";
-import { Caja, Chip } from "@/components/naturaleza/app/ui";
-import { Cifra } from "@/components/naturaleza/app/Cifra";
-import { RecordarVista, VolverDesde } from "@/components/naturaleza/app/Volver";
-import { hectareas } from "@/components/naturaleza/comun";
+import { AntesAhoraLugar } from "@/components/naturaleza/satelite/AntesAhoraLugar";
+import { MiniaturasEspecies } from "@/components/naturaleza/fichas/Especie";
+import { IconoPixel } from "@/components/naturaleza/pixel/IconoPixel";
+import type { NombreIconoPixel } from "@/components/naturaleza/pixel/iconosPixel";
+import { MapaRegiones } from "@/components/naturaleza/apps/MapaRegiones";
+import { Caja, Chip } from "@/components/naturaleza/piezas/ui";
+import { Cifra } from "@/components/naturaleza/piezas/Cifra";
+import { RecordarVista, VolverDesde } from "@/components/naturaleza/piezas/Volver";
+import { hectareas } from "@/components/naturaleza/marco/comun";
 import { rutaEn, urlCanonica } from "@/lib/gobserva";
 import { baseProducto } from "@/lib/gobserva-servidor";
 import { numero } from "@/lib/formato";
-import { aqui } from "@/lib/naturaleza-aqui";
-import { alertas, diaMes } from "@/lib/naturaleza-datos";
-import { distrito, distritos } from "@/lib/naturaleza-distritos";
-import { especiesPorId } from "@/lib/naturaleza-especies";
-import { DEPARTAMENTOS } from "@/lib/naturaleza-regiones";
+import { aqui } from "@/lib/naturaleza/aqui";
+import { alertas, diaMes } from "@/lib/naturaleza/datos";
+import { distrito, distritos } from "@/lib/naturaleza/distritos";
+import { especiesPorId } from "@/lib/naturaleza/especies";
+import { DEPARTAMENTOS } from "@/lib/naturaleza/regiones";
 
 export const revalidate = 3600;
 
@@ -236,6 +238,15 @@ export default async function FichaDistrito(props: { params: Promise<{ ubigeo: s
       </div>
 
       <DerechosLugar className="mt-4" ubigeo={d.ubigeo} lugar={d.nombre} base={base} desde="distritos" />
+      {(() => {
+        // Las concesiones mineras del distrito, una por una: sólo si el catastro registra alguna.
+        const c = catastro.distritos.find((x) => x[0] === d.ubigeo);
+        return c && c[1] + c[3] > 0 ? (
+          <Caja className="mt-4" icono="mineria" tono="oro" titulo={`Las concesiones mineras de ${d.nombre}, una por una`} meta={`${numero(c[1])} tituladas y ${numero(c[3])} en trámite según el catastro. Toca un estado o un año para filtrar; cada una abre su ficha.`}>
+            <ConcesionesDelDistrito ubigeo={d.ubigeo} lugar={d.nombre} base={base} />
+          </Caja>
+        ) : null;
+      })()}
       <AQuienAcudir className="mt-4" ubigeo={d.ubigeoRegion} region={d.region} base={base} />
     </div>
   );

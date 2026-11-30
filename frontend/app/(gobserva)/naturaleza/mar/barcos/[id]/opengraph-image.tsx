@@ -1,5 +1,5 @@
 import { TAMANO_OG, imagenOg } from "@/components/gobserva/imagenOg";
-import { fichasBarcos, nombreBandera } from "@/lib/naturaleza-mar";
+import { fichasBarcos, nombreBandera } from "@/lib/naturaleza/mar";
 
 /** La tarjeta que se ve al compartir la página de un barco: su nombre, su bandera y sus horas de pesca. */
 export const alt = "Un barco de pesca frente al Perú, en Gobserva Naturaleza";

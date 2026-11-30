@@ -1,19 +1,19 @@
 import type { Metadata } from "next";
-import { Responsables } from "@/components/naturaleza/app/Responsables";
-import { RESPONSABLES } from "@/lib/naturaleza-responsables";
+import { Responsables } from "@/components/naturaleza/piezas/Responsables";
+import { RESPONSABLES } from "@/lib/naturaleza/responsables";
 import Link from "next/link";
 import { Search } from "lucide-react";
 import { Paginacion } from "@/components/gobserva/ui/Paginacion";
-import { IconoPixel } from "@/components/naturaleza/IconoPixel";
-import type { NombreIconoPixel } from "@/components/naturaleza/iconosPixel";
-import { Elegir } from "@/components/naturaleza/app/Elegir";
-import { Caja, Chip, Fecha, Tablero, type Tono } from "@/components/naturaleza/app/ui";
+import { IconoPixel } from "@/components/naturaleza/pixel/IconoPixel";
+import type { NombreIconoPixel } from "@/components/naturaleza/pixel/iconosPixel";
+import { Elegir } from "@/components/naturaleza/piezas/Elegir";
+import { Caja, Chip, Fecha, Tablero, type Tono } from "@/components/naturaleza/piezas/ui";
 import { rutaEn, urlCanonica } from "@/lib/gobserva";
 import { baseProducto } from "@/lib/gobserva-servidor";
 import { numero } from "@/lib/formato";
-import { diaMes, fechaCorta } from "@/lib/naturaleza-datos";
-import { claveSancionado } from "@/lib/naturaleza-empresas";
-import { sanciones } from "@/lib/naturaleza-resumen";
+import { diaMes, fechaCorta } from "@/lib/naturaleza/datos";
+import { claveSancionado } from "@/lib/naturaleza/empresas";
+import { sanciones } from "@/lib/naturaleza/resumen";
 import { cn } from "@/lib/utils";
 
 type Params = { ver?: string; q?: string; pagina?: string; dep?: string; anio?: string; sector?: string; tipo?: string; orden?: string; s?: string };

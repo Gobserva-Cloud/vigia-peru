@@ -1,8 +1,8 @@
-import { hectareas } from "@/components/naturaleza/comun";
-import { tarjetaHtml } from "@/lib/naturaleza-embeber";
-import { anp } from "@/lib/naturaleza-resumen";
+import { hectareas } from "@/components/naturaleza/marco/comun";
+import { tarjetaHtml } from "@/lib/naturaleza/embeber";
+import { anp } from "@/lib/naturaleza/resumen";
 
-/** La tarjeta de un área protegida para insertar en otra web (lib/naturaleza-embeber.ts). */
+/** La tarjeta de un área protegida para insertar en otra web (lib/naturaleza/embeber.ts). */
 export const revalidate = 3600;
 
 export async function GET(_req: Request, props: { params: Promise<{ codigo: string }> }) {

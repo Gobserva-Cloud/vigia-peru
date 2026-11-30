@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { IconoPixel } from "@/components/naturaleza/IconoPixel";
-import { MapaRegiones } from "@/components/naturaleza/app/MapaRegiones";
-import { Caja, Tablero } from "@/components/naturaleza/app/ui";
-import { hectareas } from "@/components/naturaleza/comun";
+import { IconoPixel } from "@/components/naturaleza/pixel/IconoPixel";
+import { MapaRegiones } from "@/components/naturaleza/apps/MapaRegiones";
+import { Caja, Tablero } from "@/components/naturaleza/piezas/ui";
+import { hectareas } from "@/components/naturaleza/marco/comun";
 import { rutaEn, urlCanonica } from "@/lib/gobserva";
 import { baseProducto } from "@/lib/gobserva-servidor";
 import { numero } from "@/lib/formato";
-import { alertas } from "@/lib/naturaleza-datos";
-import { DEPARTAMENTOS, regiones } from "@/lib/naturaleza-regiones";
+import { alertas } from "@/lib/naturaleza/datos";
+import { DEPARTAMENTOS, regiones } from "@/lib/naturaleza/regiones";
 
 export const metadata: Metadata = {
   title: "Las regiones del Perú",

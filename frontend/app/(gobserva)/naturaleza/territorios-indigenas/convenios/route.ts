@@ -1,4 +1,4 @@
-import { convenios } from "@/lib/naturaleza-convenios";
+import { convenios } from "@/lib/naturaleza/convenios";
 
 /**
  * Los convenios de conservación para el mapa de Territorios indígenas: uno por fila, con su contorno. La app los pide al

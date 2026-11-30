@@ -1,7 +1,7 @@
 import votacionesJson from "@/data/naturaleza/votaciones.json";
-import { CONJUNTOS } from "@/lib/naturaleza-conjuntos";
-import { LEYES_DETALLE } from "@/lib/naturaleza-leyes";
-import { metas } from "@/lib/naturaleza-resumen";
+import { CONJUNTOS } from "@/lib/naturaleza/conjuntos";
+import { LEYES_DETALLE } from "@/lib/naturaleza/leyes";
+import { metas } from "@/lib/naturaleza/resumen";
 
 /**
  * El catálogo de Gobserva Naturaleza en JSON (/datos/catalogo): qué conjuntos hay y cómo pedirlos, y las leyes clave con

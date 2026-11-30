@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import caminosJson from "@/data/naturaleza/caminos.json";
-import AppDeforestacion, { type DatosDeforestacion } from "@/components/naturaleza/app/AppDeforestacion";
+import AppDeforestacion, { type DatosDeforestacion } from "@/components/naturaleza/apps/AppDeforestacion";
 import { urlCanonica } from "@/lib/gobserva";
 import { baseProducto } from "@/lib/gobserva-servidor";
-import { perdidaHa } from "@/lib/naturaleza-bosque";
-import { alertas, diaMes, mesCorto, nombreMes, rangoFechas } from "@/lib/naturaleza-datos";
+import { perdidaHa } from "@/lib/naturaleza/bosque";
+import { alertas, diaMes, mesCorto, nombreMes, rangoFechas } from "@/lib/naturaleza/datos";
 
 type Params = { ver?: string; departamento?: string };
 
@@ -19,7 +19,7 @@ export const revalidate = 3600;
 /**
  * Deforestación (Gobserva Naturaleza), rehecha como app el 2026-11-27 (el usuario: «que se note tipo app»): el mapa de las
  * alertas de Geobosques (las regiones pintadas lejos, cada alerta de cerca), la pérdida de 2001 a 2025 y las alertas de los
- * últimos días, con el panel de regiones, distritos, meses y capas (components/naturaleza/app/AppDeforestacion.tsx).
+ * últimos días, con el panel de regiones, distritos, meses y capas (components/naturaleza/apps/AppDeforestacion.tsx).
  * ?departamento=XX abre con esa región elegida (la portada enlaza así); ?ver=historia, con la pérdida por año.
  */
 export default async function Deforestacion(props: { searchParams?: Promise<Params> }) {

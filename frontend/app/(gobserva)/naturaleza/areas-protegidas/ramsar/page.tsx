@@ -1,15 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Migas } from "@/components/patrones/Migas";
-import { FormaMapa } from "@/components/naturaleza/FormaMapa";
-import { IconoPixel } from "@/components/naturaleza/IconoPixel";
-import { Caja, Chip, CifraCaja, Puntos } from "@/components/naturaleza/app/ui";
-import { RecordarVista } from "@/components/naturaleza/app/Volver";
-import { FuenteDato, hectareas } from "@/components/naturaleza/comun";
+import { FormaMapa } from "@/components/naturaleza/fichas/FormaMapa";
+import { IconoPixel } from "@/components/naturaleza/pixel/IconoPixel";
+import { Caja, Chip, CifraCaja, Puntos } from "@/components/naturaleza/piezas/ui";
+import { RecordarVista } from "@/components/naturaleza/piezas/Volver";
+import { FuenteDato, hectareas } from "@/components/naturaleza/marco/comun";
 import { rutaEn, urlCanonica } from "@/lib/gobserva";
 import { baseProducto } from "@/lib/gobserva-servidor";
 import { numero } from "@/lib/formato";
-import { ramsar } from "@/lib/naturaleza-ramsar";
+import { ramsar } from "@/lib/naturaleza/ramsar";
 
 export const metadata: Metadata = {
   title: "Sitios Ramsar del Perú: los humedales de importancia internacional",
