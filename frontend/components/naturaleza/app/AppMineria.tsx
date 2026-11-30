@@ -488,21 +488,8 @@ export default function AppMineria({ datos, base }: { datos: DatosMineria; base:
       <Bloque
         icono="incendios"
         titulo="Cuánto crece cada año"
-        pista={`Toca un año y el mapa muestra hasta ahí. La primera barra junta todo lo que había hasta ${primero}.`}
+        pista={`Toca un año y el mapa muestra hasta ahí; el botón de la línea de años, en el mapa, lo reproduce. La primera barra junta todo lo que había hasta ${primero}.`}
         id="m-anios"
-        accion={
-          <button
-            type="button"
-            onClick={() => {
-              if (!corriendo && anio >= ultimo) setAnio(primero);
-              setCorriendo((v) => !v);
-            }}
-            aria-label={corriendo ? "Pausar" : "Reproducir el avance de la minería año por año"}
-            className="nat-boton grid h-10 w-10 place-items-center rounded-xl bg-granate text-paper"
-          >
-            <IconoPixel nombre={corriendo ? "pausa" : "play"} tamano={14} />
-          </button>
-        }
       >
         <div className="flex h-28 items-end gap-1.5">
           {datos.anios.map((x) => (

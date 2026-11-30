@@ -1,7 +1,7 @@
 "use client";
 
-import { usePathname, useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
 
 /**
  * La respuesta a tocar un enlace (2026-11-22). En el celular, con datos lentos, el servidor tarda uno o dos segundos en
@@ -13,22 +13,26 @@ import { Suspense, useEffect, useRef, useState } from "react";
  * que llevan a un ancla de la misma página. Si en 10 s no cambió la dirección (un enlace que la página intercepta), se
  * apaga sola.
  */
-function Franja() {
+export function ProgresoNavegacion() {
   const ruta = usePathname();
-  const busqueda = useSearchParams()?.toString() ?? "";
   const [estado, setEstado] = useState<"quieta" | "cargando" | "llega">("quieta");
   const esperando = useRef(false);
 
-  useEffect(() => {
+  // La página llegó: cambió la ruta, o cambió sólo la búsqueda (lo ve el vigía de abajo).
+  const llego = useRef(() => {});
+  llego.current = () => {
     if (!esperando.current) return;
     esperando.current = false;
     setEstado("llega");
-    const t = setTimeout(() => setEstado((e) => (e === "llega" ? "quieta" : e)), 450);
-    return () => clearTimeout(t);
-  }, [ruta, busqueda]);
+    window.setTimeout(() => setEstado((e) => (e === "llega" ? "quieta" : e)), 450);
+  };
+  useEffect(() => {
+    llego.current();
+  }, [ruta]);
 
   useEffect(() => {
     let limite: ReturnType<typeof setTimeout> | undefined;
+    let vigia: ReturnType<typeof setInterval> | undefined;
     const alTocar = (e: MouseEvent) => {
       if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       const a = (e.target as Element | null)?.closest?.("a[href]");
@@ -45,7 +49,17 @@ function Franja() {
       esperando.current = true;
       setEstado("cargando");
       clearTimeout(limite);
+      clearInterval(vigia);
+      // Sin useSearchParams (que pedía un Suspense en el marco de todos los productos): la dirección se mira cada 120 ms
+      // hasta que cambia, y así también se nota cuando sólo cambian los filtros.
+      const desde = window.location.pathname + window.location.search;
+      vigia = setInterval(() => {
+        if (window.location.pathname + window.location.search === desde) return;
+        clearInterval(vigia);
+        llego.current();
+      }, 120);
       limite = setTimeout(() => {
+        clearInterval(vigia);
         if (!esperando.current) return;
         esperando.current = false;
         setEstado("quieta");
@@ -55,17 +69,9 @@ function Franja() {
     return () => {
       document.removeEventListener("click", alTocar, true);
       clearTimeout(limite);
+      clearInterval(vigia);
     };
   }, []);
 
   return <div aria-hidden className="gs-nav" data-estado={estado} />;
-}
-
-/** Va dentro del marco de cada producto (toma su `--acento`). useSearchParams pide su propio Suspense. */
-export function ProgresoNavegacion() {
-  return (
-    <Suspense fallback={null}>
-      <Franja />
-    </Suspense>
-  );
 }
