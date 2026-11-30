@@ -16,6 +16,9 @@ export interface NovedadSitio {
 }
 
 export const NOVEDADES_SITIO: NovedadSitio[] = [
+  { fecha: "2026-11-30", tema: "Todo el sitio", icono: "quien", titulo: "Todas las sanciones, no sólo 300", texto: "Quién incumple trae ahora todas las sanciones a empresas que publican el OSINFOR, el SERFOR y el OEFA, con filtros por región, año, sector y multa.", ruta: "/quien-incumple", enlace: "Buscar una empresa" },
+  { fecha: "2026-11-30", tema: "Todo el sitio", icono: "alerta", titulo: "Arma tu denuncia", texto: "Qué hacer si ves algo: tres pasos, botones para llamar a emergencias y un armador que deja listo el texto para pegar en el formulario de la entidad.", ruta: "/que-hacer", enlace: "Ver los pasos" },
+  { fecha: "2026-11-30", tema: "Bosque", icono: "flora", titulo: "Más especies y más normas", texto: "Treinta especies por grupo en vez de doce, el doble de amenazadas y endémicas, y un año entero de normas ambientales en vez de cuatro meses.", ruta: "/flora-y-fauna", enlace: "Ver las especies" },
   { fecha: "2026-11-30", tema: "Todo el sitio", icono: "explorar", titulo: "Todos los mapas, con su cifra viva", texto: "Fuego, minería y áreas protegidas ya van como el mar: bloques con controles y, arriba, la cifra de lo que estás viendo en el mapa.", ruta: "/incendios", enlace: "Abrir el mapa del fuego" },
   { fecha: "2026-11-30", tema: "Todo el sitio", icono: "enlace", titulo: "Compartir, citar e imprimir", texto: "Las fichas de barcos, puertos, lotes, concesiones y humedales traen tres botones: compartir, copiar una cita con su fuente e imprimir o guardar en PDF.", ruta: "/mar/flota", enlace: "Abrir una ficha" },
   { fecha: "2026-11-30", tema: "Bosque", icono: "deforestacion", titulo: "Alertas: todo el año o la última entrega", texto: "En el mapa de deforestación eliges qué contar y la lista de regiones se reordena; arriba, la cifra de lo que estás viendo.", ruta: "/deforestacion", enlace: "Abrir el mapa" },

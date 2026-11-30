@@ -561,7 +561,7 @@ export const CONJUNTOS: Conjunto[] = [
     clave: "sanciones-osinfor",
     titulo: "Sanciones del OSINFOR a personas jurídicas",
     tema: "Sanciones",
-    que: "Las sanciones más recientes a titulares de concesiones y permisos forestales (empresas, comunidades, asociaciones). Una sanción puede haber sido apelada.",
+    que: "Todas las sanciones publicadas a titulares de concesiones y permisos forestales (empresas, comunidades, asociaciones). Una sanción puede haber sido apelada.",
     fuente: sanciones.osinfor.nombre,
     licencia: "Dato abierto del Estado",
     fecha: sanciones.osinfor.corte,

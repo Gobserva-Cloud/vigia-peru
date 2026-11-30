@@ -460,7 +460,7 @@ const HERRAMIENTAS: { name: string; description: string; inputSchema: object; ru
       if (!q) return { los_que_mas_suman: todos.slice(0, 20).map(corta), total_con_nombre: todos.length };
       if (/^1\d{10}$/.test(q)) return { error: "Un RUC que empieza por 10 es de una persona natural: no se busca ni se muestra." };
       const hallados = todos.filter((s) => s.ruc === q || limpio(s.nombre).includes(q));
-      if (!hallados.length) return { error: `No hay sanciones recientes a una persona jurídica «${texto(a, "nombre")}».`, nota: "Sólo están las 300 sanciones más recientes de cada entidad." };
+      if (!hallados.length) return { error: `No hay sanciones recientes a una persona jurídica «${texto(a, "nombre")}».`, nota: "Están todas las sanciones a personas jurídicas que cada entidad publica; el registro del OEFA llega hasta abril de 2024." };
       const exacto = hallados.find((s) => s.ruc === q || limpio(s.nombre) === q);
       if (hallados.length > 1 && !exacto) return { varios: hallados.slice(0, 15).map(corta) };
       const s = exacto ?? hallados[0];
@@ -469,7 +469,7 @@ const HERRAMIENTAS: { name: string; description: string; inputSchema: object; ru
         por_entidad: Object.fromEntries((Object.keys(FUENTES_SANCION) as (keyof typeof FUENTES_SANCION)[]).filter((f) => s.porFuente[f]).map((f) => [FUENTES_SANCION[f].sigla, { sanciones: s.porFuente[f], que_vigila: FUENTES_SANCION[f].que }])),
         sanciones_detalle: s.hechos.slice(0, 30).map((h) => ({ entidad: FUENTES_SANCION[h.fuente].sigla, fecha: h.fecha, medida: h.medida, multa_uit: h.multaUit, infraccion: h.infraccion, resolucion: h.resolucion, departamento: h.departamento, detalle: h.detalle })),
         contratos_con_el_estado: s.ruc ? `https://vigia.gobserva.cloud/empresa/${s.ruc}` : null,
-        nota: "Una sanción puede haber sido apelada o anulada después; la resolución permite comprobarlo. Son las sanciones más recientes de cada registro, no la historia completa.",
+        nota: "Una sanción puede haber sido apelada o anulada después; la resolución permite comprobarlo. Son todas las que cada entidad publica en sus datos abiertos; el registro del OEFA llega hasta abril de 2024.",
       };
     },
   },

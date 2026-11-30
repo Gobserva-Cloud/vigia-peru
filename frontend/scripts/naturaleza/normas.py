@@ -37,7 +37,7 @@ from comun import escribir, espacios, hoy, pedir, sin_tildes  # noqa: E402
 
 BASE = "https://busquedas.elperuano.pe"
 CACHE = Path(os.environ.get("NORMAS_CACHE") or Path(tempfile.gettempdir()) / "gobserva-naturaleza-elperuano")
-DIAS = int(sys.argv[1]) if len(sys.argv) > 1 and sys.argv[1].isdigit() else 120
+DIAS = int(sys.argv[1]) if len(sys.argv) > 1 and sys.argv[1].isdigit() else 365
 
 # código de «entidad» del buscador → (nombre, ¿filtrar por tema forestal?)
 ENTIDADES = {

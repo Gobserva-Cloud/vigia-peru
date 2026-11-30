@@ -27,7 +27,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   if (!s) return { title: "Sancionado" };
   return {
     title: `${s.nombre}: sanciones ambientales`,
-    description: `Las ${numero(s.hechos.length)} sanciones más recientes del OSINFOR, el SERFOR y el OEFA a ${s.nombre}, con su resolución, su multa y su fecha.`,
+    description: `Las ${numero(s.hechos.length)} sanciones del OSINFOR, el SERFOR y el OEFA a ${s.nombre}, con su resolución, su multa y su fecha.`,
     alternates: { canonical: urlCanonica("naturaleza", `/quien-incumple/${s.clave}`) },
   };
 }
@@ -68,7 +68,7 @@ export default async function FichaSancionado(props: Props) {
   const total = masEnRegistro ? s.enRegistro!.total : s.hechos.length;
 
   const frase =
-    `${s.nombre} figura con ${numero(s.hechos.length)} ${s.hechos.length === 1 ? "sanción" : "sanciones"} entre las más recientes de ${fuentes.map((f) => FUENTES_SANCION[f].sigla).join(", ").replace(/, ([^,]*)$/, " y $1")}` +
+    `${s.nombre} figura con ${numero(s.hechos.length)} ${s.hechos.length === 1 ? "sanción" : "sanciones"} en los registros de ${fuentes.map((f) => FUENTES_SANCION[f].sigla).join(", ").replace(/, ([^,]*)$/, " y $1")}` +
     (s.ultima ? `, la última ${s.ultima.length === 4 ? "de" : "del"} ${cuando(s.ultima)}` : "") +
     (s.multaUit > 0 ? `. Sus multas suman ${uit(s.multaUit)}` : "") +
     (s.enRegistro && s.enRegistro.total > s.hechos.length ? `. En todo el registro acumula ${numero(s.enRegistro.total)}.` : ".");
@@ -122,7 +122,7 @@ export default async function FichaSancionado(props: Props) {
             icono="quien"
             tono="fuego"
             titulo="Sus sanciones, de la más reciente a la más antigua"
-            meta={`${numero(s.hechos.length)} en las listas más recientes de las tres entidades${paginas > 1 ? `, de diez en diez` : ""}.`}
+            meta={`${numero(s.hechos.length)} en los registros de las tres entidades${paginas > 1 ? `, de diez en diez` : ""}.`}
             cuerpo="p-3 sm:p-4"
           >
             <ol className="relative space-y-3 before:absolute before:bottom-2 before:left-[0.9375rem] before:top-2 before:w-px before:bg-line">
@@ -172,7 +172,7 @@ export default async function FichaSancionado(props: Props) {
           <Caja icono="alerta" tono="neutro" nivel={3} titulo="Cómo leer esta ficha">
             <Puntos columnas={1}>
               <li><b>Puede haber cambiado</b> Una sanción puede haber sido apelada, rebajada o anulada después. La resolución es el dato para comprobarlo en la entidad.</li>
-              <li>Aquí están las {numero(sanciones.osinfor.empresas.length)} sanciones más recientes de cada entidad a personas jurídicas, no su historia completa.</li>
+              <li>Aquí están todas las sanciones a personas jurídicas que cada entidad publica en sus datos abiertos; el registro del OEFA llega hasta abril de 2024.</li>
               <li><b>Comunidades nativas</b> En sus permisos la sanción recae en la comunidad titular, aunque la tala la haya hecho un tercero.</li>
               <li><b>Nombres parecidos</b> Las sanciones se juntan por el nombre tal como lo escribe cada entidad: dos razones sociales parecidas pueden ser empresas distintas.</li>
             </Puntos>

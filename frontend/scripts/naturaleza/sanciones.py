@@ -51,7 +51,8 @@ NOMBRES = {
     "oefa": "OEFA, Registro Único de Infractores Ambientales Sancionados (Plataforma Nacional de Datos Abiertos)",
 }
 ESPERA = 10.5  # Crawl-delay 10 de datosabiertos.gob.pe
-TOPE = 300
+# Sin tope (2026-11-30): antes se guardaban sólo las 300 sanciones más recientes de cada fuente y el sitio decía «300».
+TOPE = None
 
 _ultimo_pedido = 0.0
 
@@ -409,7 +410,7 @@ def ranking(osi: list[dict], ser: list[dict], oef: list[dict]) -> list[dict]:
         lista.append({"nombre": c["nombres"].most_common(1)[0][0], "ruc": c["ruc"], "osinfor": c["osinfor"],
                       "serfor": c["serfor"], "oefa": c["oefa"], "total": total})
     lista.sort(key=lambda x: (-x["total"], x["nombre"]))
-    return lista[:20]
+    return lista[:100]
 
 
 def main():

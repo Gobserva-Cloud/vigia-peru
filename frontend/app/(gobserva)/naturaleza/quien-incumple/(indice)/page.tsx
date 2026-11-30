@@ -14,7 +14,7 @@ import { diaMes, fechaCorta } from "@/lib/naturaleza-datos";
 import { claveSancionado } from "@/lib/naturaleza-empresas";
 import { sanciones } from "@/lib/naturaleza-resumen";
 
-type Params = { ver?: string; q?: string; pagina?: string };
+type Params = { ver?: string; q?: string; pagina?: string; dep?: string; anio?: string; sector?: string; orden?: string };
 
 export const metadata: Metadata = {
   title: "Quién incumple",
@@ -72,9 +72,26 @@ export default async function QuienIncumple(props: { searchParams?: Promise<Para
   const { osinfor: o, serfor: s, oefa: e } = sanciones;
   const coincide = (nombre: string, ruc?: string | null) => !q || normal(nombre).includes(normal(q)) || (!!ruc && ruc.includes(q));
 
-  const deBosques = o.empresas.filter((x) => coincide(x.nombre, x.ruc));
-  const deForestal = s.empresas.filter((x) => coincide(x.nombre, x.ruc));
-  const deContaminacion = e.empresas.filter((x) => coincide(x.nombre, x.ruc));
+  // Los filtros de la lista: región, año, sector (sólo el OEFA) y el orden. Sólo valen los valores que existen en los datos.
+  const anioDe = (x: { anio?: number | string | null; fecha?: string | null }) => (x.anio ? String(x.anio) : x.fecha ? x.fecha.slice(0, 4) : null);
+  const opciones = (valores: (string | null | undefined)[]) => [...new Set(valores.filter((v): v is string => !!v))];
+  const fuenteLista = ver === "forestal" ? s.empresas : ver === "contaminacion" ? e.empresas : o.empresas;
+  const regiones = opciones(fuenteLista.map((x) => ("departamento" in x ? x.departamento : x.ambito))).sort((a, b) => a.localeCompare(b, "es"));
+  const anios = opciones(fuenteLista.map(anioDe)).sort().reverse();
+  const sectores = ver === "contaminacion" ? opciones(e.empresas.map((x) => x.sector)).sort((a, b) => a.localeCompare(b, "es")) : [];
+  const dep = regiones.includes(searchParams?.dep ?? "") ? (searchParams!.dep as string) : "";
+  const anio = anios.includes(searchParams?.anio ?? "") ? (searchParams!.anio as string) : "";
+  const sector = sectores.includes(searchParams?.sector ?? "") ? (searchParams!.sector as string) : "";
+  const porMulta = searchParams?.orden === "multa" && ver !== "forestal";
+  const filtros = { dep: dep || undefined, anio: anio || undefined, sector: sector || undefined, orden: porMulta ? "multa" : undefined };
+  const hayFiltros = !!(dep || anio || sector || porMulta);
+  const pasa = (x: { departamento?: string | null; ambito?: string | null; anio?: number | string | null; fecha?: string | null; sector?: string | null }) =>
+    (!dep || (x.departamento ?? x.ambito) === dep) && (!anio || anioDe(x) === anio) && (!sector || x.sector === sector);
+  const ordenar = <T extends { multa_uit?: number | null }>(lista: T[]) => (porMulta ? [...lista].sort((a, b) => (b.multa_uit ?? 0) - (a.multa_uit ?? 0)) : lista);
+
+  const deBosques = ordenar(o.empresas.filter((x) => coincide(x.nombre, x.ruc) && (ver !== "bosques" || pasa(x))));
+  const deForestal = s.empresas.filter((x) => coincide(x.nombre, x.ruc) && (ver !== "forestal" || pasa(x)));
+  const deContaminacion = ordenar(e.empresas.filter((x) => coincide(x.nombre, x.ruc) && (ver !== "contaminacion" || pasa(x))));
   const deRepiten = [...sanciones.ranking, ...sanciones.ranking_forestal.filter((r) => !sanciones.ranking.some((x) => x.nombre === r.nombre))]
     .filter((x) => coincide(x.nombre, x.ruc))
     .sort((a, b) => b.total - a.total);
@@ -309,17 +326,77 @@ export default async function QuienIncumple(props: { searchParams?: Promise<Para
 
         <Caja
           className="order-1 lg:order-none"
-          titulo={q ? `Resultados para «${q}»` : ver === "repiten" ? "Las que suman más sanciones" : "Las más recientes"}
+          titulo={q ? `Resultados para «${q}»` : ver === "repiten" ? "Las que suman más sanciones" : porMulta ? "Las multas más altas" : hayFiltros ? "Las que cumplen el filtro" : "Todas, de la más reciente a la más antigua"}
           icono={q ? "explorar" : activa.icono}
           meta={
             ver === "repiten"
               ? `Las ${numero(tarjetas.length)} con más sanciones sumando las tres listas`
               : q
-                ? `${numero(tarjetas.length)} de las ${numero(fuenteActiva === o ? o.empresas.length : fuenteActiva === s ? s.empresas.length : e.empresas.length)} sanciones más recientes a personas jurídicas`
-                : `Las ${numero(tarjetas.length)} sanciones más recientes a personas jurídicas, de diez en diez`
+                ? `${numero(tarjetas.length)} de las ${numero(fuenteActiva === o ? o.empresas.length : fuenteActiva === s ? s.empresas.length : e.empresas.length)} sanciones a personas jurídicas`
+                : `${numero(tarjetas.length)} sanciones a personas jurídicas${dep ? `, ${dep}` : ""}${anio ? `, ${anio}` : ""}${sector ? `, ${sector}` : ""}, de diez en diez`
           }
           cuerpo="p-3 sm:p-4"
         >
+          {ver !== "repiten" ? (
+            <form action={ruta} method="get" className="mb-3 grid grid-cols-2 gap-2 rounded-xl border border-line bg-paperSoft p-3 lg:grid-cols-[repeat(4,minmax(0,1fr))_auto]">
+              {ver !== "bosques" ? <input type="hidden" name="ver" value={ver} /> : null}
+              {q ? <input type="hidden" name="q" value={q} /> : null}
+              <label className="min-w-0 text-micro font-semibold text-inkSoft">
+                {ver === "forestal" ? "Quién sancionó" : "Región"}
+                <select name="dep" defaultValue={dep} className="mt-1 block h-10 w-full min-w-0 rounded-lg border border-line bg-paper px-2 text-meta font-normal text-ink">
+                  <option value="">Todas</option>
+                  {regiones.map((r) => (
+                    <option key={r} value={r}>
+                      {r}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="min-w-0 text-micro font-semibold text-inkSoft">
+                Año
+                <select name="anio" defaultValue={anio} className="mt-1 block h-10 w-full min-w-0 rounded-lg border border-line bg-paper px-2 text-meta font-normal text-ink">
+                  <option value="">Todos</option>
+                  {anios.map((a) => (
+                    <option key={a} value={a}>
+                      {a}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              {sectores.length ? (
+                <label className="min-w-0 text-micro font-semibold text-inkSoft">
+                  Sector
+                  <select name="sector" defaultValue={sector} className="mt-1 block h-10 w-full min-w-0 rounded-lg border border-line bg-paper px-2 text-meta font-normal text-ink">
+                    <option value="">Todos</option>
+                    {sectores.map((x) => (
+                      <option key={x} value={x}>
+                        {x}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              ) : null}
+              {ver !== "forestal" ? (
+                <label className="min-w-0 text-micro font-semibold text-inkSoft">
+                  Orden
+                  <select name="orden" defaultValue={porMulta ? "multa" : ""} className="mt-1 block h-10 w-full min-w-0 rounded-lg border border-line bg-paper px-2 text-meta font-normal text-ink">
+                    <option value="">Las más recientes primero</option>
+                    <option value="multa">Las multas más altas primero</option>
+                  </select>
+                </label>
+              ) : null}
+              <div className="col-span-2 flex items-end gap-2 lg:col-span-1">
+                <button type="submit" className="nat-boton h-10 flex-1 rounded-lg bg-granate px-4 text-meta font-semibold text-paper lg:flex-none">
+                  Filtrar
+                </button>
+                {hayFiltros ? (
+                  <a href={url({ ver: ver === "bosques" ? undefined : ver, q: q || undefined })} className="nat-boton inline-flex h-10 items-center rounded-lg border border-line bg-paper px-3 text-meta font-semibold text-ink">
+                    Quitar
+                  </a>
+                ) : null}
+              </div>
+            </form>
+          ) : null}
           {visibles.length ? (
             <ol className="grid gap-3 xl:grid-cols-2">
               {visibles.map((t, i) => (
@@ -398,7 +475,7 @@ export default async function QuienIncumple(props: { searchParams?: Promise<Para
               total={tarjetas.length}
               tamano={TAMANO}
               nombre={ver === "repiten" ? "sancionados" : "sanciones"}
-              href={(n) => url({ ver: ver === "bosques" ? undefined : ver, q: q || undefined, pagina: n > 1 ? String(n) : undefined })}
+              href={(n) => url({ ver: ver === "bosques" ? undefined : ver, q: q || undefined, ...filtros, pagina: n > 1 ? String(n) : undefined })}
             />
           </div>
         </Caja>

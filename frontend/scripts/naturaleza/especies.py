@@ -46,7 +46,7 @@ GRUPOS = [
     ("plantas", "Plantas", "Plantae"),
     ("hongos", "Hongos", "Fungi"),
 ]
-POR_GRUPO = 12
+POR_GRUPO = 30
 
 # MINAM, «Cifras de la Diversidad Biológica» (diciembre de 2019): especies conocidas en el Perú.
 OFICIALES = {
@@ -206,9 +206,9 @@ def main() -> None:
     print("amenazadas")
     # El filtro «threatened» de iNaturalist junta cualquier lista (CITES, por ejemplo): se quedan sólo las que están en
     # peligro crítico, en peligro o vulnerables, en el Perú o en la UICN.
-    amenazadas = lista(conteos(threatened="true", per_page=200)["results"], 24, set(), solo_amenazadas=True)
+    amenazadas = lista(conteos(threatened="true", per_page=200)["results"], 48, set(), solo_amenazadas=True)
     print("endémicas")
-    endemicas = lista(conteos(endemic="true")["results"], 24, set())
+    endemicas = lista(conteos(endemic="true")["results"], 48, set())
     total = conteos()["total_results"]
     especies = {
         "consultado": hoy,

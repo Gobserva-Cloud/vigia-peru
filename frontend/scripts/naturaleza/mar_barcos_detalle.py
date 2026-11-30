@@ -94,7 +94,7 @@ def main() -> None:
         "franja_millas": round(FRANJA_GRADOS * 60),
         "dentro": {"total": len(dentro), "por_bandera": por_bandera(dentro), "barcos": dentro},
         # La franja tiene cientos: se guardan los 150 que más pescaron y el total por bandera de todos.
-        "franja": {"total": len(afuera), "por_bandera": por_bandera(afuera), "barcos": afuera[:150]},
+        "franja": {"total": len(afuera), "por_bandera": por_bandera(afuera), "barcos": afuera},
     })
     print(ruta, "dentro:", len(dentro), por_bandera(dentro)[:8])
     print("franja:", len(afuera), por_bandera(afuera)[:6], afuera[:3])
