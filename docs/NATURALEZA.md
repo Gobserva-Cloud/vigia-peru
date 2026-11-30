@@ -108,7 +108,7 @@ La navegación tiene cinco grupos. Ninguna dirección cambió respecto de la v1.
 - **Permisos de pesca** (`mar_permisos.json`, `scripts/naturaleza/mar_permisos.py`): las resoluciones de la DGPCHDI de PRODUCE que nombran a cada barco de otra bandera que pescó dentro, leídas de gob.pe (sólo `busquedas.json` sin `sheet`, que su robots.txt prohíbe; un pedido cada 3 s). Se guarda sólo la nave. El cruce con los días de pesca dice «sin plazo publicado», nunca «ilegal».
 - **Fichas propias**: concesión forestal (`/concesiones-forestales/<id>`), lote (`/petroleo/lotes/<lote>`), sitio Ramsar (`/areas-protegidas/ramsar/<id>`, 14 sitios de la capa del MINAM).
 - **Quién tiene derechos**: en la ficha de región, provincia, distrito, área protegida y comunidad.
-- **Paneles en bloques** (`components/naturaleza/app/Bloques.tsx`): Mar, Petróleo, Concesiones forestales y Territorios. Cada bloque tiene cabecera y un control que repinta el mapa; arriba, la cifra de lo filtrado.
+- **Paneles en bloques** (`components/naturaleza/app/Bloques.tsx`): los ocho mapas (Mar, Petróleo, Concesiones forestales, Territorios, Deforestación, Incendios, Minería y Áreas). Cada bloque tiene cabecera y un control que repinta el mapa; arriba, la cifra de lo filtrado.
 - **Minería**: con las concesiones a la vista, tocar el mapa pregunta al catastro (JSONP, sólo estado, sustancia, hectáreas y fecha: el titular no se pide).
 - **Qué hay de nuevo** (`/novedades`, `lib/naturaleza-novedades-sitio.ts`): lista escrita a mano de lo que el sitio sumó.
 - **Índices en tarjetas**: la flota (`/mar/flota`), los puertos (`/mar/puertos`) y los lotes (`/petroleo/lotes`), paginados de a doce.
@@ -173,7 +173,6 @@ Los datos son archivos JSON en `frontend/data/naturaleza/`, generados por los sc
 | Conflictos socioambientales | Sólo en PDF; falta decidir si se aprueba un lector de PDF. |
 | Plantilla común de fichas | Las fichas ya comparten cifras y navegación, pero no una plantilla única. |
 | Error 418 de React en producción | Desde Next 15, algunas cargas con la caché del navegador caliente fallan la hidratación de la raíz y la página se repinta sola. Sin causa hallada; no se reproduce en `next dev`. |
-| Paneles en bloques | Incendios, Minería y Áreas no se pasaron: ya tienen controles propios. |
 | El sitio leyendo de la base D1 | Las tablas están cargadas; falta conectar el sitio. |
 | Cortafuegos del MCP | Sigue respondiendo sólo con la cabecera de prueba. |
 | Tarea programada de datos | Los scripts se corren a mano; las fuentes diarias se atrasan. |
