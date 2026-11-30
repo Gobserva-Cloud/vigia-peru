@@ -32,6 +32,8 @@ export default async function Datos() {
   const hoy = new Date().toISOString().slice(0, 10);
   return (
     <Tablero
+      ruta="/datos"
+      base={base}
       icono="fuentes"
       titulo="Datos para descargar"
       bajada="Todo lo que ves en los mapas, en tablas que abre Excel. Sin cuenta y sin pedir permiso."

@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { IconoPixel } from "../IconoPixel";
 import type { NombreIconoPixel } from "../iconosPixel";
+import { Recorrido, SiguientePaso } from "./Recorrido";
 import { VolverDesde } from "./Volver";
 
 /**
@@ -154,6 +155,8 @@ export function Tablero({
   lateral,
   pie,
   children,
+  ruta,
+  base,
 }: {
   icono: NombreIconoPixel;
   titulo: string;
@@ -165,6 +168,9 @@ export function Tablero({
   lateral?: ReactNode;
   pie?: ReactNode;
   children: ReactNode;
+  /** La ruta de la página en el menú: con ella, arriba va el recorrido del grupo y abajo a dónde seguir. */
+  ruta?: string;
+  base?: string;
 }) {
   return (
     <div className="lg:grid lg:grid-cols-[20rem_minmax(0,1fr)]">
@@ -224,7 +230,11 @@ export function Tablero({
           {pie ? <div className="hidden border-t border-line pt-3 text-micro leading-relaxed text-mute lg:block">{pie}</div> : null}
         </div>
       </aside>
-      <div className="min-w-0 px-4 py-5 sm:px-6 lg:px-8 lg:py-7">{children}</div>
+      <div className="min-w-0 px-4 py-5 sm:px-6 lg:px-8 lg:py-7">
+        {ruta && base != null ? <Recorrido actual={ruta} base={base} className="mb-5" /> : null}
+        {children}
+        {ruta && base != null ? <SiguientePaso actual={ruta} base={base} className="mt-8" /> : null}
+      </div>
     </div>
   );
 }

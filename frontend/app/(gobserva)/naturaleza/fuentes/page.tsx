@@ -5,7 +5,9 @@ import { IconoPixel } from "@/components/naturaleza/IconoPixel";
 import type { NombreIconoPixel } from "@/components/naturaleza/iconosPixel";
 import { Caja, Tablero } from "@/components/naturaleza/app/ui";
 import { EstadoFuentes } from "@/components/naturaleza/app/Cifra";
-import { urlCanonica } from "@/lib/gobserva";
+import Link from "next/link";
+import { rutaEn, urlCanonica } from "@/lib/gobserva";
+import { baseProducto } from "@/lib/gobserva-servidor";
 import { alertas, diaMes, perdida } from "@/lib/naturaleza-datos";
 import { anp, incendios, metas, normas, sanciones } from "@/lib/naturaleza-resumen";
 import { especies } from "@/lib/naturaleza-especies";
@@ -27,7 +29,9 @@ const fecha = (iso: string) => `${diaMes(iso)} de ${iso.slice(0, 4)}`;
  * plano con fondo plano?»): en la barra, el índice de los temas; a la derecha, cada tema en su caja y cada fuente en una
  * tarjeta con qué usamos, hasta qué fecha y con qué licencia.
  */
-export default function FuentesNaturaleza() {
+export default async function FuentesNaturaleza(props: { searchParams?: Promise<{ tema?: string }> }) {
+  const searchParams = await props.searchParams;
+  const base = await baseProducto("naturaleza");
   const grupos: { id: string; icono: NombreIconoPixel; titulo: string; fuentes: { nombre: string; url: string; que: string; fecha: string; licencia: string }[] }[] = [
     {
       id: "bosques",
@@ -162,9 +166,12 @@ export default function FuentesNaturaleza() {
     },
   ];
   const total = grupos.reduce((n, g) => n + g.fuentes.length, 0);
+  const elegido = grupos.find((g) => g.id === searchParams?.tema) ?? grupos[0];
   return (
     <>
       <Tablero
+      ruta="/fuentes"
+      base={base}
         icono="fuentes"
         titulo="Fuentes"
         bajada="Cada mapa, capa y cifra de Gobserva Naturaleza sale de una fuente abierta, con su fecha y su licencia."
@@ -173,7 +180,7 @@ export default function FuentesNaturaleza() {
           { valor: 0, etiqueta: "piden una cuenta o una clave" },
         ]}
         navTitulo="Temas"
-        nav={grupos.map((g) => ({ href: `#${g.id}`, texto: g.titulo, icono: g.icono, cuenta: g.fuentes.length }))}
+        nav={grupos.map((g) => ({ href: rutaEn(base, `/fuentes?tema=${g.id}#fuentes`), texto: g.titulo, icono: g.icono, cuenta: g.fuentes.length, activa: g.id === elegido.id }))}
         lateral={
           <div className="rounded-xl border border-line bg-paperSoft p-3 text-micro leading-relaxed text-inkSoft">
             Gobserva no es una entidad del Estado: ordena datos públicos y enlaza siempre a la fuente. {perdida.nota}
@@ -182,8 +189,22 @@ export default function FuentesNaturaleza() {
       >
         <div className="space-y-5">
           <EstadoFuentes />
-          {grupos.map((g) => (
-            <Caja key={g.id} id={g.id} icono={g.icono} titulo={g.titulo} meta={g.fuentes.length === 1 ? "1 fuente" : `${g.fuentes.length} fuentes`} className="scroll-mt-24">
+          <nav aria-label="Elige un tema" className="grid grid-cols-2 gap-2 sm:grid-cols-4 xl:grid-cols-7">
+            {grupos.map((g) => {
+              const activo = g.id === elegido.id;
+              return (
+                <Link key={g.id} href={rutaEn(base, `/fuentes?tema=${g.id}#fuentes`)} scroll={false} aria-current={activo ? "true" : undefined} className={cn("nat-boton gs-mira flex min-h-20 flex-col justify-between rounded-xl border p-2.5", activo ? "border-granate bg-granate text-paper" : "border-line bg-paper text-ink hover:border-granate/60")}>
+                  <span className="flex items-center justify-between gap-2">
+                    <IconoPixel nombre={g.icono} tamano={16} className={activo ? "" : "text-granate"} />
+                    <span className={cn("font-mono text-micro tabular-nums", activo ? "text-paper/80" : "text-inkSoft")}>{g.fuentes.length}</span>
+                  </span>
+                  <span className="mt-2 text-micro font-semibold leading-tight">{g.titulo}</span>
+                </Link>
+              );
+            })}
+          </nav>
+          {[elegido].map((g) => (
+            <Caja key={g.id} id="fuentes" className="nat-entra scroll-mt-24" icono={g.icono} titulo={g.titulo} meta={g.fuentes.length === 1 ? "1 fuente" : `${g.fuentes.length} fuentes`}>
               <ul className="grid gap-3 lg:grid-cols-2">
                 {g.fuentes.map((f, i) => (
                   <li

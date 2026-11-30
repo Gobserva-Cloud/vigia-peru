@@ -249,6 +249,8 @@ export default async function QuienIncumple(props: { searchParams?: Promise<Para
 
   return (
     <Tablero
+      ruta="/quien-incumple"
+      base={base}
       icono="quien"
       titulo="Quién incumple"
       bajada="Las sanciones del OSINFOR, el SERFOR y el OEFA a empresas, comunidades y municipios."

@@ -114,33 +114,36 @@ export function Cifra({
  */
 export function EstadoFuentes() {
   const hoy = hoyLima();
+  const filas = PROCEDENCIAS.map((p) => ({ p, f: frescura(p, hoy) })).sort((a, b) => (a.f.estado === b.f.estado ? 0 : a.f.estado === "retraso" ? -1 : 1));
+  const tarde = filas.filter((x) => x.f.estado === "retraso").length;
   return (
-    <Caja id="frescura" icono="alerta" titulo="Qué tan al día está cada dato" meta="La fecha de corte dice hasta cuándo llega el dato. «Con retraso» quiere decir que pasó más tiempo del que esa fuente suele tardar." cuerpo="p-2" className="scroll-mt-24">
-      <ul>
-        {PROCEDENCIAS.map((p) => {
-          const f = frescura(p, hoy);
-          return (
-            <li key={p.clave} id={`p-${p.clave}`} className="scroll-mt-24 rounded-xl px-3 py-2.5 target:bg-granate-50">
-              <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-                <span className="text-dato font-semibold text-ink">{p.que}</span>
-                <span className="flex flex-wrap items-center gap-1.5 text-micro text-inkSoft">
-                  <span className="font-mono">al {fechaCorta(p.corte)}</span>
-                  <Frescura clave={p.clave} />
-                </span>
-              </div>
-              <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-micro leading-relaxed text-inkSoft">
-                <a href={p.url} target="_blank" rel="noopener noreferrer" className="font-semibold text-granate underline-offset-2 hover:underline">
-                  {p.fuente}
-                </a>
-                <span>
-                  Se actualiza {FRECUENCIA_TEXTO[p.frecuencia]}; archivo generado el {fechaCorta(p.generado)}
-                  {f.estado === "retraso" ? `; van ${f.dias.toLocaleString("es-PE")} días desde su fecha de corte` : ""}.
-                </span>
-                <Citar que={p.que} fuente={p.fuente} url={p.url} corte={p.corte} />
-              </p>
-            </li>
-          );
-        })}
+    <Caja
+      id="frescura"
+      icono="alerta"
+      titulo="Qué tan al día está cada dato"
+      meta={`${filas.length - tarde} de ${filas.length} van al día. La fecha de corte dice hasta cuándo llega el dato; «con retraso», que pasó más tiempo del que esa fuente suele tardar. Las que van con retraso, primero.`}
+      className="scroll-mt-24"
+    >
+      <ul className="grid gap-2.5 sm:grid-cols-2 xl:grid-cols-3">
+        {filas.map(({ p, f }) => (
+          <li key={p.clave} id={`p-${p.clave}`} className={cn("flex min-w-0 scroll-mt-24 flex-col rounded-xl border p-3 target:ring-2 target:ring-granate", f.estado === "retraso" ? "border-[rgb(var(--nat-fuego)/0.5)] bg-[rgb(var(--nat-fuego)/0.06)]" : "border-line bg-paperSoft")}>
+            <span className="text-dato font-semibold leading-snug text-ink">{p.que}</span>
+            <span className="mt-1.5 flex flex-wrap items-center gap-1.5">
+              <span className="font-mono text-micro tabular-nums text-ink">al {fechaCorta(p.corte)}</span>
+              <Frescura clave={p.clave} />
+            </span>
+            <span className="mt-1 text-micro leading-snug text-inkSoft">
+              Se actualiza {FRECUENCIA_TEXTO[p.frecuencia]}
+              {f.estado === "retraso" ? `; van ${f.dias.toLocaleString("es-PE")} días desde su corte` : ""}.
+            </span>
+            <span className="mt-auto flex items-center justify-between gap-2 border-t border-line pt-2">
+              <a href={p.url} target="_blank" rel="noopener noreferrer" title={p.fuente} className="min-w-0 truncate text-micro font-semibold text-granate underline-offset-2 hover:underline">
+                {p.fuente}
+              </a>
+              <Citar que={p.que} fuente={p.fuente} url={p.url} corte={p.corte} />
+            </span>
+          </li>
+        ))}
       </ul>
     </Caja>
   );

@@ -77,6 +77,8 @@ export default async function QueHacer(props: { searchParams?: Promise<{ caso?: 
   const paso = (n: number) => <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-granate font-display text-bloque font-bold text-paper">{n}</span>;
   return (
     <Tablero
+      ruta="/que-hacer"
+      base={base}
       icono="alerta"
       titulo="Qué hacer si ves algo"
       bajada="Tres pasos: ponte a salvo, anota lo que viste y llévalo al canal del Estado que corresponde."
@@ -175,7 +177,7 @@ export default async function QueHacer(props: { searchParams?: Promise<{ caso?: 
               {CASOS.map((c) => {
                 const activo = c.clave === caso.clave;
                 return (
-                  <Link key={c.clave} href={rutaEn(base, `/que-hacer?caso=${c.clave}#donde`)} scroll={false} aria-current={activo ? "true" : undefined} className={cn("nat-boton flex min-h-16 items-center gap-2.5 rounded-xl border p-3", activo ? "border-granate bg-granate text-paper" : "border-line bg-paperSoft text-ink hover:border-granate/60")}>
+                  <Link key={c.clave} href={rutaEn(base, `/que-hacer?caso=${c.clave}#donde`)} scroll={false} aria-current={activo ? "true" : undefined} className={cn("nat-boton gs-mira flex min-h-16 items-center gap-2.5 rounded-xl border p-3", activo ? "border-granate bg-granate text-paper" : "border-line bg-paperSoft text-ink hover:border-granate/60")}>
                     <span aria-hidden className={cn("grid h-9 w-9 shrink-0 place-items-center rounded-lg", activo ? "bg-paper/15" : "bg-granate-50 text-granate")}>
                       <IconoPixel nombre={c.icono} tamano={18} />
                     </span>
@@ -184,7 +186,7 @@ export default async function QueHacer(props: { searchParams?: Promise<{ caso?: 
                 );
               })}
             </nav>
-            <div className="min-w-0 rounded-2xl border border-granate/40 bg-granate-50 p-4" aria-live="polite">
+            <div key={caso.clave} className="nat-entra min-w-0 rounded-2xl border border-granate/40 bg-granate-50 p-4" aria-live="polite">
               <p className="font-display text-bloque font-bold leading-tight text-ink">{caso.titulo}</p>
               <p className="mt-1.5 max-w-[70ch] text-meta leading-relaxed text-inkSoft">{caso.texto}</p>
               <ul className="mt-3 grid gap-2 sm:grid-cols-2">

@@ -1806,3 +1806,8 @@ html[data-modo="dia"] [data-producto="naturaleza"] {
   [data-producto="naturaleza"] .container-page { max-width: none !important; padding: 0 !important; }
   [data-producto="naturaleza"] a[target="_blank"]::after { content: " (" attr(href) ")"; font-size: 9px; word-break: break-all; }
 }
+
+/* El recorrido de una sección (Recorrido.tsx): el camino entre estaciones es una fila de cuadros, no una línea; el tramo
+   ya andado va en el acento. Obi flota a pasos sobre la estación actual (.nat-flota, más arriba). */
+.nat-camino { background: repeating-linear-gradient(90deg, rgb(var(--line)) 0 4px, transparent 4px 8px); }
+.nat-camino-hecho { background: repeating-linear-gradient(90deg, rgb(var(--granate)) 0 4px, transparent 4px 8px); }

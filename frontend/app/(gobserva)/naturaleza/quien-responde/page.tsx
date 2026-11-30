@@ -43,6 +43,8 @@ export default async function QuienResponde() {
 
   return (
     <Tablero
+      ruta="/quien-responde"
+      base={base}
       icono="quien"
       titulo="Quién responde"
       bajada="A quién le toca actuar y dónde ver lo que hizo."
@@ -60,7 +62,7 @@ export default async function QuienResponde() {
     >
       <div className="space-y-4">
         <Caja id="entidades" icono="quien" titulo="Qué hace cada entidad" meta="Las seis a las que les toca vigilar, sancionar o investigar, según su ley." className="scroll-mt-24">
-          <Responsables lista={ENTIDADES_QUE_RESPONDEN} nota="Fiscalizar es revisar que se cumpla la ley; sancionar es castigar a quien no la cumplió; investigar un delito le toca a la fiscalía. Son entidades distintas, y por eso un mismo caso puede pasar por varias." />
+          <Responsables ancho lista={ENTIDADES_QUE_RESPONDEN} nota="Fiscalizar es revisar que se cumpla la ley; sancionar es castigar a quien no la cumplió; investigar un delito le toca a la fiscalía. Son entidades distintas, y por eso un mismo caso puede pasar por varias." />
         </Caja>
 
         <Caja id="hecho" icono="normas" titulo="Lo que han hecho" meta="Lo que el sitio tiene de cada una, con su fuente y su fecha." className="scroll-mt-24">
@@ -85,7 +87,7 @@ export default async function QuienResponde() {
         </Caja>
 
         <Caja id="otras" icono="explorar" titulo="Quién decide y registra" meta="No sancionan, pero dan las reglas, los permisos o los registros de los que depende todo lo demás." className="scroll-mt-24">
-          <Responsables lista={OTRAS_ENTIDADES} nota="Los ministerios dirigen la política; el INGEMMET da las concesiones mineras; el Congreso cambia las leyes." />
+          <Responsables ancho lista={OTRAS_ENTIDADES} nota="Los ministerios dirigen la política; el INGEMMET da las concesiones mineras; el Congreso cambia las leyes." />
         </Caja>
       </div>
     </Tablero>

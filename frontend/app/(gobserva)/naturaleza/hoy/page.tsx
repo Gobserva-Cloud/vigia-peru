@@ -41,6 +41,8 @@ export default async function Hoy(props: { searchParams?: Promise<{ ver?: string
 
   return (
     <Tablero
+      ruta="/hoy"
+      base={base}
       icono="alerta"
       titulo="Lo último"
       bajada="Lo más reciente de cada fuente, con su fecha. Para saber qué cambió sin recorrer todo el sitio."

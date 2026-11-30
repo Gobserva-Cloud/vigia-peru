@@ -181,6 +181,8 @@ export default async function Aprende() {
 
   return (
     <Tablero
+      ruta="/aprende"
+      base={base}
       icono="explorar"
       titulo="Para el aula y para investigar"
       bajada="Actividades listas para usar con los mapas y los datos, y un glosario en sencillo."

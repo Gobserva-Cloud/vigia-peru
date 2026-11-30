@@ -16,6 +16,7 @@ export interface NovedadSitio {
 }
 
 export const NOVEDADES_SITIO: NovedadSitio[] = [
+  { fecha: "2026-11-30", tema: "Todo el sitio", icono: "explorar", titulo: "Un recorrido para no perderse", texto: "Las páginas para actuar y para usar los datos traen arriba su recorrido, con Obi marcando dónde estás, y abajo a dónde seguir. Cómo leer, Fuentes y Quién responde se exploran eligiendo, no bajando.", ruta: "/como-leer", enlace: "Probar el recorrido" },
   { fecha: "2026-11-30", tema: "Todo el sitio", icono: "quien", titulo: "Todas las sanciones, no sólo 300", texto: "Quién incumple trae ahora todas las sanciones a empresas que publican el OSINFOR, el SERFOR y el OEFA, con filtros por región, año, sector y multa.", ruta: "/quien-incumple", enlace: "Buscar una empresa" },
   { fecha: "2026-11-30", tema: "Todo el sitio", icono: "alerta", titulo: "Arma tu denuncia", texto: "Qué hacer si ves algo: tres pasos, botones para llamar a emergencias y un armador que deja listo el texto para pegar en el formulario de la entidad.", ruta: "/que-hacer", enlace: "Ver los pasos" },
   { fecha: "2026-11-30", tema: "Bosque", icono: "flora", titulo: "Más especies y más normas", texto: "Treinta especies por grupo en vez de doce, el doble de amenazadas y endémicas, y un año entero de normas ambientales en vez de cuatro meses.", ruta: "/flora-y-fauna", enlace: "Ver las especies" },

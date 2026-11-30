@@ -266,6 +266,8 @@ export default async function NormasYMetas(props: { searchParams?: Promise<Param
 
   return (
     <Tablero
+      ruta="/normas"
+      base={base}
       icono="normas"
       titulo="Normas y metas"
       bajada="Lo que el Perú prometió, lo que publica cada día sobre el ambiente y las leyes que protegen el bosque."

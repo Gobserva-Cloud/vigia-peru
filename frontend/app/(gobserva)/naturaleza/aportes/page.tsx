@@ -165,6 +165,8 @@ export default async function Aportes(
 
   return (
     <Tablero
+      ruta="/aportes"
+      base={base}
       icono="mineria"
       titulo="Minería y política"
       bajada="Los mineros en formalización, en el dinero y las candidaturas de la política."
