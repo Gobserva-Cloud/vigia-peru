@@ -198,7 +198,7 @@ Convenciones:
 |---|---|
 | Conflictos socioambientales | Sólo en PDF; falta decidir si se aprueba un lector de PDF. |
 | Plantilla común de fichas | Las fichas ya comparten cifras y navegación, pero no una plantilla única. |
-| Error 418 de React en producción | Desde Next 15, algunas cargas con la caché del navegador caliente fallan la hidratación de la raíz y la página se repinta sola. Sin causa hallada; no se reproduce en `next dev`. |
+| Error 418 de React en producción | Desde Next 15, algunas cargas con la caché del navegador caliente (~2 %) fallan la hidratación de la raíz y la página se repinta sola. Sin causa hallada; no se reproduce en `next dev`. Descartado (2026-11-30): el service worker (no guarda páginas) y el script de Cloudflare Web Analytics que se inyecta al final del `<body>` (con la etiqueta quitada del HTML: 1 de 72 cargas, igual que sin quitarla). |
 | El sitio leyendo de la base D1 | Las tablas están cargadas; falta conectar el sitio. |
 | Cortafuegos del MCP | Sigue respondiendo sólo con la cabecera de prueba. |
 | Tarea programada de datos | Los scripts se corren a mano; las fuentes diarias se atrasan. |
