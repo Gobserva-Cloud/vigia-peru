@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type * as Leaflet from "leaflet";
 import { rutaEn } from "@/lib/gobserva";
 import { consultarCatastro } from "@/lib/naturaleza/catastro-minero";
+import { titularesDe } from "@/lib/naturaleza/titulares";
 import { RESPONSABLES } from "@/lib/naturaleza/responsables";
 import { cn } from "@/lib/utils";
 import { Responsables } from "../piezas/Responsables";
@@ -93,12 +94,27 @@ export default function AppMineria({ datos, base }: { datos: DatosMineria; base:
             return;
           }
           const estado = (x: string) => (/TITUL/i.test(x) ? "Concesión titulada" : /TR[AÁ]MITE/i.test(x) ? "Petitorio en trámite" : /EXTIN/i.test(x) ? "Concesión extinguida" : x ? x.charAt(0) + x.slice(1).toLowerCase() : "Concesión");
-          // recorte: hasta cuatro concesiones sobre el mismo punto.
-          const filas = lista
-            .slice(0, 4)
-            .map((x) => `<div class="nat-popup-datos"><span><b>${esc(estado(x.estado))}</b>estado</span><span><b>${x.ha.toLocaleString("es-PE", { maximumFractionDigits: 0 })} ha</b>${x.sustancia === "M" ? "metálica" : x.sustancia === "N" ? "no metálica" : "sustancia sin dato"}</span><span><b>${x.anio ?? "Sin dato"}</b>año del pedido</span></div>${x.codigo ? `<a class="nat-popup-a nat-popup-ficha" href="${rutaEn(base, `/concesiones-mineras/${encodeURIComponent(x.codigo)}?desde=mineria`)}">Ver ficha de la concesión ${esc(x.codigo)}</a>` : ""}`)
-            .join("");
-          ventana.setContent(`<p class="nat-popup-t">${lista.length === 1 ? "Una concesión minera cubre este punto" : `${lista.length} concesiones mineras cubren este punto`}</p>${filas}<p class="nat-popup-d">Una concesión es un derecho a explorar o explotar: no es una mina en operación.</p><p class="nat-popup-pie">Catastro del INGEMMET, consultado ahora. Quién la pidió está en su ficha (una persona, con un apellido tapado).</p>`);
+          // recorte: hasta cuatro concesiones sobre el mismo punto; cada una lleva a su ficha.
+          const cuatro = lista.slice(0, 4);
+          // El globo se arma dos veces: enseguida con el estado, y otra vez cuando llegan sus titulares (public/naturaleza/titulares-mineros).
+          const armar = (quien: Record<string, string>) => {
+            const filas = cuatro
+              .map(
+                (x) =>
+                  `<div class="nat-popup-datos"><span><b>${esc(estado(x.estado))}</b>estado</span><span><b>${x.ha.toLocaleString("es-PE", { maximumFractionDigits: 0 })} ha</b>${x.sustancia === "M" ? "metálica" : x.sustancia === "N" ? "no metálica" : "sustancia sin dato"}</span><span><b>${x.anio ?? "Sin dato"}</b>año del pedido</span></div>` +
+                  (x.codigo && quien[x.codigo] ? `<p class="nat-popup-d"><b>Titular:</b> ${esc(quien[x.codigo])}</p>` : "") +
+                  (x.codigo ? `<a class="nat-popup-a nat-popup-ficha" href="${rutaEn(base, `/concesiones-mineras/${encodeURIComponent(x.codigo)}?desde=mineria`)}">Ver ficha de la concesión ${esc(x.codigo)}</a>` : ""),
+              )
+              .join("");
+            ventana.setContent(`<p class="nat-popup-t">${lista.length === 1 ? "Una concesión minera cubre este punto" : `${lista.length} concesiones mineras cubren este punto`}</p>${filas}<p class="nat-popup-d">Una concesión es un derecho a explorar o explotar: no es una mina en operación.</p><p class="nat-popup-pie">Catastro del INGEMMET. Si el titular es una persona, va con el apellido materno tapado, como en Vigía.</p>`);
+          };
+          armar({});
+          Promise.all(cuatro.map((x) => (x.codigo ? titularesDe(x.codigo).then((ts) => [x.codigo!, ts.map((t) => `${t.nombre}${t.n > 1 ? ` (${t.n.toLocaleString("es-PE")} concesiones)` : ""}`).join("; ")] as const) : Promise.resolve(null))))
+            .then((pares) => {
+              const quien = Object.fromEntries(pares.filter((x): x is readonly [string, string] => !!x && !!x[1]));
+              if (Object.keys(quien).length && ventana.isOpen()) armar(quien);
+            })
+            .catch(() => undefined);
         })
         .catch(() => ventana.setContent('<p class="nat-popup-t">El catastro no respondió</p><p class="nat-popup-d">El servidor del INGEMMET tarda a veces. Toca otra vez en un momento.</p>'));
     };

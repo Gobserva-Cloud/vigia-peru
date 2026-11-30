@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { consultarCatastro, estadoConcesion, sustanciaTexto, type ConcesionEnPunto } from "@/lib/naturaleza/catastro-minero";
+import { titularesDe } from "@/lib/naturaleza/titulares";
 import { cn } from "@/lib/utils";
 import { IconoPixel } from "../pixel/IconoPixel";
 import type { NombreIconoPixel } from "../pixel/iconosPixel";
@@ -149,6 +150,20 @@ export function PanelAqui({
   const lon4 = centro ? centro[0].toFixed(4) : null;
   const lat4 = centro ? centro[1].toFixed(4) : null;
   const [mineras, setMineras] = useState<ConcesionEnPunto[] | null>(null);
+  // Su titular (empresa con su nombre, persona con un apellido tapado), cuando llega.
+  const [quienMinera, setQuienMinera] = useState<Record<string, string>>({});
+  useEffect(() => {
+    setQuienMinera({});
+    if (!mineras?.length) return;
+    let vivo = true;
+    // recorte: las mismas tres concesiones que se listan abajo.
+    Promise.all(mineras.slice(0, 3).map((m) => (m.codigo ? titularesDe(m.codigo).then((ts) => [m.codigo!, ts.map((x) => x.nombre).join("; ")] as const) : Promise.resolve(null))))
+      .then((pares) => vivo && setQuienMinera(Object.fromEntries(pares.filter((x): x is readonly [string, string] => !!x && !!x[1]))))
+      .catch(() => undefined);
+    return () => {
+      vivo = false;
+    };
+  }, [mineras]);
   useEffect(() => {
     setMineras(null);
     if (lon4 == null || lat4 == null) return;
@@ -276,7 +291,7 @@ export function PanelAqui({
               <ul className="mt-2 grid gap-2">
                 {[
                   // recorte: hasta tres concesiones sobre el mismo punto; cada una lleva a su ficha y el distrito las lista todas.
-                  ...(mineras ?? []).slice(0, 3).map((m, i) => ({ clave: `minera-${m.codigo ?? i}`, icono: "mineria" as const, titulo: `Concesión minera${m.codigo ? ` ${m.codigo}` : ""}`, texto: `${estadoConcesion(m.estado).texto}, ${n(m.ha)} ha de minería ${sustanciaTexto(m.sustancia)}${m.anio ? `, pedida en ${m.anio}` : ""}.`, href: m.codigo ? `${base}/concesiones-mineras/${m.codigo}?desde=satelite` : `${base}/concesiones-mineras?desde=satelite` })),
+                  ...(mineras ?? []).slice(0, 3).map((m, i) => ({ clave: `minera-${m.codigo ?? i}`, icono: "mineria" as const, titulo: `Concesión minera${m.codigo ? ` ${m.codigo}` : ""}`, texto: `${estadoConcesion(m.estado).texto}, ${n(m.ha)} ha de minería ${sustanciaTexto(m.sustancia)}${m.anio ? `, pedida en ${m.anio}` : ""}.${m.codigo && quienMinera[m.codigo] ? ` Titular: ${quienMinera[m.codigo]}.` : ""}`, href: m.codigo ? `${base}/concesiones-mineras/${m.codigo}?desde=satelite` : `${base}/concesiones-mineras?desde=satelite` })),
                   d.derechos?.lote ? { clave: "lote", icono: "mineria" as const, titulo: `Lote ${d.derechos.lote.lote} de petróleo y gas`, texto: `${d.derechos.lote.operador ? `Lo opera ${d.derechos.lote.operador}. ` : ""}${d.derechos.lote.contrato ?? ""}`.trim(), href: `${base}/petroleo?desde=satelite` } : null,
                   d.derechos?.concesion ? { clave: "concesion", icono: "deforestacion" as const, titulo: `Concesión forestal: ${d.derechos.concesion.tipo.toLowerCase()}`, texto: `${d.derechos.concesion.contrato ? `Contrato ${d.derechos.concesion.contrato}. ` : ""}${n(d.derechos.concesion.ha)} ha.`, href: `${base}/concesiones-forestales?desde=satelite` } : null,
                   d.derechos?.comunidad ? { clave: "comunidad", icono: "lugar" as const, titulo: `Comunidad ${d.derechos.comunidad.tipo} ${d.derechos.comunidad.nombre}`, texto: `${d.derechos.comunidad.pueblo ? `Pueblo ${d.derechos.comunidad.pueblo}. ` : ""}Su centro está a ${d.derechos.comunidad.km.toLocaleString("es-PE")} km.`, href: `${base}/territorios-indigenas/${d.derechos.comunidad.id}?desde=satelite` } : null,
