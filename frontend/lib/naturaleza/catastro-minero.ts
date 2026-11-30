@@ -204,3 +204,25 @@ export async function consultarConcesionesLugar(ubigeo: string): Promise<Concesi
   if (d.error || !Array.isArray(d.features)) throw new Error("el catastro no respondió");
   return d.features.map((f) => leerEnLista(f.attributes)).filter((x) => x.codigo);
 }
+
+/**
+ * El centro de cada concesión de una lista de códigos (para ponerlas en el mapa del Perú), de a 80 por pedido y hasta
+ * `tope` códigos. El límite se pide simplificado: sólo hace falta su caja.
+ */
+export async function consultarCentros(codigos: string[], tope = 400): Promise<Record<string, [number, number]>> {
+  const lista = codigos.slice(0, tope).map((c) => c.replace(/[^0-9A-Za-z]/g, "")).filter(Boolean);
+  const salida: Record<string, [number, number]> = {};
+  for (let i = 0; i < lista.length; i += 80) {
+    const tramo = lista.slice(i, i + 80);
+    const q = new URLSearchParams({ where: `CODIGOU IN (${tramo.map((c) => `'${c}'`).join(",")})`, outFields: "CODIGOU", returnGeometry: "true", outSR: "4326", maxAllowableOffset: "0.01", geometryPrecision: "3", f: "json" });
+    const d = await jsonp<Respuesta>((cb) => `${CATASTRO_MINERO}/query?${q.toString()}&callback=${cb}`, 25_000);
+    for (const f of d.features ?? []) {
+      const pts = (f.geometry?.rings ?? []).flat();
+      if (!pts.length) continue;
+      const xs = pts.map((p) => p[0]);
+      const ys = pts.map((p) => p[1]);
+      salida[String(f.attributes.CODIGOU ?? "").trim()] = [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2];
+    }
+  }
+  return salida;
+}

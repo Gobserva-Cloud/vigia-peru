@@ -3,10 +3,12 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { rutaEn } from "@/lib/gobserva";
+import { consultarCentros } from "@/lib/naturaleza/catastro-minero";
 import { hectareas } from "@/lib/naturaleza/formato";
 import { ESTADO_TITULAR, familia as leerFamilia, titular as leerTitular, titularesDe, type Familia, type Titular } from "@/lib/naturaleza/titulares";
 import { cn } from "@/lib/utils";
 import { IconoPixel } from "../pixel/IconoPixel";
+import { FormaMapa, LeyendaForma } from "./FormaMapa";
 
 const n = (v: number) => v.toLocaleString("es-PE");
 const COLOR: Record<string, string> = { T: "bg-[rgb(255_200_60)]", R: "bg-[rgb(120_200_255)]", E: "bg-inkSoft/40", O: "bg-inkSoft/40" };
@@ -49,7 +51,20 @@ export function DetalleTitular({ id, base, departamentos }: { id: number; base: 
     };
   }, [id]);
 
-  const cs = typeof t === "object" && t ? (t.concesiones ?? []) : [];
+  const cs = useMemo(() => (typeof t === "object" && t ? (t.concesiones ?? []) : []), [t]);
+  // Dónde están: el centro de cada concesión, pedido al catastro (hasta 400, las más nuevas).
+  const [centros, setCentros] = useState<Record<string, [number, number]> | null>(null);
+  useEffect(() => {
+    setCentros(null);
+    if (!cs.length) return;
+    let vivo = true;
+    consultarCentros(cs.map((c) => c[0]))
+      .then((x) => vivo && setCentros(x))
+      .catch(() => vivo && setCentros({}));
+    return () => {
+      vivo = false;
+    };
+  }, [cs]);
   const anios = useMemo(() => {
     const m = new Map<number, Record<string, number>>();
     for (const c of cs) if (c[3]) m.set(c[3], { ...(m.get(c[3]) ?? {}), [c[1]]: (m.get(c[3])?.[c[1]] ?? 0) + 1 });
@@ -113,6 +128,30 @@ export function DetalleTitular({ id, base, departamentos }: { id: number; base: 
             <span>{anios[anios.length - 1][0]}</span>
           </div>
           {t.departamentos.length ? <p className="mt-2 text-micro text-inkSoft">Sobre todo en {t.departamentos.map((d) => departamentos[d] ?? d).join(", ")}.</p> : null}
+        </section>
+      ) : null}
+
+      {centros && Object.keys(centros).length ? (
+        <section className="border-t border-line px-4 py-3.5 sm:px-5">
+          <p className="text-dato font-semibold text-ink">Dónde están</p>
+          <FormaMapa
+            descripcion={`Las concesiones de ${t.nombre} en el mapa del Perú`}
+            minimo={8}
+            margen={0.25}
+            puntos={cs
+              .filter((c) => centros[c[0]])
+              .map((c) => ({ lon: centros[c[0]][0], lat: centros[c[0]][1], color: c[1] === "T" ? "rgb(255 200 60)" : c[1] === "R" ? "rgb(120 200 255)" : "rgb(190 190 190)", lado: 7, titulo: `${c[0]}: ${ESTADO_TITULAR[c[1]]}, ${Math.round(c[2])} ha` }))}
+            className="mt-2 aspect-[3/2] w-full rounded-xl border border-line"
+          />
+          <LeyendaForma
+            className="mt-2"
+            items={[
+              { color: "rgb(255 200 60)", texto: "titulada" },
+              { color: "rgb(120 200 255)", texto: "en trámite" },
+              { color: "rgb(190 190 190)", texto: "extinguida" },
+            ]}
+          />
+          {cs.length > 400 ? <p className="mt-1 text-micro text-mute">Las 400 más nuevas de {n(cs.length)}.</p> : null}
         </section>
       ) : null}
 
