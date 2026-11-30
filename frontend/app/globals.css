@@ -1496,6 +1496,9 @@ html[data-modo="dia"] [data-producto="naturaleza"] {
 .nat-popup .leaflet-popup-content p { margin: 0.15rem 0 0; }
 .nat-popup .leaflet-popup-content p.nat-popup-t { margin: 0 1.25rem 0.25rem 0; }
 .nat-popup-a { display: inline-flex; min-height: 2.25rem; align-items: center; margin-top: 0.4rem; font-size: 13px; font-weight: 600; color: rgb(var(--granate)) !important; }
+/* «Ver ficha de la concesión»: un botón dentro de la ventana, para que se note que lleva a más. */
+.nat-popup-ficha { width: 100%; justify-content: center; min-height: 2.5rem; margin: 0.35rem 0 0.15rem; border-radius: 10px; background: rgb(var(--granate)); color: rgb(var(--paper)) !important; }
+.nat-popup-ficha:hover { filter: brightness(1.06); }
 .nat-visor .leaflet-bar { border: 1px solid rgb(var(--line)); box-shadow: none; border-radius: 8px; overflow: hidden; }
 .nat-visor .leaflet-bar a { width: 44px; height: 44px; line-height: 44px; font-size: 20px; background: rgb(var(--paper)); color: rgb(var(--ink)); border-bottom-color: rgb(var(--line)); }
 .nat-visor .leaflet-bar a:hover { background: rgb(var(--paper-soft)); color: rgb(var(--ink)); }
@@ -1811,3 +1814,5 @@ html[data-modo="dia"] [data-producto="naturaleza"] {
    ya andado va en el acento. Obi flota a pasos sobre la estación actual (.nat-flota, más arriba). */
 .nat-camino { background: repeating-linear-gradient(90deg, rgb(var(--line)) 0 4px, transparent 4px 8px); }
 .nat-camino-hecho { background: repeating-linear-gradient(90deg, rgb(var(--granate)) 0 4px, transparent 4px 8px); }
+/* El mismo camino, de arriba abajo: une los pasos de una actividad o los días de una lista. */
+.nat-camino-v { background: repeating-linear-gradient(180deg, rgb(var(--granate)) 0 4px, transparent 4px 8px); }

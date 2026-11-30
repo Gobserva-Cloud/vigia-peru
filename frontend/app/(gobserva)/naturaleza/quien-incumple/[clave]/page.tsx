@@ -243,7 +243,7 @@ export default async function FichaSancionado(props: Props) {
                 ) : null;
               })}
               <li>
-                <Link href={rutaEn(base, "/datos#sanciones")} className="nat-boton group flex min-h-12 items-center gap-3 rounded-xl border border-line bg-paperSoft px-3.5 py-2 hover:border-granate/50">
+                <Link href={rutaEn(base, "/datos?tema=sanciones")} className="nat-boton group flex min-h-12 items-center gap-3 rounded-xl border border-line bg-paperSoft px-3.5 py-2 hover:border-granate/50">
                   <IconoPixel nombre="fuentes" tamano={16} className="shrink-0 text-granate" />
                   <span className="min-w-0 flex-1 text-dato font-semibold text-ink">Bajar las sanciones en CSV</span>
                   <IconoPixel nombre="flecha" tamano={11} className="shrink-0 text-granate transition-transform group-hover:translate-x-1" />

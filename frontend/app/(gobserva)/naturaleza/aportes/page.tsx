@@ -187,7 +187,7 @@ export default async function Aportes(
       lateral={
         <div className="space-y-2">
           <CopiarTexto texto={resumen} etiqueta="Copiar el resumen" />
-          <Link href={rutaEn(base, "/datos#mineria")} className="nat-boton flex min-h-11 items-center justify-between gap-2 rounded-xl border border-line px-3 text-meta font-semibold text-ink hover:bg-paperSoft">
+          <Link href={rutaEn(base, "/datos?tema=mineria")} className="nat-boton flex min-h-11 items-center justify-between gap-2 rounded-xl border border-line px-3 text-meta font-semibold text-ink hover:bg-paperSoft">
             Descargar las tablas <IconoPixel nombre="flecha" tamano={11} className="text-granate" />
           </Link>
           <Link href={rutaEn(base, "/mineria-ilegal?desde=aportes")} className="nat-boton flex min-h-11 items-center justify-between gap-2 rounded-xl border border-line px-3 text-meta font-semibold text-ink hover:bg-paperSoft">

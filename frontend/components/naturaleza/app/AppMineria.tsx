@@ -95,7 +95,7 @@ export default function AppMineria({ datos, base }: { datos: DatosMineria; base:
           // recorte: hasta cuatro concesiones sobre el mismo punto.
           const filas = lista
             .slice(0, 4)
-            .map((x) => `<div class="nat-popup-datos"><span><b>${esc(estado(x.estado))}</b>estado</span><span><b>${x.ha.toLocaleString("es-PE", { maximumFractionDigits: 0 })} ha</b>${x.sustancia === "M" ? "metálica" : x.sustancia === "N" ? "no metálica" : "sustancia sin dato"}</span><span><b>${x.anio ?? "Sin dato"}</b>año del pedido</span></div>`)
+            .map((x) => `<div class="nat-popup-datos"><span><b>${esc(estado(x.estado))}</b>estado</span><span><b>${x.ha.toLocaleString("es-PE", { maximumFractionDigits: 0 })} ha</b>${x.sustancia === "M" ? "metálica" : x.sustancia === "N" ? "no metálica" : "sustancia sin dato"}</span><span><b>${x.anio ?? "Sin dato"}</b>año del pedido</span></div>${x.codigo ? `<a class="nat-popup-a nat-popup-ficha" href="${rutaEn(base, `/concesiones-mineras/${encodeURIComponent(x.codigo)}?desde=mineria`)}">Ver ficha de la concesión ${esc(x.codigo)}</a>` : ""}`)
             .join("");
           ventana.setContent(`<p class="nat-popup-t">${lista.length === 1 ? "Una concesión minera cubre este punto" : `${lista.length} concesiones mineras cubren este punto`}</p>${filas}<p class="nat-popup-d">Una concesión es un derecho a explorar o explotar: no es una mina en operación.</p><p class="nat-popup-pie">Catastro del INGEMMET, consultado ahora. Aquí no se pide ni se muestra el nombre del titular.</p>`);
         })
@@ -106,7 +106,7 @@ export default function AppMineria({ datos, base }: { datos: DatosMineria; base:
       mapa.off("click", alTocar);
       capa.remove();
     };
-  }, [mb, verCatastro]);
+  }, [mb, verCatastro, base]);
   const [area, setArea] = useState<string | null>(null);
   const [lugar, setLugar] = useState<number | null>(null);
   const [depto, setDepto] = useState<string | null>(null);

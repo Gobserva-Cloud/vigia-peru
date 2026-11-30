@@ -85,6 +85,6 @@ export function indice(): Hallazgo[] {
     ...territorios.comunidades.map((c) => ({ t: "comunidad", n: c[1], d: `Comunidad ${c[2] === "n" ? "nativa" : c[2] === "c" ? "campesina" : "indígena"}${c[3] ? ` del pueblo ${c[3]}` : ""}${c[5] && DEPARTAMENTOS[c[5].slice(0, 2)] ? `, ${DEPARTAMENTOS[c[5].slice(0, 2)]}` : ""}`, r: `/territorios-indigenas/${c[0]}` })),
     // recorte: las concesiones forestales de 5 000 hectáreas o más; las demás se abren desde su mapa.
     ...concesiones.concesiones.filter((f) => f[4] >= 5000 && f[2]).map((f) => ({ t: "concesion", n: f[2] as string, d: `Concesión de ${nombreTipo(f[1]).toLowerCase()}${f[3] && DEPARTAMENTOS[f[3]] ? ` en ${DEPARTAMENTOS[f[3]]}` : ""}. ${hectareas(f[4])}`, r: `/concesiones-forestales/${f[0]}` })),
-    ...CONJUNTOS.map((c) => ({ t: "datos", n: c.titulo, d: `Tabla en CSV y JSON. ${c.fuente}`, r: `/datos#${c.tema.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").replace(/[^a-z]+/g, "-")}` })),
+    ...CONJUNTOS.map((c) => ({ t: "datos", n: c.titulo, d: `Tabla en CSV y JSON. ${c.fuente}`, r: `/datos?c=${c.clave}` })),
   ];
 }

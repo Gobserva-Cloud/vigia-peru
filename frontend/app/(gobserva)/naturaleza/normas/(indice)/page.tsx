@@ -10,6 +10,7 @@ import { IconoPixel } from "@/components/naturaleza/IconoPixel";
 import type { NombreIconoPixel } from "@/components/naturaleza/iconosPixel";
 import { Caja, Chip, Fecha, Tablero, type Tono } from "@/components/naturaleza/app/ui";
 import { Cifra } from "@/components/naturaleza/app/Cifra";
+import { Elegir } from "@/components/naturaleza/app/Elegir";
 import { rutaEn, urlCanonica } from "@/lib/gobserva";
 import { baseProducto } from "@/lib/gobserva-servidor";
 import { numero } from "@/lib/formato";
@@ -17,7 +18,7 @@ import { alertas, diaMes, fechaCorta } from "@/lib/naturaleza-datos";
 import { metas, normas, type Ley, type Norma } from "@/lib/naturaleza-resumen";
 import { cn } from "@/lib/utils";
 
-type Params = { ver?: string; entidad?: string; todas?: string; pagina?: string };
+type Params = { ver?: string; entidad?: string; todas?: string; pagina?: string; dia?: string; ley?: string; votacion?: string };
 
 export const metadata: Metadata = {
   title: "Normas y metas",
@@ -163,6 +164,65 @@ function Medidor({ emitido, tierra, meta }: { emitido: number; tierra: number; m
   );
 }
 
+const MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "set", "oct", "nov", "dic"];
+
+/**
+ * El año de normas en un calendario (Gobserva Naturaleza, 2026-11-30; el usuario: «que dé feedback visual… que permita
+ * explorar»): una columna por semana, un cuadro por día, más intenso cuantas más normas publicó El Peruano ese día. Los días
+ * con normas son enlaces a esas normas; el elegido lleva un marco. En el celular se desliza y empieza en lo más reciente.
+ */
+function Calendario({ desde, hasta, cuenta, elegido, href }: { desde: string; hasta: string; cuenta: Map<string, number>; elegido: string | null; href: (dia: string) => string }) {
+  const d0 = new Date(`${desde}T12:00:00Z`);
+  const inicio = d0.getTime() - ((d0.getUTCDay() + 6) % 7) * 864e5;
+  const fin = Date.parse(`${hasta}T12:00:00Z`);
+  const dias: string[] = [];
+  for (let x = inicio; x <= fin; x += 864e5) dias.push(new Date(x).toISOString().slice(0, 10));
+  const semanas = Math.ceil(dias.length / 7);
+  const columnas = { gridTemplateColumns: `repeat(${semanas}, 13px)` };
+  const mes = (w: number) => {
+    const d = dias.slice(w * 7, w * 7 + 7).find((x) => x.endsWith("-01"));
+    return d ? MESES[Number(d.slice(5, 7)) - 1] : "";
+  };
+  return (
+    <div className="overflow-x-auto pb-1 [direction:rtl] [scrollbar-width:thin]">
+      <div className="inline-block p-1 [direction:ltr]">
+        <div aria-hidden className="grid gap-[3px] pb-1" style={columnas}>
+          {Array.from({ length: semanas }, (_, w) => (
+            <span key={w} className="h-3 overflow-visible whitespace-nowrap font-mono text-micro leading-3 text-inkSoft">
+              {mes(w)}
+            </span>
+          ))}
+        </div>
+        <ol aria-label="Normas por día" className="grid grid-flow-col grid-rows-7 gap-[3px]" style={columnas}>
+          {dias.map((d) => {
+            const n = cuenta.get(d) ?? 0;
+            const fuera = d < desde || d > hasta;
+            const on = d === elegido;
+            const fondo = n ? { background: `rgb(var(--granate) / ${0.3 + 0.7 * (Math.min(n, 4) / 4)})` } : undefined;
+            return (
+              <li key={d} className={cn("h-[13px] w-[13px]", fuera && "invisible")}>
+                {n ? (
+                  <Link
+                    href={href(d)}
+                    scroll={false}
+                    title={`${fecha(d)}: ${n} ${n === 1 ? "norma" : "normas"}`}
+                    aria-label={`${fecha(d)}: ${n} ${n === 1 ? "norma" : "normas"}`}
+                    aria-current={on ? "true" : undefined}
+                    className={cn("block h-full w-full rounded-[2px] transition-transform hover:scale-125", on && "ring-2 ring-ink ring-offset-1 ring-offset-paper")}
+                    style={fondo}
+                  />
+                ) : (
+                  <span className="block h-full w-full rounded-[2px] bg-paperDeep" />
+                )}
+              </li>
+            );
+          })}
+        </ol>
+      </div>
+    </div>
+  );
+}
+
 /**
  * Normas y metas (Gobserva Naturaleza), rehecha como app el 2026-11-27 (el usuario: «¿por qué sigue habiendo texto plano con
  * fondo plano?… idea cards, box»). En la barra lateral, el título, las cifras y las tres vistas; a la derecha, en cajas:
@@ -195,6 +255,13 @@ export default async function NormasYMetas(props: { searchParams?: Promise<Param
     .slice(0, 8);
   const entidad = entidades.some((x) => x.e === searchParams?.entidad) ? searchParams!.entidad! : null;
   const lista = base_.filter((x) => !entidad || x.entidad === entidad);
+  const cuentaDia = new Map<string, number>();
+  for (const x of lista) cuentaDia.set(x.fecha, (cuentaDia.get(x.fecha) ?? 0) + 1);
+  const diaSel = searchParams?.dia && cuentaDia.has(searchParams.dia) ? searchParams.dia : null;
+  const delDia = diaSel ? [{ fecha: diaSel, normas: lista.filter((x) => x.fecha === diaSel) }] : null;
+  const porMes = new Map<string, number>();
+  for (const x of lista) porMes.set(x.fecha.slice(0, 7), (porMes.get(x.fecha.slice(0, 7)) ?? 0) + 1);
+  const mesPico = [...porMes.entries()].sort((a, b) => b[1] - a[1])[0];
   const paginas = Math.max(1, Math.ceil(lista.length / TAMANO));
   const pag = Math.min(Math.max(1, Number(searchParams?.pagina) || 1), paginas);
   const visibles = lista.slice((pag - 1) * TAMANO, pag * TAMANO);
@@ -333,37 +400,65 @@ export default async function NormasYMetas(props: { searchParams?: Promise<Param
             </div>
             <p className="border-t border-line px-4 py-2.5 text-micro leading-relaxed text-mute">En verde, la mayoría de la bancada votó a favor; en rojo, en contra o se abstuvo. Las bancadas cambian con los años: cada columna usa la de esa fecha.</p>
           </Caja>
-          {votaciones.leyes.map((l) => (
-            <Caja
-              key={l.ley}
-              icono={l.titulo.toLowerCase().includes("forestal") ? "deforestacion" : "mineria"}
-              tono={l.titulo.toLowerCase().includes("forestal") ? "perdida" : "oro"}
-              titulo={`Ley ${l.ley}`}
-              meta={`Publicada el ${fecha(l.publicada)}. ${l.proyecto}`}
-              accion={
-                <a href={l.url_ley} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-9 items-center gap-1.5 text-meta font-semibold text-granate hover:underline">
-                  Leer la ley <IconoPixel nombre="flecha" tamano={10} />
-                </a>
-              }
-            >
-              <p className="font-display text-cuerpo font-bold leading-snug text-ink">{l.titulo}</p>
-              <p className="mt-1 max-w-[80ch] text-meta leading-relaxed text-inkSoft">{l.resumen}</p>
-              <div className="mt-4 grid gap-3 xl:grid-cols-2">
-                {l.votaciones.map((v) => (
-                  <div key={v.id} className="min-w-0">
-                    <Votacion
-                      fechaTexto={`${fecha(v.fecha)}, ${v.organo}`}
-                      v={{ ...v, votos: v.votos?.map((x) => ({ ...x, bancada: x.bancada ? BANCADAS[x.bancada] ?? x.bancada : "Bancada sin confirmar" })) }}
-                    />
-                    <p className="mt-1.5 px-1 text-micro leading-relaxed text-mute">
-                      <b className={v.aprobado ? "font-semibold text-granate" : "font-semibold text-[rgb(var(--nat-fuego))]"}>{v.aprobado ? "Aprobada." : "No aprobada."}</b>
-                      {v.nota ? ` ${v.nota}` : ""}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            </Caja>
-          ))}
+          <div>
+            <h3 className="font-display text-seccion font-bold leading-tight text-ink">Cada ley, voto por voto</h3>
+            <p className="mb-3 mt-0.5 text-meta text-inkSoft">Elige una ley para ver sus votaciones y cómo votó cada congresista.</p>
+            <Elegir
+              param="votacion"
+              inicial={searchParams?.votacion}
+              nombre="Las leyes votadas"
+              pasos
+              claseRaiz="space-y-4"
+              claseLista="grid grid-cols-2 gap-2 lg:grid-cols-4"
+              opciones={votaciones.leyes.map((l) => {
+                const forestal = l.titulo.toLowerCase().includes("forestal");
+                const aprobadas = l.votaciones.filter((v) => v.aprobado).length;
+                return {
+                  clave: l.ley,
+                  etiqueta: `Ley ${l.ley}`,
+                  boton: (
+                    <span className="flex h-full flex-col p-3">
+                      <span className="flex items-center justify-between gap-2">
+                        <span className="font-mono text-dato font-bold text-ink">Ley {l.ley}</span>
+                        <IconoPixel nombre={forestal ? "deforestacion" : "mineria"} tamano={16} className={forestal ? "text-granate" : "text-[rgb(var(--nat-oro))]"} />
+                      </span>
+                      <span className="mt-1.5 line-clamp-2 text-micro leading-snug text-inkSoft">{l.titulo}</span>
+                      <span className="mt-auto pt-2 font-mono text-micro text-inkSoft">
+                        {l.votaciones.length} {l.votaciones.length === 1 ? "votación" : "votaciones"}, {aprobadas} {aprobadas === 1 ? "aprobada" : "aprobadas"}
+                      </span>
+                    </span>
+                  ),
+                  detalle: (
+                    <Caja
+                      icono={forestal ? "deforestacion" : "mineria"}
+                      tono={forestal ? "perdida" : "oro"}
+                      titulo={`Ley ${l.ley}`}
+                      meta={`Publicada el ${fecha(l.publicada)}. ${l.proyecto}`}
+                      accion={
+                        <a href={l.url_ley} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-9 items-center gap-1.5 text-meta font-semibold text-granate hover:underline">
+                          Leer la ley <IconoPixel nombre="flecha" tamano={10} />
+                        </a>
+                      }
+                    >
+                      <p className="font-display text-cuerpo font-bold leading-snug text-ink">{l.titulo}</p>
+                      <p className="mt-1 max-w-[80ch] text-meta leading-relaxed text-inkSoft">{l.resumen}</p>
+                      <div className="mt-4 grid gap-3 xl:grid-cols-2">
+                        {l.votaciones.map((v) => (
+                          <div key={v.id} className="min-w-0">
+                            <Votacion fechaTexto={`${fecha(v.fecha)}, ${v.organo}`} v={{ ...v, votos: v.votos?.map((x) => ({ ...x, bancada: x.bancada ? BANCADAS[x.bancada] ?? x.bancada : "Bancada sin confirmar" })) }} />
+                            <p className="mt-1.5 px-1 text-micro leading-relaxed text-mute">
+                              <b className={v.aprobado ? "font-semibold text-granate" : "font-semibold text-[rgb(var(--nat-fuego))]"}>{v.aprobado ? "Aprobada." : "No aprobada."}</b>
+                              {v.nota ? ` ${v.nota}` : ""}
+                            </p>
+                          </div>
+                        ))}
+                      </div>
+                    </Caja>
+                  ),
+                };
+              })}
+            />
+          </div>
           <Caja icono="fuentes" tono="neutro" titulo="De dónde sale" nivel={3}>
             <p className="max-w-[80ch] text-meta leading-relaxed text-inkSoft">
               El voto de cada congresista sale del registro digital de votación de las actas del Pleno del Congreso; la bancada, de la hoja oficial de asistencia y votación de esa sesión (un escaneo, leído por reconocimiento de texto y cotejado nombre por nombre con el acta). Los nombres van como figuran en el acta. Consultado el {fecha(votaciones.consultado)}.
@@ -475,8 +570,59 @@ export default async function NormasYMetas(props: { searchParams?: Promise<Param
               </p>
             </div>
           </div>
+          <section aria-labelledby="t-calendario" className="rounded-2xl border border-line bg-paper p-4 sm:p-5">
+            <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
+              <div className="min-w-0">
+                <h3 id="t-calendario" className="font-display text-bloque font-bold leading-snug text-ink">
+                  El año, día por día
+                </h3>
+                <p className="text-micro text-inkSoft">Cada cuadro es un día; más oscuro, más normas. Toca uno para ver las de ese día.</p>
+              </div>
+              <dl className="flex gap-4 text-right">
+                <div>
+                  <dd className="font-display text-bloque font-bold tabular-nums text-ink">{numero(cuentaDia.size)}</dd>
+                  <dt className="text-micro text-inkSoft">días con normas</dt>
+                </div>
+                {mesPico ? (
+                  <div>
+                    <dd className="font-display text-bloque font-bold tabular-nums text-ink">
+                      {MESES[Number(mesPico[0].slice(5, 7)) - 1]} {mesPico[0].slice(0, 4)}
+                    </dd>
+                    <dt className="text-micro text-inkSoft">el mes con más: {mesPico[1]}</dt>
+                  </div>
+                ) : null}
+              </dl>
+            </div>
+            <Calendario
+              desde={normas.desde}
+              hasta={normas.actualizado}
+              cuenta={cuentaDia}
+              elegido={diaSel}
+              href={(d) => url({ ver: "normas", entidad: entidad ?? undefined, todas: todas ? "1" : undefined, dia: d === diaSel ? undefined : d })}
+            />
+            <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-micro text-inkSoft">
+              <span className="inline-flex items-center gap-1.5">
+                <span aria-hidden className="h-2.5 w-2.5 rounded-[2px] bg-paperDeep" /> ninguna
+              </span>
+              {[1, 2, 3, 4].map((n) => (
+                <span key={n} className="inline-flex items-center gap-1.5">
+                  <span aria-hidden className="h-2.5 w-2.5 rounded-[2px]" style={{ background: `rgb(var(--granate) / ${0.3 + 0.7 * (n / 4)})` }} /> {n === 4 ? "4 o más" : n}
+                </span>
+              ))}
+            </p>
+          </section>
+          {diaSel ? (
+            <div key={diaSel} className="nat-entra flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-granate bg-granate-50 px-4 py-3">
+              <p className="text-dato font-semibold text-ink">
+                {delDia![0].normas.length} {delDia![0].normas.length === 1 ? "norma" : "normas"} del {fecha(diaSel)}
+              </p>
+              <Link href={url({ ver: "normas", entidad: entidad ?? undefined, todas: todas ? "1" : undefined })} scroll={false} className="nat-boton inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-line bg-paper px-3 text-micro font-semibold text-ink">
+                Ver todas <IconoPixel nombre="cerrar" tamano={10} className="text-granate" />
+              </Link>
+            </div>
+          ) : null}
           <ol className="space-y-5">
-            {porDia.map((d) => (
+            {(delDia ?? porDia).map((d) => (
               <li key={d.fecha} className="grid gap-3 sm:grid-cols-[5.5rem_minmax(0,1fr)] sm:gap-4">
                 <div>
                   <p className="flex w-fit items-baseline gap-2 rounded-xl border border-line bg-paper px-3 py-2 sm:sticky sm:top-24 sm:w-full sm:flex-col sm:items-start sm:gap-0.5">
@@ -518,7 +664,7 @@ export default async function NormasYMetas(props: { searchParams?: Promise<Param
               </li>
             ))}
           </ol>
-          <div className="rounded-2xl border border-line bg-paper px-4 py-2">
+          <div className={cn("rounded-2xl border border-line bg-paper px-4 py-2", diaSel && "hidden")}>
             <Paginacion
               pagina={pag}
               paginas={paginas}
@@ -537,82 +683,92 @@ export default async function NormasYMetas(props: { searchParams?: Promise<Param
               {leyes.length} normas clave, de {leyes[0]?.fecha.slice(0, 4)} a {leyes[leyes.length - 1]?.fecha.slice(0, 4)}, por orden de fecha.
             </p>
           </div>
-          <div className="rounded-2xl border border-line bg-paper px-4 py-5 sm:px-6">
-            <ol aria-label="Línea del tiempo de las leyes" className="relative flex justify-between gap-2">
-              <span aria-hidden className="absolute inset-x-6 top-[0.4rem] h-0.5 bg-[repeating-linear-gradient(90deg,rgb(var(--line))_0_6px,transparent_6px_10px)]" />
-              {leyes.map((l, i) => (
-                <li key={l.numero} className="relative min-w-0 flex-1">
-                  <Link href={rutaEn(base, `/normas/ley/${claveDeLey(l.numero)}`)} className="group flex flex-col items-center rounded-lg pb-1 text-center">
-                    <span aria-hidden className={cn("h-3.5 w-3.5 border-2 border-paper transition-transform group-hover:scale-125", i === leyes.length - 1 ? "bg-granate" : "bg-inkSoft group-hover:bg-granate")} />
-                    <span className="mt-2 font-mono text-dato font-bold tabular-nums text-ink group-hover:text-granate">{l.fecha.slice(0, 4)}</span>
-                    <span className="mt-0.5 hidden max-w-[11rem] text-micro leading-snug text-inkSoft sm:block">{l.nombre.replace(/\s*\(.*\)$/, "")}</span>
-                  </Link>
-                </li>
-              ))}
-            </ol>
-          </div>
-          <ol className="grid gap-4 md:grid-cols-2 2xl:grid-cols-3">
-            {leyes.map((l, i) => {
+          <Elegir
+            param="ley"
+            inicial={searchParams?.ley ?? claveDeLey(leyes[leyes.length - 1].numero)}
+            nombre="Las leyes, por año"
+            pasos
+            claseRaiz="space-y-4"
+            claseLista="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5"
+            opciones={leyes.map((l, i) => {
               const { tipo, num } = partesLey(l.numero);
-              const ancha = i === leyes.length - 1 && leyes.length % 2 === 1;
-              return (
-                <li key={l.numero} className={cn("min-w-0", ancha && "md:col-span-2 2xl:col-span-1")}>
-                  <article className="flex h-full flex-col rounded-2xl border border-line bg-paper">
-                    <header className="flex items-start gap-3 border-b border-line p-4">
-                      <span aria-hidden className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-granate-50 text-granate">
-                        <IconoPixel nombre={iconoLey(l)} tamano={22} />
+              const d = LEYES_DETALLE.find((x) => x.numero === l.numero);
+              return {
+                clave: claveDeLey(l.numero),
+                etiqueta: `${tipo} ${num}`,
+                boton: (
+                  <span className="flex h-full flex-col p-3">
+                    <span className="flex items-center justify-between gap-2">
+                      <span className="font-display text-cifra font-bold leading-none tabular-nums text-ink group-aria-pressed:text-granate">{l.fecha.slice(0, 4)}</span>
+                      <span aria-hidden className="grid h-8 w-8 place-items-center rounded-lg bg-granate-50 text-granate group-aria-pressed:bg-granate group-aria-pressed:text-paper">
+                        <IconoPixel nombre={iconoLey(l)} tamano={16} />
+                      </span>
+                    </span>
+                    <span className="mt-2 font-mono text-micro font-semibold text-inkSoft">
+                      {tipo} {num}
+                    </span>
+                    <span className="mt-0.5 line-clamp-2 text-meta font-semibold leading-snug text-ink">{l.nombre.replace(/\s*\(.*\)$/, "")}</span>
+                    {i === leyes.length - 1 ? <span className="mt-auto pt-1.5 text-micro font-semibold text-granate">La más reciente</span> : null}
+                  </span>
+                ),
+                detalle: (
+                  <article className="overflow-hidden rounded-2xl border border-line bg-paper">
+                    <header className="flex items-start gap-3 border-b border-line p-4 sm:p-5">
+                      <span aria-hidden className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-granate text-paper">
+                        <IconoPixel nombre={iconoLey(l)} tamano={24} />
                       </span>
                       <div className="min-w-0 flex-1">
-                        <p className="text-micro font-semibold text-inkSoft">{tipo}</p>
-                        <p className="font-mono text-bloque font-bold leading-tight text-ink">{num}</p>
+                        <h3 className="font-display text-seccion font-bold leading-tight text-ink">{l.nombre}</h3>
+                        <p className="mt-1 flex flex-wrap items-center gap-2 text-meta text-inkSoft">
+                          <span className="font-mono font-semibold text-ink">
+                            {tipo} {num}
+                          </span>
+                          <Fecha>{fecha(l.fecha)}</Fecha>
+                        </p>
                       </div>
-                      <span className="shrink-0 rounded-lg bg-paperSoft px-2 py-1 font-mono text-dato font-bold tabular-nums text-ink">{l.fecha.slice(0, 4)}</span>
                     </header>
-                    <div className="flex flex-1 flex-col p-4">
-                      <h3 className="font-display text-bloque font-bold leading-snug text-ink">
-                        <Link href={rutaEn(base, `/normas/ley/${claveDeLey(l.numero)}`)} className="hover:text-granate hover:underline">
-                          {l.nombre}
-                        </Link>
-                      </h3>
-                      <div className="mt-2 flex flex-wrap items-center gap-2">
-                        <Fecha>{fecha(l.fecha)}</Fecha>
-                        {i === leyes.length - 1 ? <Chip tono="acento">La más reciente</Chip> : null}
-                      </div>
-                      <p className="mt-3 flex-1 text-dato leading-relaxed text-inkSoft">{l.que_dice}</p>
-                      {(() => {
-                        const d = LEYES_DETALLE.find((x) => x.numero === l.numero);
-                        return d ? (
-                          <p className="mt-3 flex flex-wrap gap-1.5">
-                            <Chip>{d.claves.length} puntos clave</Chip>
-                            <Chip>{d.hitos.length} momentos en su historia</Chip>
-                            <Chip>{d.red.length} conexiones</Chip>
-                          </p>
-                        ) : null;
-                      })()}
-                      <div className="mt-4 flex flex-wrap gap-2">
+                    <div className="grid gap-5 p-4 sm:p-5 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+                      <p className="max-w-[68ch] text-cuerpo leading-relaxed text-ink">{l.que_dice}</p>
+                      <div className="space-y-3">
+                        {d ? (
+                          <dl className="grid grid-cols-3 gap-2">
+                            {(
+                              [
+                                [d.claves.length, "puntos clave"],
+                                [d.hitos.length, "momentos en su historia"],
+                                [d.red.length, "conexiones"],
+                              ] as const
+                            ).map(([v, k]) => (
+                              <div key={k} className="rounded-xl border border-line bg-paperSoft px-2.5 py-2">
+                                <dd className="font-display text-bloque font-bold tabular-nums text-ink">{v}</dd>
+                                <dt className="text-micro leading-snug text-inkSoft">{k}</dt>
+                              </div>
+                            ))}
+                          </dl>
+                        ) : null}
                         <Link
                           href={rutaEn(base, `/normas/ley/${claveDeLey(l.numero)}`)}
-                          className="nat-boton group inline-flex min-h-11 flex-1 items-center justify-between gap-2 rounded-xl bg-granate px-4 text-dato font-bold text-paper"
+                          className="nat-boton group flex min-h-11 items-center justify-between gap-2 rounded-xl bg-granate px-4 text-dato font-bold text-paper"
                         >
                           Qué dice, su historia y sus conexiones
-                          <IconoPixel nombre="flecha" tamano={11} className="shrink-0 transition-transform duration-rapido group-hover:translate-x-0.5" />
+                          <IconoPixel nombre="flecha" tamano={11} className="shrink-0 transition-transform duration-150 group-hover:translate-x-0.5" />
                         </Link>
                         <a
                           href={l.url}
                           target="_blank"
                           rel="noopener noreferrer"
                           title={l.fuente_url ? `En ${l.fuente_url}` : undefined}
-                          className="nat-boton inline-flex min-h-11 items-center gap-2 rounded-xl border border-line px-3 text-meta font-semibold text-ink hover:border-granate/50"
+                          className="nat-boton flex min-h-11 items-center gap-2 rounded-xl border border-line px-3 text-meta font-semibold text-ink hover:border-granate/50"
                         >
-                          Texto oficial
+                          El texto oficial
                         </a>
                       </div>
                     </div>
                   </article>
-                </li>
-              );
+                ),
+              };
             })}
-          </ol>
+          />
           <Caja icono="fuentes" tono="neutro" titulo="De dónde sale" nivel={3} cuerpo="px-4 pb-4 pt-3 sm:px-5">
             <p className="text-meta leading-relaxed text-inkSoft">
               Cada ley enlaza a su texto publicado: El Peruano, gob.pe o el archivo del Congreso. El resumen de qué hace es nuestro; manda siempre el texto oficial.
