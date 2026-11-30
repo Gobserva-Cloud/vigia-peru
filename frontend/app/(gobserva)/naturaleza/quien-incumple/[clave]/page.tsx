@@ -20,6 +20,7 @@ import { ubigeoDe } from "@/lib/naturaleza/regiones";
 import { sanciones } from "@/lib/naturaleza/resumen";
 import { diccionario, enSoles, medidasDe, partir } from "@/lib/naturaleza/sancion";
 import { hectareas } from "@/lib/naturaleza/formato";
+import { concesionesDeSancionado } from "@/lib/naturaleza/titulares-servidor";
 import { cn } from "@/lib/utils";
 
 export const revalidate = 3600;
@@ -257,6 +258,8 @@ export default async function FichaSancionado(props: Props) {
   const fuentes = (Object.keys(FUENTES_SANCION) as FuenteSancion[]).filter((f) => s.porFuente[f] > 0);
   const maxFuente = Math.max(1, ...fuentes.map((f) => s.porFuente[f]));
   const vigia = fichaEmpresaVigia(s.ruc);
+  // ¿También es titular de concesiones mineras? (el catastro del INGEMMET, cruzado por su nombre).
+  const minas = concesionesDeSancionado(s.nombres);
   const medidas = new Map<string, number>();
   for (const h of s.hechos) if (h.medida) medidas.set(h.medida, (medidas.get(h.medida) ?? 0) + 1);
   const caducidad = s.hechos.some((h) => /caducidad/i.test(h.medida ?? ""));
@@ -294,6 +297,7 @@ export default async function FichaSancionado(props: Props) {
           ))}
           {caducidad ? <Chip tono="fuego">Perdió un permiso</Chip> : null}
           {s.enRegistro ? <Chip tono="oro">Entre los que más se repiten</Chip> : null}
+          {minas ? <Chip tono="oro">Tiene {numero(minas.n)} concesiones mineras</Chip> : null}
         </div>
         <h1 className="mt-2.5 break-words font-display text-titulo font-bold leading-tight tracking-[-0.025em] text-ink sm:text-portada">{s.nombre}</h1>
         {s.ruc ? <p className="mt-1 font-mono text-meta text-inkSoft">RUC {s.ruc}</p> : null}
@@ -424,6 +428,32 @@ export default async function FichaSancionado(props: Props) {
                   </li>
                 ))}
               </ul>
+            </Caja>
+          ) : null}
+
+          {minas ? (
+            <Caja icono="mineria" tono="oro" titulo="También tiene concesiones mineras" meta="En el catastro del INGEMMET, con su mismo nombre.">
+              <dl className="grid grid-cols-2 gap-2">
+                {(
+                  [
+                    [numero(minas.n), "concesiones en el catastro"],
+                    [numero(minas.tituladas), "tituladas"],
+                    [numero(minas.en_tramite), "pedidos en trámite"],
+                    [hectareas(minas.ha), "vigentes"],
+                  ] as const
+                ).map(([v, k]) => (
+                  <div key={k} className="rounded-xl border border-line bg-paperSoft px-3 py-2">
+                    <dd className="font-display text-bloque font-bold leading-tight tabular-nums text-ink">{v}</dd>
+                    <dt className="text-micro text-inkSoft">{k}</dt>
+                  </div>
+                ))}
+              </dl>
+              <p className="mt-2 text-micro leading-relaxed text-inkSoft">
+                {minas.desde && minas.hasta ? `Las pidió de ${minas.desde} a ${minas.hasta}. ` : ""}Se cruzan por el nombre: dos empresas con nombres parecidos podrían ser distintas.
+              </p>
+              <Link href={rutaEn(base, `/concesiones-mineras/titulares?t=${minas.id}`)} className="nat-boton mt-2 inline-flex min-h-11 items-center gap-2 rounded-xl bg-granate px-4 text-meta font-semibold text-paper">
+                Ver sus concesiones <IconoPixel nombre="flecha" tamano={11} />
+              </Link>
             </Caja>
           ) : null}
 

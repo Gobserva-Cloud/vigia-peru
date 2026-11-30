@@ -42,6 +42,8 @@ export interface Hecho {
 export interface Sancionado {
   clave: string;
   nombre: string;
+  /** Todos los nombres con que figura en las sanciones (S.A.C., SAC…), para cruzarlo con otros registros. */
+  nombres: string[];
   ruc: string | null;
   /** «Comunidad nativa», «Municipalidad», «Asociación» o «Empresa», por cómo se llama. */
   tipo: string;
@@ -79,11 +81,12 @@ let memoria: { lista: Sancionado[]; porClave: Map<string, Sancionado>; porNombre
 
 function armar() {
   if (memoria) return memoria;
-  const grupos = new Map<string, { nombre: string; ruc: string | null; hechos: Hecho[] }>();
+  const grupos = new Map<string, { nombre: string; nombres: Set<string>; ruc: string | null; hechos: Hecho[] }>();
   const tomar = (nombre: string, ruc: string | null | undefined, h: Hecho) => {
     const k = llave(nombre);
     if (!k) return;
-    const g = grupos.get(k) ?? { nombre, ruc: null, hechos: [] };
+    const g = grupos.get(k) ?? { nombre, nombres: new Set<string>(), ruc: null, hechos: [] };
+    g.nombres.add(nombre);
     g.ruc ??= ruc20(ruc);
     g.hechos.push(h);
     grupos.set(k, g);
@@ -133,12 +136,14 @@ function armar() {
     lista.push({
       clave,
       nombre: g.nombre,
+      nombres: [...g.nombres],
       ruc: g.ruc,
       tipo: tipoDe(g.nombre),
       hechos,
       porFuente: { osinfor: hechos.filter((h) => h.fuente === "osinfor").length, serfor: hechos.filter((h) => h.fuente === "serfor").length, oefa: hechos.filter((h) => h.fuente === "oefa").length },
       multaUit: hechos.reduce((s, h) => s + (h.multaUit ?? 0), 0),
-      departamentos: [...new Set(hechos.map((h) => h.departamento).filter((d): d is string => !!d))],
+      // El OEFA anota a veces varias regiones en un campo («Pasco, Lima»): se separan para no repetir.
+      departamentos: [...new Set(hechos.flatMap((h) => (h.departamento ?? "").split(",").map((d) => d.trim())).filter((d) => !!d))],
       primera: fechas.length ? fechas[fechas.length - 1] : null,
       ultima: fechas[0] ?? null,
       enRegistro: repiten.get(k) ?? null,

@@ -116,6 +116,30 @@ export function DetalleTitular({ id, base, departamentos }: { id: number; base: 
         </section>
       ) : null}
 
+      {t.sancion ? (
+        <section className="border-t border-line px-4 py-3.5 sm:px-5">
+          <p className="flex items-center gap-2 text-dato font-semibold text-ink">
+            <IconoPixel nombre="alerta" tamano={14} className="text-[rgb(var(--nat-fuego))]" /> También fue sancionada
+          </p>
+          <p className="mt-1 text-meta leading-relaxed text-inkSoft">
+            {(
+              [
+                ["oefa", "por el OEFA (contaminación)"],
+                ["osinfor", "por el OSINFOR (bosques)"],
+                ["serfor", "en el registro del SERFOR"],
+              ] as const
+            )
+              .filter(([k]) => t.sancion![k])
+              .map(([k, txt]) => `${n(t.sancion![k])} ${t.sancion![k] === 1 ? "vez" : "veces"} ${txt}`)
+              .join("; ")}
+            . Se cruzan por el nombre.
+          </p>
+          <Link href={rutaEn(base, `/quien-incumple?q=${encodeURIComponent(t.sancion.nombre)}&ver=${t.sancion.oefa ? "contaminacion" : t.sancion.osinfor ? "bosques" : "forestal"}`)} className="nat-boton mt-2 inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-line px-3 text-meta font-semibold text-ink hover:border-granate/60">
+            Ver sus sanciones <IconoPixel nombre="flecha" tamano={10} className="text-granate" />
+          </Link>
+        </section>
+      ) : null}
+
       {fam ? (
         <section className="border-t border-line px-4 py-3.5 sm:px-5">
           <p className="flex items-center gap-2 text-dato font-semibold text-ink">

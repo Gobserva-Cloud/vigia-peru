@@ -24,6 +24,7 @@ import { mineria } from "@/lib/naturaleza/mineria";
 import { provincias } from "@/lib/naturaleza/provincias";
 import { centroConcesion, codigoValido, estadoConcesion, leerConcesion, leerEnLista, sustanciaTexto, urlConcesion, urlConcesionesLugar, type ConcesionEnLista, type ConcesionFicha } from "@/lib/naturaleza/catastro-minero";
 import { lugarDe } from "@/lib/naturaleza/ubigeos";
+import { concesionesDeSancionado } from "@/lib/naturaleza/titulares-servidor";
 import titularesMinerosJson from "@/data/naturaleza/mineria_titulares.json";
 
 const titularesMineros = titularesMinerosJson as unknown as { consultado: string; nota: string; fuente: { nombre: string; url: string }; totales: Record<string, number>; empresas: unknown[]; personas: unknown[]; familias: unknown[] };
@@ -474,6 +475,10 @@ const HERRAMIENTAS: { name: string; description: string; inputSchema: object; ru
       return {
         ...corta(s), departamentos: s.departamentos, primera: s.primera, ultima: s.ultima, en_todo_el_registro: s.enRegistro,
         por_entidad: Object.fromEntries((Object.keys(FUENTES_SANCION) as (keyof typeof FUENTES_SANCION)[]).filter((f) => s.porFuente[f]).map((f) => [FUENTES_SANCION[f].sigla, { sanciones: s.porFuente[f], que_vigila: FUENTES_SANCION[f].que }])),
+        concesiones_mineras: (() => {
+          const m = concesionesDeSancionado(s.nombres);
+          return m ? { concesiones: m.n, tituladas: m.tituladas, en_tramite: m.en_tramite, hectareas_vigentes: m.ha, desde: m.desde, hasta: m.hasta, url: `${H}/concesiones-mineras/titulares?t=${m.id}`, nota: "Cruzado por el nombre con el catastro del INGEMMET." } : null;
+        })(),
         sanciones_detalle: s.hechos.slice(0, 30).map((h) => {
           const plata = h.multaUit ? enSoles(h.multaUit, h.fecha) : null;
           return {

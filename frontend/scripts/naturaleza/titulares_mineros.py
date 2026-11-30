@@ -95,6 +95,27 @@ def anio_de(ms) -> int | None:
     return a if a > 1900 else None
 
 
+def sancionadas() -> dict[str, dict]:
+    """Las personas jurídicas sancionadas por el OSINFOR, el SERFOR o el OEFA (data/naturaleza/sanciones.json), por su
+    nombre normalizado con la misma llave de sanciones.py («S.A.C.», «SAC» y «SOCIEDAD ANÓNIMA CERRADA» se juntan). Los
+    nombres que se repiten en todo el país (COMUNIDAD NATIVA SANTA ROSA) no se cruzan: podrían ser otras."""
+    import sanciones as S
+    ruta = RAIZ / "data" / "naturaleza" / "sanciones.json"
+    if not ruta.exists():
+        return {}
+    d = json.loads(ruta.read_text(encoding="utf-8"))
+    salida: dict[str, dict] = {}
+    for fuente in ("osinfor", "serfor", "oefa"):
+        for e in d[fuente]["empresas"]:
+            k = S.llave(e["nombre"])
+            if not k or S.GENERICO.match(k):
+                continue
+            r = salida.setdefault(k, {"nombres": set(), "osinfor": 0, "serfor": 0, "oefa": 0})
+            r["nombres"].add(e["nombre"])
+            r[fuente] += 1
+    return salida
+
+
 def procesar(filas: list[dict]) -> None:
     # 1. Cada titular con sus concesiones.
     tit: dict[str, dict] = {}
@@ -137,6 +158,16 @@ def procesar(filas: list[dict]) -> None:
         for k in m:
             fam_de[k] = i + 1
 
+    # El cruce con las sanciones: las empresas titulares que también fueron sancionadas.
+    import sanciones as S
+    sanc = sancionadas()
+    sancion_de: dict[str, dict] = {}
+    for k, r in tit.items():
+        if r["tipo"] == "e":
+            s = sanc.get(S.llave(r["mostrar"]))
+            if s:
+                sancion_de[k] = s
+
     def vigentes(cs: list) -> list:
         return [c for c in cs if c[1] in ("T", "R")]
 
@@ -155,6 +186,7 @@ def procesar(filas: list[dict]) -> None:
             "ha": round(sum(c[2] for c in v)), "desde": min(anios) if anios else None, "hasta": max(anios) if anios else None,
             "departamentos": [d for d, _ in sorted(deps.items(), key=lambda x: -x[1])[:5]],
             **({"familia": fam_de[k]} if k in fam_de else {}),
+            **({"sancion": {"osinfor": sancion_de[k]["osinfor"], "serfor": sancion_de[k]["serfor"], "oefa": sancion_de[k]["oefa"], "nombre": sorted(sancion_de[k]["nombres"])[0]}} if k in sancion_de else {}),
         }
 
     def resumen_familia(i: int, m: list[str]) -> dict:
@@ -209,5 +241,8 @@ def procesar(filas: list[dict]) -> None:
         "empresas": empresas,
         "personas": personas,
         "familias": [resumen_familia(i + 1, m) for i, m in enumerate(familias[:100])],
+        # Las empresas titulares que también fueron sancionadas: con todos los nombres con que figuran en las sanciones,
+        # para hallarlas desde la ficha del sancionado.
+        "sancionadas": [{**resumen(k), "nombres_en_sanciones": sorted(sancion_de[k]["nombres"])} for k in sorted(sancion_de, key=lambda k: -len(tit[k]["concesiones"]))],
     })
-    print(f"titulares: {len(tit)} ({sum(1 for r in tit.values() if r['tipo'] == 'e')} empresas), {len(familias)} familias de dos o más")
+    print(f"titulares: {len(tit)} ({sum(1 for r in tit.values() if r['tipo'] == 'e')} empresas), {len(familias)} familias de dos o más, {len(sancion_de)} empresas titulares también sancionadas")

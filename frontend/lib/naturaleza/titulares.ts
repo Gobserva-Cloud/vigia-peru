@@ -21,6 +21,8 @@ export interface Titular {
   hasta: number | null;
   departamentos: string[];
   familia?: number;
+  /** Si también fue sancionada (OSINFOR, SERFOR, OEFA), con uno de los nombres con que figura. */
+  sancion?: { osinfor: number; serfor: number; oefa: number; nombre: string };
   concesiones?: ConcesionDeTitular[];
 }
 
