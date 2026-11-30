@@ -11,7 +11,7 @@ import { Responsables } from "../piezas/Responsables";
 import { ultimaClara, type Sensor } from "../satelite/fechasSatelite";
 import { IconoPixel } from "../pixel/IconoPixel";
 import { Capturable } from "../piezas/Capturable";
-import { SERNANP, SERNANP_BORDES, COLOR_TITULADA, COLOR_TRAMITE, INGEMMET, INGEMMET_CONCESIONES, capaArcgis, capaDecodificada, esc, recorte } from "../mapa/capas";
+import { SERNANP, SERNANP_BORDES, COLOR_EXTINGUIDA, COLOR_TITULADA, COLOR_TRAMITE, INGEMMET, INGEMMET_CONCESIONES, capaArcgis, capaDecodificada, esc, recorte } from "../mapa/capas";
 import { Aviso, Bloque, CifraViva } from "../piezas/Bloques";
 import { Espacio, FilaLugar, InterruptorCapa, PanelApp } from "./Espacio";
 import { MineriaHistoria, type SerieMineria } from "./MineriaHistoria";
@@ -98,7 +98,7 @@ export default function AppMineria({ datos, base }: { datos: DatosMineria; base:
             .slice(0, 4)
             .map((x) => `<div class="nat-popup-datos"><span><b>${esc(estado(x.estado))}</b>estado</span><span><b>${x.ha.toLocaleString("es-PE", { maximumFractionDigits: 0 })} ha</b>${x.sustancia === "M" ? "metálica" : x.sustancia === "N" ? "no metálica" : "sustancia sin dato"}</span><span><b>${x.anio ?? "Sin dato"}</b>año del pedido</span></div>${x.codigo ? `<a class="nat-popup-a nat-popup-ficha" href="${rutaEn(base, `/concesiones-mineras/${encodeURIComponent(x.codigo)}?desde=mineria`)}">Ver ficha de la concesión ${esc(x.codigo)}</a>` : ""}`)
             .join("");
-          ventana.setContent(`<p class="nat-popup-t">${lista.length === 1 ? "Una concesión minera cubre este punto" : `${lista.length} concesiones mineras cubren este punto`}</p>${filas}<p class="nat-popup-d">Una concesión es un derecho a explorar o explotar: no es una mina en operación.</p><p class="nat-popup-pie">Catastro del INGEMMET, consultado ahora. Aquí no se pide ni se muestra el nombre del titular.</p>`);
+          ventana.setContent(`<p class="nat-popup-t">${lista.length === 1 ? "Una concesión minera cubre este punto" : `${lista.length} concesiones mineras cubren este punto`}</p>${filas}<p class="nat-popup-d">Una concesión es un derecho a explorar o explotar: no es una mina en operación.</p><p class="nat-popup-pie">Catastro del INGEMMET, consultado ahora. Quién la pidió está en su ficha (una persona, con un apellido tapado).</p>`);
         })
         .catch(() => ventana.setContent('<p class="nat-popup-t">El catastro no respondió</p><p class="nat-popup-d">El servidor del INGEMMET tarda a veces. Toca otra vez en un momento.</p>'));
     };
@@ -411,7 +411,10 @@ export default function AppMineria({ datos, base }: { datos: DatosMineria; base:
                 <span aria-hidden className="h-3 w-3 rounded-[2px] border" style={{ borderColor: `rgb(${COLOR_TITULADA.join(" ")})`, backgroundColor: `rgb(${COLOR_TITULADA.join(" ")} / 0.35)` }} /> Concesión minera titulada
               </li>
               <li className="flex items-center gap-2">
-                <span aria-hidden className="h-3 w-3 rounded-[2px] border" style={{ borderColor: `rgb(${COLOR_TRAMITE.join(" ")})`, backgroundColor: `rgb(${COLOR_TRAMITE.join(" ")} / 0.35)` }} /> Petitorio en trámite
+                <span aria-hidden className="h-3 w-3 rounded-[2px] border" style={{ borderColor: `rgb(${COLOR_TRAMITE.join(" ")})`, backgroundColor: `rgb(${COLOR_TRAMITE.join(" ")} / 0.35)` }} /> Petitorio en trámite (pedida, todavía sin título)
+              </li>
+              <li className="flex items-center gap-2">
+                <span aria-hidden className="h-3 w-3 rounded-[2px] border border-dashed" style={{ borderColor: `rgb(${COLOR_EXTINGUIDA.join(" ")})` }} /> Concesión extinguida
               </li>
               <li className="text-inkSoft">Las concesiones se ven al acercarte.</li>
             </>
@@ -558,7 +561,7 @@ export default function AppMineria({ datos, base }: { datos: DatosMineria; base:
   const panelCatastro = cat ? (
     <div>
       <div className="-mx-3 mb-2">
-        <InterruptorCapa activa={verCatastro} alCambiar={setVerCatastro} color={`rgb(${COLOR_TITULADA.join(" ")})`} nombre="Ver las concesiones en el mapa" texto="Tituladas en amarillo y petitorios en trámite en celeste. Acércate y toca una para ver su estado, su superficie y desde cuándo." />
+        <InterruptorCapa activa={verCatastro} alCambiar={setVerCatastro} color={`rgb(${COLOR_TITULADA.join(" ")})`} nombre="Ver las concesiones en el mapa" texto="Tituladas en amarillo, petitorios en trámite en celeste y extinguidas en gris. Acércate y toca una para ver su estado, quién la pidió y su ficha." />
       </div>
       <p className="text-meta leading-relaxed text-inkSoft">Lo que el Estado ya entregó para minería, según el catastro del INGEMMET. No es lo mismo que la minería que ve el satélite: una concesión es un derecho, no una mina en operación.</p>
       <div className="mt-3 grid grid-cols-2 gap-2">
@@ -713,7 +716,7 @@ export default function AppMineria({ datos, base }: { datos: DatosMineria; base:
         nombre="Sitios de minería ilegal"
         texto="SERNANP: los que registra en áreas protegidas y sus alrededores, con su estado."
       />
-      <InterruptorCapa activa={verCatastro} alCambiar={setVerCatastro} color={`rgb(${COLOR_TITULADA.join(" ")})`} nombre="Concesiones mineras" texto="INGEMMET: tituladas en amarillo y petitorios en trámite en celeste. Sin nombres de titulares. Se ven al acercarte." />
+      <InterruptorCapa activa={verCatastro} alCambiar={setVerCatastro} color={`rgb(${COLOR_TITULADA.join(" ")})`} nombre="Concesiones mineras" texto="INGEMMET: tituladas en amarillo, petitorios en trámite en celeste y extinguidas en gris. Se ven al acercarte." />
       <InterruptorCapa activa={capas.anp} alCambiar={(v) => setCapas((c) => ({ ...c, anp: v }))} color="rgb(120 230 150)" nombre="Áreas protegidas" texto="SERNANP, sólo el borde." />
       <InterruptorCapa
         activa={capas.imagen}

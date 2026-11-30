@@ -23,6 +23,7 @@ export function GET() {
     { ruta: "/petroleo", prioridad: 0.8 },
     { ruta: "/concesiones-forestales", prioridad: 0.8 },
     { ruta: "/concesiones-mineras", prioridad: 0.7 },
+    { ruta: "/concesiones-mineras/titulares", prioridad: 0.6 },
     { ruta: "/quien-incumple", prioridad: 0.8 },
     { ruta: "/normas", prioridad: 0.7 },
     { ruta: "/quien-responde", prioridad: 0.7 },

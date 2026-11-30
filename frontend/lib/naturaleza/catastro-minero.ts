@@ -150,7 +150,8 @@ export interface ConcesionEnLista {
 /** Las concesiones de un distrito (por su ubigeo), de la más nueva a la más vieja; hasta 2 000, el tope del catastro. */
 export function urlConcesionesLugar(ubigeo: string, callback?: string): string {
   const q = new URLSearchParams({
-    where: `DEMAGIS='${ubigeo.replace(/\D/g, "").slice(0, 6)}'`,
+    // El catastro anota todos los distritos que toca una concesión, separados por «;»: se busca el ubigeo adentro.
+    where: `DEMAGIS LIKE '%${ubigeo.replace(/\D/g, "").slice(0, 6)}%'`,
     outFields: "CODIGOU,LEYENDA,HECTAGIS,FEC_DENU,SUSTANCIA",
     // Sin resultRecordCount: este servicio no acepta paginar («Pagination is not supported»); devuelve hasta 2 000.
     orderByFields: "FEC_DENU DESC",

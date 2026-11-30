@@ -26,6 +26,9 @@ export interface Catastro {
   departamentos: ({ ubigeo: string; nombre: string } & LugarCatastro)[];
   /** [ubigeo, tituladas, ha tituladas, en trámite, ha en trámite] */
   distritos: [string, number, number, number, number][];
+  /** Los pedidos por año (FEC_DENU), por su estado de hoy: [año, tituladas, en trámite, extinguidas, otras]. */
+  por_anio?: [number, number, number, number, number][];
+  por_anio_departamento?: Record<string, [number, number, number, number, number][]>;
 }
 
 export const catastro = catastroJson as unknown as Catastro;

@@ -42,6 +42,7 @@ const SECCIONES: [string, string, string][] = [
   ["Petróleo y gas", "Los lotes con contrato, el oleoducto y con qué se cruzan", "/petroleo"],
   ["Concesiones forestales", "El bosque público dado en concesión: madera, conservación, turismo", "/concesiones-forestales"],
   ["Concesiones mineras", "Los derechos mineros del INGEMMET, distrito por distrito y cada uno con su ficha", "/concesiones-mineras"],
+  ["Quién pide las concesiones mineras", "Las empresas, personas y familias con más concesiones", "/concesiones-mineras/titulares"],
   ["Mar", "Quién pesca mes a mes y barco por barco, manchas de petróleo, áreas marinas y temperatura", "/mar"],
   ["Sitios Ramsar", "Los humedales de importancia internacional, con su límite", "/areas-protegidas/ramsar"],
   ["Puertos pesqueros", "A qué puertos entran los barcos de pesca, por bandera y mes", "/mar/puertos"],

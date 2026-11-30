@@ -31,7 +31,11 @@ interface Cuadro {
  * lo de antes se ve como era el lugar sin la concesión; lo de después, con ella. Se recorre tocando los años o con «Ver
  * la evolución». A 30 m un píxel es un cuadro de 30 por 30 metros: se ven así, sin suavizar.
  */
-export function EvolucionConcesion({ anillos, pedido, extincion, ayer, codigo }: { anillos: [number, number][][]; pedido: string | null; extincion: string | null; ayer: string; codigo: string }) {
+/** El color de cada estado, el mismo del mapa de minería (mapa/capas.ts). */
+const COLOR_ESTADO = { titulada: "rgb(255 200 60)", tramite: "rgb(120 200 255)", extinguida: "rgb(190 190 190)", otra: "rgb(255 214 10)" } as const;
+const NOMBRE_ESTADO = { titulada: "Concesión titulada", tramite: "Petitorio en trámite", extinguida: "Concesión extinguida", otra: "Concesión" } as const;
+
+export function EvolucionConcesion({ anillos, pedido, extincion, ayer, codigo, estado = "otra" }: { anillos: [number, number][][]; pedido: string | null; extincion: string | null; ayer: string; codigo: string; estado?: keyof typeof COLOR_ESTADO }) {
   const anioPedido = pedido ? Number(pedido.slice(0, 4)) : null;
   const anioFin = extincion ? Number(extincion.slice(0, 4)) : null;
 
@@ -170,15 +174,18 @@ export function EvolucionConcesion({ anillos, pedido, extincion, ayer, codigo }:
         <canvas ref={lienzo} width={Math.round(v.ancho * 2)} height={Math.round(v.alto * 2)} aria-hidden className="pointer-events-none absolute inset-0 h-full w-full [image-rendering:pixelated]" />
         <svg viewBox={`${v.x0} ${v.y0} ${v.ancho} ${v.alto}`} preserveAspectRatio="none" className="absolute inset-0 h-full w-full" role="img" aria-label={`El límite de la concesión ${codigo} sobre la imagen de ${actual.texto}`}>
           <path d={v.d} fill="rgb(255 255 255 / 0.08)" stroke="rgb(0 0 0 / 0.55)" strokeWidth={4} vectorEffect="non-scaling-stroke" />
-          <path d={v.d} fill="none" stroke="rgb(255 214 10)" strokeWidth={2} strokeDasharray="6 4" vectorEffect="non-scaling-stroke" />
+          <path d={v.d} fill="none" stroke={COLOR_ESTADO[estado]} strokeWidth={2} strokeDasharray={estado === "titulada" ? undefined : "6 4"} vectorEffect="non-scaling-stroke" />
         </svg>
         <div className="pointer-events-none absolute left-2 top-2 rounded-lg bg-black/70 px-2.5 py-1.5 text-white">
           <p key={actual.anio} className="nat-entra font-display text-cifra font-bold leading-none tabular-nums">{actual.anio}</p>
           <p className="mt-1 text-micro text-white/80">{actual.texto}</p>
         </div>
-        <p className={cn("pointer-events-none absolute right-2 top-2 rounded-lg px-2.5 py-1 text-micro font-semibold", fase(actual.anio) === "antes" ? "bg-black/70 text-white" : fase(actual.anio) === "fin" ? "bg-white/90 text-black" : "bg-[rgb(255_214_10)] text-black")}>
-          {rotuloFase[fase(actual.anio)]}
-        </p>
+        <div className="pointer-events-none absolute right-2 top-2 flex flex-col items-end gap-1">
+          <p className="flex items-center gap-1.5 rounded-lg bg-black/70 px-2.5 py-1 text-micro font-semibold text-white">
+            <span aria-hidden className="h-2.5 w-2.5 rounded-[2px] border" style={{ borderColor: COLOR_ESTADO[estado], background: COLOR_ESTADO[estado] }} /> {NOMBRE_ESTADO[estado]}
+          </p>
+          <p className={cn("rounded-lg px-2.5 py-1 text-micro font-semibold", fase(actual.anio) === "antes" ? "bg-black/70 text-white" : "bg-white/90 text-black")}>{rotuloFase[fase(actual.anio)]}</p>
+        </div>
         {minas?.total && verMinas && actual.anio >= 2018 ? (
           <p className="pointer-events-none absolute bottom-2 right-2 rounded-lg bg-black/70 px-2.5 py-1 text-micro text-white">
             <span aria-hidden className="mr-1.5 inline-block h-2.5 w-2.5 rounded-[2px] bg-[rgb(255_96_40)] align-middle" />
@@ -288,7 +295,7 @@ export function EvolucionConcesion({ anillos, pedido, extincion, ayer, codigo }:
       </section>
       <figcaption className="mt-2 flex flex-wrap items-center justify-between gap-2 text-micro leading-relaxed text-inkSoft">
         <span className="max-w-[70ch]">
-          La línea amarilla punteada es el límite de la concesión. Imágenes de 30 m de la NASA (GIBS): mosaicos Landsat de 1985 a 2000 y, desde 2016, el día más despejado de cada temporada seca (Landsat y Sentinel-2). Entre 2001 y 2015 no hay imágenes de 30 m abiertas para este visor.
+          La línea es el límite de la concesión, con el color de su estado: amarilla y continua si está titulada, celeste y punteada si es un petitorio en trámite, gris si se extinguió. Imágenes de 30 m de la NASA (GIBS): mosaicos Landsat de 1985 a 2000 y, desde 2016, el día más despejado de cada temporada seca (Landsat y Sentinel-2). Entre 2001 y 2015 no hay imágenes de 30 m abiertas para este visor.
         </span>
         <button
           type="button"

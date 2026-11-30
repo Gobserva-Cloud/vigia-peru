@@ -118,7 +118,7 @@ export default async function Datos(props: { searchParams?: Promise<{ tema?: str
           <ul className="grid divide-y divide-line sm:grid-cols-2 sm:divide-y-0 xl:grid-cols-4 xl:divide-x">
             {(
               [
-                ["Servidor MCP", "Veintitrés herramientas para un asistente: fichas, barcos, permisos, concesiones mineras, series y tablas.", "/mcp"],
+                ["Servidor MCP", "Veinticuatro herramientas para un asistente: fichas, barcos, permisos, concesiones mineras y sus titulares, series y tablas.", "/mcp"],
                 ["El catálogo", "Qué conjuntos hay, sus columnas, y las leyes con su historia.", "/datos/catalogo"],
                 ["La API, descrita", "OpenAPI 3.1, lista para un cliente o un cuaderno.", "/datos/openapi"],
                 ["Cada tabla", "Agrega formato=json; pagina con limite y desde.", "/datos/areas-protegidas?formato=json&limite=5"],

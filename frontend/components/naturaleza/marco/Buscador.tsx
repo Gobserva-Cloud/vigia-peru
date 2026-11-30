@@ -32,9 +32,10 @@ export const TIPO: Record<string, { texto: string; icono: NombreIconoPixel }> = 
   puerto: { texto: "Puerto", icono: "lugar" },
   lote: { texto: "Lote de petróleo o gas", icono: "satelite" },
   concesion: { texto: "Concesión forestal", icono: "deforestacion" },
+  minera: { texto: "Concesión minera", icono: "mineria" },
   datos: { texto: "Datos", icono: "fuentes" },
 };
-const ORDEN = ["seccion", "region", "provincia", "distrito", "area", "especie", "ley", "sancionado", "lote", "barco", "puerto", "comunidad", "concesion", "datos"];
+const ORDEN = ["minera", "seccion", "region", "provincia", "distrito", "area", "especie", "ley", "sancionado", "lote", "barco", "puerto", "comunidad", "concesion", "datos"];
 export const limpio = (s: string) => s.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
 
 export type Indexado = Hallazgo & { k: string };
@@ -64,6 +65,10 @@ export function hallar(datos: Indexado[], q: string, n: number): Indexado[] | nu
   const palabras = limpio(q).split(/\s+/).filter(Boolean);
   if (!palabras.length) return null;
   const agrupar = (lista: Indexado[]) => lista.slice(0, n).sort((a, b) => ORDEN.indexOf(a.t) - ORDEN.indexOf(b.t));
+  // Un código de derecho minero (siete a doce cifras, a veces con una letra y cifras al final): su ficha va primero.
+  const codigo = q.trim().toUpperCase().replace(/\s+/g, "");
+  if (/^[0-9]{7,12}(?:[A-Z][0-9]{0,2})?$/.test(codigo))
+    return [{ t: "minera", n: `Concesión minera ${codigo}`, d: "Su ficha en el catastro del INGEMMET: estado, hectáreas, historia y el lugar año por año", r: `/concesiones-mineras/${codigo}?desde=buscar`, k: codigo.toLowerCase() }];
   if (/^\d{2,6}$/.test(palabras.join(""))) {
     const u = palabras.join("");
     const porUbigeo = datos.filter((x) => x.u && (x.u === u || (u.length >= 2 && x.u.startsWith(u)))).sort((a, b) => (a.u!.length - b.u!.length) || a.n.localeCompare(b.n));

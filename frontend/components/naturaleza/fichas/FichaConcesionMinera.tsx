@@ -13,6 +13,7 @@ import type { NombreIconoPixel } from "../pixel/iconosPixel";
 import { Relacionado, type ItemRelacionado } from "./Relacionado";
 import { AccionesFicha } from "../piezas/AccionesFicha";
 import { Caja, Chip } from "../piezas/ui";
+import { TitularesDeConcesion } from "./DetalleTitular";
 
 
 /**
@@ -153,13 +154,16 @@ export function FichaConcesionMinera({ codigo, inicial, crucesIniciales, base, a
 
       <Caja id="evolucion" icono="satelite" titulo="El lugar, año por año" meta="Toca un año o pulsa «Ver la evolución». Lo pintado desde el pedido es la época con la concesión." className="mt-4 scroll-mt-24">
         {c.anillos.length ? (
-          <EvolucionConcesion anillos={c.anillos} pedido={c.pedido} extincion={c.extincion?.fecha ?? null} ayer={ayer} codigo={c.codigo} />
+          <EvolucionConcesion anillos={c.anillos} pedido={c.pedido} extincion={c.extincion?.fecha ?? null} ayer={ayer} codigo={c.codigo} estado={/TITUL/i.test(c.leyenda) ? "titulada" : /TR[AÁ]MITE/i.test(c.leyenda) ? "tramite" : /EXTIN/i.test(c.leyenda) ? "extinguida" : "otra"} />
         ) : (
           <p className="text-meta text-inkSoft">El catastro no trae el límite de esta concesión.</p>
         )}
       </Caja>
 
       <div className="mt-4 grid gap-4 lg:grid-cols-2">
+        <Caja icono="quien" titulo="Quién la pidió" meta="El titular según el catastro: una empresa con su nombre; una persona con el apellido materno tapado, como en Vigía." className="lg:col-span-2">
+          <TitularesDeConcesion codigo={c.codigo} base={base} />
+        </Caja>
         <Caja icono="normas" titulo="Su historia" meta="Lo que el catastro fecha, en orden.">
           <ol className="relative space-y-4">
             <span aria-hidden className="nat-camino-v absolute bottom-3 left-[1.05rem] top-3 w-1 opacity-50" />
@@ -204,7 +208,7 @@ export function FichaConcesionMinera({ codigo, inicial, crucesIniciales, base, a
       </div>
 
       <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
-        <Caja icono="fuentes" titulo="Todos sus datos en el catastro" meta="Los campos públicos del INGEMMET, sin el nombre del titular ni el de la concesión.">
+        <Caja icono="fuentes" titulo="Todos sus datos en el catastro" meta="Los campos públicos del INGEMMET, sin el nombre de la concesión (muchas veces es el de una persona).">
           <dl className="grid gap-x-6 sm:grid-cols-2">
             {datos
               .filter(([, v]) => v)
@@ -225,7 +229,7 @@ export function FichaConcesionMinera({ codigo, inicial, crucesIniciales, base, a
               <b className="font-semibold text-ink">Un petitorio todavía no da derechos.</b> Es un pedido que el INGEMMET evalúa.
             </li>
             <li>
-              <b className="font-semibold text-ink">Sin nombres.</b> El catastro trae al titular, que muchas veces es una persona; aquí no se pide ni se muestra.
+              <b className="font-semibold text-ink">Un apellido tapado.</b> Si el titular es una persona, sale con el apellido paterno, el materno tapado y sus nombres, como en Vigía; nunca su documento.
             </li>
           </ul>
           <p className="mt-3 border-t border-line pt-3 text-micro text-mute">

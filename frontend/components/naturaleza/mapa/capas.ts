@@ -83,13 +83,14 @@ export function rgbVar(nombre: string): [number, number, number] {
 }
 
 /**
- * El catastro minero del INGEMMET, dibujado por su propio servidor: sólo las concesiones tituladas (amarillo) y los
- * petitorios en trámite (celeste). Se le pide con un estilo propio y SIN etiquetas: el servidor rotula por defecto con el
+ * El catastro minero del INGEMMET, dibujado por su propio servidor: las concesiones tituladas (amarillo), los petitorios
+ * en trámite (celeste) y las extinguidas (gris, sólo el borde). Se le pide con un estilo propio y SIN etiquetas: el servidor rotula por defecto con el
  * nombre de la concesión y del titular, que muchas veces son personas, y eso aquí no se muestra.
  */
 export const INGEMMET = "https://geocatmin.ingemmet.gob.pe/arcgis/rest/services/SERV_CATASTRO_MINERO_WGS84/MapServer";
 export const COLOR_TITULADA = [255, 200, 60] as const;
 export const COLOR_TRAMITE = [120, 200, 255] as const;
+export const COLOR_EXTINGUIDA = [190, 190, 190] as const;
 const simboloCatastro = (c: readonly number[]) => ({ type: "esriSFS", style: "esriSFSSolid", color: [...c, 70], outline: { type: "esriSLS", style: "esriSLSSolid", color: [...c, 255], width: 1 } });
 export const INGEMMET_CONCESIONES =
   "&dynamicLayers=" +
@@ -98,7 +99,7 @@ export const INGEMMET_CONCESIONES =
       {
         id: 0,
         source: { type: "mapLayer", mapLayerId: 0 },
-        definitionExpression: "LEYENDA IN ('TITULADO','TRAMITE')",
+        definitionExpression: "LEYENDA IN ('TITULADO','TRAMITE','EXTINGUIDO')",
         drawingInfo: {
           showLabels: false,
           renderer: {
@@ -107,6 +108,7 @@ export const INGEMMET_CONCESIONES =
             uniqueValueInfos: [
               { value: "TITULADO", symbol: simboloCatastro(COLOR_TITULADA) },
               { value: "TRAMITE", symbol: simboloCatastro(COLOR_TRAMITE) },
+              { value: "EXTINGUIDO", symbol: { type: "esriSFS", style: "esriSFSNull", outline: { type: "esriSLS", style: "esriSLSDash", color: [...COLOR_EXTINGUIDA, 230], width: 1 } } },
             ],
           },
         },

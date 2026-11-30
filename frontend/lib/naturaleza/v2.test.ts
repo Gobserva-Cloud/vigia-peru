@@ -104,6 +104,24 @@ test("privacidad: ningún campo de persona natural, DNI ni RUC 10 en los datos",
     if (/^(ruc|titular|nombre|razon_social)$/i.test(clave)) assert.doesNotMatch(x, /(?<!\d)\d{8}(?!\d)/, `${archivo}${ruta}: algo con forma de DNI`);
   };
   for (const f of archivos) ver(leer(f), "", "", f);
+  // Los titulares de las concesiones mineras (titulares_mineros.py): toda persona natural con el apellido materno tapado.
+  const tit = join(RAIZ, "public", "naturaleza", "titulares-mineros");
+  if (existsSync(tit)) {
+    const tapado = (nombre: string, donde: string) => assert.match(nombre, / ••• |•••$/, `${donde}: una persona sin el apellido materno tapado`);
+    for (const sub of ["t", "d", "f"]) {
+      const dir = join(tit, sub);
+      if (!existsSync(dir)) continue;
+      for (const f of readdirSync(dir).filter((x) => x.endsWith(".json"))) {
+        const d = JSON.parse(readFileSync(join(dir, f), "utf-8")) as Record<string, { nombre?: string; tipo?: string; top?: { nombre: string; tipo: string }[]; miembros?: { nombre: string }[] }>;
+        for (const [k, r] of Object.entries(d)) {
+          if (sub === "t" && r.tipo === "p") tapado(r.nombre!, `titulares-mineros/t/${f} ${k}`);
+          if (sub === "d") for (const x of r.top ?? []) if (x.tipo === "p") tapado(x.nombre, `titulares-mineros/d/${f} ${k}`);
+          if (sub === "f") for (const x of r.miembros ?? []) tapado(x.nombre, `titulares-mineros/f/${f} ${k}`);
+          ver(r, "", "", `titulares-mineros/${sub}/${f}`);
+        }
+      }
+    }
+  }
   // El detalle de las sanciones del OEFA, que va aparte en public/ (sanciones.py): la misma revisión.
   const oefa = join(RAIZ, "public", "naturaleza", "sanciones-oefa");
   if (existsSync(oefa))

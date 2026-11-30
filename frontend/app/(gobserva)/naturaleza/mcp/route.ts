@@ -24,6 +24,9 @@ import { mineria } from "@/lib/naturaleza/mineria";
 import { provincias } from "@/lib/naturaleza/provincias";
 import { centroConcesion, codigoValido, estadoConcesion, leerConcesion, leerEnLista, sustanciaTexto, urlConcesion, urlConcesionesLugar, type ConcesionEnLista, type ConcesionFicha } from "@/lib/naturaleza/catastro-minero";
 import { lugarDe } from "@/lib/naturaleza/ubigeos";
+import titularesMinerosJson from "@/data/naturaleza/mineria_titulares.json";
+
+const titularesMineros = titularesMinerosJson as unknown as { consultado: string; nota: string; fuente: { nombre: string; url: string }; totales: Record<string, number>; empresas: unknown[]; personas: unknown[]; familias: unknown[] };
 import { crucesConcesion } from "@/lib/naturaleza/cruces-concesion";
 import { enSoles, medidasDe, partir, parteOefa } from "@/lib/naturaleza/sancion";
 import { ramsar } from "@/lib/naturaleza/ramsar";
@@ -33,7 +36,7 @@ import { anp, anpExtra, metas } from "@/lib/naturaleza/resumen";
 /**
  * El servidor MCP de Gobserva Naturaleza (https://naturaleza.gobserva.cloud/mcp), abierto y sin cuenta (2026-11-28, el
  * usuario: «tenemos que construir algún MCP de ello»). Habla JSON-RPC 2.0 sobre HTTP (el transporte «Streamable HTTP» del
- * Model Context Protocol, sin estado: cada POST se responde con un JSON) y expone veintitrés herramientas de sólo lectura sobre
+ * Model Context Protocol, sin estado: cada POST se responde con un JSON) y expone veinticuatro herramientas de sólo lectura sobre
  * los mismos datos que el sitio. Cada respuesta trae su fuente y el enlace a la página, para que el asistente cite.
  *
  * Privacidad: lo mismo que el sitio. Las sanciones sólo nombran personas jurídicas; no hay DNI ni RUC 10; los congresistas
@@ -647,6 +650,22 @@ const HERRAMIENTAS: { name: string; description: string; inputSchema: object; ru
     },
   },
   {
+    name: "titulares_mineros",
+    description: "Quién pide las concesiones mineras del Perú según el catastro del INGEMMET: las empresas y las personas con más concesiones (cuántas tituladas, en trámite y sus hectáreas vigentes, de qué año a qué año, en qué regiones) y las familias: dos a nueve personas con los mismos dos apellidos (casi siempre hermanos). Las personas naturales salen con el apellido materno tapado («QUISPE ••• JUAN»), como en Vigía. Úsala para «¿quién tiene más concesiones mineras?» o «¿hay familias que concentran concesiones?». `tipo`: empresas, personas o familias.",
+    inputSchema: { type: "object", properties: { tipo: { type: "string", enum: ["empresas", "personas", "familias"], description: "Qué lista: empresas (por defecto), personas o familias." }, limite: { type: "number", description: "Cuántos (hasta 100; 20 si no se dice)." } } },
+    run: (a) => {
+      const tipo = texto(a, "tipo") === "personas" ? "personas" : texto(a, "tipo") === "familias" ? "familias" : "empresas";
+      const limite = Math.min(100, Math.max(1, Number(a.limite) || 20));
+      const lista = (titularesMineros[tipo] as { id: number }[]).slice(0, limite);
+      return {
+        totales: titularesMineros.totales,
+        [tipo]: lista.map((x) => ({ ...x, url: `${H}/concesiones-mineras/titulares?${tipo === "familias" ? "f" : "t"}=${x.id}` })),
+        nota: titularesMineros.nota,
+        fuente: { ...titularesMineros.fuente, consultado: titularesMineros.consultado },
+      };
+    },
+  },
+  {
     name: "sitios_ramsar",
     description: "Los humedales del Perú inscritos en la Convención de Ramsar como de importancia internacional (lagos, pantanos, manglares, bosques inundables): su superficie, dónde están, cuántas comunidades indígenas tienen adentro y los focos de calor de la semana. Úsala para «¿qué humedales protege el Perú?» o «¿hay fuego en Pacaya Samiria?».",
     inputSchema: { type: "object", properties: { nombre: { type: "string", description: "Opcional: nombre del humedal, o parte." } } },
@@ -711,7 +730,7 @@ async function responder(p: Peticion): Promise<object | null> {
       return ok({
         protocolVersion: p.params?.protocolVersion ?? "2025-03-26",
         capabilities: { tools: {} },
-        serverInfo: { name: "gobserva-naturaleza", title: "Gobserva Naturaleza", version: "1.8.0" },
+        serverInfo: { name: "gobserva-naturaleza", title: "Gobserva Naturaleza", version: "1.9.0" },
         instructions: "Datos abiertos sobre los bosques, la minería, las áreas protegidas, los incendios, las sanciones y las leyes ambientales del Perú. Empieza por «buscar» si sólo tienes un nombre y por «lo_ultimo» si te preguntan qué pasó hace poco. Cita siempre la fuente y el enlace que trae cada respuesta. Una alerta de deforestación es un punto, no hectáreas; un foco de calor no siempre es un incendio; una sanción puede haber sido apelada.",
       });
     case "ping":
