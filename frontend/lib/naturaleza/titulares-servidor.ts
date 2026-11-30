@@ -21,6 +21,8 @@ export const titulares = titularesJson as unknown as {
   personas: Titular[];
   familias: Familia[];
   sancionadas: TitularSancionado[];
+  en_politica: Titular[];
+  en_politica_total: number;
 };
 
 let porNombre: Map<string, TitularSancionado> | null = null;

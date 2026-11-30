@@ -12,7 +12,7 @@ import { fechaCorta } from "@/lib/naturaleza/datos";
 import { hectareas } from "@/lib/naturaleza/formato";
 import { DEPARTAMENTOS } from "@/lib/naturaleza/regiones";
 import titularesJson from "@/data/naturaleza/mineria_titulares.json";
-import type { Familia, Titular } from "@/lib/naturaleza/titulares";
+import { frasePolitica, type Familia, type Titular } from "@/lib/naturaleza/titulares";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
@@ -33,8 +33,10 @@ const datos = titularesJson as unknown as {
   personas: Titular[];
   familias: Familia[];
   sancionadas: Titular[];
+  en_politica: Titular[];
+  en_politica_total: number;
 };
-type Vista = "empresas" | "personas" | "familias" | "sancionadas";
+type Vista = "empresas" | "personas" | "familias" | "sancionadas" | "politica";
 
 /**
  * Quién pide las concesiones mineras (Gobserva Naturaleza, 2026-11-30; el usuario: «persona natural sí mostramos, pero
@@ -48,8 +50,8 @@ export default async function TitularesMineros(props: { searchParams?: Promise<{
   const ruta = rutaEn(base, "/concesiones-mineras/titulares");
   const pedidoT = Number(sp?.t) || null;
   const pedidoF = Number(sp?.f) || null;
-  const ver: Vista = sp?.ver === "personas" || sp?.ver === "familias" || sp?.ver === "sancionadas" ? sp.ver : pedidoF ? "familias" : pedidoT && datos.personas.some((x) => x.id === pedidoT) ? "personas" : "empresas";
-  const lista: (Titular | Familia)[] = ver === "familias" ? datos.familias : ver === "personas" ? datos.personas : ver === "sancionadas" ? datos.sancionadas : datos.empresas;
+  const ver: Vista = sp?.ver === "personas" || sp?.ver === "familias" || sp?.ver === "sancionadas" || sp?.ver === "politica" ? sp.ver : pedidoF ? "familias" : pedidoT && datos.personas.some((x) => x.id === pedidoT) ? "personas" : "empresas";
+  const lista: (Titular | Familia)[] = ver === "familias" ? datos.familias : ver === "personas" ? datos.personas : ver === "sancionadas" ? datos.sancionadas : ver === "politica" ? datos.en_politica : datos.empresas;
   const paginas = Math.max(1, Math.ceil(lista.length / TAMANO));
   const pag = Math.min(Math.max(1, Number(sp?.pagina) || 1), paginas);
   const visibles = lista.slice((pag - 1) * TAMANO, pag * TAMANO);
@@ -79,6 +81,7 @@ export default async function TitularesMineros(props: { searchParams?: Promise<{
         { href: url({ ver: "personas" }), texto: "Personas", icono: "quien", cuenta: numero(datos.personas.length), activa: ver === "personas" },
         { href: url({ ver: "familias" }), texto: "Familias", icono: "lugar", cuenta: numero(datos.familias.length), activa: ver === "familias" },
         { href: url({ ver: "sancionadas" }), texto: "Sancionadas", icono: "alerta", cuenta: numero(datos.sancionadas.length), activa: ver === "sancionadas" },
+        { href: url({ ver: "politica" }), texto: "En la política", icono: "normas", cuenta: numero(datos.en_politica_total), activa: ver === "politica" },
       ]}
       lateral={
         <div className="space-y-2 rounded-xl border border-line p-3 text-micro leading-relaxed text-inkSoft">
@@ -106,10 +109,10 @@ export default async function TitularesMineros(props: { searchParams?: Promise<{
 
         <div>
           <h2 className="font-display text-titulo font-bold leading-tight tracking-[-0.02em] text-ink">
-            {ver === "familias" ? "Las familias con más concesiones" : ver === "personas" ? "Las personas con más concesiones" : ver === "sancionadas" ? "Las empresas titulares que también fueron sancionadas" : "Las empresas y entidades con más concesiones"}
+            {ver === "familias" ? "Las familias con más concesiones" : ver === "personas" ? "Las personas con más concesiones" : ver === "sancionadas" ? "Las empresas titulares que también fueron sancionadas" : ver === "politica" ? "Titulares que aportaron a la política o fueron candidatos" : "Las empresas y entidades con más concesiones"}
           </h2>
           <p className="mt-1 max-w-[70ch] text-meta leading-relaxed text-inkSoft">
-            {ver === "familias" ? "Personas con los mismos dos apellidos, sumadas." : ver === "personas" ? "Personas naturales, con el apellido materno tapado." : ver === "sancionadas" ? "Tienen concesiones mineras y figuran en las sanciones del OEFA, el OSINFOR o el SERFOR con el mismo nombre." : "Personas jurídicas: empresas, cooperativas y entidades del Estado."} De diez en diez; elige una para verla entera.
+            {ver === "familias" ? "Personas con los mismos dos apellidos, sumadas." : ver === "personas" ? "Personas naturales, con el apellido materno tapado." : ver === "sancionadas" ? "Tienen concesiones mineras y figuran en las sanciones del OEFA, el OSINFOR o el SERFOR con el mismo nombre." : ver === "politica" ? "Personas con concesiones mineras que figuran en la ONPE como aportantes a un partido o como candidatas, cruzadas por su nombre completo. Aportar y postular son legales." : "Personas jurídicas: empresas, cooperativas y entidades del Estado."} De diez en diez; elige una para verla entera.
           </p>
         </div>
 
@@ -140,7 +143,9 @@ export default async function TitularesMineros(props: { searchParams?: Promise<{
                   <span className="mt-0.5 block truncate text-micro text-inkSoft">
                     {fam
                       ? `${(x as Familia).personas} personas, ${hectareas(x.ha)} vigentes`
-                      : ver === "sancionadas" && (x as Titular).sancion
+                      : ver === "politica" && (x as Titular).politica
+                        ? frasePolitica((x as Titular).politica!)
+                        : ver === "sancionadas" && (x as Titular).sancion
                         ? `${numero((x as Titular).sancion!.oefa + (x as Titular).sancion!.osinfor + (x as Titular).sancion!.serfor)} sanciones, ${numero((x as Titular).tituladas)} tituladas, ${hectareas(x.ha)}`
                         : `${numero((x as Titular).tituladas)} tituladas, ${numero((x as Titular).en_tramite)} en trámite, ${hectareas(x.ha)}`}
                   </span>

@@ -116,6 +116,67 @@ def sancionadas() -> dict[str, dict]:
     return salida
 
 
+def sin_tildes_mayus(s: str) -> str:
+    import unicodedata
+    s = unicodedata.normalize("NFD", (s or "").upper())
+    return " ".join("".join(ch for ch in s if unicodedata.category(ch) != "Mn").split())
+
+
+def politica() -> dict[str, dict]:
+    """Los aportes y las candidaturas declarados a la ONPE (ONPE Claridad, ya descargado: la carpeta de la variable
+    ONPE_CLARIDAD o dataset/_raw/onpe_claridad del repositorio), por el nombre completo de la persona tal como lo escribe
+    el catastro («NOMBRES PATERNO MATERNO»). Un nombre que en la ONPE corresponde a más de un documento se descarta: no se
+    sabría cuál es. El documento sólo se usa aquí para eso; no se escribe en ninguna parte."""
+    import os
+    carpeta = Path(os.environ.get("ONPE_CLARIDAD") or (RAIZ.parent / "dataset" / "_raw" / "onpe_claridad"))
+    if not carpeta.exists():
+        print("sin datos de la ONPE: no se cruza con la política")
+        return {}
+    from mineria_financia import organizacion_limpia
+    docs: dict[str, set] = defaultdict(set)
+    aportes: dict[str, dict] = {}
+    vistos: set = set()
+    for archivo in sorted(carpeta.glob("*/*.json")):
+        if archivo.parent.name == "candidatos":
+            continue
+        d = json.loads(archivo.read_text(encoding="utf-8"))
+        proceso = d.get("proceso") or archivo.parent.name
+        org = organizacion_limpia(d.get("organizacion"))
+        for a in d.get("aportantes") or []:
+            if not a.get("apellidos"):
+                continue
+            nombre = sin_tildes_mayus(f"{a.get('nombres') or ''} {a.get('apellidos') or ''}")
+            doc = str(a.get("dni") or "").strip()
+            clave = (org, doc, a.get("fechaAporte"), round(float(a.get("monto") or 0), 2))
+            docs[nombre].add(doc)
+            if clave in vistos:
+                continue
+            vistos.add(clave)
+            r = aportes.setdefault(nombre, {"aportes": 0, "monto": 0.0, "organizaciones": defaultdict(float), "procesos": set()})
+            r["aportes"] += 1
+            r["monto"] += clave[3]
+            r["organizaciones"][org] += clave[3]
+            r["procesos"].add(proceso)
+    candidaturas: dict[str, list] = defaultdict(list)
+    for archivo in sorted((carpeta / "candidatos").glob("*.json")):
+        c = json.loads(archivo.read_text(encoding="utf-8"))
+        for x in c.get("candidatos") or []:
+            nombre = sin_tildes_mayus(f"{x.get('nombres') or ''} {x.get('apellidos') or ''}")
+            docs[nombre].add(str(x.get("dni") or "").strip())
+            candidaturas[nombre].append({"organizacion": organizacion_limpia(x.get("organizacion")), "proceso": x.get("proceso") or archivo.stem})
+    salida = {}
+    for nombre in set(aportes) | set(candidaturas):
+        if len(docs[nombre] - {""}) != 1:
+            continue
+        a = aportes.get(nombre)
+        cs = candidaturas.get(nombre, [])
+        salida[nombre] = {
+            **({"aportes": a["aportes"], "monto": round(a["monto"]), "organizaciones": [o for o, _ in sorted(a["organizaciones"].items(), key=lambda x: -x[1])[:3]]} if a else {}),
+            **({"candidaturas": [dict(t) for t in {tuple(sorted(c.items())) for c in cs}][:5]} if cs else {}),
+        }
+    return salida
+
+
 def procesar(filas: list[dict]) -> None:
     # 1. Cada titular con sus concesiones.
     tit: dict[str, dict] = {}
@@ -168,6 +229,10 @@ def procesar(filas: list[dict]) -> None:
             if s:
                 sancion_de[k] = s
 
+    # El cruce con la política: personas titulares que aportaron a un partido o fueron candidatas (por nombre completo).
+    pol = politica()
+    politica_de = {k: pol[sin_tildes_mayus(k)] for k, r in tit.items() if r["tipo"] == "p" and sin_tildes_mayus(k) in pol}
+
     def vigentes(cs: list) -> list:
         return [c for c in cs if c[1] in ("T", "R")]
 
@@ -186,6 +251,7 @@ def procesar(filas: list[dict]) -> None:
             "ha": round(sum(c[2] for c in v)), "desde": min(anios) if anios else None, "hasta": max(anios) if anios else None,
             "departamentos": [d for d, _ in sorted(deps.items(), key=lambda x: -x[1])[:5]],
             **({"familia": fam_de[k]} if k in fam_de else {}),
+            **({"politica": politica_de[k]} if k in politica_de else {}),
             **({"sancion": {"osinfor": sancion_de[k]["osinfor"], "serfor": sancion_de[k]["serfor"], "oefa": sancion_de[k]["oefa"], "nombre": sorted(sancion_de[k]["nombres"])[0]}} if k in sancion_de else {}),
         }
 
@@ -241,8 +307,11 @@ def procesar(filas: list[dict]) -> None:
         "empresas": empresas,
         "personas": personas,
         "familias": [resumen_familia(i + 1, m) for i, m in enumerate(familias[:100])],
+        # Las personas titulares que aportaron a la política o fueron candidatas (ONPE, por su nombre completo).
+        "en_politica": [resumen(k) for k in sorted(politica_de, key=lambda k: -len(tit[k]["concesiones"]))][:200],
+        "en_politica_total": len(politica_de),
         # Las empresas titulares que también fueron sancionadas: con todos los nombres con que figuran en las sanciones,
         # para hallarlas desde la ficha del sancionado.
         "sancionadas": [{**resumen(k), "nombres_en_sanciones": sorted(sancion_de[k]["nombres"])} for k in sorted(sancion_de, key=lambda k: -len(tit[k]["concesiones"]))],
     })
-    print(f"titulares: {len(tit)} ({sum(1 for r in tit.values() if r['tipo'] == 'e')} empresas), {len(familias)} familias de dos o más, {len(sancion_de)} empresas titulares también sancionadas")
+    print(f"titulares: {len(tit)} ({sum(1 for r in tit.values() if r['tipo'] == 'e')} empresas), {len(familias)} familias de dos o más, {len(sancion_de)} empresas titulares también sancionadas, {len(politica_de)} personas titulares en la política")

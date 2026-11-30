@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import { rutaEn } from "@/lib/gobserva";
 import { consultarCentros } from "@/lib/naturaleza/catastro-minero";
 import { hectareas } from "@/lib/naturaleza/formato";
-import { ESTADO_TITULAR, familia as leerFamilia, titular as leerTitular, titularesDe, type Familia, type Titular } from "@/lib/naturaleza/titulares";
+import { ESTADO_TITULAR, frasePolitica, familia as leerFamilia, titular as leerTitular, titularesDe, type Familia, type Titular } from "@/lib/naturaleza/titulares";
 import { cn } from "@/lib/utils";
 import { IconoPixel } from "../pixel/IconoPixel";
 import { FormaMapa, LeyendaForma } from "./FormaMapa";
@@ -155,6 +155,16 @@ export function DetalleTitular({ id, base, departamentos }: { id: number; base: 
         </section>
       ) : null}
 
+      {t.politica ? (
+        <section className="border-t border-line px-4 py-3.5 sm:px-5">
+          <p className="flex items-center gap-2 text-dato font-semibold text-ink">
+            <IconoPixel nombre="normas" tamano={14} className="text-granate" /> En la política
+          </p>
+          <p className="mt-1 text-meta leading-relaxed text-inkSoft">{frasePolitica(t.politica)}.</p>
+          <p className="mt-1 text-micro leading-relaxed text-mute">Según lo declarado a la ONPE, cruzado por el nombre completo (descartados los nombres que la ONPE tiene con más de un documento). Aportar y postular son legales.</p>
+        </section>
+      ) : null}
+
       {t.sancion ? (
         <section className="border-t border-line px-4 py-3.5 sm:px-5">
           <p className="flex items-center gap-2 text-dato font-semibold text-ink">
@@ -185,7 +195,7 @@ export function DetalleTitular({ id, base, departamentos }: { id: number; base: 
             <IconoPixel nombre="quien" tamano={14} className="text-granate" /> Su familia en el catastro
           </p>
           <p className="mt-1 text-meta leading-relaxed text-inkSoft">
-            Otras {n(fam.personas - 1)} {fam.personas - 1 === 1 ? "persona tiene" : "personas tienen"} sus mismos dos apellidos: entre todos, {n(fam.n)} concesiones y {hectareas(fam.ha)} vigentes. Casi siempre son hermanos; puede ser coincidencia.
+            {fam.personas - 1 === 1 ? "Otra persona tiene" : `Otras ${n(fam.personas - 1)} personas tienen`} sus mismos dos apellidos: entre todos, {n(fam.n)} concesiones y {hectareas(fam.ha)} vigentes. Casi siempre son hermanos; puede ser coincidencia.
           </p>
           <Link href={rutaEn(base, `/concesiones-mineras/titulares?f=${fam.id}`)} scroll={false} className="nat-boton mt-2 inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-line px-3 text-meta font-semibold text-ink hover:border-granate/60">
             Ver la familia {fam.rotulo} <IconoPixel nombre="flecha" tamano={10} className="text-granate" />
@@ -330,7 +340,7 @@ export function TitularesDeConcesion({ codigo, base }: { codigo: string; base: s
             <p className="mt-1 text-micro leading-relaxed text-inkSoft">
               Tiene {n(t.n)} {t.n === 1 ? "concesión" : "concesiones"} en el catastro ({n(t.tituladas)} tituladas, {n(t.en_tramite)} en trámite), {hectareas(t.ha)} vigentes
               {t.desde && t.hasta && t.desde !== t.hasta ? `, pedidas de ${t.desde} a ${t.hasta}` : t.desde ? `, pedida en ${t.desde}` : ""}.
-              {f ? ` Otras ${n(f.personas - 1)} personas comparten sus dos apellidos: ${n(f.n)} concesiones entre todos.` : ""}
+              {f ? ` ${f.personas - 1 === 1 ? "Otra persona comparte" : `Otras ${n(f.personas - 1)} personas comparten`} sus dos apellidos: ${n(f.n)} concesiones entre todos.` : ""}
             </p>
             <div className="mt-2 flex flex-wrap gap-2">
               {t.n > 1 ? (

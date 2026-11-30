@@ -23,6 +23,8 @@ export interface Titular {
   familia?: number;
   /** Si también fue sancionada (OSINFOR, SERFOR, OEFA), con uno de los nombres con que figura. */
   sancion?: { osinfor: number; serfor: number; oefa: number; nombre: string };
+  /** Si aportó a la política o fue candidata (ONPE, por su nombre completo). */
+  politica?: { aportes?: number; monto?: number; organizaciones?: string[]; candidaturas?: { organizacion: string; proceso: string }[] };
   concesiones?: ConcesionDeTitular[];
 }
 
@@ -65,6 +67,21 @@ export async function titularesDe(codigo: string): Promise<Titular[]> {
   const p = await parte(`${RAIZ}/${parteCodigo(codigo)}.json`);
   const ids = (p[codigo] as number[] | undefined) ?? [];
   return (await Promise.all(ids.map(titular))).filter((x): x is Titular => !!x);
+}
+
+/** «ERM2022» → «Regionales y municipales 2022». */
+export function nombreProceso(codigo: string): string {
+  const m = /^([A-Z]+)(\d{4})$/.exec(codigo);
+  const tipo: Record<string, string> = { EG: "Generales", ERM: "Regionales y municipales", ECE: "Congresales", EMC: "Municipales complementarias", IFA: "Informe anual" };
+  return m ? `${tipo[m[1]] ?? m[1]} ${m[2]}` : codigo;
+}
+
+/** La política de un titular en una frase: «Candidato por X (Regionales 2022). Aportó S/ 650 a Y». */
+export function frasePolitica(p: NonNullable<Titular["politica"]>): string {
+  const partes: string[] = [];
+  if (p.candidaturas?.length) partes.push(`Candidatura por ${p.candidaturas.map((c) => `${c.organizacion} (${nombreProceso(c.proceso)})`).join("; ")}`);
+  if (p.aportes) partes.push(`${p.aportes === 1 ? "Un aporte" : `${p.aportes} aportes`} por S/ ${(p.monto ?? 0).toLocaleString("es-PE")} a ${(p.organizaciones ?? []).join(", ")}`);
+  return partes.join(". ");
 }
 
 export const ESTADO_TITULAR: Record<ConcesionDeTitular[1], string> = { T: "Titulada", R: "En trámite", E: "Extinguida", O: "Otra" };
