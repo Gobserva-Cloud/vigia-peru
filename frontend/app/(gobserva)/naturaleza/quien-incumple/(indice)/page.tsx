@@ -14,6 +14,7 @@ import { numero } from "@/lib/formato";
 import { diaMes, fechaCorta } from "@/lib/naturaleza/datos";
 import { claveSancionado } from "@/lib/naturaleza/empresas";
 import { sanciones } from "@/lib/naturaleza/resumen";
+import { enSoles, partir } from "@/lib/naturaleza/sancion";
 import { cn } from "@/lib/utils";
 
 type Params = { ver?: string; q?: string; pagina?: string; dep?: string; anio?: string; sector?: string; tipo?: string; orden?: string; s?: string };
@@ -48,6 +49,10 @@ interface Tarjeta {
   fecha?: string | null;
   lineas: { etiqueta: string; texto: string; mono?: boolean }[];
   fuentes?: { nombre: string; n: number }[];
+  /** Por qué (OSINFOR): cada numeral citado, con lo que dice y su gravedad. */
+  porQue?: { codigo: string; texto: string | null; gravedad: string | null }[];
+  /** La multa en soles, con la UIT del año. */
+  soles?: string | null;
 }
 
 /** Lo que tiene cada sanción para filtrarla: su región, su año y su tipo (la medida, quién sancionó o el sector). */
@@ -121,7 +126,12 @@ export default async function QuienIncumple(props: { searchParams?: Promise<Para
       cifraEtiqueta: x.multa_uit ? "de multa" : undefined,
       chips: [...(x.medida ? [{ texto: x.medida, tono: tonoMedida(x.medida) }] : []), ...(x.titulo ? [{ texto: x.titulo }] : []), ...(x.departamento ? [{ texto: x.departamento }] : [])],
       fecha: x.anio ? String(x.anio) : null,
-      lineas: [...(x.infraccion ? [{ etiqueta: "Infracción", texto: x.infraccion }] : []), ...(x.resolucion ? [{ etiqueta: "Resolución", texto: x.resolucion, mono: true }] : [])],
+      lineas: [...(x.resolucion ? [{ etiqueta: "Resolución", texto: x.resolucion, mono: true }] : []), ...(x.titulo_hab ? [{ etiqueta: "Permiso", texto: `${x.titulo_hab}${x.area_ha ? `, ${x.area_ha.toLocaleString("es-PE")} ha` : ""}`, mono: true }] : [])],
+      porQue: partir(x.infraccion).flatMap((n) => n.items),
+      soles: x.multa_uit ? (() => {
+        const s = enSoles(x.multa_uit, x.anio);
+        return s ? `unos S/ ${s.soles.toLocaleString("es-PE")} con la UIT de ${s.anio}` : null;
+      })() : null,
     }));
   } else if (ver === "forestal") {
     tarjetas = enLista
@@ -291,7 +301,8 @@ export default async function QuienIncumple(props: { searchParams?: Promise<Para
                 return (
                   <li key={a.nombre} className="flex h-full min-w-0 flex-1 flex-col justify-end">
                     <Link href={cambia("anio", a.nombre)} scroll={false} aria-current={on ? "true" : undefined} title={`${a.nombre}: ${numero(a.n)} sanciones`} className={cn("nat-boton group flex h-full flex-col items-center justify-end gap-1 rounded-md", anio && !on && "opacity-50 hover:opacity-100")}>
-                      <span className={cn("font-mono text-micro tabular-nums", on ? "font-bold text-ink" : "text-inkSoft")}>{a.n >= 1000 ? `${Math.round(a.n / 100) / 10}k` : a.n}</span>
+                      {/* Con muchos años, la cifra sólo en el elegido y en el más alto (las demás, al pasar el puntero). */}
+                      <span className={cn("font-mono text-micro tabular-nums", on ? "font-bold text-ink" : "text-inkSoft", porAnio.length > 10 && !on && a.n !== maxAnio && "invisible group-hover:visible")}>{a.n >= 1000 ? `${Math.round(a.n / 100) / 10}k` : a.n}</span>
                       <span className={cn("block w-full rounded-t-sm transition-colors", on ? "bg-granate" : `${COLOR} group-hover:bg-granate`)} style={{ height: `${Math.max(3, (a.n / maxAnio) * 100)}%` }} />
                       <span className={cn("font-mono text-micro tabular-nums", on ? "font-bold text-ink" : "text-inkSoft")}>{a.nombre.slice(2)}</span>
                     </Link>
@@ -425,6 +436,7 @@ export default async function QuienIncumple(props: { searchParams?: Promise<Para
                       <span className="line-clamp-2 text-meta font-semibold leading-snug text-ink">{t.nombre}</span>
                       <span className="mt-0.5 flex flex-wrap items-center gap-x-2 text-micro text-inkSoft">
                         {t.chips[0] ? <span className={cn(t.chips[0].tono === "fuego" && "text-[rgb(var(--nat-fuego))]", t.chips[0].tono === "oro" && "text-[rgb(var(--nat-oro))]")}>{t.chips[0].texto}</span> : null}
+                        {t.porQue?.some((n) => n.gravedad === "muy grave") ? <span className="font-semibold text-[rgb(var(--nat-fuego))]">muy grave</span> : null}
                         {t.fecha ? <span className="font-mono">{t.fecha}</span> : null}
                       </span>
                     </span>
@@ -448,6 +460,7 @@ export default async function QuienIncumple(props: { searchParams?: Promise<Para
                           <div className="shrink-0 text-right">
                             <p className="font-display text-cifra font-bold leading-none tabular-nums text-ink">{t.cifra}</p>
                             {t.cifraEtiqueta ? <p className="mt-1 text-micro text-inkSoft">{t.cifraEtiqueta}</p> : null}
+                            {t.soles ? <p className="mt-0.5 text-micro text-inkSoft">{t.soles}</p> : null}
                           </div>
                         ) : null}
                       </div>
@@ -469,6 +482,22 @@ export default async function QuienIncumple(props: { searchParams?: Promise<Para
                               <p className="text-micro text-inkSoft">{f.nombre}</p>
                             </div>
                           ))}
+                        </div>
+                      ) : null}
+                      {t.porQue?.length ? (
+                        <div className="mt-4 border-t border-line pt-3">
+                          <p className="text-micro font-semibold text-inkSoft">Por qué</p>
+                          <ul className="mt-1.5 space-y-1.5">
+                            {t.porQue.map((n, k) => (
+                              <li key={`${n.codigo}-${k}`} className="flex gap-2 text-meta leading-relaxed text-ink">
+                                <span className="mt-0.5 grid h-6 min-w-6 shrink-0 place-items-center rounded-md bg-paperSoft px-1 font-mono text-micro font-bold ring-1 ring-inset ring-line">{n.codigo}</span>
+                                <span className="min-w-0">
+                                  {n.texto ?? "Numeral sin resumen: está en la norma."}
+                                  {n.gravedad ? <span className={cn("ml-1.5 whitespace-nowrap text-micro font-semibold", n.gravedad === "muy grave" ? "text-[rgb(var(--nat-fuego))]" : n.gravedad === "grave" ? "text-[rgb(var(--nat-oro))]" : "text-inkSoft")}>{n.gravedad}</span> : null}
+                                </span>
+                              </li>
+                            ))}
+                          </ul>
                         </div>
                       ) : null}
                       {t.lineas.length ? (

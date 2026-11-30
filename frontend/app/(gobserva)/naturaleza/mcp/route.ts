@@ -25,6 +25,7 @@ import { provincias } from "@/lib/naturaleza/provincias";
 import { centroConcesion, codigoValido, estadoConcesion, leerConcesion, leerEnLista, sustanciaTexto, urlConcesion, urlConcesionesLugar, type ConcesionEnLista, type ConcesionFicha } from "@/lib/naturaleza/catastro-minero";
 import { lugarDe } from "@/lib/naturaleza/ubigeos";
 import { crucesConcesion } from "@/lib/naturaleza/cruces-concesion";
+import { enSoles, medidasDe, partir, parteOefa } from "@/lib/naturaleza/sancion";
 import { ramsar } from "@/lib/naturaleza/ramsar";
 import { DEPARTAMENTOS, regiones, ubigeoDe } from "@/lib/naturaleza/regiones";
 import { anp, anpExtra, metas } from "@/lib/naturaleza/resumen";
@@ -470,7 +471,26 @@ const HERRAMIENTAS: { name: string; description: string; inputSchema: object; ru
       return {
         ...corta(s), departamentos: s.departamentos, primera: s.primera, ultima: s.ultima, en_todo_el_registro: s.enRegistro,
         por_entidad: Object.fromEntries((Object.keys(FUENTES_SANCION) as (keyof typeof FUENTES_SANCION)[]).filter((f) => s.porFuente[f]).map((f) => [FUENTES_SANCION[f].sigla, { sanciones: s.porFuente[f], que_vigila: FUENTES_SANCION[f].que }])),
-        sanciones_detalle: s.hechos.slice(0, 30).map((h) => ({ entidad: FUENTES_SANCION[h.fuente].sigla, fecha: h.fecha, medida: h.medida, multa_uit: h.multaUit, infraccion: h.infraccion, resolucion: h.resolucion, departamento: h.departamento, detalle: h.detalle })),
+        sanciones_detalle: s.hechos.slice(0, 30).map((h) => {
+          const plata = h.multaUit ? enSoles(h.multaUit, h.fecha) : null;
+          return {
+            entidad: FUENTES_SANCION[h.fuente].sigla,
+            fecha: h.fecha,
+            medida: h.medida,
+            que_significa: medidasDe(h.medida).map((m) => `${m.nombre}: ${m.que}`),
+            multa_uit: h.multaUit,
+            multa_soles_aprox: plata ? { soles: plata.soles, con_la_uit_de: plata.anio, nota: "Se paga con la UIT del día del pago." } : null,
+            infraccion: h.infraccion,
+            por_que: h.fuente === "osinfor" ? partir(h.infraccion).map((n) => ({ norma: n.nombre ?? n.clave, numerales: n.items.map((i) => ({ numeral: i.codigo, dice: i.texto, gravedad: i.gravedad, multa_uit: i.multa })) })) : undefined,
+            detalle_oefa: h.fuente === "oefa" && h.resolucion ? `${H}/naturaleza/sanciones-oefa/${parteOefa(h.resolucion)}.json` : undefined,
+            resolucion: h.resolucion,
+            permiso: h.permiso?.codigo ? h.permiso : undefined,
+            lugar: h.lugar?.distrito ? h.lugar : undefined,
+            recursos: h.recursos,
+            departamento: h.departamento,
+            detalle: h.detalle,
+          };
+        }),
         contratos_con_el_estado: s.ruc ? `https://vigia.gobserva.cloud/empresa/${s.ruc}` : null,
         nota: "Una sanción puede haber sido apelada o anulada después; la resolución permite comprobarlo. Son todas las que cada entidad publica en sus datos abiertos; el registro del OEFA llega hasta abril de 2024.",
       };

@@ -57,6 +57,8 @@ export interface NormaCitada {
   /** Como viene en el registro: «DS 007-2021-MIDAGRI MATERIA FORESTAL», «RLFFS 27308 ART. 363». */
   clave: string;
   nombre: string | null;
+  /** Qué cubre esa norma o ese artículo, en una frase. */
+  queEs: string | null;
   fuente: string | null;
   items: { codigo: string; texto: string | null; gravedad: string | null; multa: string | null }[];
 }
@@ -77,6 +79,7 @@ export function partir(infraccion: string | null): NormaCitada[] {
     salida.push({
       clave,
       nombre: norma?.nombre ?? null,
+      queEs: norma?.que_es ?? null,
       fuente: norma?.fuente ?? null,
       items: codigos.map((codigo) => {
         const it = norma?.items[codigo] ?? norma?.items[codigo.toUpperCase()];

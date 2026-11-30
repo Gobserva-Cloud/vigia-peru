@@ -59,22 +59,44 @@ function Parte({ icono, titulo, children }: { icono: "quien" | "normas" | "lugar
   );
 }
 
-/** Dónde abrir el documento de una resolución, según la entidad (data/naturaleza/infracciones.json → documentos). */
+/**
+ * Dónde abrir el documento de una resolución (data/naturaleza/infracciones.json → documentos): el OEFA y el SERFOR se
+ * buscan por número en gob.pe; el OSINFOR no tiene buscador por número, así que se busca su permiso en el Observatorio
+ * (la ficha del plan de manejo con sus resoluciones y su multa) y queda su registro de sanciones firmes, con el PDF.
+ */
 function Documento({ h }: { h: Hecho }) {
   const doc = diccionario.documentos?.[h.fuente];
+  const llenar = (u: string) => u.replace("{resolucion}", encodeURIComponent(h.resolucion ?? "")).replace("{permiso}", encodeURIComponent(h.permiso?.codigo ?? ""));
+  const enlaces =
+    h.fuente === "osinfor"
+      ? [
+          ...(h.permiso?.codigo && doc?.urls?.[0] ? [{ texto: `Buscar el permiso ${h.permiso.codigo} en el Observatorio del OSINFOR`, url: llenar(doc.urls[0]), principal: true }] : []),
+          ...(doc?.urls?.[1] ? [{ texto: "El registro de sanciones firmes del OSINFOR", url: doc.urls[1], principal: !h.permiso?.codigo }] : []),
+        ]
+      : doc?.urls?.[0] && h.resolucion
+        ? [{ texto: `Buscar la resolución en gob.pe (${FUENTES_SANCION[h.fuente].sigla})`, url: llenar(doc.urls[0]), principal: true }]
+        : [];
   return (
-    <div className="flex flex-wrap items-center gap-2">
-      {doc?.urls?.[0] ? (
-        <a href={doc.urls[0].replace("{resolucion}", encodeURIComponent(h.resolucion ?? ""))} target="_blank" rel="noopener noreferrer" className="nat-boton inline-flex min-h-11 items-center gap-2 rounded-xl bg-granate px-4 text-meta font-semibold text-paper">
-          Buscar la resolución en {FUENTES_SANCION[h.fuente].sigla} <ArrowUpRight size={14} aria-hidden />
-        </a>
-      ) : null}
-      {h.resolucion ? (
-        <div className="w-56 max-w-full">
-          <CopiarTexto texto={h.resolucion} etiqueta="Copiar el número" />
-        </div>
-      ) : null}
-      <p className="w-full text-micro leading-relaxed text-inkSoft">{doc?.como ?? "Con el número, la entidad la entrega por su mesa de partes o por transparencia."}</p>
+    <div className="space-y-2">
+      <div className="flex flex-wrap items-center gap-2">
+        {enlaces.map((e) => (
+          <a
+            key={e.url}
+            href={e.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={cn("nat-boton inline-flex min-h-11 max-w-full items-center gap-2 rounded-xl px-4 text-meta font-semibold", e.principal ? "bg-granate text-paper" : "border border-line text-ink hover:border-granate/60")}
+          >
+            <span className="min-w-0 truncate">{e.texto}</span> <ArrowUpRight size={14} aria-hidden className="shrink-0" />
+          </a>
+        ))}
+        {h.resolucion ? (
+          <div className="w-52 max-w-full">
+            <CopiarTexto texto={h.resolucion} etiqueta="Copiar el número" />
+          </div>
+        ) : null}
+      </div>
+      <p className="text-micro leading-relaxed text-inkSoft">{doc?.como ?? "Con el número, la entidad la entrega por su mesa de partes o por transparencia."}</p>
     </div>
   );
 }
@@ -103,7 +125,7 @@ function DetalleHecho({ h, base }: { h: Hecho; base: string }) {
             <p className="text-meta text-inkSoft">
               {plata ? (
                 <>
-                  unos <b className="font-semibold text-ink">{soles(plata.soles)}</b>, con la UIT de {plata.anio} ({soles(plata.uitAnio)})
+                  unos <b className="font-semibold text-ink">{soles(plata.soles)}</b> con la UIT de {plata.anio} ({soles(plata.uitAnio)}); se paga con la del día del pago
                 </>
               ) : (
                 "de multa"
@@ -140,6 +162,7 @@ function DetalleHecho({ h, base }: { h: Hecho; base: string }) {
                     </a>
                   ) : null}
                 </p>
+                {n.queEs ? <p className="mt-0.5 text-micro leading-relaxed text-inkSoft">{n.queEs}</p> : null}
                 <ul className="mt-1.5 space-y-1.5">
                   {n.items.map((it) => (
                     <li key={it.codigo} className="flex gap-2.5 rounded-xl border border-line bg-paperSoft p-2.5">
@@ -158,6 +181,7 @@ function DetalleHecho({ h, base }: { h: Hecho; base: string }) {
                 </ul>
               </div>
             ))}
+            {normas.some((n) => n.items.some((i) => i.multa)) ? <p className="text-micro leading-relaxed text-inkSoft">Los rangos de multa son los de la norma para cada infracción. La resolución calcula la multa final con sus criterios de graduación, y por eso puede salir distinta.</p> : null}
           </div>
         ) : h.infraccion ? (
           <p className="text-meta leading-relaxed text-ink">{h.infraccion}</p>
