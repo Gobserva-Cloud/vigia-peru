@@ -70,7 +70,9 @@ export function FichaConcesionMinera({ codigo, inicial, crucesIniciales, base, a
   }
 
   const e = estadoConcesion(c.leyenda);
-  const lugar = [c.distrito, c.provincia, c.departamento].filter(Boolean).map((x) => x!.charAt(0) + x!.slice(1).toLowerCase());
+  // «MADRE DE DIOS» → «Madre de Dios»: cada palabra con mayúscula, salvo los artículos y preposiciones.
+  const nombrePropio = (s: string) => s.toLowerCase().split(/\s+/).map((w, i) => (i > 0 && /^(de|del|la|las|los|el|y)$/.test(w) ? w : w.charAt(0).toUpperCase() + w.slice(1))).join(" ");
+  const lugar = [c.distrito, c.provincia, c.departamento].filter(Boolean).map((x) => nombrePropio(x!));
   const lugarTexto = lugar.length ? `${lugar[0]}${lugar.length > 1 ? ` (${lugar.slice(1).join(", ")})` : ""}` : null;
   const edad = c.pedido ? aniosEntre(c.pedido, c.extincion?.fecha ?? hoy) : null;
   const canchas = Math.round(c.ha / 0.714);
@@ -98,7 +100,8 @@ export function FichaConcesionMinera({ codigo, inicial, crucesIniciales, base, a
     ["Ubigeo", c.ubigeo],
     ["Carta nacional", c.carta],
     ["Zona UTM", c.zona],
-    ["Calificación del titular", c.calificacion],
+    // La calificación sólo si viene en palabras: el catastro a veces trae una letra sin leyenda pública.
+    ["Calificación del titular", c.calificacion && c.calificacion.length > 2 ? c.calificacion : null],
     ["Resolución de extinción", c.extincion?.resolucion ?? null],
     ["Catastro actualizado el", c.actualizado ? fechaLarga(c.actualizado) : null],
   ];

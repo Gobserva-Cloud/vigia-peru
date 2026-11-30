@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { cicatricesEn, type Cicatrices } from "@/lib/naturaleza/cicatrices";
+import { hectareas } from "@/lib/naturaleza/formato";
 import { cn } from "@/lib/utils";
 import { IconoPixel } from "../pixel/IconoPixel";
 import { LupaImagen } from "../piezas/LupaImagen";
@@ -79,9 +81,11 @@ export function EvolucionConcesion({ anillos, pedido, extincion, ayer, codigo }:
   }, [v.centro, ayer]);
 
   const cuadros = useMemo(() => [...fijos, ...recientes], [recientes]); // eslint-disable-line react-hooks/exhaustive-deps
-  // Se abre en el año del pedido (o el más cercano después); si no, en el último.
+  // Se abre en el año del pedido (o el más cercano después); si no, en el último. Si el satélite ve minería adentro, en el
+  // último año, para que se vea pintada de entrada (minasHay se fija cuando llegan las cicatrices).
   const [elegido, setElegido] = useState<number | null>(null);
-  const actual = cuadros.find((x) => x.anio === elegido) ?? cuadros.find((x) => anioPedido != null && x.anio >= anioPedido) ?? cuadros[cuadros.length - 1];
+  const [minasHay, setMinasHay] = useState(false);
+  const actual = cuadros.find((x) => x.anio === elegido) ?? (minasHay ? cuadros[cuadros.length - 1] : undefined) ?? cuadros.find((x) => anioPedido != null && x.anio >= anioPedido) ?? cuadros[cuadros.length - 1];
   const [corre, setCorre] = useState(false);
   const paso = useRef(0);
   useEffect(() => {
@@ -99,6 +103,46 @@ export function EvolucionConcesion({ anillos, pedido, extincion, ayer, codigo }:
     }, 1300);
     return () => window.clearInterval(t);
   }, [corre]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // La minería que ve el satélite (Amazon Mining Watch, desde 2018): dentro de la ventana para pintarla, dentro del límite
+  // para sumarla por año. Se pinta lo visto hasta el año de la imagen elegida; lo de ese mismo año, más claro.
+  const [minas, setMinas] = useState<Cicatrices | null>(null);
+  const [verMinas, setVerMinas] = useState(true);
+  useEffect(() => {
+    let vivo = true;
+    cicatricesEn(anillos, v)
+      .then((m) => {
+        if (!vivo) return;
+        setMinas(m);
+        setMinasHay(m.total > 0);
+      })
+      .catch(() => vivo && setMinas(null));
+    return () => {
+      vivo = false;
+    };
+  }, [anillos, v]);
+  const lienzo = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const cv = lienzo.current;
+    const g = cv?.getContext("2d");
+    if (!cv || !g) return;
+    g.clearRect(0, 0, cv.width, cv.height);
+    if (!minas || !verMinas) return;
+    const img = g.createImageData(cv.width, cv.height);
+    for (const m of minas.pixeles) {
+      if (m.anio > actual.anio || m.x >= cv.width || m.y >= cv.height) continue;
+      const k = (Math.floor(m.y) * cv.width + Math.floor(m.x)) * 4;
+      const nueva = m.anio === actual.anio;
+      img.data[k] = 255;
+      img.data[k + 1] = nueva ? 230 : 96;
+      img.data[k + 2] = nueva ? 70 : 40;
+      img.data[k + 3] = Math.round(255 * (0.45 + 0.5 * Math.sqrt(m.parte)));
+    }
+    g.putImageData(img, 0, 0);
+  }, [minas, verMinas, actual.anio]);
+  const aniosMina = minas ? Object.keys(minas.porAnio).map(Number).sort((a, b) => a - b) : [];
+  const hastaAhora = minas ? aniosMina.filter((a) => a <= actual.anio).reduce((s, a) => s + minas.porAnio[a], 0) : 0;
+  const maxMina = Math.max(0.01, ...aniosMina.map((a) => minas!.porAnio[a]));
 
   const fase = (anio: number) => (anioFin != null && anio >= anioFin ? "fin" : anioPedido != null && anio >= anioPedido ? "con" : "antes");
   const rotuloFase = { antes: "Antes del pedido", con: anioPedido && anioFin == null ? "Con la concesión pedida" : "Con la concesión", fin: "Ya extinguida" } as const;
@@ -123,6 +167,7 @@ export function EvolucionConcesion({ anillos, pedido, extincion, ayer, codigo }:
             ))}
           </div>
         ))}
+        <canvas ref={lienzo} width={Math.round(v.ancho * 2)} height={Math.round(v.alto * 2)} aria-hidden className="pointer-events-none absolute inset-0 h-full w-full [image-rendering:pixelated]" />
         <svg viewBox={`${v.x0} ${v.y0} ${v.ancho} ${v.alto}`} preserveAspectRatio="none" className="absolute inset-0 h-full w-full" role="img" aria-label={`El límite de la concesión ${codigo} sobre la imagen de ${actual.texto}`}>
           <path d={v.d} fill="rgb(255 255 255 / 0.08)" stroke="rgb(0 0 0 / 0.55)" strokeWidth={4} vectorEffect="non-scaling-stroke" />
           <path d={v.d} fill="none" stroke="rgb(255 214 10)" strokeWidth={2} strokeDasharray="6 4" vectorEffect="non-scaling-stroke" />
@@ -134,6 +179,12 @@ export function EvolucionConcesion({ anillos, pedido, extincion, ayer, codigo }:
         <p className={cn("pointer-events-none absolute right-2 top-2 rounded-lg px-2.5 py-1 text-micro font-semibold", fase(actual.anio) === "antes" ? "bg-black/70 text-white" : fase(actual.anio) === "fin" ? "bg-white/90 text-black" : "bg-[rgb(255_214_10)] text-black")}>
           {rotuloFase[fase(actual.anio)]}
         </p>
+        {minas?.total && verMinas && actual.anio >= 2018 ? (
+          <p className="pointer-events-none absolute bottom-2 right-2 rounded-lg bg-black/70 px-2.5 py-1 text-micro text-white">
+            <span aria-hidden className="mr-1.5 inline-block h-2.5 w-2.5 rounded-[2px] bg-[rgb(255_96_40)] align-middle" />
+            {hectareas(hastaAhora)} de minería adentro hasta {actual.anio}
+          </p>
+        ) : null}
         <div className="pointer-events-none absolute bottom-2 left-2 flex flex-col items-start gap-1" style={{ width: `${((kmEscala * v.pxKm) / v.ancho) * 100}%` }}>
           <span aria-hidden className="block h-1.5 w-full rounded-[1px] bg-white ring-1 ring-black/70" />
           <span className="rounded bg-black/70 px-1.5 py-0.5 text-micro text-white">{kmEscala.toLocaleString("es-PE")} km</span>
@@ -185,6 +236,56 @@ export function EvolucionConcesion({ anillos, pedido, extincion, ayer, codigo }:
           );
         })}
       </ol>
+      <section aria-label="La minería dentro de la concesión" className="mt-3 rounded-xl border border-line p-3">
+        <div className="flex flex-wrap items-start justify-between gap-2">
+          <div className="min-w-0">
+            <p className="flex items-center gap-2 text-dato font-semibold text-ink">
+              <span aria-hidden className="h-3 w-3 rounded-[2px] bg-[rgb(255_96_40)]" /> La minería que ve el satélite adentro
+            </p>
+            <p className="mt-0.5 max-w-[68ch] text-micro leading-relaxed text-inkSoft" aria-live="polite">
+              {!minas
+                ? "Leyendo las cicatrices de minería de Amazon Mining Watch…"
+                : !minas.cubierta
+                  ? "Amazon Mining Watch sólo mira la Amazonía: para este lugar no hay minería vista por satélite."
+                  : !minas.total
+                    ? "De 2018 a hoy, el satélite no ve cicatrices de minería dentro de su límite."
+                    : `Desde ${minas.primera}, el satélite ve ${hectareas(minas.total)} de minería dentro de su límite.${anioPedido && minas.primera && minas.primera < anioPedido ? ` Empezó antes del pedido de la concesión (${anioPedido}).` : ""} Ver minería en una concesión no dice si es legal: depende de sus permisos.`}
+            </p>
+          </div>
+          {minas?.pixeles.length ? (
+            <button type="button" aria-pressed={verMinas} onClick={() => setVerMinas((x) => !x)} className="nat-boton min-h-9 shrink-0 rounded-lg border border-line px-3 text-micro font-semibold text-ink hover:border-granate/60">
+              {verMinas ? "Ocultarla en la imagen" : "Pintarla en la imagen"}
+            </button>
+          ) : null}
+        </div>
+        {minas?.total ? (
+          <ol className="mt-3 flex h-24 items-end gap-1.5">
+            {aniosMina.map((a) => {
+              const cuadro = cuadros.find((x) => x.anio === a);
+              const on = actual.anio === a;
+              return (
+                <li key={a} className="flex h-full min-w-0 flex-1 flex-col justify-end">
+                  <button
+                    type="button"
+                    disabled={!cuadro}
+                    onClick={() => {
+                      setCorre(false);
+                      setElegido(a);
+                    }}
+                    title={`${a}: ${hectareas(minas.porAnio[a])} nuevas${cuadro ? "" : " (sin imagen despejada ese año)"}`}
+                    className={cn("nat-boton group flex h-full w-full flex-col items-center justify-end gap-1 disabled:cursor-default", !on && "opacity-80 hover:opacity-100")}
+                  >
+                    <span className={cn("font-mono text-micro tabular-nums", on ? "font-bold text-ink" : "text-inkSoft")}>{minas.porAnio[a] >= 10 ? Math.round(minas.porAnio[a]) : minas.porAnio[a].toLocaleString("es-PE", { maximumFractionDigits: 1 })}</span>
+                    <span aria-hidden className={cn("block w-full rounded-t-sm", on ? "bg-[rgb(255_230_70)] ring-1 ring-ink" : "bg-[rgb(255_96_40)]")} style={{ height: `${Math.max(4, (minas.porAnio[a] / maxMina) * 100)}%` }} />
+                    <span className={cn("font-mono text-micro tabular-nums", on ? "font-bold text-ink" : "text-inkSoft")}>{a}</span>
+                  </button>
+                </li>
+              );
+            })}
+          </ol>
+        ) : null}
+        {minas?.total ? <p className="mt-1.5 text-micro text-mute">Hectáreas nuevas cada año, dentro del límite. Toca un año para ver su imagen. Amazon Mining Watch (Earth Genome), CC BY 4.0.</p> : null}
+      </section>
       <figcaption className="mt-2 flex flex-wrap items-center justify-between gap-2 text-micro leading-relaxed text-inkSoft">
         <span className="max-w-[70ch]">
           La línea amarilla punteada es el límite de la concesión. Imágenes de 30 m de la NASA (GIBS): mosaicos Landsat de 1985 a 2000 y, desde 2016, el día más despejado de cada temporada seca (Landsat y Sentinel-2). Entre 2001 y 2015 no hay imágenes de 30 m abiertas para este visor.
