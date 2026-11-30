@@ -11,6 +11,7 @@ import { ultimaClara, type Sensor } from "../fechasSatelite";
 import { IconoPixel } from "../IconoPixel";
 import { Capturable } from "./Capturable";
 import { SERNANP, SERNANP_BORDES, COLOR_TITULADA, COLOR_TRAMITE, INGEMMET, INGEMMET_CONCESIONES, capaArcgis, capaDecodificada, consultarCatastro, esc, recorte } from "../mapa/capas";
+import { Aviso, Bloque, CifraViva } from "./Bloques";
 import { Espacio, FilaLugar, InterruptorCapa, PanelApp } from "./Espacio";
 import { MineriaHistoria, type SerieMineria } from "./MineriaHistoria";
 import { atenuarFondo, useMapaBase, volar } from "./useMapaBase";
@@ -461,17 +462,49 @@ export default function AppMineria({ datos, base }: { datos: DatosMineria; base:
     </div>
   );
 
+  const elDepto = depto ? datos.departamentos.find((d) => d.ubigeo === depto) ?? null : null;
   const resumen = (
-    <div className="space-y-6">
-      <section aria-labelledby="m-anios">
-        <div className="flex items-baseline justify-between gap-3">
-          <h2 id="m-anios" className="font-display text-bloque font-bold text-ink">
-            Cuánto crece cada año
-          </h2>
-          <span className="text-micro text-inkSoft">toca un año</span>
-        </div>
-        <p className="mt-1 text-micro text-inkSoft">La primera barra junta todo lo que había hasta {primero}.</p>
-        <div className="mt-3 flex h-28 items-end gap-1.5">
+    <div className="space-y-3">
+      <CifraViva
+        valor={elDepto ? ha(elDepto.ha) : ha(fila.ha_acumuladas)}
+        texto={
+          elDepto ? (
+            <>
+              de minería vista por el satélite <b className="font-semibold text-ink">en {elDepto.nombre}</b>, en total.
+            </>
+          ) : (
+            <>
+              de minería vista por el satélite en la Amazonía <b className="font-semibold text-ink">hasta {anio}</b>{anio === primero ? "" : `; ${ha(fila.ha_nuevas)} son de ese año`}.
+            </>
+          )
+        }
+        filtrado={anio !== ultimo || !!depto}
+        alQuitar={() => {
+          setCorriendo(false);
+          setAnio(ultimo);
+          setDepto(null);
+        }}
+      />
+      <Bloque
+        icono="incendios"
+        titulo="Cuánto crece cada año"
+        pista={`Toca un año y el mapa muestra hasta ahí. La primera barra junta todo lo que había hasta ${primero}.`}
+        id="m-anios"
+        accion={
+          <button
+            type="button"
+            onClick={() => {
+              if (!corriendo && anio >= ultimo) setAnio(primero);
+              setCorriendo((v) => !v);
+            }}
+            aria-label={corriendo ? "Pausar" : "Reproducir el avance de la minería año por año"}
+            className="nat-boton grid h-10 w-10 place-items-center rounded-xl bg-granate text-paper"
+          >
+            <IconoPixel nombre={corriendo ? "pausa" : "play"} tamano={14} />
+          </button>
+        }
+      >
+        <div className="flex h-28 items-end gap-1.5">
           {datos.anios.map((x) => (
             <button
               key={x.anio}
@@ -493,15 +526,12 @@ export default function AppMineria({ datos, base }: { datos: DatosMineria; base:
             </button>
           ))}
         </div>
-        <p className="mt-3 text-meta leading-relaxed text-inkSoft">
-          En {anio}, el satélite vio <b className="font-semibold text-ink">{ha(fila.ha_nuevas)}</b> {anio === primero ? "de minería, todo lo que ya había hasta entonces" : "nuevas de minería"}; en total, {ha(fila.ha_acumuladas)} hasta ese año.
+        <p className="mt-3 text-micro leading-relaxed text-inkSoft">
+          En {anio}, el satélite vio <b className="font-semibold text-ink">{ha(fila.ha_nuevas)}</b> {anio === primero ? "de minería, todo lo que ya había hasta entonces" : "nuevas de minería"}.
         </p>
-      </section>
-      <section aria-labelledby="m-dep">
-        <h2 id="m-dep" className="font-display text-bloque font-bold text-ink">
-          Por departamento
-        </h2>
-        <div className="mt-2 -mx-3">
+      </Bloque>
+      <Bloque icono="lugar" titulo="Por departamento" pista="Toca uno y el mapa va ahí." id="m-dep">
+        <div className="-mx-1.5">
           {datos.departamentos.map((d) => (
             <FilaLugar
               key={d.ubigeo}
@@ -514,11 +544,11 @@ export default function AppMineria({ datos, base }: { datos: DatosMineria; base:
             />
           ))}
         </div>
-      </section>
-      <p className="rounded-xl bg-paperSoft p-3 text-meta leading-relaxed text-inkSoft">
+      </Bloque>
+      <Aviso titulo="Estar inscrito no es tener permiso para minar en cualquier lugar.">
         Aparte, {formato.format(datos.reinfo.total)} mineros están inscritos en el proceso de formalización (REINFO, INGEMMET)
-        {datos.reinfo.actualizado ? ` al ${fechaCorta(datos.reinfo.actualizado)}` : ""}. Estar inscrito no es tener permiso para minar en cualquier lugar.
-      </p>
+        {datos.reinfo.actualizado ? ` al ${fechaCorta(datos.reinfo.actualizado)}` : ""}.
+      </Aviso>
       {datos.financia ? (
         <a href={rutaEn(base, "/aportes?desde=mineria")} className="nat-boton group flex min-h-14 items-center gap-3 rounded-xl border border-line bg-paper px-3.5 py-2.5 hover:border-granate/50">
           <span aria-hidden className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-granate-50 text-granate">

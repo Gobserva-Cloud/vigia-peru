@@ -11,6 +11,7 @@ import { IconoPixel } from "../IconoPixel";
 import { Capturable } from "./Capturable";
 import { GIBS } from "../fechasSatelite";
 import { SERNANP, SERNANP_BORDES, capaArcgis, rgbVar, esc, recorte } from "../mapa/capas";
+import { Aviso, Bloque, CifraViva, Segmentos } from "./Bloques";
 import { Espacio, FilaLugar, InterruptorCapa, PanelApp } from "./Espacio";
 import { HistoriaFocos, type SerieFocos } from "./HistoriaFocos";
 import { atenuarFondo, useMapaBase, volar } from "./useMapaBase";
@@ -303,20 +304,80 @@ export default function AppIncendios({ datos, base }: { datos: DatosIncendios; b
       </button>
     ) : null;
 
+  const filtrado = ventana !== "7d" || sinBaja || soloAnp || dia != null;
+  const cuenta24 = datos.focos.filter((f) => f[3] === 0).length;
+
   const regiones = (
-    <div className="space-y-4">
-      {nota}
-      <section aria-labelledby="f-dep">
-        <h2 id="f-dep" className="font-display text-bloque font-bold text-ink">
-          Dónde, en 7 días
-        </h2>
-        <div className="-mx-3 mt-2">
+    <div className="space-y-3">
+      <CifraViva
+        valor={`${formato.format(visibles.length)} ${visibles.length === 1 ? "foco" : "focos"}`}
+        texto={
+          <>
+            de calor en el mapa: <b className="font-semibold text-ink">{dia != null ? "el día elegido" : ventana === "24h" ? "últimas 24 horas" : "últimos 7 días"}</b>
+            {sinBaja ? ", sin los de confianza baja" : ""}
+            {soloAnp ? ", sólo dentro de áreas protegidas" : ""}.
+          </>
+        }
+        filtrado={filtrado}
+        alQuitar={() => {
+          setVentana("7d");
+          setSinBaja(false);
+          setSoloAnp(false);
+          setDia(null);
+        }}
+      />
+
+      <Bloque icono="incendios" titulo="Cuándo" pista="En amarillo vivo, los de las últimas 24 horas." id="f-cuando">
+        <Segmentos
+          etiqueta="Ventana de tiempo"
+          columnas={2}
+          valor={dia != null ? "7d" : ventana}
+          alCambiar={(v) => {
+            setVentana(v);
+            setDia(null);
+          }}
+          opciones={[
+            { clave: "24h", texto: "Últimas 24 horas", cuenta: cuenta24 },
+            { clave: "7d", texto: "Últimos 7 días", cuenta: datos.focos.length },
+          ]}
+        />
+      </Bloque>
+
+      <Bloque icono="alerta" titulo="Qué focos" pista="Un foco de confianza baja puede ser un techo caliente o un reflejo." id="f-cuales">
+        <Segmentos
+          etiqueta="Confianza"
+          columnas={2}
+          valor={sinBaja ? "sin" : "todos"}
+          alCambiar={(v) => setSinBaja(v === "sin")}
+          opciones={[
+            { clave: "todos", texto: "Todos" },
+            { clave: "sin", texto: "Sin los de confianza baja", cuenta: datos.focos.filter((f) => f[4] !== 0).length },
+          ]}
+        />
+        <div className="mt-1.5">
+          <Segmentos
+            etiqueta="Dónde caen"
+            columnas={2}
+            valor={soloAnp ? "anp" : "todo"}
+            alCambiar={(v) => setSoloAnp(v === "anp")}
+            opciones={[
+              { clave: "todo", texto: "En todo el país" },
+              { clave: "anp", texto: "Dentro de áreas protegidas", cuenta: datos.focos.filter((f) => f[7]).length },
+            ]}
+          />
+        </div>
+      </Bloque>
+
+      <Bloque icono="lugar" titulo="Dónde, en 7 días" pista="Toca una región y el mapa va ahí." id="f-dep">
+        <div className="-mx-1.5">
           {(todasDep ? datos.departamentos : datos.departamentos.slice(0, 10)).map((d) => (
             <FilaLugar key={d.ubigeo} titulo={d.nombre} cifra={formato.format(d.n)} barra={d.n / maxDep} tono="fuego" activa={depto === d.ubigeo} onClick={() => irADepto(d.ubigeo)} />
           ))}
         </div>
         {verTodas(todasDep, () => setTodasDep((v) => !v), datos.departamentos.length)}
-      </section>
+      </Bloque>
+
+      <Aviso titulo="Foco no es incendio.">{datos.nota}</Aviso>
     </div>
   );
 

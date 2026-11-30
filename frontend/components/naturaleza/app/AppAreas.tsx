@@ -11,6 +11,7 @@ import { Responsables } from "./Responsables";
 import { IconoPixel } from "../IconoPixel";
 import { BarrasAnios } from "../comun";
 import { GEOBOSQUES, SERNANP, SERNANP_BORDES, capaArcgis, capasGeobosques, esc, huecoImagen } from "../mapa/capas";
+import { Bloque, CifraViva } from "./Bloques";
 import { Espacio, FilaLugar, InterruptorCapa, PanelApp } from "./Espacio";
 import { useMapaBase, volar } from "./useMapaBase";
 
@@ -264,6 +265,22 @@ export default function AppAreas({ datos, base, inicial }: { datos: DatosAreas; 
 
   const listaPanel = (
     <div className="space-y-3">
+      <CifraViva
+        valor={`${lista.length.toLocaleString("es-PE")} ${lista.length === 1 ? "área" : "áreas"}`}
+        texto={
+          <>
+            {ver === "deforestacion" ? "con bosque perdido adentro este año" : ver === "mineria" ? "con sitios de minería ilegal adentro" : "protegidas"}: <b className="font-semibold text-ink">{haCorto(lista.reduce((s2, a) => s2 + a.hectareas, 0))}</b> en total{q.trim() ? `, que coinciden con «${q.trim()}»` : ""}.
+          </>
+        }
+        filtrado={!!q.trim() || ver !== "deforestacion" || ambito !== ""}
+        alQuitar={() => {
+          setQ("");
+          setAmbito("");
+          cambiarVer("deforestacion");
+        }}
+      />
+      <Bloque icono="explorar" titulo="Qué áreas ver" pista="Busca por nombre o departamento, o quédate con las que tienen pérdida o minería." id="ap-ver">
+      <div className="space-y-3">
       <label className="relative block">
         <span className="sr-only">Buscar un área por nombre o departamento</span>
         <IconoPixel nombre="explorar" tamano={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-mute" />
@@ -316,8 +333,11 @@ export default function AppAreas({ datos, base, inicial }: { datos: DatosAreas; 
           ))}
         </div>
       ) : null}
+      </div>
+      </Bloque>
+      <Bloque icono="areas" titulo={ver === "deforestacion" ? "Las que más bosque perdieron" : ver === "mineria" ? "Las que más minería tienen" : "De la más grande a la más chica"} pista="Toca una: el mapa va ahí y se abre su detalle." id="ap-lista">
       {visibles.length ? (
-        <div className="-mx-3">
+        <div className="-mx-1.5">
           {visibles.map((a) => (
             <FilaLugar
               key={a.codigo}
@@ -334,7 +354,7 @@ export default function AppAreas({ datos, base, inicial }: { datos: DatosAreas; 
       ) : (
         <p className="rounded-xl border border-dashed border-line p-4 text-center text-meta text-inkSoft">Ningún área coincide con «{q}».</p>
       )}
-      <div className="flex items-center justify-between gap-2 border-t border-line pt-3">
+      <div className="mt-2 flex items-center justify-between gap-2 border-t border-line pt-3">
         <button
           type="button"
           disabled={pag <= 1}
@@ -355,6 +375,7 @@ export default function AppAreas({ datos, base, inicial }: { datos: DatosAreas; 
           Siguientes
         </button>
       </div>
+      </Bloque>
     </div>
   );
 
