@@ -14,6 +14,9 @@ import { Relacionado, type ItemRelacionado } from "./Relacionado";
 import { AccionesFicha } from "../piezas/AccionesFicha";
 import { Caja, Chip } from "../piezas/ui";
 import { TitularesDeConcesion } from "./DetalleTitular";
+import { AlrededorConcesion } from "./AlrededorConcesion";
+import { ExpedienteIngemmet } from "./ExpedienteIngemmet";
+import { deConcesion } from "@/lib/naturaleza/titulares";
 
 
 /**
@@ -38,6 +41,17 @@ export function FichaConcesionMinera({ codigo, inicial, crucesIniciales, base, a
   }, [codigo, inicial]);
 
   const ficha = typeof c === "object" ? c : null;
+  // Su nombre («PUÑUNCITO 7»), de los archivos de titulares: sólo si no parece el de una persona.
+  const [nombre, setNombre] = useState<string | null>(null);
+  useEffect(() => {
+    let vivo = true;
+    deConcesion(codigo)
+      .then((x) => vivo && setNombre(x.nombre))
+      .catch(() => undefined);
+    return () => {
+      vivo = false;
+    };
+  }, [codigo]);
   const centro = ficha ? centroConcesion(ficha) : null;
   useEffect(() => {
     if (cruces || !centro) return;
@@ -76,6 +90,9 @@ export function FichaConcesionMinera({ codigo, inicial, crucesIniciales, base, a
   const lugar = [c.distrito, c.provincia, c.departamento].filter(Boolean).map((x) => nombrePropio(x!));
   const lugarTexto = lugar.length ? `${lugar[0]}${lugar.length > 1 ? ` (${lugar.slice(1).join(", ")})` : ""}` : null;
   const edad = c.pedido ? aniosEntre(c.pedido, c.extincion?.fecha ?? hoy) : null;
+  // Menos de un año: en meses («7 meses»), no «0 años».
+  const meses = c.pedido ? Math.max(0, Math.floor((Date.parse(c.extincion?.fecha ?? hoy) - Date.parse(c.pedido)) / (30.44 * 864e5))) : null;
+  const edadTexto = edad == null ? "Sin dato" : edad >= 1 ? `${edad} ${edad === 1 ? "año" : "años"}` : meses ? `${meses} ${meses === 1 ? "mes" : "meses"}` : "Días";
   const canchas = Math.round(c.ha / 0.714);
   const extinta = /EXTIN/i.test(c.leyenda);
   const frase = `${e.texto === "Petitorio en trámite" ? "Un pedido" : "Un derecho"} de ${ha(c.ha)} para minería ${sustanciaTexto(c.sustancia)}${lugarTexto ? ` en ${lugarTexto}` : ""}${c.pedido ? `, pedido el ${fechaLarga(c.pedido)}` : ""}. ${extinta ? `Se extinguió${c.extincion?.fecha ? ` el ${fechaLarga(c.extincion.fecha)}` : ""}.` : /TR[AÁ]MITE/i.test(c.leyenda) ? "Sigue en trámite: todavía no da derecho a explorar ni explotar." : "Está titulada: su titular tiene derecho a explorar y explotar, con los permisos ambientales que exige la ley."}`;
@@ -91,6 +108,7 @@ export function FichaConcesionMinera({ codigo, inicial, crucesIniciales, base, a
 
   const datos: [string, string | null][] = [
     ["Código", c.codigo],
+    ["Nombre", nombre],
     ["Estado", c.tipoEstado ?? e.texto],
     ["Sustancia", sustanciaTexto(c.sustancia)],
     ["Hectáreas", ha(c.ha)],
@@ -118,7 +136,16 @@ export function FichaConcesionMinera({ codigo, inicial, crucesIniciales, base, a
               {lugar.length ? <Chip tono="neutro">{lugar[lugar.length - 1]}</Chip> : null}
             </div>
             <h1 className="mt-3 font-display text-cifra font-bold leading-tight tracking-[-0.02em] text-ink sm:text-titulo">
-              Concesión minera <span className="font-mono tabular-nums">{c.codigo}</span>
+              {nombre ? (
+                <>
+                  {nombre}
+                  <span className="mt-1 block font-mono text-bloque font-semibold tabular-nums text-inkSoft">Concesión minera {c.codigo}</span>
+                </>
+              ) : (
+                <>
+                  Concesión minera <span className="font-mono tabular-nums">{c.codigo}</span>
+                </>
+              )}
             </h1>
             <p className="mt-2 max-w-[68ch] text-cuerpo leading-relaxed text-inkSoft">{frase}</p>
             <div className="mt-4 flex flex-wrap gap-2">
@@ -138,7 +165,7 @@ export function FichaConcesionMinera({ codigo, inicial, crucesIniciales, base, a
             {(
               [
                 [ha(c.ha), `unas ${canchas.toLocaleString("es-PE")} canchas de fútbol`, "acento"],
-                [edad != null ? `${edad} ${edad === 1 ? "año" : "años"}` : "Sin dato", extinta ? "duró desde el pedido" : "desde el pedido", "neutro"],
+                [edadTexto, extinta ? "duró desde el pedido" : "desde el pedido", "neutro"],
                 [c.pedido ? c.pedido.slice(0, 4) : "Sin dato", "año del pedido", "neutro"],
                 [/TITUL/i.test(c.leyenda) ? "Titulada" : /TR[AÁ]MITE/i.test(c.leyenda) ? "En trámite" : extinta ? "Extinguida" : e.texto, "estado hoy", e.tono],
               ] as const
@@ -164,6 +191,20 @@ export function FichaConcesionMinera({ codigo, inicial, crucesIniciales, base, a
         <Caja icono="quien" titulo="Quién la pidió" meta="El titular según el catastro: una empresa con su nombre; una persona con el apellido materno tapado, como en Vigía." className="lg:col-span-2">
           <TitularesDeConcesion codigo={c.codigo} base={base} />
         </Caja>
+        <Caja
+          id="expediente"
+          icono="normas"
+          titulo="El expediente en el INGEMMET"
+          meta="Su estado, dónde está el trámite, sus resoluciones y sus pagos, preguntados ahora al SIDEMCAT, el sistema de derechos mineros."
+          className="scroll-mt-24 lg:col-span-2"
+        >
+          <ExpedienteIngemmet codigo={c.codigo} hoy={hoy} />
+        </Caja>
+        {c.anillos.length ? (
+          <Caja icono="explorar" titulo="Alrededor" meta="Las concesiones que tocan su límite y lo que se pidió cerca hace poco, preguntado ahora al catastro." className="lg:col-span-2">
+            <AlrededorConcesion anillos={c.anillos} codigo={c.codigo} base={base} hoy={hoy} />
+          </Caja>
+        ) : null}
         <Caja icono="normas" titulo="Su historia" meta="Lo que el catastro fecha, en orden.">
           <ol className="relative space-y-4">
             <span aria-hidden className="nat-camino-v absolute bottom-3 left-[1.05rem] top-3 w-1 opacity-50" />
@@ -208,7 +249,7 @@ export function FichaConcesionMinera({ codigo, inicial, crucesIniciales, base, a
       </div>
 
       <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
-        <Caja icono="fuentes" titulo="Todos sus datos en el catastro" meta="Los campos públicos del INGEMMET, sin el nombre de la concesión (muchas veces es el de una persona).">
+        <Caja icono="fuentes" titulo="Todos sus datos en el catastro" meta="Los campos públicos del INGEMMET. Si el nombre de la concesión parece el de una persona, no se muestra.">
           <dl className="grid gap-x-6 sm:grid-cols-2">
             {datos
               .filter(([, v]) => v)

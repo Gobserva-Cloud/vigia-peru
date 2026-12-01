@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Search } from "lucide-react";
 import { ConcesionesDelDistrito } from "@/components/naturaleza/fichas/ConcesionesDelDistrito";
+import { QuienPideAqui } from "@/components/naturaleza/fichas/QuienPideAqui";
 import { IconoPixel } from "@/components/naturaleza/pixel/IconoPixel";
 import { Caja, Tablero } from "@/components/naturaleza/piezas/ui";
 import { rutaEn, urlCanonica } from "@/lib/gobserva";
@@ -155,6 +156,8 @@ export default async function ConcesionesMineras(props: { searchParams?: Promise
             <p className="mt-2 text-micro leading-relaxed text-mute">Por el año en que se formuló el pedido, pintado según el estado de hoy. Las concesiones viejas que ya no están en el catastro no se cuentan.</p>
           </section>
         ) : null}
+
+        {region ? <QuienPideAqui ubigeo={region} lugar={DEPARTAMENTOS[region]} base={base} className="bg-paper" /> : null}
 
         {!region ? (
         <section aria-labelledby="t-quien" className="rounded-2xl border border-line bg-paper p-4 sm:p-5">

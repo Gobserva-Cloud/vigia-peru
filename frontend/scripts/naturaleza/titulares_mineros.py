@@ -7,8 +7,9 @@ FEC_DENU, DEMAGIS). Escribe:
 
   data/naturaleza/mineria_titulares.json        los que más concesiones tienen (empresas y personas) y las familias más
                                                  grandes, para la página /concesiones-mineras/titulares (lo lee el servidor)
-  public/naturaleza/titulares-mineros/NN.json   por cada concesión, los números de su titular o titulares (parte = suma de
-                                                 los caracteres del código, módulo 64; igual que lib/naturaleza/formato.ts)
+  public/naturaleza/titulares-mineros/NN.json   por cada concesión, su nombre («n», si no parece el de una persona) y los
+                                                 números de su titular o titulares («t»); parte = suma de los caracteres del
+                                                 código, módulo 64 (igual que lib/naturaleza/titulares.ts)
   public/naturaleza/titulares-mineros/t/NN.json cada titular con todas sus concesiones (parte = número de titular, módulo 64)
   public/naturaleza/titulares-mineros/f/NN.json cada familia con sus miembros (parte = número de familia, módulo 64)
   public/naturaleza/titulares-mineros/d/NN.json en cada distrito y región, quién tiene más concesiones (parte = ubigeo de
@@ -182,6 +183,7 @@ def procesar(filas: list[dict]) -> None:
     # 1. Cada titular con sus concesiones.
     tit: dict[str, dict] = {}
     por_concesion: dict[str, list[str]] = {}
+    nombre_de: dict[str, str] = {}
     # En cada distrito (todos los que toca la concesión), cuántas concesiones tiene cada titular.
     por_distrito: dict[str, dict[str, int]] = defaultdict(lambda: defaultdict(int))
     for f in filas:
@@ -197,6 +199,8 @@ def procesar(filas: list[dict]) -> None:
             r = tit.setdefault(t["llave"], {"mostrar": t["mostrar"], "tipo": t["tipo"], "familia": t["familia"], "concesiones": []})
             r["concesiones"].append([codigo, estado, ha, anio, dep])
             llaves.append(t["llave"])
+        if f.get("CONCESION"):
+            nombre_de[codigo] = espacios(str(f["CONCESION"])).upper()
         if llaves:
             por_concesion[codigo] = llaves
             ubis = [u for u in dict.fromkeys(x.strip() for x in str(f.get("DEMAGIS") or "").split(";")) if len(u) == 6 and u.isdigit()]
@@ -281,9 +285,34 @@ def procesar(filas: list[dict]) -> None:
         }
     for sub in ("", "t", "f", "d"):
         (SALIDA / sub).mkdir(parents=True, exist_ok=True)
+    # El nombre de la concesión, sólo si no parece el de una persona: si comparte dos palabras con el de su titular persona
+    # («JUAN QUISPE 2020» de JUAN QUISPE MAMANI) o si todas sus palabras son nombres o apellidos de personas del catastro.
+    palabras = lambda s: set(re.findall(r"[A-Z]{3,}", sin_tildes_mayus(s)))  # noqa: E731
+    de_personas: set[str] = set()
+    for k, r in tit.items():
+        if r["tipo"] == "p":
+            de_personas |= palabras(k)
+
+    def nombre_seguro(codigo: str, llaves: list[str]) -> str | None:
+        n = nombre_de.get(codigo)
+        if not n:
+            return None
+        ws = palabras(n)
+        if any(tit[k]["tipo"] == "p" and len(ws & palabras(k)) >= 2 for k in llaves):
+            return None
+        if len(ws) >= 2 and ws <= de_personas:
+            return None
+        return n
+
     partes_c: dict[int, dict] = defaultdict(dict)
-    for codigo, llaves in por_concesion.items():
-        partes_c[parte_codigo(codigo)][codigo] = [num[k] for k in llaves]
+    ocultos = 0
+    for codigo in set(por_concesion) | set(nombre_de):
+        llaves = por_concesion.get(codigo, [])
+        nombre = nombre_seguro(codigo, llaves)
+        if nombre_de.get(codigo) and not nombre:
+            ocultos += 1
+        partes_c[parte_codigo(codigo)][codigo] = {**({"n": nombre} if nombre else {}), "t": [num[k] for k in llaves]}
+    print(f"nombres de concesión: {len(nombre_de) - ocultos} publicados, {ocultos} no (parecen de una persona)")
     partes_t: dict[int, dict] = defaultdict(dict)
     for k in tit:
         partes_t[num[k] % PARTES][str(num[k])] = {**resumen(k), "concesiones": sorted(tit[k]["concesiones"], key=lambda c: -(c[3] or 0))}

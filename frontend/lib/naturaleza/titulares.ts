@@ -62,10 +62,17 @@ export async function familia(id: number): Promise<Familia | null> {
   return (p[String(id)] as Familia | undefined) ?? null;
 }
 
+/** Lo que se sabe de una concesión por su código: su nombre (si no parece el de una persona) y los números de sus titulares. */
+export async function deConcesion(codigo: string): Promise<{ nombre: string | null; ids: number[] }> {
+  const p = await parte(`${RAIZ}/${parteCodigo(codigo)}.json`);
+  const x = p[codigo] as { n?: string; t?: number[] } | number[] | undefined;
+  if (Array.isArray(x)) return { nombre: null, ids: x };
+  return { nombre: x?.n ?? null, ids: x?.t ?? [] };
+}
+
 /** Los titulares de una concesión (uno o varios), con su resumen. */
 export async function titularesDe(codigo: string): Promise<Titular[]> {
-  const p = await parte(`${RAIZ}/${parteCodigo(codigo)}.json`);
-  const ids = (p[codigo] as number[] | undefined) ?? [];
+  const { ids } = await deConcesion(codigo);
   return (await Promise.all(ids.map(titular))).filter((x): x is Titular => !!x);
 }
 

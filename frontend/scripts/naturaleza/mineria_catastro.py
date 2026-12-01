@@ -4,8 +4,8 @@ Concesiones mineras, en números → frontend/data/naturaleza/mineria_catastro.j
 Fuente: INGEMMET, catastro minero (GEOCATMIN, ArcGIS REST, sin clave):
   SERV_CATASTRO_MINERO_WGS84/MapServer/0
 
-El catastro trae el nombre del titular y el de la concesión. El nombre de la concesión no se pide. El del titular va a
-titulares_mineros.py: una empresa con su nombre; una persona natural con el apellido paterno, el materno tapado y sus
+El catastro trae el nombre del titular y el de la concesión. Los dos van a titulares_mineros.py: el de la concesión se
+publica sólo si no parece el de una persona; el del titular, una empresa con su nombre; una persona natural con el apellido paterno, el materno tapado y sus
 nombres, como en Vigía (el usuario, 2026-11-30). Ningún nombre completo de persona se escribe.
 
 El servicio no pagina ni da estadísticas: se baja por rangos del identificador, sin geometría.
@@ -52,7 +52,7 @@ def main() -> None:
     filas = []
     for i in range(0, len(ids), PASO):
         a, b = ids[i], ids[min(i + PASO, len(ids)) - 1]
-        d = arcgis(f"{CAPA}/query", {"where": f"OBJECTID>={a} AND OBJECTID<={b}", "outFields": "CODIGOU,LEYENDA,SUSTANCIA,DEMAGIS,HECTAGIS,FEC_DENU,TIT_CONCES", "returnGeometry": "false"})
+        d = arcgis(f"{CAPA}/query", {"where": f"OBJECTID>={a} AND OBJECTID<={b}", "outFields": "CODIGOU,CONCESION,LEYENDA,SUSTANCIA,DEMAGIS,HECTAGIS,FEC_DENU,TIT_CONCES", "returnGeometry": "false"})
         lote = [f["attributes"] for f in d.get("features", [])]
         if d.get("exceededTransferLimit"):
             raise SystemExit(f"el rango {a}-{b} vino cortado: no se escribe")

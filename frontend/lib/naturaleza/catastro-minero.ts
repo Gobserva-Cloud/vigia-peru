@@ -226,3 +226,42 @@ export async function consultarCentros(codigos: string[], tope = 400): Promise<R
   }
   return salida;
 }
+
+/** Una concesión vecina: la que toca o se superpone con el límite de otra, o una que está cerca. */
+export interface ConcesionVecina {
+  codigo: string;
+  leyenda: string;
+  ha: number;
+  pedido: string | null;
+}
+
+const leerVecina = (a: Record<string, unknown>): ConcesionVecina => ({ codigo: texto(a.CODIGOU) ?? "", leyenda: (texto(a.LEYENDA) ?? "").toUpperCase(), ha: Number(a.HECTAGIS) || 0, pedido: dia(a.FEC_DENU) });
+
+/** Las concesiones que tocan o se superponen con un límite (sin contarla a ella misma). */
+export async function consultarVecinas(anillos: [number, number][][], codigo: string): Promise<ConcesionVecina[]> {
+  const q = new URLSearchParams({
+    geometry: JSON.stringify({ rings: anillos, spatialReference: { wkid: 4326 } }),
+    geometryType: "esriGeometryPolygon",
+    inSR: "4326",
+    spatialRel: "esriSpatialRelIntersects",
+    outFields: "CODIGOU,LEYENDA,HECTAGIS,FEC_DENU",
+    returnGeometry: "false",
+    f: "json",
+  });
+  const d = await jsonp<Respuesta>((cb) => `${CATASTRO_MINERO}/query?${q.toString()}&callback=${cb}`, 25_000);
+  return (d.features ?? []).map((f) => leerVecina(f.attributes)).filter((x) => x.codigo && x.codigo !== codigo);
+}
+
+/**
+ * Lo que hay alrededor de un límite: las concesiones a `km` kilómetros (una caja en grados, aproximada) y, de ellas, las
+ * pedidas desde `desde` (ISO).
+ */
+export async function consultarCerca(anillos: [number, number][][], km: number, desde: string): Promise<{ todas: ConcesionVecina[]; nuevas: ConcesionVecina[] }> {
+  const pts = anillos.flat();
+  const g = km / 111;
+  const caja = { xmin: Math.min(...pts.map((p) => p[0])) - g, ymin: Math.min(...pts.map((p) => p[1])) - g, xmax: Math.max(...pts.map((p) => p[0])) + g, ymax: Math.max(...pts.map((p) => p[1])) + g, spatialReference: { wkid: 4326 } };
+  const base = { geometry: JSON.stringify(caja), geometryType: "esriGeometryEnvelope", inSR: "4326", spatialRel: "esriSpatialRelIntersects", outFields: "CODIGOU,LEYENDA,HECTAGIS,FEC_DENU", returnGeometry: "false", f: "json" };
+  const pedir = (where: string) => jsonp<Respuesta>((cb) => `${CATASTRO_MINERO}/query?${new URLSearchParams({ ...base, where }).toString()}&callback=${cb}`, 25_000);
+  const [todas, nuevas] = await Promise.all([pedir("1=1"), pedir(`FEC_DENU >= DATE '${desde.slice(0, 10)}'`)]);
+  return { todas: (todas.features ?? []).map((f) => leerVecina(f.attributes)), nuevas: (nuevas.features ?? []).map((f) => leerVecina(f.attributes)) };
+}
