@@ -6,6 +6,7 @@ import { CALIFICACION, SIDEMCAT_FICHA, SIDEMCAT_PDF, SIDEMCAT_PDF_VIGENCIA, expe
 import { cn } from "@/lib/utils";
 import { IconoPixel } from "../pixel/IconoPixel";
 import { Chip, type Tono } from "../piezas/ui";
+import { ObiBuscando } from "../pixel/ObiBuscando";
 
 const VISIBLES = 10;
 
@@ -71,14 +72,7 @@ interface Datos {
 }
 
 function Cargando() {
-  return (
-    <div aria-live="polite" className="grid gap-2 sm:grid-cols-3">
-      {[0, 1, 2].map((i) => (
-        <div key={i} className="h-24 animate-pulse rounded-xl border border-line bg-paperSoft" />
-      ))}
-      <p className="text-meta text-inkSoft sm:col-span-3">Preguntando al SIDEMCAT del INGEMMET…</p>
-    </div>
-  );
+  return <ObiBuscando texto="Preguntando al INGEMMET" detalle="Su estado, sus resoluciones y sus pagos, en el SIDEMCAT" />;
 }
 
 function Tarjeta({ valor, etiqueta, nota, tono = "neutro", icono }: { valor: string; etiqueta: string; nota?: string | null; tono?: Tono; icono: "normas" | "ubicacion" | "mineria" }) {

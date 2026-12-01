@@ -210,6 +210,20 @@ la búsqueda» mientras el mapa deja sólo lo elegido.
   titular: sale sólo cuando el OSINFOR sancionó a una persona jurídica con el código del contrato
   (`concesiones-forestales/datos`, campo `titulares`).
 
+## 4b3. Pixel art y movimiento (2026-12-01)
+
+El usuario: «mejores animaciones, pixel art más detallado». Las criaturas van al doble de detalle sin redibujarlas a mano:
+`scripts/pixel/detalle.py` las escala con EPX (diagonales suaves, borde nítido) y les da volumen con luz y sombra de tono
+corrido (luz hacia el ámbar, sombra hacia el violeta) y trama en la parte baja; `CriaturaPixel` las dibuja del mismo
+tamaño de siempre (`DETALLE = 2`) y los ojos quietos parpadean (`.nat-parpado`). Para redibujar una criatura se edita su
+versión 1× en `criaturas.py` y se corre el script.
+
+El momento propio del movimiento es **Obi trabajando** (`pixel/ObiBuscando.tsx`): mientras algo llega (barcos, titulares,
+el expediente del INGEMMET, el catastro), Obi flota con su haz sobre un suelo de cuadros que corre a pasos, con el texto
+de qué se trae. El panel de cada app cambia de pestaña en tres saltos (`.nat-panel-entra`, `.nat-pestana[aria-selected]`)
+y los números de los filtros saltan al cambiar (`.nat-cifra-cambia`, con `key` en el valor). Todo a pasos y quieto con
+movimiento reducido.
+
 ## 4c. Velocidad (2026-12-01)
 
 - **La caché de borde:** `naturaleza.gobserva.cloud` entra por el Worker `gobserva-borde`

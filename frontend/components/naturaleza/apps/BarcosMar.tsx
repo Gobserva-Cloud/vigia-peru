@@ -9,6 +9,7 @@ import { IconoPixel } from "../pixel/IconoPixel";
 import { esc } from "../mapa/capas";
 import { guardarUrl } from "../piezas/Volver";
 import type { MapaBase } from "./useMapaBase";
+import { ObiBuscando } from "../pixel/ObiBuscando";
 
 /**
  * Buscar barcos (Gobserva Naturaleza; rehecho el 2026-12-01, el usuario: «esto está demasiado apilado y no tiene
@@ -468,9 +469,13 @@ export function BarcosMar({ mb, base, limite, franjaMillas, banderaInicial, barc
 
   if (!fichas)
     return (
-      <p className="rounded-xl bg-paperSoft p-3 text-meta text-inkSoft" aria-live="polite">
-        {fallo ? "No se pudieron cargar las fichas de los barcos. Recarga la página." : "Cargando los barcos…"}
-      </p>
+      fallo ? (
+        <p className="rounded-xl bg-paperSoft p-3 text-meta text-inkSoft" aria-live="polite">
+          No se pudieron cargar las fichas de los barcos. Recarga la página.
+        </p>
+      ) : (
+        <ObiBuscando texto="Trayendo los barcos" detalle="Sus señales del último año, de Global Fishing Watch" />
+      )
     );
 
   const control = "min-h-10 w-full rounded-lg border border-line bg-paper px-2.5 text-meta text-ink focus:border-granate focus:outline-none";
@@ -819,7 +824,7 @@ export function BarcosMar({ mb, base, limite, franjaMillas, banderaInicial, barc
       <div role="tablist" aria-label="Qué buscar" className="grid grid-cols-4 gap-1 rounded-xl border border-line bg-paperSoft p-1">
         {ques.map((x) => (
           <button key={x.k} type="button" role="tab" aria-selected={que === x.k} onClick={() => setQue(x.k)} className={cn("nat-boton min-h-12 rounded-lg px-1 text-micro font-semibold leading-tight", que === x.k ? "bg-paper text-ink shadow-sm" : "text-inkSoft hover:text-ink")}>
-            <span className="block font-display text-dato font-bold tabular-nums">{n(x.n)}</span>
+            <span key={x.n} className="nat-cifra-cambia block font-display text-dato font-bold tabular-nums">{n(x.n)}</span>
             {x.t}
           </button>
         ))}
@@ -837,7 +842,7 @@ export function BarcosMar({ mb, base, limite, franjaMillas, banderaInicial, barc
                 ] as const
               ).map(([k, t]) => (
                 <button key={k} type="button" aria-pressed={zona === k} disabled={conteos.porZona[k] === 0 && zona !== k} onClick={() => setZona(k)} className={cn(segmento(zona === k), "disabled:opacity-40")}>
-                  {t} <span className="font-mono font-normal tabular-nums opacity-75">{n(conteos.porZona[k])}</span>
+                  {t} <span key={conteos.porZona[k]} className="nat-cifra-cambia inline-block font-mono font-normal tabular-nums opacity-75">{n(conteos.porZona[k])}</span>
                 </button>
               ))}
             </div>
@@ -874,7 +879,7 @@ export function BarcosMar({ mb, base, limite, franjaMillas, banderaInicial, barc
 
           <div className={cn("flex items-start gap-2 rounded-xl border p-2.5", filtrado ? "border-granate/50 bg-granate-50" : "border-line bg-paperSoft")} aria-live="polite">
             <p className="min-w-0 flex-1 text-meta leading-snug text-ink">
-              <b className="font-semibold">{frase}</b>.{" "}
+              <b key={lista.length} className="nat-cifra-cambia inline-block font-semibold">{frase}</b>.{" "}
               <span className="text-inkSoft">{lista.length ? "Sus recorridos están en el mapa. Toca uno para ver el suyo." : ""}</span>
             </p>
             {filtrado ? (

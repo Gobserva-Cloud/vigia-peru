@@ -597,19 +597,27 @@ def hoja(escala: int = 8) -> pathlib.Path:
 
 
 def escribir_ts() -> None:
+    from detalle import detallar
+
+    C2, paleta, parpados = detallar(C, PALETA)
     lineas = [
         "/**",
         " * Las criaturas en pixel art de Gobserva Naturaleza: jaguar, oso de anteojos, guacamayo, gallito de las rocas, delfín",
         " * rosado, el árbol, los Andes, el río, los pajaritos y Obi, el satélite que observa. Cada una con su paleta fija (son",
-        " * ilustraciones, no cambian con el tema) y sus cuadros de animación. Generado por frontend/scripts/pixel/criaturas.py:",
-        " * no editar a mano.",
+        " * ilustraciones, no cambian con el tema) y sus cuadros de animación. Al doble de detalle (DETALLE) con luz y sombra de",
+        " * tono corrido y trama (scripts/pixel/detalle.py). Generado por frontend/scripts/pixel/criaturas.py: no editar a mano.",
         " */",
-        f"export const PALETA_CRIATURAS: Record<string, string> = {json.dumps(PALETA)};",
+        "/** Cuántos píxeles del dibujo van en un píxel del diseño original: el tamaño en pantalla no cambia, el detalle sí. */",
+        "export const DETALLE = 2;",
+        f"export const PALETA_CRIATURAS: Record<string, string> = {json.dumps(paleta, ensure_ascii=False)};",
+        "",
+        "/** Los ojos que parpadean: el color del párpado y sus píxeles (sólo donde el ojo no se mueve entre cuadros). */",
+        f"export const PARPADOS: Partial<Record<string, {{ c: string; p: [number, number][] }}>> = {json.dumps(parpados, ensure_ascii=False)};",
         "",
         "export const CRIATURAS = {",
     ]
-    for nombre, cuadros in C.items():
-        lineas.append(f"  {nombre}: {json.dumps(cuadros)},")
+    for nombre, cuadros in C2.items():
+        lineas.append(f"  {nombre}: {json.dumps(cuadros, ensure_ascii=False)},")
     lineas += ["} satisfies Record<string, string[][]>;", "", "export type NombreCriatura = keyof typeof CRIATURAS;", ""]
     p = pathlib.Path(__file__).resolve().parents[2] / "components" / "naturaleza" / "pixel" / "criaturas.ts"
     p.write_text("\n".join(lineas), encoding="utf-8")

@@ -11,6 +11,7 @@ import { SERNANP, SERNANP_BORDES, capaArcgis, esc, huecoImagen } from "../mapa/c
 import { Aviso, Bloque, CifraViva, FilaFiltro, Segmentos } from "../piezas/Bloques";
 import { Espacio, FilaLugar, InterruptorCapa, PanelApp } from "./Espacio";
 import { atenuarFondo, useMapaBase, volar, useLeyenda } from "./useMapaBase";
+import { ObiBuscando } from "../pixel/ObiBuscando";
 
 /**
  * Concesiones forestales (Gobserva Naturaleza v2): los bosques públicos que el Estado dio en concesión, en el mapa y por
@@ -231,7 +232,7 @@ export default function AppConcesiones({ datos, base }: { datos: DatosConcesione
   const maxReg = Math.max(1, ...datos.regiones.map((r) => r.ha));
   const anio = new Date().getFullYear();
 
-  const cargando = !filas ? <p className="rounded-xl bg-paperSoft p-3 text-meta text-inkSoft" aria-live="polite">{fallo ? "No se pudieron cargar las concesiones. Recarga la página." : "Cargando las concesiones…"}</p> : null;
+  const cargando = !filas ? fallo ? <p className="rounded-xl bg-paperSoft p-3 text-meta text-inkSoft" aria-live="polite">No se pudieron cargar las concesiones. Recarga la página.</p> : <ObiBuscando texto="Trayendo las concesiones" detalle="Los bosques dados en concesión, del SERFOR" /> : null;
 
   const mapa = (
     <div className="nat-visor nat-app-mapa absolute inset-0 scroll-mt-16">

@@ -11,6 +11,7 @@ import { IconoPixel } from "../pixel/IconoPixel";
 import { COLOR_EXTINGUIDA, COLOR_TITULADA, COLOR_TRAMITE, esc } from "../mapa/capas";
 import { guardarUrl, leerUrl } from "../piezas/Volver";
 import type { MapaBase } from "./useMapaBase";
+import { ObiBuscando } from "../pixel/ObiBuscando";
 
 /**
  * Buscar en el catastro minero (Gobserva Naturaleza, 2026-12-01; el usuario: «falta más, tipo en mina, bosque, por
@@ -193,13 +194,13 @@ export function BuscarMineria({ mb, base }: { mb: MapaBase | null; base: string 
       <div role="tablist" aria-label="Qué buscar" className="grid grid-cols-4 gap-1 rounded-xl border border-line bg-paperSoft p-1">
         {pestanas.map((x) => (
           <button key={x.k} type="button" role="tab" aria-selected={que === x.k} onClick={() => setQue(x.k)} className={cn("nat-boton min-h-12 rounded-lg px-1 text-micro font-semibold leading-tight", que === x.k ? "bg-paper text-ink shadow-sm" : "text-inkSoft hover:text-ink")}>
-            <span className="block font-display text-dato font-bold tabular-nums">{x.k === "concesiones" && !q ? "Por nombre" : n(cuenta[x.k])}</span>
+            <span key={cuenta[x.k]} className="nat-cifra-cambia block font-display text-dato font-bold tabular-nums">{x.k === "concesiones" && !q ? "Por nombre" : n(cuenta[x.k])}</span>
             {x.t}
           </button>
         ))}
       </div>
 
-      {indice === null ? <p className="animate-pulse rounded-xl bg-paperSoft p-3 text-meta text-inkSoft">Cargando las 24 mil empresas y personas con concesiones…</p> : null}
+      {indice === null ? <ObiBuscando texto="Trayendo a los titulares" detalle="Las 24 mil empresas y personas con concesiones mineras" /> : null}
       {indice === "error" ? <p className="rounded-xl bg-paperSoft p-3 text-meta text-inkSoft">No se pudo cargar la lista de titulares. Recarga la página.</p> : null}
 
       {ix && que !== "concesiones" ? (
@@ -347,13 +348,15 @@ function ListaConcesiones({ concesiones, mb, base }: { concesiones: ConcesionDeT
   const tope = Math.min(TOPE_FORMAS, codigos.length);
   return (
     <div className="space-y-2">
-      <p className={cn("rounded-xl border px-3 py-2 text-micro leading-snug", error ? "border-[rgb(var(--nat-fuego)/0.5)] bg-[rgb(var(--nat-fuego)/0.08)] text-ink" : "border-line bg-paperSoft text-inkSoft")} aria-live="polite">
-        {error
-          ? "El catastro del INGEMMET no respondió: la lista está, pero no se pudo dibujar en el mapa. Prueba en un momento."
-          : formas && formas.length >= tope
-            ? `En el mapa ${n(formas.length)} ${formas.length === 1 ? "concesión" : "concesiones"}${codigos.length > TOPE_FORMAS ? ` (las ${n(TOPE_FORMAS)} más recientes de ${n(codigos.length)})` : ""}. Toca una en la lista o en el mapa.`
-            : `Dibujando sus concesiones en el mapa: ${n(formas?.length ?? 0)} de ${n(tope)}…`}
-      </p>
+      {!error && !(formas && formas.length >= tope) ? (
+        <ObiBuscando texto="Dibujando sus concesiones" detalle={`${n(formas?.length ?? 0)} de ${n(tope)}, pedidas al catastro del INGEMMET`} />
+      ) : (
+        <p className={cn("rounded-xl border px-3 py-2 text-micro leading-snug", error ? "border-[rgb(var(--nat-fuego)/0.5)] bg-[rgb(var(--nat-fuego)/0.08)] text-ink" : "border-line bg-paperSoft text-inkSoft")} aria-live="polite">
+          {error
+            ? "El catastro del INGEMMET no respondió: la lista está, pero no se pudo dibujar en el mapa. Prueba en un momento."
+            : `En el mapa ${n(formas!.length)} ${formas!.length === 1 ? "concesión" : "concesiones"}${codigos.length > TOPE_FORMAS ? ` (las ${n(TOPE_FORMAS)} más recientes de ${n(codigos.length)})` : ""}. Toca una en la lista o en el mapa.`}
+        </p>
+      )}
       <div role="group" aria-label="Estado" className="grid grid-cols-4 gap-1 rounded-lg bg-paperSoft p-1">
         {(
           [
@@ -418,7 +421,7 @@ function VistaTitular({ id, mb, base, alVolver, alElegir }: { id: number; mb: Ma
       vivo = false;
     };
   }, [id]);
-  if (t === "cargando") return <div className="space-y-3">{volverBoton(alVolver)}<p className="animate-pulse rounded-xl bg-paperSoft p-3 text-meta text-inkSoft">Cargando…</p></div>;
+  if (t === "cargando") return <div className="space-y-3">{volverBoton(alVolver)}<ObiBuscando texto="Trayendo sus concesiones" /></div>;
   if (!t || t === "error") return <div className="space-y-3">{volverBoton(alVolver)}<p className="rounded-xl bg-paperSoft p-3 text-meta text-inkSoft">No encontramos a este titular.</p></div>;
   return (
     <div className="space-y-3">
@@ -482,7 +485,7 @@ function VistaFamilia({ id, mb, base, alVolver, alElegir }: { id: number; mb: Ma
     };
   }, [id]);
   const todas = useMemo(() => miembros.flatMap((m) => m.concesiones ?? []), [miembros]);
-  if (f === "cargando") return <div className="space-y-3">{volverBoton(alVolver)}<p className="animate-pulse rounded-xl bg-paperSoft p-3 text-meta text-inkSoft">Cargando…</p></div>;
+  if (f === "cargando") return <div className="space-y-3">{volverBoton(alVolver)}<ObiBuscando texto="Trayendo sus concesiones" /></div>;
   if (!f) return <div className="space-y-3">{volverBoton(alVolver)}<p className="rounded-xl bg-paperSoft p-3 text-meta text-inkSoft">No encontramos a esta familia.</p></div>;
   return (
     <div className="space-y-3">
@@ -502,7 +505,7 @@ function VistaFamilia({ id, mb, base, alVolver, alElegir }: { id: number; mb: Ma
           ))}
         </ul>
       </div>
-      {miembros.length ? <ListaConcesiones concesiones={todas} mb={mb} base={base} /> : <p className="animate-pulse rounded-xl bg-paperSoft p-3 text-meta text-inkSoft">Juntando sus concesiones…</p>}
+      {miembros.length ? <ListaConcesiones concesiones={todas} mb={mb} base={base} /> : <ObiBuscando texto="Juntando las concesiones de la familia" />}
     </div>
   );
 }
@@ -542,7 +545,7 @@ function VistaConcesion({ codigo, mb, base, alVolver, alElegir }: { codigo: stri
       pol.remove();
     };
   }, [mb, ficha]);
-  if (c === "cargando") return <div className="space-y-3">{volverBoton(alVolver)}<p className="animate-pulse rounded-xl bg-paperSoft p-3 text-meta text-inkSoft">Preguntando al catastro del INGEMMET…</p></div>;
+  if (c === "cargando") return <div className="space-y-3">{volverBoton(alVolver)}<ObiBuscando texto="Buscando la concesión" detalle={`${codigo}, en el catastro del INGEMMET`} /></div>;
   if (!ficha) return <div className="space-y-3">{volverBoton(alVolver)}<p className="rounded-xl bg-paperSoft p-3 text-meta text-inkSoft">{c === "error" ? "El catastro del INGEMMET no respondió. Prueba en un momento." : `El catastro no tiene una concesión con el código ${codigo}.`}</p></div>;
   const e = estadoConcesion(ficha.leyenda);
   return (

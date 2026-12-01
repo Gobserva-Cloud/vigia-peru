@@ -18,6 +18,7 @@ import { AlrededorConcesion } from "./AlrededorConcesion";
 import { ExpedienteIngemmet } from "./ExpedienteIngemmet";
 import { deConcesion, titular } from "@/lib/naturaleza/titulares";
 import { precargarExpediente } from "@/lib/naturaleza/sidemcat";
+import { ObiBuscando } from "../pixel/ObiBuscando";
 
 
 /**
@@ -71,21 +72,20 @@ export function FichaConcesionMinera({ codigo, inicial, crucesIniciales, base, a
     };
   }, [base, centro?.[0], centro?.[1]]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  if (c === "buscando" || c === "error" || c === null) {
+  if (c === "buscando") return <ObiBuscando grande className="mt-4 py-12" texto={`Buscando la concesión ${codigo}`} detalle="En el catastro del INGEMMET. Su servidor tarda a veces unos segundos." />;
+  if (c === "error" || c === null) {
     return (
       <div className="mt-4 grid place-items-center rounded-2xl border border-line bg-paper px-4 py-14 text-center" aria-live="polite">
-        <IconoPixel nombre={c === "buscando" ? "mineria" : "alerta"} tamano={28} className={cn("text-granate", c === "buscando" && "animate-pulse")} />
+        <IconoPixel nombre="alerta" tamano={28} className="text-granate" />
         <p className="mt-3 font-display text-bloque font-bold text-ink">
-          {c === "buscando" ? `Buscando la concesión ${codigo} en el catastro del INGEMMET…` : c === "error" ? "El catastro del INGEMMET no respondió" : `No hay una concesión con el código ${codigo}`}
+          {c === "error" ? "El catastro del INGEMMET no respondió" : `No hay una concesión con el código ${codigo}`}
         </p>
         <p className="mt-1 max-w-[52ch] text-meta text-inkSoft">
-          {c === "buscando" ? "Su servidor tarda a veces unos segundos." : c === "error" ? "Su servidor se cae a ratos. Vuelve a cargar la página en un momento." : "Revisa el código: son nueve a doce cifras. Puedes encontrarla tocando el mapa de minería con las concesiones prendidas."}
+          {c === "error" ? "Su servidor se cae a ratos. Vuelve a cargar la página en un momento." : "Revisa el código: son nueve a doce cifras. Puedes encontrarla tocando el mapa de minería con las concesiones prendidas."}
         </p>
-        {c !== "buscando" ? (
-          <Link href={rutaEn(base, "/mineria-ilegal")} className="nat-boton mt-4 inline-flex min-h-11 items-center gap-2 rounded-xl bg-granate px-4 text-meta font-semibold text-paper">
-            Ir al mapa de minería <IconoPixel nombre="flecha" tamano={11} />
-          </Link>
-        ) : null}
+        <Link href={rutaEn(base, "/mineria-ilegal")} className="nat-boton mt-4 inline-flex min-h-11 items-center gap-2 rounded-xl bg-granate px-4 text-meta font-semibold text-paper">
+          Ir al mapa de minería <IconoPixel nombre="flecha" tamano={11} />
+        </Link>
       </div>
     );
   }

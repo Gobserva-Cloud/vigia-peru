@@ -299,7 +299,7 @@ export function PanelApp({
           </button>
         ))}
       </div>
-      <div role="tabpanel" aria-label={p.texto} className="min-h-0 flex-1 px-4 py-4 sm:px-5 lg:overflow-y-auto">
+      <div key={p.clave} role="tabpanel" aria-label={p.texto} className="nat-panel-entra min-h-0 flex-1 px-4 py-4 sm:px-5 lg:overflow-y-auto">
         {p.contenido}
       </div>
       {pie || descarga ? (

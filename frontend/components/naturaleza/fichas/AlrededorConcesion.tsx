@@ -7,6 +7,7 @@ import { consultarCerca, consultarVecinas, estadoConcesion, type ConcesionVecina
 import { deConcesion, titular } from "@/lib/naturaleza/titulares";
 import { cn } from "@/lib/utils";
 import { IconoPixel } from "../pixel/IconoPixel";
+import { ObiBuscando } from "../pixel/ObiBuscando";
 
 const n = (v: number) => v.toLocaleString("es-PE");
 const COLOR = (l: string) => (/TITUL/.test(l) ? "bg-[rgb(255_200_60)]" : /TR[AÁ]MITE/.test(l) ? "bg-[rgb(120_200_255)]" : "bg-inkSoft/40");
@@ -98,7 +99,7 @@ export function AlrededorConcesion({ anillos, codigo, base, hoy }: { anillos: [n
           <IconoPixel nombre="lugar" tamano={14} className="text-granate" /> Colindantes o superpuestas
         </p>
         {vecinas === null ? (
-          <p className="mt-1 animate-pulse text-meta text-inkSoft">Preguntando al catastro…</p>
+          <ObiBuscando className="mt-2" texto="Mirando alrededor" detalle="En el catastro del INGEMMET" />
         ) : vecinas === "error" ? (
           <p className="mt-1 text-meta text-inkSoft">El catastro no respondió. Vuelve a cargar la página en un momento.</p>
         ) : !vecinas.length ? (
@@ -126,7 +127,7 @@ export function AlrededorConcesion({ anillos, codigo, base, hoy }: { anillos: [n
           <IconoPixel nombre="alerta" tamano={14} className="text-granate" /> A menos de 10 km
         </p>
         {cerca === null ? (
-          <p className="mt-1 animate-pulse text-meta text-inkSoft">Preguntando al catastro…</p>
+          <ObiBuscando className="mt-2" texto="Mirando alrededor" detalle="En el catastro del INGEMMET" />
         ) : cerca === "error" ? (
           <p className="mt-1 text-meta text-inkSoft">El catastro no respondió.</p>
         ) : (

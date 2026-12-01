@@ -1353,6 +1353,31 @@ html[data-modo="dia"] [data-producto="naturaleza"] {
 .nat-vuela { animation: nat-vuela var(--nat-vuelta, 18s) steps(72, end) infinite; }
 @keyframes nat-vuela { 0% { transform: translate(-10vw, 0); } 50% { transform: translate(50vw, -2.5rem); } 100% { transform: translate(110vw, 0.5rem); } }
 .nat-flota { animation: nat-flota 2.4s steps(4, end) infinite alternate; }
+/* Obi trabajando (ObiBuscando): un cielo de noche, el suelo en cuadros que corre a pasos y los puntos que crecen. */
+.nat-obi-escena { background: rgb(var(--nat-negro)); }
+.nat-obi-suelo {
+  background:
+    repeating-linear-gradient(90deg, rgb(var(--nat-pixel) / 0.85) 0 4px, rgb(var(--nat-pixel) / 0.35) 4px 8px, transparent 8px 12px, rgb(var(--nat-pixel) / 0.55) 12px 16px),
+    rgb(var(--nat-pixel) / 0.12);
+  background-size: 16px 100%;
+  animation: nat-obi-suelo 1.2s steps(4, end) infinite;
+}
+@keyframes nat-obi-suelo { from { background-position: 0 0; } to { background-position: -16px 0; } }
+.nat-puntos-carga { display: inline-block; width: 0; overflow: hidden; vertical-align: bottom; animation: nat-puntos-carga 1.4s steps(4, end) infinite; }
+.nat-puntos-carga::after { content: "..."; }
+@keyframes nat-puntos-carga { to { width: 1.6ch; } }
+/* El panel de una app al cambiar de pestaña: el contenido llega en tres saltos y la pestaña nueva se acomoda de golpe. */
+.nat-panel-entra { animation: nat-panel-entra 0.21s steps(3, end); }
+@keyframes nat-panel-entra { from { opacity: 0.25; transform: translateY(9px); } to { opacity: 1; transform: none; } }
+.nat-pestana[aria-selected="true"] { animation: nat-pestana-pop 0.2s steps(3, end); }
+@keyframes nat-pestana-pop { from { transform: scale(0.86); } to { transform: none; } }
+/* Una cifra que cambia con un filtro: salta desde abajo y destella en el acento. */
+.nat-cifra-cambia { animation: nat-cifra-cambia 0.32s steps(4, end); }
+@keyframes nat-cifra-cambia { from { transform: translateY(5px); color: rgb(var(--granate)); } to { transform: none; } }
+
+/* El párpado de una criatura (CriaturaPixel): abierto casi siempre, se cierra un instante cada 4,2 s. */
+.nat-parpado { visibility: hidden; animation: nat-parpado 4.2s steps(1, end) infinite; animation-delay: -1.3s; }
+@keyframes nat-parpado { 0%, 93% { visibility: hidden; } 94%, 97% { visibility: visible; } 98%, 100% { visibility: hidden; } }
 @keyframes nat-flota { from { transform: translateY(0); } to { transform: translateY(-6px); } }
 /* La entrada del héroe: el titular aparece por partes y la imagen respira con un zoom muy lento. */
 .nat-entra { animation: nat-entra 0.9s cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: var(--nat-retraso, 0ms); }
@@ -1362,7 +1387,8 @@ html[data-modo="dia"] [data-producto="naturaleza"] {
 @media (prefers-reduced-motion: reduce) {
   .nat-cuadro { animation: none; }
   .nat-cuadro-oculto { visibility: hidden; }
-  .nat-camina, .nat-vuela, .nat-flota, .nat-respira { animation: none; }
+  .nat-camina, .nat-vuela, .nat-flota, .nat-respira, .nat-parpado, .nat-obi-suelo, .nat-panel-entra, .nat-pestana[aria-selected="true"], .nat-cifra-cambia { animation: none; }
+  .nat-puntos-carga { animation: none; width: auto; }
   .nat-entra { animation: none; }
 }
 

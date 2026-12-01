@@ -1,11 +1,14 @@
 import type { CSSProperties } from "react";
 import { cn } from "@/lib/utils";
-import { CRIATURAS, PALETA_CRIATURAS, type NombreCriatura } from "./criaturas";
+import { CRIATURAS, DETALLE, PALETA_CRIATURAS, PARPADOS, type NombreCriatura } from "./criaturas";
 
 /**
  * Una criatura en pixel art de Gobserva Naturaleza (criaturas.ts): SVG nítido, un trazo por color y por cuadro, y los
  * cuadros alternados por CSS a pasos (globals.css, `.nat-cuadro-N`): animación frame-by-frame sin JavaScript. Con
  * movimiento reducido queda el primer cuadro, quieto. Server-safe.
+ *
+ * Desde el 2026-12-01 los dibujos van al doble de detalle (DETALLE): `escala` sigue siendo el lado de un píxel del diseño
+ * original, así que nada cambia de tamaño. Los que tienen ojos quietos parpadean (`.nat-parpado`), a su propio ritmo.
  */
 
 const memoria = new Map<string, [string, string][]>();
@@ -55,11 +58,12 @@ export function CriaturaPixel({
   const w = cuadros[0][0].length;
   const h = cuadros[0].length;
   const n = cuadros.length;
+  const parpado = PARPADOS[nombre];
   return (
     <svg
       viewBox={`0 0 ${w} ${h}`}
-      width={w * escala}
-      height={h * escala}
+      width={(w / DETALLE) * escala}
+      height={(h / DETALLE) * escala}
       shapeRendering="crispEdges"
       role={titulo ? "img" : undefined}
       aria-label={titulo}
@@ -78,6 +82,7 @@ export function CriaturaPixel({
           ))}
         </g>
       ))}
+      {parpado ? <path className="nat-parpado" d={parpado.p.map(([x, y]) => `M${x} ${y}h1v1h-1z`).join("")} fill={PALETA_CRIATURAS[parpado.c]} /> : null}
     </svg>
   );
 }
