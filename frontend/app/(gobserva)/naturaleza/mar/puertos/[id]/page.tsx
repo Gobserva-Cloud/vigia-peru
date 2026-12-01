@@ -51,7 +51,7 @@ export default async function PaginaPuerto(props: { params: Promise<{ id: string
 
   return (
     <div className="container-page pb-14 pt-5 sm:pt-7">
-      <Migas items={[{ etiqueta: "Inicio", href: rutaEn(base, "/") }, { etiqueta: "El mar", href: rutaEn(base, "/mar") }, { etiqueta: "Barcos de pesca", href: rutaEn(base, "/mar?ver=entran") }, { etiqueta: nombre }]} />
+      <Migas items={[{ etiqueta: "Inicio", href: rutaEn(base, "/") }, { etiqueta: "El mar", href: rutaEn(base, "/mar") }, { etiqueta: "Barcos de pesca", href: rutaEn(base, "/mar?ver=buscar") }, { etiqueta: nombre }]} />
       <VolverDesde className="mt-3" />
       <RecordarVista />
 
@@ -70,7 +70,7 @@ export default async function PaginaPuerto(props: { params: Promise<{ id: string
             <Link href={rutaEn(base, `/satelite?c=${p.lon.toFixed(3)},${p.lat.toFixed(3)},13&desde=mar`)} className="nat-boton inline-flex min-h-11 items-center gap-2 rounded-xl bg-granate px-4 text-meta font-semibold text-paper">
               <IconoPixel nombre="satelite" tamano={14} /> Verlo desde el satélite
             </Link>
-            <Link href={rutaEn(base, "/mar?ver=entran")} className="nat-boton inline-flex min-h-11 items-center gap-2 rounded-xl border border-line px-3 text-meta font-semibold text-ink hover:bg-paperSoft">
+            <Link href={rutaEn(base, "/mar?ver=buscar")} className="nat-boton inline-flex min-h-11 items-center gap-2 rounded-xl border border-line px-3 text-meta font-semibold text-ink hover:bg-paperSoft">
               Todos los barcos, en el mapa
             </Link>
             <AccionesFicha titulo={`Puerto de ${nombre}`} que={`Visitas de barcos de pesca al puerto de ${nombre}`} fuente="Global Fishing Watch (CC BY-NC)" url={fichasBarcos.fuente.url} corte={fichasBarcos.hasta} />

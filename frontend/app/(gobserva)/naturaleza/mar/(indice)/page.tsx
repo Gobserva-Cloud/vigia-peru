@@ -84,7 +84,7 @@ export default async function Mar(
   // El mapa es la entrada: «/mar», «?ver=barcos» y «?ver=manchas» abren la app de mapa en esa pestaña. Las tablas y lo que
   // no es de mapa (anchoveta, temperatura, cómo leerlo) van en páginas de tablero: «?ver=barcos-tabla», «?ver=pesca»…
   const ver = searchParams?.ver ?? "";
-  const enMapa = ver === "" || ver === "resumen" || ver === "barcos" || ver === "manchas" || ver === "entran" || ver === "mapa";
+  const enMapa = ver === "" || ver === "resumen" || ver === "barcos" || ver === "manchas" || ver === "entran" || ver === "buscar" || ver === "mapa";
   const alias: Record<string, Vista> = { "barcos-tabla": "barcos", "manchas-tabla": "manchas" };
   const vista: Vista = alias[ver] ?? (VISTAS.some((v) => v.clave === ver) ? (ver as Vista) : "resumen");
   const ruta = (v: Vista, extra = "") => rutaEn(base, v === "resumen" ? "/mar" : `/mar?ver=${v === "barcos" ? "barcos-tabla" : v === "manchas" ? "manchas-tabla" : v}${extra}`);
@@ -170,7 +170,7 @@ export default async function Mar(
       atribucion: { texto: barcos.atribucion, url: barcos.fuente.url },
       consultado: fechaCorta(barcos.consultado),
     };
-    return <AppMar datos={datos} base={base} pestanaInicial={ver === "barcos" || ver === "manchas" || ver === "entran" ? ver : "resumen"} barcoInicial={/^\d+$/.test(searchParams?.barco ?? "") ? Number(searchParams!.barco) : null} />;
+    return <AppMar datos={datos} base={base} pestanaInicial={ver === "entran" || ver === "buscar" ? "buscar" : ver === "barcos" || ver === "manchas" ? ver : "resumen"} barcoInicial={/^\d+$/.test(searchParams?.barco ?? "") ? Number(searchParams!.barco) : null} />;
   }
 
   return (

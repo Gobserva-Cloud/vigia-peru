@@ -174,7 +174,7 @@ export function MarMasDatos({ base }: { base: string }) {
             ))}
           </ol>
           <div className="mt-3 flex flex-wrap items-center gap-2">
-            <Link href={rutaEn(base, "/mar?ver=entran")} className="nat-boton inline-flex min-h-11 items-center gap-2 rounded-xl bg-granate px-4 text-meta font-semibold text-paper">
+            <Link href={rutaEn(base, "/mar?ver=buscar")} className="nat-boton inline-flex min-h-11 items-center gap-2 rounded-xl bg-granate px-4 text-meta font-semibold text-paper">
               Verlos en el mapa <IconoPixel nombre="flecha" tamano={11} />
             </Link>
             <Link href={rutaEn(base, "/mar/flota")} className="nat-boton inline-flex min-h-11 items-center gap-2 rounded-xl border border-line px-3 text-meta font-semibold text-ink hover:bg-paperSoft">

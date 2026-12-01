@@ -251,7 +251,8 @@ export default function AppMar({ datos, base, pestanaInicial, barcoInicial }: { 
     const { L, mapa } = mb;
     s.current.pesca?.remove();
     delete s.current.pesca;
-    if (!capas.pesca) return;
+    // En «Buscar barcos» el mapa es de los recorridos: los cuadros de pesca se apartan para que se lean.
+    if (!capas.pesca || pestana === "buscar") return;
     const grupo = L.layerGroup();
     const m = datos.celdas.grados / 2;
     const lienzo = L.canvas({ pane: "capas" });
@@ -289,7 +290,7 @@ export default function AppMar({ datos, base, pestanaInicial, barcoInicial }: { 
             b.addEventListener("click", (ev) => {
               ev.stopPropagation();
               setBanderaBarcos(g === "CHN" ? "CHN" : g === "OTR" && principal && principal !== "SIN" ? principal : null);
-              setPestana("entran");
+              setPestana("buscar");
               mb.mapa.closePopup();
             });
             caja.appendChild(b);
@@ -305,7 +306,7 @@ export default function AppMar({ datos, base, pestanaInicial, barcoInicial }: { 
     }
     s.current.pesca = grupo.addTo(mapa);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mb, capas.pesca, grupos, celdas, pais, zona, maxHoras, iMes, celdasMes]);
+  }, [mb, capas.pesca, grupos, celdas, pais, zona, maxHoras, iMes, celdasMes, pestana]);
 
   const ir = (i: number) => {
     setLugar(i);
@@ -326,7 +327,12 @@ export default function AppMar({ datos, base, pestanaInicial, barcoInicial }: { 
         </button>
         <div className={cn("px-3 pb-3", !leyenda && "hidden")}>
           <ul className="space-y-1.5 text-micro text-ink">
-            {capas.pesca
+            {pestana === "buscar" ? (
+              <li className="flex items-center gap-2">
+                <span aria-hidden className="h-0.5 w-3.5 shrink-0 rounded bg-[rgb(255_84_64)]" /> Recorrido de cada barco, del color de su bandera
+              </li>
+            ) : null}
+            {capas.pesca && pestana !== "buscar"
               ? (Object.keys(COLOR) as Grupo[]).map((g) => (
                   <li key={g}>
                     <button type="button" aria-pressed={grupos[g]} onClick={() => setGrupos((x) => ({ ...x, [g]: !x[g] }))} className={cn("flex min-h-8 w-full items-center gap-2 rounded-md text-left", !grupos[g] && "opacity-45")}>
@@ -362,7 +368,7 @@ export default function AppMar({ datos, base, pestanaInicial, barcoInicial }: { 
               </li>
             ) : null}
           </ul>
-          <p className="mt-2 border-t border-line pt-2 text-micro leading-snug text-inkSoft">Más intenso, más horas de pesca en el último año. Toca una bandera para ocultarla.</p>
+          <p className="mt-2 border-t border-line pt-2 text-micro leading-snug text-inkSoft">{pestana === "buscar" ? "Toca un recorrido para abrir la ficha de su barco." : "Más intenso, más horas de pesca en el último año. Toca una bandera para ocultarla."}</p>
         </div>
       </div>
     </div>
@@ -482,7 +488,7 @@ export default function AppMar({ datos, base, pestanaInicial, barcoInicial }: { 
             type="button"
             onClick={() => {
               setBanderaBarcos(pais === "SIN" ? null : pais);
-              setPestana("entran");
+              setPestana("buscar");
             }}
             className="nat-boton mt-2 flex min-h-10 w-full items-center justify-center gap-2 rounded-xl bg-granate px-3 text-micro font-semibold text-paper"
           >
@@ -668,7 +674,8 @@ export default function AppMar({ datos, base, pestanaInicial, barcoInicial }: { 
   );
 
   const det = datos.detalle;
-  const entran = (
+  // ¿Entran al mar peruano? La respuesta en cifras: va arriba de «Banderas».
+  const respuesta = (
     <div className="space-y-3">
       <div className={cn("rounded-2xl border p-4", det.chinaDentro ? "border-[rgb(var(--nat-fuego)/0.5)] bg-[rgb(var(--nat-fuego)/0.08)]" : "border-granate/40 bg-granate-50")}>
         <p className="font-display text-bloque font-bold leading-tight text-ink">
@@ -677,6 +684,16 @@ export default function AppMar({ datos, base, pestanaInicial, barcoInicial }: { 
         <p className="mt-1.5 text-meta leading-relaxed text-inkSoft">
           Del {det.desde} al {det.hasta}, según la señal que cada barco transmite. Justo afuera, en la franja de {datos.franjaMillas} millas pegada al límite, pescaron <b className="font-semibold text-ink">{n(det.chinaFranja)}</b> barcos chinos.
         </p>
+        <button
+          type="button"
+          onClick={() => {
+            setBanderaBarcos("CHN");
+            setPestana("buscar");
+          }}
+          className="nat-boton mt-2.5 inline-flex min-h-10 items-center gap-2 rounded-xl bg-granate px-3 text-micro font-semibold text-paper"
+        >
+          Ver sus recorridos en el mapa <IconoPixel nombre="flecha" tamano={10} />
+        </button>
       </div>
       <dl className="grid grid-cols-2 gap-2">
         {[
@@ -703,20 +720,11 @@ export default function AppMar({ datos, base, pestanaInicial, barcoInicial }: { 
           ))}
         </ul>
       </section>
-      <section aria-labelledby="mar-uno-por-uno" className={bloque}>
-        {cabecera("satelite", "Barco por barco", "Elige uno: el mapa muestra dónde pescó, con quién se encontró, cuándo dejó de transmitir y a qué puertos entró.", "mar-uno-por-uno")}
-        <div className="mt-2.5">
-          <BarcosMar mb={mb} base={base} limite={datos.limite.anillo} franjaMillas={datos.franjaMillas} banderaInicial={banderaBarcos} barcoInicial={barcoInicial} />
-        </div>
-      </section>
-      <div className="flex items-start gap-2.5 rounded-2xl border border-line bg-paperSoft p-3">
-        <span aria-hidden className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-[rgb(var(--nat-fuego)/0.12)] text-[rgb(var(--nat-fuego))]">
-          <IconoPixel nombre="alerta" tamano={15} />
-        </span>
-        <p className="text-micro leading-relaxed text-inkSoft">
-          <b className="font-semibold text-ink">Sólo salen los barcos que transmiten su posición.</b> Un barco puede apagar su señal, y el radar ve cada año miles que no transmiten: de esos no se sabe la bandera. Algunos barcos peruanos transmiten un código mal puesto y salen con otra bandera.
-        </p>
-      </div>
+    </div>
+  );
+  const buscar = (
+    <div className="space-y-3">
+      <BarcosMar mb={mb} base={base} limite={datos.limite.anillo} franjaMillas={datos.franjaMillas} banderaInicial={banderaBarcos} barcoInicial={barcoInicial} />
       <div className="grid grid-cols-2 gap-2">
         <a href={rutaEn(base, "/datos/mar-barcos-dentro-de-las-200-millas")} className="nat-boton flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-line bg-paper px-2 text-center text-micro font-semibold text-ink hover:border-granate/60">
           <IconoPixel nombre="descargar" tamano={11} className="shrink-0 text-granate" /> Los de adentro (CSV)
@@ -733,6 +741,8 @@ export default function AppMar({ datos, base, pestanaInicial, barcoInicial }: { 
 
   const barcos = (
     <div className="space-y-4">
+      {respuesta}
+      <h2 className="border-t border-line pt-3 font-display text-bloque font-bold text-ink">Por bandera, año por año</h2>
       <div role="group" aria-label="Año" className="-mx-1 flex gap-1 overflow-x-auto px-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {datos.barcos.map((x) => (
           <button key={x.anio} type="button" aria-pressed={x.anio === anio} onClick={() => setAnio(x.anio)} className={cn("min-h-10 shrink-0 rounded-xl px-3 font-mono text-meta font-semibold", x.anio === anio ? "bg-granate text-paper" : "border border-line bg-paperSoft text-ink hover:border-granate/60")}>
@@ -901,8 +911,8 @@ export default function AppMar({ datos, base, pestanaInicial, barcoInicial }: { 
       alCambiar={setPestana}
       pestanas={[
         { clave: "resumen", texto: "Resumen", contenido: resumen },
-        { clave: "entran", texto: "¿Entran al mar peruano?", contenido: entran },
-        { clave: "barcos", texto: "Por bandera", contenido: barcos },
+        { clave: "buscar", texto: "Buscar barcos", contenido: buscar },
+        { clave: "barcos", texto: "Banderas", contenido: barcos },
         { clave: "manchas", texto: "Manchas", contenido: manchas },
         { clave: "areas", texto: "Áreas", contenido: panelAreas },
         { clave: "mas", texto: "Más", contenido: mas },

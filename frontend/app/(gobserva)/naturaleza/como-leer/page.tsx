@@ -46,7 +46,7 @@ const TEMA: Record<string, { tema: string; icono: NombreIconoPixel; ruta: string
   "mar-manchas": { tema: "Mar", icono: "satelite", ruta: "/mar?ver=manchas-tabla" },
   "mar-anchoveta": { tema: "Mar", icono: "ave", ruta: "/mar?ver=pesca" },
   "mar-temperatura": { tema: "Mar", icono: "satelite", ruta: "/mar?ver=temperatura" },
-  "mar-barcos": { tema: "Mar", icono: "satelite", ruta: "/mar?ver=entran" },
+  "mar-barcos": { tema: "Mar", icono: "satelite", ruta: "/mar?ver=buscar" },
   sanciones: { tema: "Sanciones y leyes", icono: "quien", ruta: "/quien-incumple" },
   normas: { tema: "Sanciones y leyes", icono: "normas", ruta: "/normas" },
   metas: { tema: "Sanciones y leyes", icono: "normas", ruta: "/normas" },

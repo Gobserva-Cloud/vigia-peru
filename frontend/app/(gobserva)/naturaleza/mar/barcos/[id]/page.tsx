@@ -95,7 +95,7 @@ export default async function PaginaBarco(props: { params: Promise<{ id: string 
 
   return (
     <div className="container-page pb-14 pt-5 sm:pt-7">
-      <Migas items={[{ etiqueta: "Inicio", href: rutaEn(base, "/") }, { etiqueta: "El mar", href: rutaEn(base, "/mar") }, { etiqueta: "Barcos de pesca", href: rutaEn(base, "/mar?ver=entran") }, { etiqueta: nombre }]} />
+      <Migas items={[{ etiqueta: "Inicio", href: rutaEn(base, "/") }, { etiqueta: "El mar", href: rutaEn(base, "/mar") }, { etiqueta: "Barcos de pesca", href: rutaEn(base, "/mar?ver=buscar") }, { etiqueta: nombre }]} />
       <VolverDesde className="mt-3" />
       <RecordarVista />
 
@@ -109,7 +109,7 @@ export default async function PaginaBarco(props: { params: Promise<{ id: string 
         <h1 className="mt-2.5 break-words font-display text-titulo font-bold leading-tight tracking-[-0.025em] text-ink sm:text-portada">{nombre}</h1>
         <p className="mt-2 max-w-[68ch] text-destacado leading-relaxed text-inkSoft">{frase}</p>
         <div className="mt-4 flex flex-wrap gap-2">
-          <Link href={rutaEn(base, `/mar?ver=entran&barco=${f.id}`)} className="nat-boton inline-flex min-h-11 items-center gap-2 rounded-xl bg-granate px-4 text-meta font-semibold text-paper">
+          <Link href={rutaEn(base, `/mar?ver=buscar&barco=${f.id}`)} className="nat-boton inline-flex min-h-11 items-center gap-2 rounded-xl bg-granate px-4 text-meta font-semibold text-paper">
             <IconoPixel nombre="satelite" tamano={14} /> Verlo en el mapa del mar
           </Link>
           <Link href={rutaEn(base, "/datos/mar-barcos-fichas")} className="nat-boton inline-flex min-h-11 items-center gap-2 rounded-xl border border-line px-3 text-meta font-semibold text-ink hover:bg-paperSoft">

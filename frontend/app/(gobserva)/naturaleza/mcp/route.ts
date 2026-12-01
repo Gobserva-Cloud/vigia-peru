@@ -245,7 +245,7 @@ const HERRAMIENTAS: { name: string; description: string; inputSchema: object; ru
       const comun = { periodo: { desde: d.desde, hasta: d.hasta }, fuente: { ...d.fuente, consultado: d.consultado }, atribucion: "Powered by Global Fishing Watch. Licencia CC BY-NC 4.0: uso no comercial.", nota: `${d.nota} La pesca es aparente: la estima un modelo por cómo se mueve el barco. Pescar fuera de las 200 millas es legal. Un vacío de señal no prueba un apagado a propósito.` };
       if (q || mmsi) {
         const hallados = d.fichas.filter((f) => (mmsi ? f.mmsi === mmsi : limpio(f.nombre ?? "").includes(q)));
-        if (!hallados.length) return { error: "No hay un barco con ese nombre o MMSI entre los que tienen ficha.", cuantos_con_ficha: d.fichas.length, url: `${H}/mar?ver=entran` };
+        if (!hallados.length) return { error: "No hay un barco con ese nombre o MMSI entre los que tienen ficha.", cuantos_con_ficha: d.fichas.length, url: `${H}/mar?ver=buscar` };
         if (hallados.length > 1) return { coincidencias: hallados.slice(0, 15).map(corta), nota: "Hay varios: repite la consulta con el MMSI." };
         const f = hallados[0];
         return {
@@ -285,7 +285,7 @@ const HERRAMIENTAS: { name: string; description: string; inputSchema: object; ru
         // recorte: los 25 primeros según el orden pedido; la tabla descargable los trae todos.
         barcos: lista.slice(0, 25).map(corta),
         tabla_completa: `${H}/datos/mar-barcos-fichas`,
-        url: `${H}/mar?ver=entran`,
+        url: `${H}/mar?ver=buscar`,
         ...comun,
       };
     },
