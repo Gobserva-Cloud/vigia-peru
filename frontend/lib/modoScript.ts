@@ -8,5 +8,7 @@
  * es Vigía (`vigia`, añil). app/layout.tsx ya lo trae en `vigia` para quien no corre JavaScript.
  */
 export const CLAVE_MODO = "vigia-modo";
+/** «Letra grande» de Salud (components/gobserva/app/BotonLetra.tsx): `data-letra="grande"` en <html>. */
+export const CLAVE_LETRA = "gobserva-letra";
 
-export const SCRIPT_MODO = `(function(){var d=document.documentElement;try{var m=localStorage.getItem("${CLAVE_MODO}");if(m!=="dia"&&m!=="noche"){m=window.matchMedia&&window.matchMedia("(prefers-color-scheme: light)").matches?"dia":"noche"}d.dataset.modo=m}catch(e){d.dataset.modo="noche"}try{var P=["salud","empleo","licitaciones","obras","naturaleza","car"],h=location.hostname,s=h.split(".")[0].replace(/-dev$/,""),r=location.pathname.split("/")[1],x=/gobserva\.cloud$/.test(h)&&P.indexOf(s)>=0?s:P.indexOf(r)>=0?r:"vigia";d.dataset.producto=x}catch(e){}})();`;
+export const SCRIPT_MODO = `(function(){var d=document.documentElement;try{var m=localStorage.getItem("${CLAVE_MODO}");if(m!=="dia"&&m!=="noche"){m=window.matchMedia&&window.matchMedia("(prefers-color-scheme: light)").matches?"dia":"noche"}d.dataset.modo=m}catch(e){d.dataset.modo="noche"}try{var P=["salud","empleo","licitaciones","obras","naturaleza","car"],h=location.hostname,s=h.split(".")[0].replace(/-dev$/,""),r=location.pathname.split("/")[1],x=/gobserva\.cloud$/.test(h)&&P.indexOf(s)>=0?s:P.indexOf(r)>=0?r:"vigia";d.dataset.producto=x}catch(e){}try{if(localStorage.getItem("${CLAVE_LETRA}")==="grande")d.dataset.letra="grande"}catch(e){}})();`;

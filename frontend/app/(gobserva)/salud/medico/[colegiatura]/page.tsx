@@ -23,7 +23,9 @@ import { URL_CMP } from "@/components/salud/fuentes/urls";
 import { rutaEn, urlCanonica } from "@/lib/gobserva";
 import { baseProducto } from "@/lib/gobserva-servidor";
 import { fechaCorta, getMedico, nombrePropio, numero, rutaFicha, rutaMedico, type Medico } from "@/lib/gobserva-salud";
-import { Respuesta, Respuestas } from "@/components/salud/Respuestas";
+import { BotonEscuchar } from "@/components/salud/medico/Escuchar";
+import { PasoColegio } from "@/components/salud/medico/PasoColegio";
+import { Revision, type FilaRevision } from "@/components/salud/medico/Revision";
 
 /** El resultado se pide a la API con 15 minutos de caché (getMedico); la página se arma en cada pedido (la base). */
 export const revalidate = 900;
@@ -153,6 +155,78 @@ export default async function ResultadoMedico(props: Props) {
   const ficha = rutaEn(base, rutaMedico(m.colegiatura));
   const ico = (I: LucideIcon) => <I size={15} aria-hidden />;
 
+  // La revisión: lo que leímos solos, fila por fila, y al final el paso que sólo da la persona (2026-12-01).
+  const filas: FilaRevision[] = [
+    {
+      clave: "rne",
+      Icono: Stethoscope,
+      tono: m.rne.length ? "bien" : "neutro",
+      pregunta: "¿Es especialista?",
+      respuesta: m.rne.length ? `Sí: tiene el RNE ${m.rne.join(", ")}` : "RENIPRESS no le registra un RNE",
+      detalle: (
+        <p className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-meta leading-relaxed text-inkSoft">
+          {m.rne.length ? "Qué especialidad es lo dice el Colegio Médico." : "Si tiene una especialidad, figura en el Colegio Médico."}
+          <Ayuda titulo="¿Qué es el RNE?">
+            El Registro Nacional de Especialistas: el número de la especialidad que el Colegio Médico le tiene registrada. RENIPRESS sólo
+            publica el número, no el nombre de la especialidad. Si no figura un RNE, no está registrado como especialista.
+          </Ayuda>
+        </p>
+      ),
+    },
+    {
+      clave: "lugares",
+      Icono: Building2,
+      tono: lugares.length ? "bien" : "neutro",
+      pregunta: "¿Dónde figura como responsable?",
+      respuesta: lugares.length
+        ? `En ${lugares.length === 1 ? "un establecimiento" : `${numero(lugares.length)} establecimientos`}${activos < lugares.length ? ` (${activos === 1 ? "1 activo" : `${numero(activos)} activos`})` : ""}`
+        : "En ninguno de los que revisamos",
+      detalle: lugares.length ? (
+        <Link href={`${ficha}?seccion=establecimientos#secciones`} className="mt-1 inline-flex min-h-9 items-center gap-1 text-meta font-semibold text-granate underline-offset-4 hover:underline">
+          Ver {lugares.length === 1 ? "cuál" : "cuáles"} <ChevronRight size={14} aria-hidden />
+        </Link>
+      ) : (
+        <p className="mt-1 text-meta leading-relaxed text-inkSoft">Puede atender en otro lugar sin ser su responsable: eso no es una mala señal.</p>
+      ),
+    },
+    ...(lugares.length
+      ? [
+          {
+            clave: "sanciones",
+            Icono: Gavel,
+            tono: conSancion ? "ojo" : "bien",
+            pregunta: "¿Esos establecimientos tienen sanciones de SUSALUD?",
+            respuesta: conSancion ? (conSancion === 1 ? "Uno tiene sanciones firmes" : `${numero(conSancion)} tienen sanciones firmes`) : "Ninguno tiene sanciones firmes",
+            detalle: (
+              <p className="mt-1 flex flex-wrap items-center gap-x-1.5 text-meta leading-relaxed text-inkSoft">
+                Son sanciones al establecimiento, no al médico.
+                <Ayuda titulo="¿Es una sanción al médico?" etiqueta="¿La sanción es del médico?">
+                  No. La sanción de SUSALUD es de la clínica o el consultorio: no es una sanción al médico que figura como responsable ni dice
+                  nada de su habilitación.
+                </Ayuda>
+              </p>
+            ),
+          } satisfies FilaRevision,
+        ]
+      : []),
+    {
+      clave: "habil",
+      Icono: BadgeCheck,
+      tono: "pendiente",
+      pregunta: "¿Está habilitado para ejercer hoy?",
+      respuesta: "Lo confirma el Colegio Médico: es un toque",
+      detalle: <PasoColegio numero={m.colegiatura} urlColegio={m.habilitacion.url || URL_CMP} urlFicha={urlCanonica("salud", rutaMedico(m.colegiatura))} />,
+    },
+  ];
+  const leer = [
+    `Colegiatura número ${m.colegiatura.split("").join(" ")}${m.colegio ? `, del ${m.colegio}` : ""}.`,
+    m.rne.length ? `Es especialista: tiene registro de especialista número ${m.rne.join(" y ")}.` : "No le figura un registro de especialista.",
+    lugares.length
+      ? `Figura como responsable en ${lugares.length === 1 ? "un establecimiento" : `${lugares.length} establecimientos`}. ${conSancion ? `${conSancion === 1 ? "Uno tiene" : `${conSancion} tienen`} sanciones de SUSALUD, que son del establecimiento y no del médico.` : "Ninguno tiene sanciones firmes."}`
+      : "No figura como responsable en los establecimientos que revisamos.",
+    "Falta un paso: confirmar en el Colegio Médico si está habilitado hoy. Toca «Abrir el Colegio Médico» y te copiamos el número. Si te cuesta, toca «Pídele ayuda a un familiar».",
+  ].join(" ");
+
   const pestanas: Pestana[] = [
     {
       clave: "confirmar",
@@ -247,19 +321,19 @@ export default async function ResultadoMedico(props: Props) {
       <Migas
         items={[
           { etiqueta: "Inicio", href: rutaEn(base, "/inicio") },
-          { etiqueta: "Verificar a un médico", href: rutaEn(base, "/medico") },
+          { etiqueta: "Verifica a tu médico", href: rutaEn(base, "/medico") },
           { etiqueta: `Colegiatura N.° ${m.colegiatura}` },
         ]}
       />
 
-      <div className="mt-4 grid gap-5 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:items-stretch">
+      <div className="mt-4 grid gap-5 lg:grid-cols-[minmax(0,0.75fr)_minmax(0,1.25fr)] lg:grid-rows-[auto_1fr] lg:items-start">
         {/* ── La credencial: el número es el título de la página ── */}
-        <section aria-labelledby="credencial-t" className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-line bg-paper shadow-[0_10px_30px_-18px_rgb(var(--ink)/0.35)]">
+        <section aria-labelledby="credencial-t" className="min-w-0 overflow-hidden rounded-2xl border border-line bg-paper shadow-[0_10px_30px_-18px_rgb(var(--ink)/0.35)]">
           <div className="flex items-center justify-between gap-3 bg-granate px-5 py-3 text-paper">
             <p className="min-w-0 truncate text-dato font-semibold">{m.colegio ?? "Colegio profesional sin precisar"}</p>
             <Stethoscope size={18} aria-hidden className="shrink-0 opacity-80" />
           </div>
-          <div className="flex flex-1 items-center gap-4 px-5 py-5">
+          <div className="flex items-center gap-4 px-5 py-5">
             <span aria-hidden className="grid h-24 w-20 shrink-0 place-items-end justify-center overflow-hidden rounded-xl border border-line bg-paperSoft pb-1">
               <Pixel nombre="doctora" escala={4} retardo={600} />
             </span>
@@ -283,79 +357,17 @@ export default async function ResultadoMedico(props: Props) {
           </div>
         </section>
 
-        {/* ── Las tres respuestas ── */}
-        <Respuestas etiqueta="Lo que puedes saber de esta colegiatura">
-            <Respuesta Icono={BadgeCheck} tono="pendiente" pregunta="¿Está habilitado para ejercer?" respuesta="Lo confirma sólo el Colegio Médico">
-              <div className="mt-3 flex flex-wrap items-center gap-2">
-                <a href={m.habilitacion.url} target="_blank" rel="noopener noreferrer" className={claseAccion("primario", "min-h-11")}>
-                  Confirmarlo en el CMP <ArrowUpRight size={15} aria-hidden />
-                  {EXTERNO}
-                </a>
-                <span className="inline-flex items-center gap-1 text-meta text-inkSoft">
-                  ¿Por qué no lo vemos aquí?
-                  <Ayuda titulo="¿Por qué no lo vemos aquí?">
-                    La consulta «Conoce a tu médico» del CMP pide una cuenta gratuita y un captcha, y limita las consultas: no la leemos de forma
-                    automática. Copia el número y búscalo allá.
-                  </Ayuda>
-                </span>
-              </div>
-            </Respuesta>
-            <Respuesta
-              Icono={Stethoscope}
-              tono={m.rne.length ? "bien" : "pendiente"}
-              pregunta="¿Es especialista?"
-              respuesta={m.rne.length ? "Sí, es especialista registrado" : "RENIPRESS no le registra un RNE"}
-            >
-              <p className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-meta text-inkSoft">
-                {m.rne.length ? (
-                  <>
-                    Tiene el RNE <span className="font-mono font-semibold text-ink">{m.rne.join(", ")}</span>. Cuál especialidad es lo dice el CMP.
-                    <Ayuda titulo="¿Por qué no decimos qué especialidad es?">
-                      RENIPRESS sólo publica el número del Registro Nacional de Especialistas (RNE), y ese número no dice la especialidad: el
-                      CMP lo asigna en orden de registro. El nombre de la especialidad se ve en «Conoce a tu médico», que pide cuenta y captcha.
-                    </Ayuda>
-                  </>
-                ) : (
-                  "Si tiene una especialidad, figura en el CMP; si no figura un RNE, no está registrado como especialista."
-                )}
-              </p>
-            </Respuesta>
-            <Respuesta
-              Icono={Building2}
-              tono={!lugares.length ? "neutro" : conSancion ? "ojo" : "bien"}
-              pregunta="¿Dónde figura como responsable?"
-              respuesta={
-                lugares.length
-                  ? `En ${lugares.length === 1 ? "un establecimiento" : `${numero(lugares.length)} establecimientos`}${activos < lugares.length ? ` (${activos === 1 ? "1 activo" : `${numero(activos)} activos`})` : ""}`
-                  : "En ninguno de los que revisamos"
-              }
-            >
-              <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-meta text-inkSoft">
-                {conSancion > 0 && (
-                  <span className="inline-flex items-center gap-1 text-crimsonTexto">
-                    {conSancion === 1 ? "Uno tiene sanciones firmes" : `${numero(conSancion)} tienen sanciones firmes`}
-                    <Ayuda titulo="¿Es una sanción al médico?" etiqueta="¿La sanción es del médico?">
-                      No. Es una sanción de SUSALUD a la clínica o al consultorio, no al médico, y no dice nada de su habilitación.
-                    </Ayuda>
-                  </span>
-                )}
-                {lugares.length > 0 && (
-                  <Link href={`${ficha}?seccion=establecimientos#secciones`} className="font-semibold text-granate underline-offset-4 hover:underline">
-                    Ver {lugares.length === 1 ? "cuál" : "cuáles"}
-                  </Link>
-                )}
-              </p>
-            </Respuesta>
-        </Respuestas>
-      </div>
+        {/* ── La revisión: lo que leímos solos y el paso que queda ── */}
+        <Revision titulo="Lo que revisamos por ti" filas={filas} acciones={<BotonEscuchar texto={leer} etiqueta="Escúchalo" />} className="lg:row-span-2" />
 
-      {/* ── Otro número, a la vista ── */}
-      <section aria-labelledby="otro-t" className="mt-5 flex flex-col gap-3 rounded-2xl border border-line bg-paperSoft px-4 py-4 sm:flex-row sm:items-center sm:px-5">
-        <h2 id="otro-t" className="flex shrink-0 items-center gap-2 font-display text-bloque font-bold text-ink">
-          <ScanSearch size={18} aria-hidden className="text-granate" /> Verificar otro número
-        </h2>
-        <FormColegiatura base={base} className="min-w-0 flex-1" />
-      </section>
+        {/* ── Otro número: en la computadora, bajo la credencial; en el celular, después de la revisión ── */}
+        <section aria-labelledby="otro-t" className="min-w-0 rounded-2xl border border-line bg-paperSoft px-4 py-4 sm:px-5 lg:col-start-1 lg:row-start-2">
+          <h2 id="otro-t" className="flex items-center gap-2 font-display text-bloque font-bold text-ink">
+            <ScanSearch size={18} aria-hidden className="text-granate" /> Verificar otro número
+          </h2>
+          <FormColegiatura base={base} apilado className="mt-2" />
+        </section>
+      </div>
 
       <div id="secciones" className="mt-8 scroll-mt-16">
         <Pestanas pestanas={pestanas} activa={seccion} etiqueta={`Detalle de la colegiatura N.° ${m.colegiatura}`} fija className="[&>div:first-child]:top-16" />
@@ -368,7 +380,7 @@ export default async function ResultadoMedico(props: Props) {
 function SinRespuesta({ n, base }: { n: string; base: string }) {
   return (
     <div className="container-page pb-6 pt-5 sm:pt-8">
-      <Migas items={[{ etiqueta: "Inicio", href: rutaEn(base, "/inicio") }, { etiqueta: "Verificar a un médico", href: rutaEn(base, "/medico") }, { etiqueta: `Colegiatura N.° ${n}` }]} />
+      <Migas items={[{ etiqueta: "Inicio", href: rutaEn(base, "/inicio") }, { etiqueta: "Verifica a tu médico", href: rutaEn(base, "/medico") }, { etiqueta: `Colegiatura N.° ${n}` }]} />
       <h1 className="mt-4 font-display text-cifra font-bold leading-tight tracking-tight text-ink sm:text-titulo">
         Colegiatura N.° <span className="font-mono">{n}</span>
       </h1>

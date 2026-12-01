@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { BedDouble, Clock3, Gavel, MapPin, MessageSquareWarning, Scissors, ShieldCheck, Stethoscope } from "lucide-react";
+import { ArrowRight, BedDouble, Clock3, Gavel, MapPin, MessageSquareWarning, Scissors, ShieldCheck, Stethoscope } from "lucide-react";
 import { Pixel } from "@/components/pixel/Pixel";
 import type { NombreSprite } from "@/components/pixel/sprites";
 import { InsigniaCategoria } from "@/components/salud/comun";
@@ -67,15 +67,43 @@ export function TarjetaEstablecimiento({
       )}
     >
       <div className="flex min-w-0 flex-1 gap-3 p-3.5 min-[520px]:flex-col min-[520px]:gap-0 min-[520px]:p-0">
-        <span
-          aria-hidden
+        {/* El dibujo en su baldosa; desde 520 px, una cabecera que dice el veredicto en grande: sanciones firmes en rojo o
+            «Sin sanciones firmes» en verde, con el dibujo a la izquierda (2026-12-01: antes, una franja vacía con el mismo
+            dibujo en las diez casillas). */}
+        <div
           className={cn(
-            "flex h-[4.5rem] w-[4.5rem] shrink-0 items-end justify-center rounded-xl p-2 min-[520px]:h-24 min-[520px]:w-full min-[520px]:rounded-none min-[520px]:border-b min-[520px]:border-line min-[520px]:px-6 min-[520px]:pb-0 min-[520px]:pt-5",
-            x.activo ? "bg-granate-50" : "bg-paperSoft grayscale",
+            "flex shrink-0 items-end gap-3 min-[520px]:h-[5.5rem] min-[520px]:w-full min-[520px]:border-b min-[520px]:px-3.5 min-[520px]:pt-3",
+            !x.activo ? "min-[520px]:border-line min-[520px]:bg-paperSoft" : x.sanciones > 0 ? "min-[520px]:border-crimson/20 min-[520px]:bg-crimson-soft" : "min-[520px]:border-line min-[520px]:bg-granate-50",
           )}
         >
-          <Pixel nombre={spriteLugar(x)} escala={3} animado={false} acento="accion" className="px-salta max-h-full max-w-full" />
-        </span>
+          <span
+            aria-hidden
+            className={cn(
+              "flex h-[4.5rem] w-[4.5rem] shrink-0 items-end justify-center rounded-xl p-2 min-[520px]:h-[4.25rem] min-[520px]:w-16 min-[520px]:rounded-none min-[520px]:bg-transparent min-[520px]:p-0",
+              x.activo ? "bg-granate-50" : "bg-paperSoft grayscale",
+            )}
+          >
+            <Pixel nombre={spriteLugar(x)} escala={3} animado={false} acento="accion" className="px-salta max-h-full max-w-full" />
+          </span>
+          {x.activo ? (
+            <p className="mb-3 hidden min-w-0 flex-1 text-right min-[520px]:block">
+              {x.sanciones > 0 ? (
+                <>
+                  <span className="flex items-center justify-end gap-1.5 font-display text-seccion font-bold leading-none tabular-nums text-crimsonTexto">
+                    <Gavel size={20} aria-hidden className="shrink-0" />
+                    {numero(x.sanciones)}
+                  </span>
+                  <span className="mt-1 block text-rotulo font-bold text-crimsonTexto">{x.sanciones === 1 ? "sanción firme" : "sanciones firmes"}</span>
+                </>
+              ) : (
+                <>
+                  <ShieldCheck size={24} aria-hidden className="ml-auto text-mossTexto" />
+                  <span className="mt-1 block text-rotulo font-bold text-mossTexto">Sin sanciones firmes</span>
+                </>
+              )}
+            </p>
+          ) : null}
+        </div>
 
         <div className="flex min-w-0 flex-1 flex-col min-[520px]:px-3.5 min-[520px]:pb-3.5 min-[520px]:pt-3">
           <p className="flex min-w-0 flex-wrap items-center gap-1.5">
@@ -111,14 +139,14 @@ export function TarjetaEstablecimiento({
 
           <p className="mt-auto flex flex-wrap gap-1.5 pt-3 text-meta" aria-label="Señales">
             {x.sanciones > 0 ? (
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-crimson/10 px-2.5 py-1 font-semibold text-crimsonTexto" title={CLASES_DE_HECHO.sancion_firme.explica}>
+              <span className={cn("inline-flex items-center gap-1.5 rounded-full bg-crimson/10 px-2.5 py-1 font-semibold text-crimsonTexto", x.activo && "min-[520px]:hidden")} title={CLASES_DE_HECHO.sancion_firme.explica}>
                 <Gavel size={14} aria-hidden className="shrink-0" />
                 <span>
                   <b className="font-bold tabular-nums">{numero(x.sanciones)}</b> {x.sanciones === 1 ? "sanción firme" : "sanciones firmes"}
                 </span>
               </span>
             ) : (
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-mossTexto/10 px-2.5 py-1 font-semibold text-mossTexto">
+              <span className={cn("inline-flex items-center gap-1.5 rounded-full bg-mossTexto/10 px-2.5 py-1 font-semibold text-mossTexto", x.activo && "min-[520px]:hidden")}>
                 <ShieldCheck size={14} aria-hidden className="shrink-0" />
                 Sin sanciones firmes
               </span>
@@ -133,6 +161,10 @@ export function TarjetaEstablecimiento({
                 </span>
               </span>
             )}
+            {/* La invitación a abrir: la flecha avanza a pasos al pasar (toda la casilla es el enlace). */}
+            <span aria-hidden className="ml-auto hidden items-center gap-1 self-end font-semibold text-granate min-[520px]:inline-flex">
+              Ver ficha <ArrowRight size={14} className="transition-transform duration-200 [transition-timing-function:steps(3,end)] group-hover:translate-x-1" />
+            </span>
           </p>
           {children && <div className="relative z-10 mt-2.5">{children}</div>}
         </div>

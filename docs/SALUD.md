@@ -291,3 +291,23 @@ Lo que decía algo falso o atribuía mal, y cómo quedó:
 - **Tipos de alerta.** DIGEMID publica retiros de lotes o productos bajo «falsificado» o «seguridad». La API los corrige al leer (`TIPO_ALERTA_SQL`, por título y motivo; cambian 22 de 1 732) y la base guarda el tipo original. «Falsificado» se rotula «falsificado o ilegal», porque incluye ventas sin registro sanitario por redes sociales.
 - **Portada y fuentes.** Los establecimientos con sanción se cuentan sólo entre los activos, igual que la lista a la que llevan. En /fuentes se muestra la carga del periodo más nuevo de cada fuente, no la última cargada. Las denuncias del año en curso se marcan como parciales: el archivo de SUSALUD llega por partes. Para saber hasta qué mes llegan hay que guardar el mes en la carga; está pendiente.
 - **Clínicas.** El centro quirúrgico se mira también en las UPS cuando RENIPRESS no trae las UPSS, y cuentan las cirugías reportadas: el Hospital de Apoyo de Cusco y otros grandes decían «sin centro quirúrgico». El primer nivel ya no recibe «revisa» por no tenerlo. Un establecimiento cerrado o dado de baja muestra un aviso rojo en vez de «te atienden», y la lista no le pone 24 horas ni seguro. Los celulares se tapan también tras «,» o «/», o con 51 o 01 delante (`sinCelulares` en la API). Las 24 horas reconocen «00:00 - 23:59» y «8:00 - 8:00», pero no «8:00 - 8:00 PM». «Ver las denuncias» abre su pestaña. La búsqueda por colegiatura usa sólo el Colegio Médico, como /medico. Otras sedes muestra el total, no el tope de 40.
+
+## Verifica a tu médico, para todos (2026-12-01)
+
+Pedido: «crear un proceso en el cual un humano quiera verificar al médico con el que se atiende… ¿se puede hacer un RPA?
+adultos mayores difícilmente pueden hacer tantos pasos».
+
+- **Sin RPA contra el Colegio Médico.** «Conoce a tu médico» pide cuenta, reCAPTCHA y espera entre consultas, y su
+  servidor rechaza a los clientes que no son un navegador: es un control puesto a propósito (datos.md §4 y §5). Un robot
+  que lo pase por la persona sería saltarlo. Lo que sí se automatiza es lo público y sin captcha, a pedido y de a uno.
+- **/medico**: un campo grande (`FormColegiatura grande`), el sello de EJEMPLO que muestra dónde está el número
+  (`SelloEjemplo`), «Muéstrale esta pregunta» (la pregunta al médico a pantalla completa, `PreguntaGrande`), «Escúchalo»
+  (voz del propio navegador, `Escuchar.tsx`) y «Letra grande» (`BotonLetra`, también en la cabecera de Salud; zoom del
+  contenido, recordado en el navegador y aplicado antes de pintar por `SCRIPT_MODO`).
+- **/medico/[colegiatura]**: «Lo que revisamos por ti» (`Revision.tsx`), una lista que se marca fila por fila (RNE, dónde
+  es responsable, sanciones de esos establecimientos) y termina en el paso de la persona: «Abrir el Colegio Médico» copia
+  el número y abre la consulta; «Pídele ayuda a un familiar» arma un WhatsApp con el número y los enlaces (`PasoColegio`).
+- **Tarjetas de clínicas**: la cabecera dice el veredicto en grande (sanciones firmes en rojo o «Sin sanciones firmes»).
+- **Pendiente: REPROS** (sanciones de los colegios a profesionales). `app9.susalud.gob.pe:8081` cortaba la conexión el
+  2026-12-01; cuando responda, va como una fila más de la revisión, por colegiatura y sin nombres. El puerto 8081 no se
+  puede pedir desde un Worker de Cloudflare: se baja desde la PC o el runner.

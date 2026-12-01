@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
 import { Search } from "lucide-react";
 import { BotonModo } from "@/components/ui/BotonModo";
+import { BotonLetra } from "./BotonLetra";
 import { CORREO_GOBSERVA, PRODUCTOS, PRODUCTOS_APP_ABIERTA, rutaEn, type Producto } from "@/lib/gobserva";
 import { MarcaGobserva } from "../MarcaGobserva";
 import { MenuCuenta } from "../cuenta/MenuCuenta";
@@ -117,6 +118,8 @@ export function MarcoApp({
                     <Campana base={base} />
                   </Suspense>
                 )}
+                {/* «Letra grande» sólo en Salud, a la vista en todo tamaño: la usan sobre todo los mayores. */}
+                {producto === "salud" && <BotonLetra />}
                 {/* Bajo 400 px no entran la marca, la campana, el modo y la cuenta: el modo va en «Más». */}
                 <span className="hidden min-[400px]:block">
                   <BotonModo />
