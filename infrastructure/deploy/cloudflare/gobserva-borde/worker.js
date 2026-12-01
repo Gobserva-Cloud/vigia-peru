@@ -24,7 +24,8 @@
  */
 
 const FRESCO_S = 600;
-const VIDA_S = 7 * 86400;
+// Un día como máximo: los datos sólo cambian con un deploy (y la generación), pero hay textos con la fecha de hoy («hace 3 días»).
+const VIDA_S = 86400;
 const ESTATICO_VIDA_S = 30 * 86400;
 
 /** Hosts de prueba que se sirven como otro (el destino ve el host real del producto). Vacío en producción; para probar un

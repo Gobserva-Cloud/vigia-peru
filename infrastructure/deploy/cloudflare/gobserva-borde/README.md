@@ -28,7 +28,7 @@ Todo está en `worker.js`:
 - **Qué guarda:** GET con respuesta 200, sin `Set-Cookie`, de HTML, trozos RSC de la navegación de Next, JSON, XML,
   imágenes, fuentes y lo de `/_next/static`. Nunca `/_next/image`, `/mcp`, `/api`, `/v1`, `/entrar`, `/cuenta`, `/salir`,
   `/admin`, `/app` ni pedidos con `Authorization`; eso pasa directo (`x-borde: PASA`).
-- **Cuánto:** 10 minutos tal cual (`HIT`); hasta 7 días se sirve lo guardado y se refresca por detrás (`STALE`), un
+- **Cuánto:** 10 minutos tal cual (`HIT`); hasta un día se sirve lo guardado y se refresca por detrás (`STALE`), un
   refresco a la vez por clave e instancia.
 - **La generación:** la clave lleva `GENERACION`, el commit del deploy de `vigia-web`. El job `deploy:web:prod`
   (`.gitlab-ci.yml`) vuelve a desplegar este Worker con `--var GENERACION:$CI_COMMIT_SHORT_SHA` después de `vigia-web`:
