@@ -1,13 +1,11 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { headers } from "next/headers";
 import { MarcoProducto } from "@/components/gobserva/MarcoProducto";
 import { CabeceraNaturaleza } from "@/components/naturaleza/marco/CabeceraNaturaleza";
 import { alertas, fechaCorta } from "@/lib/naturaleza/datos";
 import { FUENTES_NATURALEZA } from "@/lib/naturaleza/fuentes";
-import { PRODUCTOS } from "@/lib/gobserva";
+import { baseFija, PRODUCTOS } from "@/lib/gobserva";
 import { metadatosApp } from "@/lib/gobserva-pwa";
-import { baseProducto } from "@/lib/gobserva-servidor";
 
 export const metadata: Metadata = {
   metadataBase: new URL(`https://${PRODUCTOS.naturaleza.host}`),
@@ -23,11 +21,10 @@ export const metadata: Metadata = {
  * Geobosques en un mapa del Perú en cuadros), el visor satelital, la deforestación de 25 años, las áreas protegidas, los
  * incendios, quién fue sancionado y las normas y metas.
  */
-export default async function LayoutNaturaleza({ children }: { children: ReactNode }) {
-  const base = await baseProducto("naturaleza");
-  // La primera carga: si es la portada, la cabecera nace de vidrio (sobre la imagen del satélite).
-  const ruta = (await headers()).get("x-gobserva-ruta")?.split("?")[0] ?? "";
-  const portada = (ruta.replace(/\/+$/, "") || "/") === "/";
+export default function LayoutNaturaleza({ children }: { children: ReactNode }) {
+  // Sin leer cabeceras ni cookies: el marco es igual en todas las páginas y la página sale de la caché. Que la cabecera nazca
+  // de vidrio en la portada lo decide el CSS (globals.css, `.nat-capsula[data-sin-montar]`).
+  const base = baseFija("naturaleza");
   return (
     <MarcoProducto
       producto="naturaleza"
@@ -45,7 +42,7 @@ export default async function LayoutNaturaleza({ children }: { children: ReactNo
       accion={{ ruta: "/satelite", etiqueta: "Ver el satélite" }}
       fuentes={FUENTES_NATURALEZA}
       pie={false}
-      cabecera={<CabeceraNaturaleza base={base} actualizado={fechaCorta(alertas.consultado)} portada={portada} />}
+      cabecera={<CabeceraNaturaleza base={base} actualizado={fechaCorta(alertas.consultado)} />}
     >
       {children}
     </MarcoProducto>

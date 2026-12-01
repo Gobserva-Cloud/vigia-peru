@@ -55,7 +55,7 @@ export function EnElMapa({ puertas }: { puertas: PuertaMapa[] }) {
             <Link href={p.href} className={cn("nat-boton group relative isolate flex min-h-[19rem] flex-col justify-end overflow-hidden rounded-2xl bg-[rgb(var(--nat-negro))] text-white outline-none focus-visible:ring-2 focus-visible:ring-granate focus-visible:ring-offset-2 focus-visible:ring-offset-fondo")}>
               {"url" in p.imagen ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={p.imagen.url} alt="" loading="lazy" width={600} height={360} className="absolute inset-0 -z-10 h-full w-full object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-[1.05]" />
+                <img src={p.imagen.url} alt="" loading="lazy" decoding="async" width={600} height={360} className="absolute inset-0 -z-10 h-full w-full object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-[1.05]" />
               ) : (
                 <Mosaico lon={p.imagen.lon} lat={p.imagen.lat} />
               )}

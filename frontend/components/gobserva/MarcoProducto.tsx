@@ -52,7 +52,10 @@ export async function MarcoProducto({
   children: ReactNode;
 }) {
   // Salud se ve como app para todos (PRODUCTOS_APP_ABIERTA); Empleo y Licitaciones, sólo con la sesión abierta.
-  const ruta = (await headers()).get("x-gobserva-ruta")?.split("?")[0] ?? null;
+  // Sólo se leen la ruta y la cookie cuando cambian algo: leerlas obliga a armar la página en cada pedido (sin caché), y un
+  // producto abierto con su propia cabecera (Naturaleza) no las usa (2026-12-01).
+  const puedeSerApp = PRODUCTOS_APP_ABIERTA.includes(producto) || (!APP_EN_CONSTRUCCION && PRODUCTOS_CON_APP.includes(producto));
+  const ruta = puedeSerApp ? ((await headers()).get("x-gobserva-ruta")?.split("?")[0] ?? null) : null;
   const landing = ruta != null && RUTAS_LANDING.includes(ruta.replace(/\/+$/, "") || "/");
   // Con la app en construcción (lib/gobserva.ts), Empleo y Licitaciones se ven siempre con el marco de la portada.
   const conApp = !APP_EN_CONSTRUCCION && PRODUCTOS_CON_APP.includes(producto) && (await cookies()).get(COOKIE_SESION)?.value === "1";
@@ -66,7 +69,7 @@ export async function MarcoProducto({
   const p = PRODUCTOS[producto];
   // Con la sesión abierta, una acción para crear la cuenta («Crear cuenta», «Recibir alertas» → /entrar) sobra: la
   // cabecera ya dice «Mi cuenta».
-  const conSesion = (await cookies()).get(COOKIE_SESION)?.value === "1";
+  const conSesion = !cabecera && accion.ruta.startsWith("/entrar") ? (await cookies()).get(COOKIE_SESION)?.value === "1" : false;
   const accionVisible = conSesion && accion.ruta.startsWith("/entrar") ? null : accion;
   // Un menú de seis secciones o más (Licitaciones, Salud) no entra junto a la marca hasta los 1280 px (medido a 1024).
   const largo = menu.length > 5;

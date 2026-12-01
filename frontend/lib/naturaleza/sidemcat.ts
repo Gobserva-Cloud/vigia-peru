@@ -47,11 +47,24 @@ const iso = (dmy: string | null | undefined) => {
 };
 const limpio = (s: unknown) => (typeof s === "string" ? s.replace(/\s+/g, " ").trim() || null : null);
 
-async function pedir<T>(ruta: string): Promise<T[]> {
-  const r = await fetch(`${API}/${ruta}`, { headers: { accept: "application/json" } });
-  if (!r.ok) throw new Error(String(r.status));
-  const d = (await r.json()) as { data?: { resultado?: T[] } };
-  return d.data?.resultado ?? [];
+// Cada consulta una sola vez por página: la ficha las lanza apenas abre (precargar), en paralelo con el catastro, y el
+// bloque del expediente las recoge ya resueltas. Un error no queda guardado: se puede volver a preguntar.
+const memoria = new Map<string, Promise<unknown[]>>();
+
+function pedir<T>(ruta: string): Promise<T[]> {
+  const guardada = memoria.get(ruta);
+  if (guardada) return guardada as Promise<T[]>;
+  const p = fetch(`${API}/${ruta}`, { headers: { accept: "application/json" } })
+    .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+    .then((d: { data?: { resultado?: T[] } }) => d.data?.resultado ?? []);
+  memoria.set(ruta, p);
+  p.catch(() => memoria.delete(ruta));
+  return p;
+}
+
+/** Lanza las tres consultas del expediente sin esperar su respuesta (los errores los ve quien las use). */
+export function precargarExpediente(codigo: string): void {
+  for (const f of [expediente, resoluciones, vigencia]) f(codigo).catch(() => undefined);
 }
 
 export async function expediente(codigo: string): Promise<Expediente | null> {

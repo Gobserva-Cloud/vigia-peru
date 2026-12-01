@@ -4,8 +4,7 @@ import incendiosHistoriaJson from "@/data/naturaleza/incendios_historia.json";
 import mineriaHistoriaJson from "@/data/naturaleza/mineria_historia.json";
 import { Comparador, type Comparable, type Medida } from "@/components/naturaleza/apps/Comparador";
 import { Tablero } from "@/components/naturaleza/piezas/ui";
-import { rutaEn, urlCanonica } from "@/lib/gobserva";
-import { baseProducto } from "@/lib/gobserva-servidor";
+import { baseFija, rutaEn, urlCanonica } from "@/lib/gobserva";
 import { perdidaDe, perdidaHa } from "@/lib/naturaleza/bosque";
 import { aqui } from "@/lib/naturaleza/aqui";
 import { alertas } from "@/lib/naturaleza/datos";
@@ -40,7 +39,7 @@ export default async function Comparar(
   props: { searchParams?: Promise<{ a?: string; b?: string; tipo?: string }> }
 ) {
   const searchParams = await props.searchParams;
-  const base = await baseProducto("naturaleza");
+  const base = baseFija("naturaleza");
   const tipo: Tipo = TIPOS.some((t) => t.clave === searchParams?.tipo) ? (searchParams!.tipo as Tipo) : "region";
   const anioAlertas = alertas.anio.anio;
   const ultimoHa = perdidaHa.anios[perdidaHa.anios.length - 1];

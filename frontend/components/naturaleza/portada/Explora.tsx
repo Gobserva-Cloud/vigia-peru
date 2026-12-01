@@ -50,6 +50,7 @@ function Tarjeta({ p, href, grande, className }: { p: PuertaFoto; href: string; 
         src={p.foto.url}
         alt=""
         loading="lazy"
+        decoding="async"
         width={960}
         height={640}
         className="absolute inset-0 -z-10 h-full w-full object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-[1.05]"

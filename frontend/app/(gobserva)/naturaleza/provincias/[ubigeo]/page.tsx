@@ -12,8 +12,7 @@ import { MapaRegiones } from "@/components/naturaleza/apps/MapaRegiones";
 import { Caja, Chip, Puntos } from "@/components/naturaleza/piezas/ui";
 import { RecordarVista, VolverDesde } from "@/components/naturaleza/piezas/Volver";
 import { TablaDatos } from "@/components/naturaleza/marco/comun";
-import { rutaEn, urlCanonica } from "@/lib/gobserva";
-import { baseProducto } from "@/lib/gobserva-servidor";
+import { baseFija, rutaEn, urlCanonica } from "@/lib/gobserva";
 import { numero } from "@/lib/formato";
 import { alertas, diaMes } from "@/lib/naturaleza/datos";
 import { provincia, provincias } from "@/lib/naturaleza/provincias";
@@ -44,7 +43,7 @@ export default async function FichaProvincia(props: { params: Promise<{ ubigeo: 
   const params = await props.params;
   const p = provincia(params.ubigeo);
   if (!p) notFound();
-  const base = await baseProducto("naturaleza");
+  const base = baseFija("naturaleza");
   const deRegion = provincias().filter((q) => q.ubigeoRegion === p.ubigeoRegion);
   const alertasRegion = deRegion.reduce((s, q) => s + q.alertas, 0);
   const max = Math.max(1, ...p.distritos.map((d) => d.alertas));

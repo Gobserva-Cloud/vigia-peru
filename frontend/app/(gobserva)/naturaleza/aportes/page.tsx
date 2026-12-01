@@ -8,8 +8,7 @@ import { CopiarTexto } from "@/components/naturaleza/piezas/CopiarTexto";
 import { Caja, Tablero, Puntos } from "@/components/naturaleza/piezas/ui";
 import { RecordarVista } from "@/components/naturaleza/piezas/Volver";
 import { TablaDatos } from "@/components/naturaleza/marco/comun";
-import { rutaEn, urlCanonica } from "@/lib/gobserva";
-import { baseProducto } from "@/lib/gobserva-servidor";
+import { baseFija, rutaEn, urlCanonica } from "@/lib/gobserva";
 import { numero } from "@/lib/formato";
 import { mineria, nombreLugar } from "@/lib/naturaleza/mineria";
 
@@ -72,7 +71,7 @@ export default async function Aportes(
   const searchParams = await props.searchParams;
   const f = mineria.financia;
   if (!f) notFound();
-  const base = await baseProducto("naturaleza");
+  const base = baseFija("naturaleza");
   const vista: Vista = VISTAS.some((v) => v.clave === searchParams?.ver) ? (searchParams!.ver as Vista) : "resumen";
   const ruta = (v: Vista) => rutaEn(base, v === "resumen" ? "/aportes" : `/aportes?ver=${v}`);
   const c = f.candidatos;

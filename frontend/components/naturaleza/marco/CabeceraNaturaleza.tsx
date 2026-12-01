@@ -26,12 +26,13 @@ function useCamino(): string | null {
   return camino;
 }
 
-export function CabeceraNaturaleza({ base, actualizado, portada }: { base: string; actualizado: string; portada: boolean }) {
+export function CabeceraNaturaleza({ base, actualizado }: { base: string; actualizado: string }) {
   const camino = useCamino();
   const inicio = rutaEn(base, "/");
-  // Antes de montar no se sabe el camino del navegador: vale lo que dijo el servidor (`portada`, de la primera carga).
-  const enPortada = camino == null ? portada : camino === inicio || camino === `${inicio}/`.replace("//", "/");
-  const [sobreImagen, setSobreImagen] = useState(portada);
+  // Antes de montar no se sabe el camino: la cabecera sale igual en todas las páginas (y desde la caché). En la portada
+  // nace de vidrio por el CSS (`.nat-capsula[data-sin-montar]` cuando la página tiene el héroe); al montar decide esto.
+  const enPortada = camino != null && (camino === inicio || camino === `${inicio}/`.replace("//", "/"));
+  const [sobreImagen, setSobreImagen] = useState(false);
   const [abierto, setAbierto] = useState(false);
   const [grupo, setGrupo] = useState<string | null>(null);
   const boton = useRef<HTMLButtonElement>(null);
@@ -107,7 +108,7 @@ export function CabeceraNaturaleza({ base, actualizado, portada }: { base: strin
 
   return (
     <header className="pointer-events-none sticky top-0 z-40 px-2 pt-2 sm:px-4 sm:pt-3">
-      <div data-sobre={vidrio ? "imagen" : undefined} className={cn("nat-capsula pointer-events-auto mx-auto flex h-14 max-w-[1680px] items-center gap-2 rounded-2xl pl-3 pr-1.5 sm:pl-4", vidrio && "nat-noche")}>
+      <div data-sobre={vidrio ? "imagen" : undefined} data-sin-montar={camino == null ? "" : undefined} className={cn("nat-capsula pointer-events-auto mx-auto flex h-14 max-w-[1680px] items-center gap-2 rounded-2xl pl-3 pr-1.5 sm:pl-4", vidrio && "nat-noche")}>
         <Link href={inicio} aria-label="Gobserva Naturaleza, inicio" className="shrink-0 rounded-lg transition-opacity duration-rapido hover:opacity-85">
           <MarcaGobserva producto="naturaleza" tamano="sm" className="sm:hidden" />
           <MarcaGobserva producto="naturaleza" className="hidden sm:inline-flex" />

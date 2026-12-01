@@ -5,8 +5,7 @@ import { IconoPixel } from "@/components/naturaleza/pixel/IconoPixel";
 import { Chip, CifraCaja } from "@/components/naturaleza/piezas/ui";
 import { RecordarVista } from "@/components/naturaleza/piezas/Volver";
 import { FuenteDato } from "@/components/naturaleza/marco/comun";
-import { rutaEn, urlCanonica } from "@/lib/gobserva";
-import { baseProducto } from "@/lib/gobserva-servidor";
+import { baseFija, rutaEn, urlCanonica } from "@/lib/gobserva";
 import { numero } from "@/lib/formato";
 import { fichasBarcos, nombreBandera } from "@/lib/naturaleza/mar";
 import { permisoDe } from "@/lib/naturaleza/permisos";
@@ -31,7 +30,7 @@ const ORDENES = [
 /** La flota (v2): una tarjeta por barco con ficha; se filtra por bandera, se ordena y se pagina de a doce. */
 export default async function PaginaFlota(props: { searchParams?: Promise<{ bandera?: string; orden?: string; pagina?: string }> }) {
   const searchParams = await props.searchParams;
-  const base = await baseProducto("naturaleza");
+  const base = baseFija("naturaleza");
   const todos = fichasBarcos.fichas;
   const cuenta = new Map<string, number>();
   for (const f of todos) cuenta.set(f.bandera ?? "SIN", (cuenta.get(f.bandera ?? "SIN") ?? 0) + 1);

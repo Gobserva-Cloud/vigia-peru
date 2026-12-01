@@ -6,8 +6,7 @@ import { hectareas } from "@/components/naturaleza/marco/comun";
 import { numero } from "@/lib/formato";
 import type { Metadata } from "next";
 import AppMineria, { type DatosMineria } from "@/components/naturaleza/apps/AppMineria";
-import { urlCanonica } from "@/lib/gobserva";
-import { baseProducto } from "@/lib/gobserva-servidor";
+import { baseFija, urlCanonica } from "@/lib/gobserva";
 import { alertas } from "@/lib/naturaleza/datos";
 import { mineria, nombreLugar } from "@/lib/naturaleza/mineria";
 import { anp } from "@/lib/naturaleza/resumen";
@@ -29,7 +28,7 @@ export const revalidate = 3600;
 const historia = historiaJson as unknown as { anios: number[]; pais: number[]; departamentos: { ubigeo: string; nombre: string; ha: number[] }[]; fuente: { nombre: string; url: string }; nota: string };
 
 export default async function MineriaIlegal() {
-  const base = await baseProducto("naturaleza");
+  const base = baseFija("naturaleza");
   const a = mineria.amw;
   const nombres = new Map(anp.areas.map((x) => [x.codigo, x]));
   // Cada lugar, por el distrito con alertas más cercano (sólo hay límites de provincia): «cerca de Huepetuhe».

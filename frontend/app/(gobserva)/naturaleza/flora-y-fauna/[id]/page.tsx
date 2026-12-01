@@ -8,8 +8,7 @@ import { MapaRegiones } from "@/components/naturaleza/apps/MapaRegiones";
 import { Caja, Chip, Puntos } from "@/components/naturaleza/piezas/ui";
 import { Cifra } from "@/components/naturaleza/piezas/Cifra";
 import { RecordarVista, VolverDesde } from "@/components/naturaleza/piezas/Volver";
-import { rutaEn, urlCanonica } from "@/lib/gobserva";
-import { baseProducto } from "@/lib/gobserva-servidor";
+import { baseFija, rutaEn, urlCanonica } from "@/lib/gobserva";
 import { numero } from "@/lib/formato";
 import { fechaCorta, nombreMes } from "@/lib/naturaleza/datos";
 import { AMENAZA, CATEGORIA_UICN, especiesPorId, lugaresConsultado, lugaresDe } from "@/lib/naturaleza/especies";
@@ -46,7 +45,7 @@ export default async function FichaEspecie(props: { params: Promise<{ id: string
   const todas = especiesPorId();
   const e = todas.get(Number(params.id));
   if (!e) notFound();
-  const base = await baseProducto("naturaleza");
+  const base = baseFija("naturaleza");
   const l = lugaresDe(e.id);
   const amenazada = AMENAZA.has(e.estado?.codigo ?? "");
   const maxCelda = Math.max(1, ...(l?.celdas.map((c) => c[2]) ?? [1]));

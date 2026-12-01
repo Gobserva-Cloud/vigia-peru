@@ -4,8 +4,7 @@ import { IconoPixel } from "@/components/naturaleza/pixel/IconoPixel";
 import type { NombreIconoPixel } from "@/components/naturaleza/pixel/iconosPixel";
 import { Frescura } from "@/components/naturaleza/piezas/Cifra";
 import { Caja, Tablero } from "@/components/naturaleza/piezas/ui";
-import { rutaEn, urlCanonica } from "@/lib/gobserva";
-import { baseProducto } from "@/lib/gobserva-servidor";
+import { baseFija, rutaEn, urlCanonica } from "@/lib/gobserva";
 import { fechaCorta } from "@/lib/naturaleza/datos";
 import { LECTURA } from "@/lib/naturaleza/lectura";
 import { FRECUENCIA_TEXTO, frescura } from "@/lib/naturaleza/procedencia";
@@ -61,7 +60,7 @@ const TEMA: Record<string, { tema: string; icono: NombreIconoPixel; ruta: string
  */
 export default async function ComoLeer(props: { searchParams?: Promise<{ c?: string }> }) {
   const searchParams = await props.searchParams;
-  const base = await baseProducto("naturaleza");
+  const base = baseFija("naturaleza");
   const hoy = hoyLima();
   const filas = PROCEDENCIAS.filter((p) => LECTURA[p.clave]);
   const elegida = filas.find((p) => p.clave === searchParams?.c) ?? filas[0];

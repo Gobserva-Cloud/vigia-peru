@@ -6,8 +6,7 @@ import { ConcesionesDelDistrito } from "@/components/naturaleza/fichas/Concesion
 import { QuienPideAqui } from "@/components/naturaleza/fichas/QuienPideAqui";
 import { IconoPixel } from "@/components/naturaleza/pixel/IconoPixel";
 import { Caja, Tablero } from "@/components/naturaleza/piezas/ui";
-import { rutaEn, urlCanonica } from "@/lib/gobserva";
-import { baseProducto } from "@/lib/gobserva-servidor";
+import { baseFija, rutaEn, urlCanonica } from "@/lib/gobserva";
 import { numero } from "@/lib/formato";
 import { catastro } from "@/lib/naturaleza/catastro";
 import { codigoValido } from "@/lib/naturaleza/catastro-minero";
@@ -38,7 +37,7 @@ const TOPE = 12;
  */
 export default async function ConcesionesMineras(props: { searchParams?: Promise<{ codigo?: string; region?: string; distrito?: string }> }) {
   const sp = await props.searchParams;
-  const base = await baseProducto("naturaleza");
+  const base = baseFija("naturaleza");
   const codigo = (sp?.codigo ?? "").trim().toUpperCase();
   if (codigo && codigoValido(codigo)) redirect(rutaEn(base, `/concesiones-mineras/${codigo}?desde=concesiones-mineras`));
   const ruta = rutaEn(base, "/concesiones-mineras");

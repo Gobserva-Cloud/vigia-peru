@@ -366,6 +366,10 @@ deploy:agentes:prod:
     # enmascarada; scripts/fetch-build.cjs lo manda en x-vigia-build y la API, que tiene el mismo BUILD_TOKEN, deja leer).
     - NODE_OPTIONS="--max-old-space-size=4096 --require $CI_PROJECT_DIR/frontend/scripts/fetch-build.cjs" npm run cf:build
     - npx opennextjs-cloudflare deploy $DEPLOY_ENV
+    # La caché de borde de los productos abiertos (infrastructure/deploy/cloudflare/gobserva-borde, 2026-12-01): con el commit
+    # como generación, su caché empieza de cero y nunca sirve HTML de un build que ya no existe. Sólo en producción. Con el
+    # wrangler del frontend (versión fijada en package-lock), nunca un «npx wrangler» suelto.
+    - if [ -z "$DEPLOY_ENV" ]; then node_modules/.bin/wrangler deploy --config ../infrastructure/deploy/cloudflare/gobserva-borde/wrangler.jsonc --var "GENERACION:$CI_COMMIT_SHORT_SHA"; fi
   timeout: 40m
 
 .api: &api
@@ -461,6 +465,8 @@ deploy:web:prod:
     # El dominio público (Vigía by Gobserva, 2026-10-29): enlaces para compartir e imágenes OG. vigia-web.vigiaperu.workers.dev
     # sigue sirviendo el mismo sitio. infrastructure/deploy/cloudflare/gobserva-redirect/README.md.
     NEXT_PUBLIC_SITE_URL: "https://vigia.gobserva.cloud"
+    # Cada producto en su subdominio (lib/gobserva.ts → baseFija): sus páginas no leen el host y pueden salir de la caché.
+    NEXT_PUBLIC_GOBSERVA_SUBDOMINIOS: "1"
     # NEXT_PUBLIC_TURNSTILE_SITE_KEY y los NEXT_PUBLIC_FIREBASE_* vienen de las variables del proyecto (prod reales).
   environment:
     name: production

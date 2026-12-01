@@ -6,8 +6,7 @@ import { IconoPixel } from "@/components/naturaleza/pixel/IconoPixel";
 import { Caja, Chip, CifraCaja, Puntos } from "@/components/naturaleza/piezas/ui";
 import { RecordarVista } from "@/components/naturaleza/piezas/Volver";
 import { FuenteDato, hectareas } from "@/components/naturaleza/marco/comun";
-import { rutaEn, urlCanonica } from "@/lib/gobserva";
-import { baseProducto } from "@/lib/gobserva-servidor";
+import { baseFija, rutaEn, urlCanonica } from "@/lib/gobserva";
 import { numero } from "@/lib/formato";
 import { ramsar } from "@/lib/naturaleza/ramsar";
 
@@ -21,7 +20,7 @@ export const revalidate = 86400;
 
 /** Los sitios Ramsar (v2): una tarjeta por humedal, con su forma dibujada; cada una abre su ficha. */
 export default async function PaginaRamsar() {
-  const base = await baseProducto("naturaleza");
+  const base = baseFija("naturaleza");
   const conComunidades = ramsar.sitios.filter((s) => s.comunidades).length;
   const conFuego = ramsar.sitios.filter((s) => s.focos).length;
   return (

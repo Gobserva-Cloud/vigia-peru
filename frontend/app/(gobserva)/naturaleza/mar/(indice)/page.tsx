@@ -10,8 +10,7 @@ import { Cifra, PieProcedencia } from "@/components/naturaleza/piezas/Cifra";
 import { Caja, Chip, Fecha, Tablero, Puntos } from "@/components/naturaleza/piezas/ui";
 import { RecordarVista } from "@/components/naturaleza/piezas/Volver";
 import { TablaDatos, hectareas } from "@/components/naturaleza/marco/comun";
-import { rutaEn, urlCanonica } from "@/lib/gobserva";
-import { baseProducto } from "@/lib/gobserva-servidor";
+import { baseFija, rutaEn, urlCanonica } from "@/lib/gobserva";
 import { numero } from "@/lib/formato";
 import { fechaCorta } from "@/lib/naturaleza/datos";
 import { AREAS_MARINAS, barcos, imagenRadar, mar, nombreBandera, barcosDetalle } from "@/lib/naturaleza/mar";
@@ -81,7 +80,7 @@ export default async function Mar(
   props: { searchParams?: Promise<{ ver?: string; lab?: string; anio?: string; pagina?: string; orden?: string; barco?: string }> }
 ) {
   const searchParams = await props.searchParams;
-  const base = await baseProducto("naturaleza");
+  const base = baseFija("naturaleza");
   // El mapa es la entrada: «/mar», «?ver=barcos» y «?ver=manchas» abren la app de mapa en esa pestaña. Las tablas y lo que
   // no es de mapa (anchoveta, temperatura, cómo leerlo) van en páginas de tablero: «?ver=barcos-tabla», «?ver=pesca»…
   const ver = searchParams?.ver ?? "";

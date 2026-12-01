@@ -6,8 +6,7 @@ import { EstadoEspecie, TarjetaEspecie } from "@/components/naturaleza/fichas/Es
 import { IconoPixel } from "@/components/naturaleza/pixel/IconoPixel";
 import type { NombreIconoPixel } from "@/components/naturaleza/pixel/iconosPixel";
 import { Caja, Chip, Fecha, Tablero } from "@/components/naturaleza/piezas/ui";
-import { rutaEn, urlCanonica } from "@/lib/gobserva";
-import { baseProducto } from "@/lib/gobserva-servidor";
+import { baseFija, rutaEn, urlCanonica } from "@/lib/gobserva";
 import { numero } from "@/lib/formato";
 import { fechaCorta } from "@/lib/naturaleza/datos";
 import { AMENAZA, especies, type Especie } from "@/lib/naturaleza/especies";
@@ -47,7 +46,7 @@ function iconoDe(clave: string): NombreIconoPixel {
  */
 export default async function FloraYFauna(props: { searchParams?: Promise<Params> }) {
   const searchParams = await props.searchParams;
-  const base = await baseProducto("naturaleza");
+  const base = baseFija("naturaleza");
   const ruta = rutaEn(base, "/flora-y-fauna");
   const o = especies.oficiales;
   const vistas: { clave: string; texto: string; lista: Especie[]; intro: string }[] = [

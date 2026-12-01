@@ -16,8 +16,7 @@ import { IconoPixel } from "@/components/naturaleza/pixel/IconoPixel";
 import { Caja, Chip, Fecha } from "@/components/naturaleza/piezas/ui";
 import { Cifra } from "@/components/naturaleza/piezas/Cifra";
 import { RecordarVista, VolverDesde } from "@/components/naturaleza/piezas/Volver";
-import { rutaEn, urlCanonica } from "@/lib/gobserva";
-import { baseProducto } from "@/lib/gobserva-servidor";
+import { baseFija, rutaEn, urlCanonica } from "@/lib/gobserva";
 import { numero } from "@/lib/formato";
 import { diaMes } from "@/lib/naturaleza/datos";
 import { anp, anpExtra, incendios } from "@/lib/naturaleza/resumen";
@@ -55,7 +54,7 @@ const fechaLarga = (iso: string) => `${diaMes(iso)} de ${iso.slice(0, 4)}`;
  */
 export default async function FichaArea(props: { params: Promise<{ codigo: string }> }) {
   const params = await props.params;
-  const base = await baseProducto("naturaleza");
+  const base = baseFija("naturaleza");
   const a = anp.areas.find((x) => x.codigo === params.codigo);
   if (!a) notFound();
   const def = a.deforestacion;

@@ -6,8 +6,7 @@ import { IconoPixel } from "@/components/naturaleza/pixel/IconoPixel";
 import { Fecha, PLACA_TONO as PLACA, TEXTO_TONO as TEXTO, Tablero } from "@/components/naturaleza/piezas/ui";
 import { RecordarVista } from "@/components/naturaleza/piezas/Volver";
 import { ResumenFrescura } from "@/components/naturaleza/piezas/Cifra";
-import { rutaEn, urlCanonica } from "@/lib/gobserva";
-import { baseProducto } from "@/lib/gobserva-servidor";
+import { baseFija, rutaEn, urlCanonica } from "@/lib/gobserva";
 import { fechaCorta } from "@/lib/naturaleza/datos";
 import { novedades, novedadesComoTexto, type Novedad } from "@/lib/naturaleza/hoy";
 import { haceCuanto } from "@/lib/naturaleza/formato";
@@ -40,7 +39,7 @@ function Frescor({ cuadros }: { cuadros: number }) {
  */
 export default async function Hoy(props: { searchParams?: Promise<{ ver?: string }> }) {
   const searchParams = await props.searchParams;
-  const base = await baseProducto("naturaleza");
+  const base = baseFija("naturaleza");
   const hoy = hoyLima();
   const todas = novedades();
   const porFecha = [...todas].sort((a, b) => b.fecha.localeCompare(a.fecha));

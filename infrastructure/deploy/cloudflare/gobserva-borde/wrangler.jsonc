@@ -1,0 +1,14 @@
+// La caché de borde delante de vigia-web para los productos abiertos de Gobserva (worker.js). Sin rutas aquí: el custom
+// domain (naturaleza.gobserva.cloud) se asigna por la API (`PUT /accounts/:id/workers/domains`), como los de vigia-web,
+// para que el deploy del CI no necesite permisos sobre la zona. README.md de esta carpeta.
+{
+  "name": "gobserva-borde",
+  "main": "worker.js",
+  "compatibility_date": "2026-09-01",
+  "workers_dev": false,
+  // Lo que no está en caché lo arma vigia-web.
+  "services": [{ "binding": "WEB", "service": "vigia-web" }],
+  // El CI la cambia en cada deploy de vigia-web (`--var GENERACION:<commit>`): la caché empieza de cero.
+  "vars": { "GENERACION": "manual" },
+  "observability": { "enabled": true }
+}

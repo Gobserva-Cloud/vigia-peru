@@ -8,8 +8,7 @@ import { IconoPixel } from "@/components/naturaleza/pixel/IconoPixel";
 import type { NombreIconoPixel } from "@/components/naturaleza/pixel/iconosPixel";
 import { Elegir } from "@/components/naturaleza/piezas/Elegir";
 import { Caja, Chip, Fecha, Tablero, type Tono } from "@/components/naturaleza/piezas/ui";
-import { rutaEn, urlCanonica } from "@/lib/gobserva";
-import { baseProducto } from "@/lib/gobserva-servidor";
+import { baseFija, rutaEn, urlCanonica } from "@/lib/gobserva";
 import { numero } from "@/lib/formato";
 import { diaMes, fechaCorta } from "@/lib/naturaleza/datos";
 import { claveSancionado } from "@/lib/naturaleza/empresas";
@@ -70,7 +69,7 @@ interface Filtrable {
  */
 export default async function QuienIncumple(props: { searchParams?: Promise<Params> }) {
   const searchParams = await props.searchParams;
-  const base = await baseProducto("naturaleza");
+  const base = baseFija("naturaleza");
   const ver: Vista = VISTAS.includes(searchParams?.ver as Vista) ? (searchParams!.ver as Vista) : "bosques";
   const q = (searchParams?.q ?? "").trim().slice(0, 80);
   const pagina = Math.max(1, Number(searchParams?.pagina) || 1);

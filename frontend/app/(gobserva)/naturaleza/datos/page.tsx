@@ -3,8 +3,7 @@ import { IconoPixel } from "@/components/naturaleza/pixel/IconoPixel";
 import type { NombreIconoPixel } from "@/components/naturaleza/pixel/iconosPixel";
 import { ExploradorDatos, type ConjuntoVista } from "@/components/naturaleza/piezas/ExploradorDatos";
 import { Tablero } from "@/components/naturaleza/piezas/ui";
-import { rutaEn, urlCanonica } from "@/lib/gobserva";
-import { baseProducto } from "@/lib/gobserva-servidor";
+import { baseFija, rutaEn, urlCanonica } from "@/lib/gobserva";
 import { numero } from "@/lib/formato";
 import { CONJUNTOS, type Conjunto } from "@/lib/naturaleza/conjuntos";
 import { fechaCorta } from "@/lib/naturaleza/datos";
@@ -33,7 +32,7 @@ const celda = (v: unknown) => {
  */
 export default async function Datos(props: { searchParams?: Promise<{ tema?: string; c?: string }> }) {
   const searchParams = await props.searchParams;
-  const base = await baseProducto("naturaleza");
+  const base = baseFija("naturaleza");
   const temas = [...new Set(CONJUNTOS.map((c) => c.tema))];
   const conjuntos: ConjuntoVista[] = CONJUNTOS.map((c) => {
     const filas = c.filas();

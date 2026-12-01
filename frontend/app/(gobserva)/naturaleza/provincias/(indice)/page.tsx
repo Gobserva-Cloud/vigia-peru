@@ -3,8 +3,7 @@ import Link from "next/link";
 import { IconoPixel } from "@/components/naturaleza/pixel/IconoPixel";
 import { PieProcedencia } from "@/components/naturaleza/piezas/Cifra";
 import { Caja, Tablero } from "@/components/naturaleza/piezas/ui";
-import { rutaEn, urlCanonica } from "@/lib/gobserva";
-import { baseProducto } from "@/lib/gobserva-servidor";
+import { baseFija, rutaEn, urlCanonica } from "@/lib/gobserva";
 import { numero } from "@/lib/formato";
 import { alertas } from "@/lib/naturaleza/datos";
 import { provincias } from "@/lib/naturaleza/provincias";
@@ -23,7 +22,7 @@ const POR_PAGINA = 10;
 /** Las provincias (v2, Fase 2): el índice de sus fichas, por alertas de bosque, con filtro por región y de diez en diez. */
 export default async function Provincias(props: { searchParams?: Promise<{ region?: string; pagina?: string }> }) {
   const searchParams = await props.searchParams;
-  const base = await baseProducto("naturaleza");
+  const base = baseFija("naturaleza");
   const todas = provincias();
   const region = /^\d{2}$/.test(searchParams?.region ?? "") && todas.some((p) => p.ubigeoRegion === searchParams!.region) ? searchParams!.region! : "";
   const filtradas = region ? todas.filter((p) => p.ubigeoRegion === region) : todas;

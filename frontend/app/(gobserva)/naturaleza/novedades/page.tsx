@@ -3,8 +3,7 @@ import Link from "next/link";
 import { Migas } from "@/components/patrones/Migas";
 import { IconoPixel } from "@/components/naturaleza/pixel/IconoPixel";
 import { Chip } from "@/components/naturaleza/piezas/ui";
-import { rutaEn, urlCanonica } from "@/lib/gobserva";
-import { baseProducto } from "@/lib/gobserva-servidor";
+import { baseFija, rutaEn, urlCanonica } from "@/lib/gobserva";
 import { fechaCorta } from "@/lib/naturaleza/datos";
 import { NOVEDADES_SITIO } from "@/lib/naturaleza/novedades-sitio";
 import { cn } from "@/lib/utils";
@@ -22,7 +21,7 @@ const TEMAS = ["Todo", ...new Set(NOVEDADES_SITIO.map((n) => n.tema))];
 /** «Qué hay de nuevo» (v2): lo que el sitio sumó, en tarjetas que llevan a verlo; se filtra por tema. */
 export default async function PaginaNovedades(props: { searchParams?: Promise<{ tema?: string }> }) {
   const searchParams = await props.searchParams;
-  const base = await baseProducto("naturaleza");
+  const base = baseFija("naturaleza");
   const tema = TEMAS.includes(searchParams?.tema ?? "") ? (searchParams!.tema as string) : "Todo";
   const lista = NOVEDADES_SITIO.filter((n) => tema === "Todo" || n.tema === tema);
   return (

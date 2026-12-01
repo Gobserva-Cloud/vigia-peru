@@ -3,8 +3,7 @@ import { Migas } from "@/components/patrones/Migas";
 import { VisorSatelite } from "@/components/naturaleza/satelite/VisorSatelite";
 import { IconoPixel } from "@/components/naturaleza/pixel/IconoPixel";
 import { VolverDesde } from "@/components/naturaleza/piezas/Volver";
-import { rutaEn, urlCanonica } from "@/lib/gobserva";
-import { baseProducto } from "@/lib/gobserva-servidor";
+import { baseFija, rutaEn, urlCanonica } from "@/lib/gobserva";
 import { alertas } from "@/lib/naturaleza/datos";
 import { hectareas } from "@/components/naturaleza/marco/comun";
 import { mineria } from "@/lib/naturaleza/mineria";
@@ -29,7 +28,7 @@ export default async function Satelite(
   props: { searchParams?: Promise<{ lugar?: string; capa?: string; anp?: string }> }
 ) {
   const searchParams = await props.searchParams;
-  const base = await baseProducto("naturaleza");
+  const base = baseFija("naturaleza");
   const lugares = alertas.ultima.distritos.map((d) => ({
     ubigeo: d.ubigeo,
     nombre: d.distrito,

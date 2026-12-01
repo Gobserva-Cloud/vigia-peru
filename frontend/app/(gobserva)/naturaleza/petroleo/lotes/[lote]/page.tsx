@@ -11,8 +11,7 @@ import { Relacionado, alrededorDe, type ItemRelacionado } from "@/components/nat
 import { Caja, Chip, CifraCaja, Puntos } from "@/components/naturaleza/piezas/ui";
 import { RecordarVista, VolverDesde } from "@/components/naturaleza/piezas/Volver";
 import { FuenteDato, hectareas } from "@/components/naturaleza/marco/comun";
-import { rutaEn, urlCanonica } from "@/lib/gobserva";
-import { baseProducto } from "@/lib/gobserva-servidor";
+import { baseFija, rutaEn, urlCanonica } from "@/lib/gobserva";
 import { numero } from "@/lib/formato";
 import { aqui } from "@/lib/naturaleza/aqui";
 import { fechaCorta } from "@/lib/naturaleza/datos";
@@ -45,7 +44,7 @@ export default async function PaginaLote(props: { params: Promise<{ lote: string
   const params = await props.params;
   const l = buscarLote(decodeURIComponent(params.lote));
   if (!l) notFound();
-  const base = await baseProducto("naturaleza");
+  const base = baseFija("naturaleza");
   const q = aqui(l.lon, l.lat);
   const enMar = !q.region;
   const comunidades = l.nativas + l.campesinas;

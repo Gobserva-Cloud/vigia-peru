@@ -2,8 +2,7 @@ import type { Metadata } from "next";
 import petroleoJson from "@/data/naturaleza/petroleo.json";
 import AppPetroleo, { type DatosPetroleo } from "@/components/naturaleza/apps/AppPetroleo";
 import { hectareas } from "@/components/naturaleza/marco/comun";
-import { urlCanonica } from "@/lib/gobserva";
-import { baseProducto } from "@/lib/gobserva-servidor";
+import { baseFija, urlCanonica } from "@/lib/gobserva";
 import { numero } from "@/lib/formato";
 import { fechaCorta } from "@/lib/naturaleza/datos";
 
@@ -30,7 +29,7 @@ const petroleo = petroleoJson as unknown as Petroleo;
  * comunidades indígenas y áreas protegidas. Los operadores son empresas. El sitio no tiene un registro de derrames.
  */
 export default async function PetroleoYGas() {
-  const base = await baseProducto("naturaleza");
+  const base = baseFija("naturaleza");
   const t = petroleo.totales;
   const datos: DatosPetroleo = {
     lotes: petroleo.lotes.map((l) => ({ lote: l.lote, operador: l.operador, contrato: l.contrato, zona: l.zona, suscrito: l.suscrito, ha: hectareas(l.ha), haN: l.ha, lon: l.lon, lat: l.lat, nativas: l.nativas, campesinas: l.campesinas, areas: l.areas, focos: l.focos, anillos: l.anillos })),

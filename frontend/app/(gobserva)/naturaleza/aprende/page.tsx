@@ -5,9 +5,8 @@ import type { NombreIconoPixel } from "@/components/naturaleza/pixel/iconosPixel
 import { CriaturaPixel } from "@/components/naturaleza/pixel/CriaturaPixel";
 import { Elegir } from "@/components/naturaleza/piezas/Elegir";
 import { Tablero } from "@/components/naturaleza/piezas/ui";
-import { rutaEn, urlCanonica } from "@/lib/gobserva";
+import { baseFija, rutaEn, urlCanonica } from "@/lib/gobserva";
 import { claveDe } from "@/lib/naturaleza/formato";
-import { baseProducto } from "@/lib/gobserva-servidor";
 import { numero } from "@/lib/formato";
 import { perdidaHa } from "@/lib/naturaleza/bosque";
 import { alertas } from "@/lib/naturaleza/datos";
@@ -57,7 +56,7 @@ const GLOSARIO: { termino: string; que: string; icono: NombreIconoPixel; ruta: s
  */
 export default async function Aprende(props: { searchParams?: Promise<{ a?: string; palabra?: string }> }) {
   const searchParams = await props.searchParams;
-  const base = await baseProducto("naturaleza");
+  const base = baseFija("naturaleza");
   const depTop = alertas.anio.por_departamento[0];
   const anpDef = anp.areas.filter((a) => (a.deforestacion?.ha ?? 0) > 0).length;
   const actividades: Actividad[] = [

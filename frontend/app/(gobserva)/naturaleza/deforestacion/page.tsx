@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import caminosJson from "@/data/naturaleza/caminos.json";
 import AppDeforestacion, { type DatosDeforestacion } from "@/components/naturaleza/apps/AppDeforestacion";
-import { urlCanonica } from "@/lib/gobserva";
-import { baseProducto } from "@/lib/gobserva-servidor";
+import { baseFija, urlCanonica } from "@/lib/gobserva";
 import { perdidaHa } from "@/lib/naturaleza/bosque";
 import { alertas, diaMes, mesCorto, nombreMes, rangoFechas } from "@/lib/naturaleza/datos";
 
@@ -24,7 +23,7 @@ export const revalidate = 3600;
  */
 export default async function Deforestacion(props: { searchParams?: Promise<Params> }) {
   const searchParams = await props.searchParams;
-  const base = await baseProducto("naturaleza");
+  const base = baseFija("naturaleza");
   const u = alertas.ultima;
   const a = alertas.anio;
   const ultimaPorDep = new Map(u.por_departamento.map((d) => [d.ubigeo, d.alertas]));

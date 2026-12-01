@@ -192,6 +192,22 @@ Convenciones:
 
 ---
 
+## 4c. Velocidad (2026-12-01)
+
+- **La caché de borde:** `naturaleza.gobserva.cloud` entra por el Worker `gobserva-borde`
+  (`infrastructure/deploy/cloudflare/gobserva-borde`), que sirve desde la caché del punto de Cloudflare del visitante lo
+  que ya armó `vigia-web`. Antes, cada página tardaba 1,3–3,6 s en responder (instancias frías de un Worker de 58 MB);
+  desde la caché, 30–60 ms. Se vacía sola en cada deploy de producción (el CI pasa el commit como generación).
+- **Sin `headers()` ni `cookies()` en Naturaleza:** la base de los enlaces sale de `baseFija("naturaleza")`
+  (`lib/gobserva.ts`, con `NEXT_PUBLIC_GOBSERVA_SUBDOMINIOS=1` en producción), el marco no lee la sesión y el vidrio de la
+  cabecera en la portada lo pone el CSS (`.nat-capsula[data-sin-montar]`). Una página nueva usa `baseFija`, nunca
+  `baseProducto`: leer cabeceras vuelve a armar la página en cada pedido.
+- **Lo que el servidor de producción no alcanza no se pregunta desde el servidor:** el catastro y el SIDEMCAT del
+  INGEMMET van desde el navegador (la ficha de concesión esperaba 2 s a que fallara).
+- **Consultas del navegador en paralelo:** la ficha de concesión lanza el expediente del SIDEMCAT y los titulares apenas
+  abre, junto con el catastro, y las guarda en memoria (`precargarExpediente`, `parte` en `lib/naturaleza/titulares.ts`);
+  un error no se guarda.
+
 ## 5. Pendiente
 
 | Tema | Estado |

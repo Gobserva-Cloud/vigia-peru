@@ -10,8 +10,7 @@ import { Relacionado, alrededorDe, type ItemRelacionado } from "@/components/nat
 import { Caja, Chip, CifraCaja, Puntos } from "@/components/naturaleza/piezas/ui";
 import { RecordarVista, VolverDesde } from "@/components/naturaleza/piezas/Volver";
 import { FuenteDato, hectareas } from "@/components/naturaleza/marco/comun";
-import { rutaEn, urlCanonica } from "@/lib/gobserva";
-import { baseProducto } from "@/lib/gobserva-servidor";
+import { baseFija, rutaEn, urlCanonica } from "@/lib/gobserva";
 import { numero } from "@/lib/formato";
 import { aqui } from "@/lib/naturaleza/aqui";
 import { derechosEn } from "@/lib/naturaleza/derechos";
@@ -35,7 +34,7 @@ export default async function FichaRamsar(props: { params: Promise<{ id: string 
   const { id } = await props.params;
   const s = sitioRamsar(id);
   if (!s) notFound();
-  const base = await baseProducto("naturaleza");
+  const base = baseFija("naturaleza");
   const q = aqui(s.lon, s.lat);
   const d = derechosEn(s.lon, s.lat);
   const visor = `/satelite?c=${s.lon.toFixed(3)},${s.lat.toFixed(3)},${s.ha > 500_000 ? 8 : s.ha > 20_000 ? 10 : 12}&capa=ramsar&desde=areas`;

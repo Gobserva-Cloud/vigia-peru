@@ -4,8 +4,7 @@ import Link from "next/link";
 import { IconoPixel } from "@/components/naturaleza/pixel/IconoPixel";
 import { MapaRegiones } from "@/components/naturaleza/apps/MapaRegiones";
 import { Caja, Chip, Tablero } from "@/components/naturaleza/piezas/ui";
-import { rutaEn, urlCanonica } from "@/lib/gobserva";
-import { baseProducto } from "@/lib/gobserva-servidor";
+import { baseFija, rutaEn, urlCanonica } from "@/lib/gobserva";
 import { numero } from "@/lib/formato";
 import { alertas, diaMes } from "@/lib/naturaleza/datos";
 import { distritos } from "@/lib/naturaleza/distritos";
@@ -31,7 +30,7 @@ export default async function Distritos(
   props: { searchParams?: Promise<{ q?: string; region?: string; pagina?: string }> }
 ) {
   const searchParams = await props.searchParams;
-  const base = await baseProducto("naturaleza");
+  const base = baseFija("naturaleza");
   const todos = distritos();
   const q = (searchParams?.q ?? "").slice(0, 60);
   const region = /^\d{2}$/.test(searchParams?.region ?? "") && todos.some((d) => d.ubigeoRegion === searchParams!.region) ? searchParams!.region! : "";

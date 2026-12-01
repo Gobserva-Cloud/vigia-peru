@@ -6,8 +6,7 @@ import type { NombreIconoPixel } from "@/components/naturaleza/pixel/iconosPixel
 import { PieProcedencia } from "@/components/naturaleza/piezas/Cifra";
 import { Responsables } from "@/components/naturaleza/piezas/Responsables";
 import { Caja, Tablero } from "@/components/naturaleza/piezas/ui";
-import { rutaEn, urlCanonica } from "@/lib/gobserva";
-import { baseProducto } from "@/lib/gobserva-servidor";
+import { baseFija, rutaEn, urlCanonica } from "@/lib/gobserva";
 import { numero } from "@/lib/formato";
 import { mineria } from "@/lib/naturaleza/mineria";
 import type { ClaveProcedencia } from "@/lib/naturaleza/procedencia";
@@ -29,7 +28,7 @@ const votaciones = votacionesJson as unknown as { leyes: { votaciones: unknown[]
  * y lleva a lo que el sitio tiene de cada una: sanciones, normas, votos del Congreso y aportes. Sólo instituciones.
  */
 export default async function QuienResponde() {
-  const base = await baseProducto("naturaleza");
+  const base = baseFija("naturaleza");
   const totalSanciones = sanciones.osinfor.total + sanciones.serfor.total + sanciones.oefa.total;
   const nVotaciones = votaciones.leyes.reduce((s, l) => s + l.votaciones.length, 0);
   const puertas: { ruta: string; titulo: string; cifra: string; texto: string; icono: NombreIconoPixel; procedencia: ClaveProcedencia }[] = [

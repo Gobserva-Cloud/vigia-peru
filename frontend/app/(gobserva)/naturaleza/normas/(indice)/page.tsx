@@ -11,8 +11,7 @@ import type { NombreIconoPixel } from "@/components/naturaleza/pixel/iconosPixel
 import { Caja, Chip, Fecha, Tablero, type Tono } from "@/components/naturaleza/piezas/ui";
 import { Cifra } from "@/components/naturaleza/piezas/Cifra";
 import { Elegir } from "@/components/naturaleza/piezas/Elegir";
-import { rutaEn, urlCanonica } from "@/lib/gobserva";
-import { baseProducto } from "@/lib/gobserva-servidor";
+import { baseFija, rutaEn, urlCanonica } from "@/lib/gobserva";
 import { numero } from "@/lib/formato";
 import { alertas, diaMes, fechaCorta } from "@/lib/naturaleza/datos";
 import { metas, normas, type Ley, type Norma } from "@/lib/naturaleza/resumen";
@@ -234,7 +233,7 @@ function Calendario({ desde, hasta, cuenta, elegido, href }: { desde: string; ha
  */
 export default async function NormasYMetas(props: { searchParams?: Promise<Params> }) {
   const searchParams = await props.searchParams;
-  const base = await baseProducto("naturaleza");
+  const base = baseFija("naturaleza");
   const ver = ["normas", "leyes", "votos"].includes(searchParams?.ver ?? "") ? searchParams!.ver! : "metas";
   const ruta = rutaEn(base, "/normas");
   const url = (p: Record<string, string | undefined>) => {

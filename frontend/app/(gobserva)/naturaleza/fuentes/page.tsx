@@ -6,8 +6,7 @@ import type { NombreIconoPixel } from "@/components/naturaleza/pixel/iconosPixel
 import { Caja, Tablero } from "@/components/naturaleza/piezas/ui";
 import { EstadoFuentes } from "@/components/naturaleza/piezas/Cifra";
 import Link from "next/link";
-import { rutaEn, urlCanonica } from "@/lib/gobserva";
-import { baseProducto } from "@/lib/gobserva-servidor";
+import { baseFija, rutaEn, urlCanonica } from "@/lib/gobserva";
 import { alertas, diaMes, perdida } from "@/lib/naturaleza/datos";
 import { anp, incendios, metas, normas, sanciones } from "@/lib/naturaleza/resumen";
 import { especies } from "@/lib/naturaleza/especies";
@@ -31,7 +30,7 @@ const fecha = (iso: string) => `${diaMes(iso)} de ${iso.slice(0, 4)}`;
  */
 export default async function FuentesNaturaleza(props: { searchParams?: Promise<{ tema?: string }> }) {
   const searchParams = await props.searchParams;
-  const base = await baseProducto("naturaleza");
+  const base = baseFija("naturaleza");
   const grupos: { id: string; icono: NombreIconoPixel; titulo: string; fuentes: { nombre: string; url: string; que: string; fecha: string; licencia: string }[] }[] = [
     {
       id: "bosques",

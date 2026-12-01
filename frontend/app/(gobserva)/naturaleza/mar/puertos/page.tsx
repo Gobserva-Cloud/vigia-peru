@@ -5,8 +5,7 @@ import { IconoPixel } from "@/components/naturaleza/pixel/IconoPixel";
 import { Chip, CifraCaja } from "@/components/naturaleza/piezas/ui";
 import { RecordarVista } from "@/components/naturaleza/piezas/Volver";
 import { FuenteDato } from "@/components/naturaleza/marco/comun";
-import { rutaEn, urlCanonica } from "@/lib/gobserva";
-import { baseProducto } from "@/lib/gobserva-servidor";
+import { baseFija, rutaEn, urlCanonica } from "@/lib/gobserva";
 import { numero } from "@/lib/formato";
 import { fichasBarcos } from "@/lib/naturaleza/mar";
 import { puertos } from "@/lib/naturaleza/puertos";
@@ -26,7 +25,7 @@ const titulo = (t: string) => t.toLowerCase().replace(/(^|\s)\p{L}/gu, (c) => c.
 /** Los puertos (v2): una tarjeta por puerto, de más a menos visitas; se filtra por país y se pagina de a doce. */
 export default async function PaginaPuertos(props: { searchParams?: Promise<{ pais?: string; pagina?: string }> }) {
   const searchParams = await props.searchParams;
-  const base = await baseProducto("naturaleza");
+  const base = baseFija("naturaleza");
   const todos = puertos();
   const paises = [...new Map(todos.map((p) => [p.pais ?? "SIN", p.paisNombre ?? "Sin país"])).entries()].map(([codigo, nombre]) => ({ codigo, nombre, n: todos.filter((p) => (p.pais ?? "SIN") === codigo).length })).sort((a, b) => b.n - a.n);
   const pais = paises.some((x) => x.codigo === searchParams?.pais) ? (searchParams!.pais as string) : null;

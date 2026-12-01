@@ -116,6 +116,16 @@ export const PRODUCTO_POR_HOST: Record<string, Producto> = Object.fromEntries(
 /** El host sin puerto y en minúsculas. */
 export const hostLimpio = (host: string | null | undefined) => (host ?? "").split(":")[0].trim().toLowerCase();
 
+/**
+ * La raíz del producto sin leer cabeceras, para que sus páginas salgan de la caché (2026-12-01: leer `headers()` armaba
+ * cada página de Naturaleza en cada pedido). En producción cada producto vive en su subdominio (""): el job
+ * deploy:web:prod (.gitlab-ci.yml) pone NEXT_PUBLIC_GOBSERVA_SUBDOMINIOS=1 y Next lo escribe en el código al compilar. En DEV
+ * y en `next dev` el producto va bajo su ruta («/naturaleza»). vigia.gobserva.cloud/naturaleza redirige al subdominio.
+ */
+export function baseFija(producto: Producto): string {
+  return process.env.NEXT_PUBLIC_GOBSERVA_SUBDOMINIOS === "1" ? "" : `/${producto}`;
+}
+
 /** La raíz del producto en este host: "" en su subdominio, "/empleo" en otro (DEV, vigia.gobserva.cloud). */
 export function baseDe(producto: Producto, host: string | null | undefined): string {
   return PRODUCTO_POR_HOST[hostLimpio(host)] === producto ? "" : `/${producto}`;

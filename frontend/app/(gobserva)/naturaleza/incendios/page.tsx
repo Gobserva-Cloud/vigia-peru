@@ -1,8 +1,7 @@
 import historiaJson from "@/data/naturaleza/incendios_historia.json";
 import type { Metadata } from "next";
 import AppIncendios, { type DatosIncendios, type FocoApp } from "@/components/naturaleza/apps/AppIncendios";
-import { urlCanonica } from "@/lib/gobserva";
-import { baseProducto } from "@/lib/gobserva-servidor";
+import { baseFija, urlCanonica } from "@/lib/gobserva";
 import { diaMes, fechaCorta } from "@/lib/naturaleza/datos";
 import { anp, incendios } from "@/lib/naturaleza/resumen";
 
@@ -31,7 +30,7 @@ function ayerEnLima(): string {
 const historia = historiaJson as unknown as { anios: number[]; pais: number[]; hasta: string; por_mes: { anio: number; meses: number[] }[]; departamentos: { ubigeo: string; nombre: string; focos: number[] }[]; nota: string; fuente: { nombre: string; url: string } };
 
 export default async function Incendios() {
-  const base = await baseProducto("naturaleza");
+  const base = baseFija("naturaleza");
   const i = incendios;
   const dias = i.por_dia.map((d) => {
     const f = new Date(`${d.fecha}T12:00:00Z`);

@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import AppConcesiones, { type DatosConcesiones } from "@/components/naturaleza/apps/AppConcesiones";
 import { hectareas } from "@/components/naturaleza/marco/comun";
-import { urlCanonica } from "@/lib/gobserva";
-import { baseProducto } from "@/lib/gobserva-servidor";
+import { baseFija, urlCanonica } from "@/lib/gobserva";
 import { numero } from "@/lib/formato";
 import { concesiones } from "@/lib/naturaleza/concesiones";
 import { fechaCorta } from "@/lib/naturaleza/datos";
@@ -20,7 +19,7 @@ export const revalidate = 3600;
  * protegidas y comunidades. El registro no trae titular.
  */
 export default async function ConcesionesForestales() {
-  const base = await baseProducto("naturaleza");
+  const base = baseFija("naturaleza");
   const t = concesiones.totales;
   const datos: DatosConcesiones = {
     tipos: concesiones.por_tipo.map((x) => ({ clave: x.clave, nombre: x.nombre, n: x.n, ha: x.ha, haTexto: hectareas(x.ha), conAreas: x.con_areas, conComunidades: x.con_comunidades })),

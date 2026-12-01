@@ -11,8 +11,7 @@ import { Capturable } from "@/components/naturaleza/piezas/Capturable";
 import { Caja, Chip, CifraCaja, Puntos } from "@/components/naturaleza/piezas/ui";
 import { RecordarVista, VolverDesde } from "@/components/naturaleza/piezas/Volver";
 import { FuenteDato } from "@/components/naturaleza/marco/comun";
-import { rutaEn, urlCanonica } from "@/lib/gobserva";
-import { baseProducto } from "@/lib/gobserva-servidor";
+import { baseFija, rutaEn, urlCanonica } from "@/lib/gobserva";
 import { numero } from "@/lib/formato";
 import { fechaCorta } from "@/lib/naturaleza/datos";
 import { enAnillo } from "@/lib/naturaleza/geo";
@@ -50,7 +49,7 @@ export default async function PaginaBarco(props: { params: Promise<{ id: string 
   const { id } = await props.params;
   const f = ficha(id);
   if (!f) notFound();
-  const base = await baseProducto("naturaleza");
+  const base = baseFija("naturaleza");
   const nombre = nombreDe(f);
   const bandera = nombreBandera(f.bandera ?? "SIN");
   const limite = mar.limite.anillo;

@@ -11,8 +11,7 @@ import { CopiarTexto } from "@/components/naturaleza/piezas/CopiarTexto";
 import { Elegir } from "@/components/naturaleza/piezas/Elegir";
 import { DetalleOefa } from "@/components/naturaleza/fichas/DetalleOefa";
 import { RecordarVista, VolverDesde } from "@/components/naturaleza/piezas/Volver";
-import { fichaEmpresaVigia, rutaEn, urlCanonica } from "@/lib/gobserva";
-import { baseProducto } from "@/lib/gobserva-servidor";
+import { baseFija, fichaEmpresaVigia, rutaEn, urlCanonica } from "@/lib/gobserva";
 import { numero } from "@/lib/formato";
 import { fechaCorta } from "@/lib/naturaleza/datos";
 import { FUENTES_SANCION, sancionado, type FuenteSancion, type Hecho } from "@/lib/naturaleza/empresas";
@@ -250,7 +249,7 @@ export default async function FichaSancionado(props: Props) {
   const params = await props.params;
   const s = sancionado(decodeURIComponent(params.clave));
   if (!s) notFound();
-  const base = await baseProducto("naturaleza");
+  const base = baseFija("naturaleza");
   const ruta = rutaEn(base, `/quien-incumple/${s.clave}`);
   const paginas = Math.max(1, Math.ceil(s.hechos.length / TAMANO));
   const pag = Math.min(Math.max(1, Number(searchParams?.pagina) || 1), paginas);

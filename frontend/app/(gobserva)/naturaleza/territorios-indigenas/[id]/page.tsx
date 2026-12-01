@@ -12,8 +12,7 @@ import { MapaRegiones } from "@/components/naturaleza/apps/MapaRegiones";
 import { Caja, Chip, Puntos } from "@/components/naturaleza/piezas/ui";
 import { RecordarVista, VolverDesde } from "@/components/naturaleza/piezas/Volver";
 import { hectareas } from "@/components/naturaleza/marco/comun";
-import { rutaEn, urlCanonica } from "@/lib/gobserva";
-import { baseProducto } from "@/lib/gobserva-servidor";
+import { baseFija, rutaEn, urlCanonica } from "@/lib/gobserva";
 import { numero } from "@/lib/formato";
 import { aqui } from "@/lib/naturaleza/aqui";
 import { distrito } from "@/lib/naturaleza/distritos";
@@ -44,7 +43,7 @@ export default async function FichaComunidad(props: { params: Promise<{ id: stri
   const params = await props.params;
   const c = /^\d+$/.test(params.id) ? comunidad(Number(params.id)) : null;
   if (!c) notFound();
-  const base = await baseProducto("naturaleza");
+  const base = baseFija("naturaleza");
   const q = aqui(c.lon, c.lat);
   const dis = c.ubigeo ? distrito(c.ubigeo) : null;
   const area = c.anp ? anp.areas.find((a) => a.codigo === c.anp) ?? null : null;

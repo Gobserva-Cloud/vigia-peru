@@ -6,8 +6,7 @@ import { IconoPixel } from "@/components/naturaleza/pixel/IconoPixel";
 import { Chip, CifraCaja } from "@/components/naturaleza/piezas/ui";
 import { RecordarVista } from "@/components/naturaleza/piezas/Volver";
 import { FuenteDato, hectareas } from "@/components/naturaleza/marco/comun";
-import { rutaEn, urlCanonica } from "@/lib/gobserva";
-import { baseProducto } from "@/lib/gobserva-servidor";
+import { baseFija, rutaEn, urlCanonica } from "@/lib/gobserva";
 import { numero } from "@/lib/formato";
 import { etapa, petroleo } from "@/lib/naturaleza/petroleo";
 import { cn } from "@/lib/utils";
@@ -30,7 +29,7 @@ const POR_PAGINA = 12;
 /** Todos los lotes (v2): una tarjeta por lote con su forma, ordenadas por lo que se elija y paginadas de a doce. */
 export default async function PaginaLotes(props: { searchParams?: Promise<{ orden?: string; pagina?: string }> }) {
   const searchParams = await props.searchParams;
-  const base = await baseProducto("naturaleza");
+  const base = baseFija("naturaleza");
   const orden = ORDENES.find((o) => o.clave === searchParams?.orden)?.clave ?? "comunidades";
   const lista = [...petroleo.lotes]
     .filter((l) => orden !== "areas" || l.areas.length > 0)

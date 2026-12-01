@@ -16,7 +16,8 @@ import { Caja, Chip } from "../piezas/ui";
 import { TitularesDeConcesion } from "./DetalleTitular";
 import { AlrededorConcesion } from "./AlrededorConcesion";
 import { ExpedienteIngemmet } from "./ExpedienteIngemmet";
-import { deConcesion } from "@/lib/naturaleza/titulares";
+import { deConcesion, titular } from "@/lib/naturaleza/titulares";
+import { precargarExpediente } from "@/lib/naturaleza/sidemcat";
 
 
 /**
@@ -30,6 +31,11 @@ export function FichaConcesionMinera({ codigo, inicial, crucesIniciales, base, a
   const [cruces, setCruces] = useState<ItemRelacionado[] | null>(crucesIniciales);
 
   useEffect(() => {
+    // Lo que sólo necesita el código sale ya, en paralelo con el catastro: el expediente del SIDEMCAT y los titulares.
+    precargarExpediente(codigo);
+    deConcesion(codigo)
+      .then((x) => Promise.all(x.ids.map(titular)))
+      .catch(() => undefined);
     if (inicial) return;
     let vivo = true;
     consultarConcesion(codigo)

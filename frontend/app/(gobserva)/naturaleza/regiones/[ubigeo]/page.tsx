@@ -17,8 +17,7 @@ import { Cifra, PieProcedencia } from "@/components/naturaleza/piezas/Cifra";
 import { RecordarVista, VolverDesde } from "@/components/naturaleza/piezas/Volver";
 import { hectareas } from "@/components/naturaleza/marco/comun";
 import { catastroDe } from "@/lib/naturaleza/catastro";
-import { rutaEn, urlCanonica } from "@/lib/gobserva";
-import { baseProducto } from "@/lib/gobserva-servidor";
+import { baseFija, rutaEn, urlCanonica } from "@/lib/gobserva";
 import { numero } from "@/lib/formato";
 import { perdidaDe, perdidaHa, resumenPerdida } from "@/lib/naturaleza/bosque";
 import { alertas, diaMes } from "@/lib/naturaleza/datos";
@@ -56,7 +55,7 @@ export default async function FichaRegion(props: { params: Promise<{ ubigeo: str
   const r = region(params.ubigeo);
   if (!r) notFound();
   const cat = catastroDe(r.ubigeo);
-  const base = await baseProducto("naturaleza");
+  const base = baseFija("naturaleza");
   const todas = regiones();
   const vecinas = [...todas].sort((a, b) => a.nombre.localeCompare(b.nombre));
   const k = vecinas.findIndex((x) => x.ubigeo === r.ubigeo);

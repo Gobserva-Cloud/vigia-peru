@@ -10,8 +10,7 @@ import { Relacionado, alrededorDe, type ItemRelacionado } from "@/components/nat
 import { Caja, Chip, CifraCaja, Puntos } from "@/components/naturaleza/piezas/ui";
 import { RecordarVista, VolverDesde } from "@/components/naturaleza/piezas/Volver";
 import { FuenteDato, hectareas } from "@/components/naturaleza/marco/comun";
-import { rutaEn, urlCanonica } from "@/lib/gobserva";
-import { baseProducto } from "@/lib/gobserva-servidor";
+import { baseFija, rutaEn, urlCanonica } from "@/lib/gobserva";
 import { numero } from "@/lib/formato";
 import { aqui } from "@/lib/naturaleza/aqui";
 import { concesiones, nombreTipo } from "@/lib/naturaleza/concesiones";
@@ -43,7 +42,7 @@ export default async function PaginaConcesion(props: { params: Promise<{ id: str
   const { id } = await props.params;
   const f = fila(id);
   if (!f) notFound();
-  const base = await baseProducto("naturaleza");
+  const base = baseFija("naturaleza");
   const [num, tipo, contrato, dep, ha, inicio, fin, lon, lat, comunidades, areas, focos, anillos] = f;
   const region = dep ? DEPARTAMENTOS[dep] ?? null : null;
   const q = aqui(lon, lat);

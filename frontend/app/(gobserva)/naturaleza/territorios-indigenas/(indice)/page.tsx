@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import AppTerritorios, { type DatosTerritorios } from "@/components/naturaleza/apps/AppTerritorios";
 import { hectareas } from "@/components/naturaleza/marco/comun";
-import { urlCanonica } from "@/lib/gobserva";
-import { baseProducto } from "@/lib/gobserva-servidor";
+import { baseFija, urlCanonica } from "@/lib/gobserva";
 import { numero } from "@/lib/formato";
 import { fechaCorta } from "@/lib/naturaleza/datos";
 import { DEPARTAMENTOS } from "@/lib/naturaleza/regiones";
@@ -22,7 +21,7 @@ export const revalidate = 3600;
  * reservas para pueblos en aislamiento, sólo el límite oficial.
  */
 export default async function TerritoriosIndigenas() {
-  const base = await baseProducto("naturaleza");
+  const base = baseFija("naturaleza");
   const t = territorios;
   const datos: DatosTerritorios = {
     totales: { comunidades: t.totales.comunidades, nativas: t.totales.nativas, campesinas: t.totales.campesinas, pueblos: t.totales.pueblos, reservas: t.totales.reservas, conFocos: t.totales.con_focos, conSitios: t.totales.con_sitios },

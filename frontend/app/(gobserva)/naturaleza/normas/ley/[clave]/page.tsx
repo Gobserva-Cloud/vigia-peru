@@ -7,8 +7,7 @@ import { IconoPixel } from "@/components/naturaleza/pixel/IconoPixel";
 import { Caja, Chip, Fecha } from "@/components/naturaleza/piezas/ui";
 import { Cifra } from "@/components/naturaleza/piezas/Cifra";
 import { RecordarVista, VolverDesde } from "@/components/naturaleza/piezas/Volver";
-import { rutaEn, urlCanonica } from "@/lib/gobserva";
-import { baseProducto } from "@/lib/gobserva-servidor";
+import { baseFija, rutaEn, urlCanonica } from "@/lib/gobserva";
 import { diaMes } from "@/lib/naturaleza/datos";
 import { GrafoLey, LineaDeTiempo } from "@/components/naturaleza/piezas/LeyInteractiva";
 import { LEYES_DETALLE } from "@/lib/naturaleza/leyes";
@@ -51,7 +50,7 @@ export default async function PaginaLey(props: { params: Promise<{ clave: string
   const x = datos(params.clave);
   if (!x) notFound();
   const { d, ley } = x;
-  const base = await baseProducto("naturaleza");
+  const base = baseFija("naturaleza");
   const anios = new Date().getFullYear() - Number(ley.fecha.slice(0, 4));
   const votos = votaciones.leyes.find((l) => `Ley ${l.ley}` === ley.numero)?.votaciones ?? [];
   const cambios = d.hitos.filter((h) => h.tipo === "despues" || (h.tipo === "conflicto" && h.fecha > ley.fecha)).length;

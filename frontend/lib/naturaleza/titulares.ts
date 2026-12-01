@@ -42,8 +42,14 @@ export interface Familia {
 const RAIZ = "/naturaleza/titulares-mineros";
 const memoria = new Map<string, Promise<Record<string, unknown>>>();
 function parte(ruta: string): Promise<Record<string, unknown>> {
-  if (!memoria.has(ruta)) memoria.set(ruta, fetch(ruta).then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status))))));
-  return memoria.get(ruta)!;
+  let p = memoria.get(ruta);
+  if (!p) {
+    p = fetch(ruta).then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))));
+    memoria.set(ruta, p);
+    // Un error no queda guardado: el siguiente pedido vuelve a intentar.
+    p.catch(() => memoria.delete(ruta));
+  }
+  return p;
 }
 const dos = (n: number) => String(n % 64).padStart(2, "0");
 const parteCodigo = (codigo: string) => {

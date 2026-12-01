@@ -5,8 +5,7 @@ import { IconoPixel } from "@/components/naturaleza/pixel/IconoPixel";
 import { Elegir } from "@/components/naturaleza/piezas/Elegir";
 import { Caja, Tablero } from "@/components/naturaleza/piezas/ui";
 import { Paginacion } from "@/components/gobserva/ui/Paginacion";
-import { rutaEn, urlCanonica } from "@/lib/gobserva";
-import { baseProducto } from "@/lib/gobserva-servidor";
+import { baseFija, rutaEn, urlCanonica } from "@/lib/gobserva";
 import { numero } from "@/lib/formato";
 import { fechaCorta } from "@/lib/naturaleza/datos";
 import { hectareas } from "@/lib/naturaleza/formato";
@@ -46,7 +45,7 @@ type Vista = "empresas" | "personas" | "familias" | "sancionadas" | "politica";
  */
 export default async function TitularesMineros(props: { searchParams?: Promise<{ ver?: string; pagina?: string; t?: string; f?: string }> }) {
   const sp = await props.searchParams;
-  const base = await baseProducto("naturaleza");
+  const base = baseFija("naturaleza");
   const ruta = rutaEn(base, "/concesiones-mineras/titulares");
   const pedidoT = Number(sp?.t) || null;
   const pedidoF = Number(sp?.f) || null;

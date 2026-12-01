@@ -4,8 +4,7 @@ import { IconoPixel } from "@/components/naturaleza/pixel/IconoPixel";
 import { MapaRegiones } from "@/components/naturaleza/apps/MapaRegiones";
 import { Caja, Tablero } from "@/components/naturaleza/piezas/ui";
 import { hectareas } from "@/components/naturaleza/marco/comun";
-import { rutaEn, urlCanonica } from "@/lib/gobserva";
-import { baseProducto } from "@/lib/gobserva-servidor";
+import { baseFija, rutaEn, urlCanonica } from "@/lib/gobserva";
 import { numero } from "@/lib/formato";
 import { alertas } from "@/lib/naturaleza/datos";
 import { DEPARTAMENTOS, regiones } from "@/lib/naturaleza/regiones";
@@ -33,7 +32,7 @@ const ORDENES: { clave: Orden; texto: string; icono: "deforestacion" | "mineria"
  */
 export default async function Regiones(props: { searchParams?: Promise<{ orden?: string }> }) {
   const searchParams = await props.searchParams;
-  const base = await baseProducto("naturaleza");
+  const base = baseFija("naturaleza");
   const orden: Orden = ORDENES.some((o) => o.clave === searchParams?.orden) ? (searchParams!.orden as Orden) : "alertas";
   const valor = (r: ReturnType<typeof regiones>[number]) => (orden === "alertas" ? r.alertas : orden === "mineria" ? r.mineriaHa : orden === "focos" ? r.focos7d : r.areas.length);
   const lista = [...regiones()].sort((a, b) => valor(b) - valor(a) || a.nombre.localeCompare(b.nombre));

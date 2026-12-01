@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import AppAreas, { type DatosAreas } from "@/components/naturaleza/apps/AppAreas";
-import { urlCanonica } from "@/lib/gobserva";
-import { baseProducto } from "@/lib/gobserva-servidor";
+import { baseFija, urlCanonica } from "@/lib/gobserva";
 import { anp, incendios, anpExtra } from "@/lib/naturaleza/resumen";
 
 type Params = { ver?: string; ambito?: string; area?: string };
@@ -23,7 +22,7 @@ const AMBITOS = ["nacional", "regional", "privada", "zona_reservada"];
  */
 export default async function AreasProtegidas(props: { searchParams?: Promise<Params> }) {
   const searchParams = await props.searchParams;
-  const base = await baseProducto("naturaleza");
+  const base = baseFija("naturaleza");
   const t = anp.totales;
   const d = t.deforestacion;
   const focos = new Map(incendios.por_anp_7d.map((f) => [f.codigo, f.n]));

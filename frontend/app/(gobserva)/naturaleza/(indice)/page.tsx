@@ -24,8 +24,7 @@ import { MapaPixeles } from "@/components/naturaleza/pixel/MapaPixeles";
 import { FuenteDato, hectareas } from "@/components/naturaleza/marco/comun";
 import portadaJson from "@/data/naturaleza/portada.json";
 import siluetaJson from "@/data/naturaleza/silueta.json";
-import { rutaEn } from "@/lib/gobserva";
-import { baseProducto } from "@/lib/gobserva-servidor";
+import { baseFija, rutaEn } from "@/lib/gobserva";
 import { numero } from "@/lib/formato";
 import { alertas, diaMes, fechaCorta, mapa, mesCorto, nombreMes, rangoFechas } from "@/lib/naturaleza/datos";
 import { CONJUNTOS } from "@/lib/naturaleza/conjuntos";
@@ -62,7 +61,7 @@ const silueta = siluetaJson as unknown as { ancho: number; alto: number; camino:
  * Y al final, de dónde sale cada dato, con su fecha.
  */
 export default async function PortadaNaturaleza() {
-  const base = await baseProducto("naturaleza");
+  const base = baseFija("naturaleza");
   // Esta semana: bosque, fuego, la última sanción y la última norma, en ese orden.
   const semana = ["bosque", "fuego", "sanciones", "normas"].flatMap((k) => novedades().filter((n) => n.clave === k));
   const u = alertas.ultima;

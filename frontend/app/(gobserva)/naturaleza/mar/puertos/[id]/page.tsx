@@ -10,8 +10,7 @@ import { Capturable } from "@/components/naturaleza/piezas/Capturable";
 import { Caja, Chip, CifraCaja, Puntos } from "@/components/naturaleza/piezas/ui";
 import { RecordarVista, VolverDesde } from "@/components/naturaleza/piezas/Volver";
 import { FuenteDato } from "@/components/naturaleza/marco/comun";
-import { rutaEn, urlCanonica } from "@/lib/gobserva";
-import { baseProducto } from "@/lib/gobserva-servidor";
+import { baseFija, rutaEn, urlCanonica } from "@/lib/gobserva";
 import { numero } from "@/lib/formato";
 import { fechaCorta } from "@/lib/naturaleza/datos";
 import { fichasBarcos, mar, nombreBandera } from "@/lib/naturaleza/mar";
@@ -41,7 +40,7 @@ export default async function PaginaPuerto(props: { params: Promise<{ id: string
   const { id } = await props.params;
   const p = puerto(id);
   if (!p) notFound();
-  const base = await baseProducto("naturaleza");
+  const base = baseFija("naturaleza");
   const nombre = titulo(p.nombre);
   const todos = puertos();
   const puesto = todos.findIndex((x) => x.id === p.id) + 1;

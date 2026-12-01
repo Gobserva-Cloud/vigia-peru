@@ -5,8 +5,7 @@ import type { NombreIconoPixel } from "@/components/naturaleza/pixel/iconosPixel
 import { ArmaDenuncia } from "@/components/naturaleza/fichas/ArmaDenuncia";
 import { Tablero } from "@/components/naturaleza/piezas/ui";
 import { cn } from "@/lib/utils";
-import { rutaEn, urlCanonica } from "@/lib/gobserva";
-import { baseProducto } from "@/lib/gobserva-servidor";
+import { baseFija, rutaEn, urlCanonica } from "@/lib/gobserva";
 
 export const metadata: Metadata = {
   title: "Qué hacer si ves algo: tala, minería, fuego o contaminación",
@@ -72,7 +71,7 @@ const CASOS: { clave: string; icono: NombreIconoPixel; corto: string; titulo: st
  */
 export default async function QueHacer(props: { searchParams?: Promise<{ caso?: string }> }) {
   const searchParams = await props.searchParams;
-  const base = await baseProducto("naturaleza");
+  const base = baseFija("naturaleza");
   const caso = CASOS.find((c) => c.clave === searchParams?.caso) ?? CASOS[0];
   const paso = (n: number) => <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-granate font-display text-bloque font-bold text-paper">{n}</span>;
   return (
