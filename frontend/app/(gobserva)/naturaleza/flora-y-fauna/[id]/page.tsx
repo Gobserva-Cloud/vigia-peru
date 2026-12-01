@@ -40,7 +40,7 @@ export async function generateMetadata(props: { params: Promise<{ id: string }> 
   if (!e) return { title: "Especie" };
   return {
     title: `${e.nombre} (${e.cientifico}): dónde y cuándo se la ve en el Perú`,
-    description: `${e.nombre}: ${numero(e.observaciones)} registros confirmados en el Perú, en qué regiones y áreas protegidas se la ha visto, en qué meses y su estado de conservación.`,
+    description: `${e.nombre}: ${numero(e.observaciones)} ${e.observaciones === 1 ? "registro confirmado" : "registros confirmados"} en el Perú, en qué regiones y áreas protegidas se la ha visto, en qué meses y su estado de conservación.`,
     alternates: { canonical: urlCanonica("naturaleza", `/flora-y-fauna/${e.id}`) },
   };
 }
@@ -81,7 +81,7 @@ export default async function FichaEspecie(props: { params: Promise<{ id: string
   const frase =
     l && deps.length
       ? `En el Perú tiene ${numero(e.observaciones)} registros confirmados. De los ${numero(l.leidas)} más recientes, la mayoría son de ${lista(deps.slice(0, 3).map(([u]) => DEPARTAMENTOS[u]))}${mejor >= 0 && meses[mejor] > 0 ? `, y el mes en que más se la registra es ${nombreMes(mejor + 1)}` : ""}.`
-      : `En el Perú tiene ${numero(e.observaciones)} registros confirmados en iNaturalist.`;
+      : `En el Perú tiene ${numero(e.observaciones)} ${e.observaciones === 1 ? "registro confirmado" : "registros confirmados"} en iNaturalist.`;
 
   return (
     <div className="container-page pb-14 pt-5 sm:pt-7">
@@ -95,7 +95,7 @@ export default async function FichaEspecie(props: { params: Promise<{ id: string
             <FotoEspecie especie={e} grande prioridad className="block aspect-[4/3] h-full w-full md:aspect-auto md:max-h-[26rem] md:min-h-[20rem]" />
           ) : (
             // Sin foto libre en el catálogo: se busca en vivo; si no hay, «Aún en búsqueda de su foto. ¿La tienes tú? Súbela».
-            <FotoPrincipalEnVivo id={e.id} nombre={e.nombre} className="block aspect-[4/3] h-full w-full object-cover md:aspect-auto md:max-h-[26rem] md:min-h-[20rem]" />
+            <FotoPrincipalEnVivo id={e.id} nombre={e.nombre} grupo={e.claveGrupo} className="block aspect-[4/3] h-full w-full object-cover md:aspect-auto md:max-h-[26rem] md:min-h-[20rem]" />
           )}
           {e.foto.medio ? (
             <figcaption className="absolute bottom-0 right-0 max-w-full truncate bg-black/60 px-2 py-1 text-micro text-white/90">
@@ -135,7 +135,7 @@ export default async function FichaEspecie(props: { params: Promise<{ id: string
       </header>
 
       <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Cifra base={base} procedencia="especies" icono="flora" tono="acento" valor={numero(e.observaciones)} etiqueta="registros confirmados en el Perú" />
+        <Cifra base={base} procedencia="especies" icono="flora" tono="acento" valor={numero(e.observaciones)} etiqueta={e.observaciones === 1 ? "registro confirmado en el Perú" : "registros confirmados en el Perú"} />
         {l ? <Cifra base={base} procedencia="especies" icono="lugar" valor={deps.length ? numero(deps.length) : "Sin dato"} etiqueta={deps.length === 1 ? "región donde se la ha visto" : "regiones donde se la ha visto"} nota={deps.length ? `De 25. La primera: ${DEPARTAMENTOS[deps[0][0]]}` : undefined} /> : null}
         {l ? <Cifra base={base} procedencia="especies" icono="areas" valor={numero(areas.length)} etiqueta="áreas protegidas con registros" nota={areas[0] ? areas[0].area.nombre : "Ninguna entre sus registros recientes"} /> : null}
         <Cifra base={base} procedencia="especies" icono="alerta" tono={amenazada ? "fuego" : "neutro"} valor={e.estado?.codigo ?? "Sin evaluar"} etiqueta={e.estado ? `${e.estado.nombre}${e.estado.ambito === "Perú" ? ", lista del Perú" : ", Lista Roja de la UICN"}` : "sin categoría de conservación"} />

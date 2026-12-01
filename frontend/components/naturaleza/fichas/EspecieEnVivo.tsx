@@ -10,6 +10,7 @@ import { MapaRegiones } from "../apps/MapaRegiones";
 import { IconoPixel } from "../pixel/IconoPixel";
 import { ObiBuscando } from "../pixel/ObiBuscando";
 import { Caja } from "../piezas/ui";
+import { iconoDeGrupo } from "./Especie";
 
 /**
  * La ficha de una especie que no tiene sus datos preparados (Gobserva Naturaleza, 2026-12-01; el usuario: «quiero tener
@@ -38,7 +39,7 @@ function usar<T>(f: () => Promise<T>, clave: string): T | null | "error" {
 }
 
 /** La foto de arriba: la primera foto libre que haya en el Perú; si no hay, el pedido de una. */
-export function FotoPrincipalEnVivo({ id, nombre, className }: { id: number; nombre: string; className?: string }) {
+export function FotoPrincipalEnVivo({ id, nombre, grupo, className }: { id: number; nombre: string; grupo?: string; className?: string }) {
   const fotos = usar<FotoEnVivo[]>(() => fotosEnVivo(id), `f${id}`);
   const f = Array.isArray(fotos) ? fotos[0] : null;
   if (f)
@@ -58,7 +59,7 @@ export function FotoPrincipalEnVivo({ id, nombre, className }: { id: number; nom
       ) : (
         <div className="max-w-sm text-center">
           <span aria-hidden className="mx-auto grid h-16 w-16 place-items-center rounded-2xl border-2 border-dashed border-granate/60 text-granate">
-            <IconoPixel nombre="flora" tamano={30} />
+            <IconoPixel nombre={iconoDeGrupo(grupo)} tamano={30} />
           </span>
           <p className="mt-3 font-display text-bloque font-bold leading-tight text-ink">Aún en búsqueda de su foto</p>
           <p className="mt-1 text-meta leading-relaxed text-inkSoft">Nadie compartió todavía una foto de {nombre} en el Perú con licencia libre.</p>
@@ -125,7 +126,7 @@ export function LugaresEnVivoCajas({ id, base }: { id: number; base: string }) {
   const mejor = l.meses.indexOf(Math.max(...l.meses));
   return (
     <>
-      <Caja icono="lugar" titulo="Dónde se la ha visto" meta={`Sus ${n(l.leidas)} registros más recientes, consultados ahora a iNaturalist. Toca una región para abrir su ficha.`} cuerpo="p-0">
+      <Caja icono="lugar" titulo="Dónde se la ha visto" meta={`${l.leidas === 1 ? "Su único registro, consultado" : `Sus ${n(l.leidas)} registros más recientes, consultados`} ahora a iNaturalist. Toca una región para abrir su ficha.`} cuerpo="p-0">
         <div className="grid md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
           <div className="grid place-items-center border-b border-line bg-paperSoft p-4 md:border-b-0 md:border-r">
             <MapaRegiones base={base} nombres={DEPARTAMENTOS} valores={intensidad} puntos={puntos} className="h-80 w-auto max-w-full" />

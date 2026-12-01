@@ -4,6 +4,11 @@ import type { Especie } from "@/lib/naturaleza/especies";
 import { IconoPixel } from "../pixel/IconoPixel";
 import type { NombreIconoPixel } from "../pixel/iconosPixel";
 
+/** El dibujo de un grupo, para cuando falta la foto: un ave, una hoja o una huella. */
+export function iconoDeGrupo(g: string | undefined): NombreIconoPixel {
+  return g === "aves" || g === "peces" || g === "moluscos" ? "ave" : g === "plantas" || g === "hongos" ? "hoja" : "flora";
+}
+
 /**
  * La foto de una especie, o, si no tiene una con licencia libre (el catálogo completo trae unas 10 000 así, 2026-12-01), su
  * grupo dibujado en pixel art y un enlace a sus fotos en iNaturalist. Las clases de tamaño van en `className`.
@@ -13,8 +18,7 @@ export function FotoEspecie({ especie, grande, prioridad, className }: { especie
     // eslint-disable-next-line @next/next/no-img-element
     return <img src={grande ? especie.foto.grande : especie.foto.medio} alt={`${especie.nombre} (${especie.cientifico})`} loading={prioridad ? "eager" : "lazy"} decoding="async" className={cn("bg-paperDeep object-cover", className)} />;
   }
-  const g = especie.claveGrupo ?? "";
-  const icono: NombreIconoPixel = g === "aves" || g === "peces" || g === "moluscos" ? "ave" : g === "plantas" || g === "hongos" ? "hoja" : "flora";
+  const icono = iconoDeGrupo(especie.claveGrupo);
   return (
     <span role="img" aria-label={`${especie.nombre}: sin foto con licencia libre`} className={cn(className, "grid place-items-center bg-paperDeep text-mute")}>
       <span className="flex flex-col items-center gap-1.5 px-2 text-center">
