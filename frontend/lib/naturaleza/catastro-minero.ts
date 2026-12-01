@@ -227,6 +227,36 @@ export async function consultarCentros(codigos: string[], tope = 400): Promise<R
   return salida;
 }
 
+/** Una concesión con su forma, para dibujar todas las de un titular. */
+export interface ConcesionConForma {
+  codigo: string;
+  leyenda: string;
+  ha: number;
+  pedido: string | null;
+  anillos: [number, number][][];
+}
+
+/**
+ * Las formas de una lista de concesiones (todas las de un titular o una familia), de a 80 por pedido y hasta `tope`
+ * códigos, simplificadas a unos 100 m: alcanza para verlas en el mapa. `alAvanzar` recibe lo que va llegando.
+ */
+export async function consultarFormas(codigos: string[], tope = 400, alAvanzar?: (hasta: ConcesionConForma[]) => void): Promise<ConcesionConForma[]> {
+  const lista = [...new Set(codigos.slice(0, tope).map((c) => c.replace(/[^0-9A-Za-z]/g, "")).filter(Boolean))];
+  const salida: ConcesionConForma[] = [];
+  for (let i = 0; i < lista.length; i += 80) {
+    const tramo = lista.slice(i, i + 80);
+    const q = new URLSearchParams({ where: `CODIGOU IN (${tramo.map((c) => `'${c}'`).join(",")})`, outFields: "CODIGOU,LEYENDA,HECTAGIS,FEC_DENU", returnGeometry: "true", outSR: "4326", maxAllowableOffset: "0.001", geometryPrecision: "4", f: "json" });
+    const d = await jsonp<Respuesta>((cb) => `${CATASTRO_MINERO}/query?${q.toString()}&callback=${cb}`, 30_000);
+    for (const f of d.features ?? []) {
+      const v = leerVecina(f.attributes);
+      if (!v.codigo) continue;
+      salida.push({ ...v, anillos: (f.geometry?.rings ?? []).map((r) => r.map((p) => [p[0], p[1]] as [number, number])) });
+    }
+    alAvanzar?.([...salida]);
+  }
+  return salida;
+}
+
 /** Una concesión vecina: la que toca o se superpone con el límite de otra, o una que está cerca. */
 export interface ConcesionVecina {
   codigo: string;

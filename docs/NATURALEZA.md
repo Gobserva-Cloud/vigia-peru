@@ -192,6 +192,24 @@ Convenciones:
 
 ---
 
+## 4b2. Buscar en los mapas (2026-12-01)
+
+El usuario: «una sección de buscar donde se filtre, busque barcos, países y demás, y eso se ve en el mapa todo su
+recorrido» y «falta más: en mina, bosque, por concesión, por persona, por empresa». Cada mapa con algo que buscar tiene
+una pestaña «Buscar» con el mismo orden: un buscador arriba, qué buscar (pestañas con su número), filtros en una fila
+cuyos números cuentan con los demás filtros puestos, la lista de a diez con páginas y, al elegir, una ficha con «Volver a
+la búsqueda» mientras el mapa deja sólo lo elegido.
+
+- **Mar** (`apps/BarcosMar.tsx`): barco, MMSI, país o puerto; recorridos de todos los que calzan, del color de su bandera,
+  cortados donde saltan más de 300 km.
+- **Minería** (`apps/BuscarMineria.tsx`): empresas, personas (apellido materno tapado), familias y concesiones por nombre o
+  código. Elegir un titular dibuja todas sus concesiones (formas pedidas al catastro desde el navegador, de a 80, hasta
+  400). Índices: `public/naturaleza/titulares-mineros/indice.json` y `nombres/<letra>.json` (`titulares_indice.py`, que
+  corre `mineria_catastro.py`). La prueba de privacidad revisa también el índice.
+- **Concesiones forestales** (`apps/AppConcesiones.tsx`): por contrato, región o empresa. El SERFOR no publica al
+  titular: sale sólo cuando el OSINFOR sancionó a una persona jurídica con el código del contrato
+  (`concesiones-forestales/datos`, campo `titulares`).
+
 ## 4c. Velocidad (2026-12-01)
 
 - **La caché de borde:** `naturaleza.gobserva.cloud` entra por el Worker `gobserva-borde`

@@ -15,7 +15,9 @@ import { atenuarFondo, useMapaBase, volar, useLeyenda } from "./useMapaBase";
 /**
  * Concesiones forestales (Gobserva Naturaleza v2): los bosques públicos que el Estado dio en concesión, en el mapa y por
  * tipo, y con qué se cruzan. Cada concesión elegida muestra su imagen de satélite de 2000 y de ahora. El registro del SERFOR
- * no trae titular: aquí no hay nombres.
+ * de la capa de concesiones no trae titular; el de su visor sí (concesiones_titulares.py). «Buscar» (2026-12-01, el
+ * usuario: «por concesión, por persona, por empresa»): por contrato, región, empresa o persona; las personas con el apellido
+ * materno tapado, como en Vigía. Si el OSINFOR sancionó a la empresa por ese contrato, la ficha lo dice.
  */
 
 /** [id, tipo, contrato, departamento, ha, inicio, fin, lon, lat, comunidades, áreas, focos, anillos] */
@@ -48,6 +50,15 @@ export default function AppConcesiones({ datos, base }: { datos: DatosConcesione
   const mb = useMapaBase(div, { maxZoom: 14 });
   const [pestana, setPestana] = useState("resumen");
   const [filas, setFilas] = useState<Fila[] | null>(null);
+  /** Los titulares del SERFOR: id → [nombre, «e» o «p», concesiones, ha]; y de cada concesión, su titular. */
+  const [titulares, setTitulares] = useState<Map<number, [string, "e" | "p", number, number]>>(new Map());
+  const [deQuien, setDeQuien] = useState<Map<number, number>>(new Map());
+  /** Las sanciones del OSINFOR por el contrato: id de la concesión → [clave de la ficha, sanciones]. */
+  const [sancionadas, setSancionadas] = useState<Map<number, [string, number]>>(new Map());
+  const [texto, setTexto] = useState("");
+  const [queBusca, setQueBusca] = useState<"concesiones" | "empresas" | "personas">("concesiones");
+  const [paginaBusca, setPaginaBusca] = useState(0);
+  const [empresa, setEmpresa] = useState<number | null>(null);
   const [fallo, setFallo] = useState(false);
   const [tipo, setTipo] = useState<string | null>(null);
   const [anp, setAnp] = useState(false);
@@ -78,7 +89,12 @@ export default function AppConcesiones({ datos, base }: { datos: DatosConcesione
     const c = new AbortController();
     fetch(`${base}/concesiones-forestales/datos`, { signal: c.signal })
       .then((r) => r.json())
-      .then((d: { filas: Fila[] }) => setFilas(d.filas))
+      .then((d: { filas: Fila[]; titulares?: [number, string, "e" | "p", number, number][]; porConcesion?: Record<string, number>; sanciones?: [number, string, number][] }) => {
+        setFilas(d.filas);
+        setTitulares(new Map((d.titulares ?? []).map(([id, nombre, tipo, nn, h]) => [id, [nombre, tipo, nn, h]])));
+        setDeQuien(new Map(Object.entries(d.porConcesion ?? {}).map(([k, v]) => [Number(k), v])));
+        setSancionadas(new Map((d.sanciones ?? []).map(([id, clave, nn]) => [id, [clave, nn]])));
+      })
       .catch(() => !c.signal.aborted && setFallo(true));
     return () => c.abort();
   }, [base]);
@@ -140,6 +156,31 @@ export default function AppConcesiones({ datos, base }: { datos: DatosConcesione
     }
     marca.current = grupo.addTo(mapa);
   }, [mb, el]);
+
+  // Las concesiones de la empresa elegida en «Buscar»: su contorno, en blanco, y el mapa las encuadra.
+  const deEmpresa = useMemo(() => (empresa != null && filas ? filas.filter((f) => deQuien.get(f[0]) === empresa) : []), [empresa, filas, deQuien]);
+  const tituDe = (idConcesion: number) => {
+    const t = deQuien.get(idConcesion);
+    return t != null ? titulares.get(t) ?? null : null;
+  };
+  useEffect(() => {
+    if (!mb || !deEmpresa.length) return;
+    const { L, mapa } = mb;
+    const grupo = L.layerGroup();
+    const pts: [number, number][] = [];
+    for (const f of deEmpresa)
+      for (const a of f[12]) {
+        const linea: [number, number][] = [];
+        for (let i = 0; i < a.length; i += 2) linea.push([a[i + 1], a[i]]);
+        pts.push(...linea);
+        L.polygon(linea, { pane: "bordes", color: "rgb(255 255 255)", weight: 2.6, fillColor: "rgb(255 255 255)", fillOpacity: 0.12, interactive: false }).addTo(grupo);
+      }
+    grupo.addTo(mapa);
+    if (pts.length) mapa.flyToBounds(L.latLngBounds(pts), { padding: [50, 50], maxZoom: 11, duration: 0.7 });
+    return () => {
+      grupo.remove();
+    };
+  }, [mb, deEmpresa]);
 
   // Al elegir una, su ficha (con la imagen) queda a la vista en el panel.
   useEffect(() => {
@@ -237,6 +278,31 @@ export default function AppConcesiones({ datos, base }: { datos: DatosConcesione
           <IconoPixel nombre="cerrar" tamano={13} />
         </button>
       </div>
+      {tituDe(el[0]) ? (
+        <button
+          type="button"
+          onClick={() => {
+            setEmpresa(deQuien.get(el[0]) ?? null);
+            setPestana("buscar");
+          }}
+          className="nat-boton mt-2.5 flex w-full items-start gap-2.5 rounded-xl border border-line bg-paper p-3 text-left hover:border-granate/60"
+        >
+          <IconoPixel nombre="quien" tamano={15} className="mt-0.5 shrink-0 text-granate" />
+          <span className="min-w-0 text-micro leading-snug text-inkSoft">
+            <b className="block text-dato font-semibold text-ink [overflow-wrap:anywhere]">{tituDe(el[0])![0]}</b>
+            {tituDe(el[0])![1] === "e" ? "Titular" : "Titular, persona natural con el apellido materno tapado"}, según el SERFOR. {tituDe(el[0])![2] > 1 ? `Tiene ${n(tituDe(el[0])![2])} concesiones: tócalo para verlas todas.` : "Es su única concesión."}
+          </span>
+        </button>
+      ) : null}
+      {sancionadas.get(el[0]) ? (
+        <a href={rutaEn(base, `/quien-incumple/${encodeURIComponent(sancionadas.get(el[0])![0])}?desde=concesiones`)} className="nat-boton mt-2 flex items-start gap-2.5 rounded-xl border border-[rgb(var(--nat-fuego)/0.5)] bg-[rgb(var(--nat-fuego)/0.08)] p-3">
+          <IconoPixel nombre="alerta" tamano={15} className="mt-0.5 shrink-0 text-[rgb(var(--nat-fuego))]" />
+          <span className="min-w-0 text-micro leading-snug text-ink">
+            <b className="block text-dato font-semibold">El OSINFOR sancionó a su titular por este contrato</b>
+            {n(sancionadas.get(el[0])![1])} {sancionadas.get(el[0])![1] === 1 ? "sanción" : "sanciones"} en total. Toca para ver por qué y cuánto.
+          </span>
+        </a>
+      ) : null}
       <a href={rutaEn(base, `/concesiones-forestales/${el[0]}?desde=concesiones`)} className="nat-boton mt-2.5 inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-xl bg-granate px-3 text-meta font-semibold text-paper">
         Abrir su página completa <IconoPixel nombre="flecha" tamano={11} />
       </a>
@@ -365,7 +431,124 @@ export default function AppConcesiones({ datos, base }: { datos: DatosConcesione
         </Bloque>
       ) : null}
 
-      <Aviso titulo="Una concesión no es una falta.">Es un derecho que el Estado da sobre un bosque público, por un plazo y con un plan de manejo. El registro del SERFOR no trae al titular, y aquí no se agrega.</Aviso>
+      <Aviso titulo="Una concesión no es una falta.">Es un derecho que el Estado da sobre un bosque público, por un plazo y con un plan de manejo. El titular sale del visor del SERFOR: una empresa con su nombre, una persona con el apellido materno tapado.</Aviso>
+    </div>
+  );
+
+  const sinT = (x: string) => x.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const qb = sinT(texto.trim());
+  const lista3 = useMemo(() => {
+    const vivos = new Map<number, { n: number; ha: number }>();
+    for (const f of filas ?? []) {
+      const t = deQuien.get(f[0]);
+      if (t == null) continue;
+      const x = vivos.get(t) ?? { n: 0, ha: 0 };
+      x.n++;
+      x.ha += f[4];
+      vivos.set(t, x);
+    }
+    const todos = [...vivos.entries()].map(([id, v]) => ({ id, nombre: titulares.get(id)?.[0] ?? "", tipo: titulares.get(id)?.[1] ?? "p", ...v })).sort((a, b) => b.ha - a.ha);
+    return { empresas: todos.filter((x) => x.tipo === "e"), personas: todos.filter((x) => x.tipo === "p") };
+  }, [filas, deQuien, titulares]);
+  const halladas = useMemo(
+    () =>
+      (filas ?? [])
+        .filter((f) => !qb || sinT(`${f[2] ?? ""} ${nombreRegion[f[3] ?? ""] ?? ""} ${nombreTipo[f[1]] ?? ""} ${tituDe(f[0])?.[0] ?? ""}`).includes(qb))
+        .sort((a, b) => b[4] - a[4]),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [filas, qb, deQuien, titulares],
+  );
+  const empresasHalladas = qb ? lista3.empresas.filter((e) => sinT(e.nombre).includes(qb)) : lista3.empresas;
+  const personasHalladas = qb ? lista3.personas.filter((e) => sinT(e.nombre).includes(qb)) : lista3.personas;
+  useEffect(() => setPaginaBusca(0), [qb, queBusca]);
+  const emp = empresa != null && titulares.get(empresa) ? { id: empresa, nombre: titulares.get(empresa)![0], tipo: titulares.get(empresa)![1] } : null;
+  const listaBusca = queBusca === "empresas" ? empresasHalladas : queBusca === "personas" ? personasHalladas : halladas;
+  const paginas = Math.max(1, Math.ceil(listaBusca.length / 10));
+  const botonPag = "nat-boton inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-line bg-paper px-3 text-micro font-semibold text-ink hover:border-granate/60 disabled:pointer-events-none disabled:opacity-40";
+  const paginador = paginas > 1 ? (
+    <div className="flex items-center justify-between gap-2">
+      <button type="button" disabled={paginaBusca === 0} onClick={() => setPaginaBusca((p) => p - 1)} className={botonPag}>
+        <IconoPixel nombre="flecha" tamano={9} className="rotate-180" /> Anteriores
+      </button>
+      <span className="font-mono text-micro tabular-nums text-inkSoft">
+        {n(paginaBusca * 10 + 1)} a {n(Math.min(listaBusca.length, (paginaBusca + 1) * 10))} de {n(listaBusca.length)}
+      </span>
+      <button type="button" disabled={paginaBusca >= paginas - 1} onClick={() => setPaginaBusca((p) => p + 1)} className={botonPag}>
+        Siguientes <IconoPixel nombre="flecha" tamano={9} />
+      </button>
+    </div>
+  ) : null;
+  const sancionesEmp = emp ? deEmpresa.map((f) => sancionadas.get(f[0])).find(Boolean) ?? null : null;
+
+  const panelBuscar = emp ? (
+    <div className="space-y-3">
+      <button type="button" onClick={() => setEmpresa(null)} className="nat-boton inline-flex min-h-10 items-center gap-2 rounded-lg border border-line bg-paper px-3 text-micro font-semibold text-ink hover:border-granate/60">
+        <IconoPixel nombre="flecha" tamano={10} className="rotate-180 text-granate" /> Volver a la búsqueda
+      </button>
+      <div className="rounded-2xl border border-granate/40 bg-granate-50 p-3.5">
+        <h3 className="break-words font-display text-bloque font-bold leading-tight text-ink">{emp.nombre}</h3>
+        <p className="mt-0.5 text-micro text-inkSoft">
+          {emp.tipo === "e" ? "Empresa, asociación o comunidad" : "Persona natural, con el apellido materno tapado"}. Titular de {n(deEmpresa.length)} {deEmpresa.length === 1 ? "concesión" : "concesiones"} ({ha(Math.round(deEmpresa.reduce((a, f) => a + f[4], 0)))}), según el SERFOR. En el mapa, con borde blanco.
+        </p>
+        {sancionesEmp ? (
+          <a href={rutaEn(base, `/quien-incumple/${encodeURIComponent(sancionesEmp[0])}?desde=concesiones`)} className="nat-boton mt-2.5 flex min-h-10 items-center justify-center gap-2 rounded-xl bg-[rgb(var(--nat-fuego))] px-3 text-micro font-semibold text-paper">
+            El OSINFOR la sancionó {n(sancionesEmp[1])} {sancionesEmp[1] === 1 ? "vez" : "veces"}: por qué y cuánto <IconoPixel nombre="flecha" tamano={10} />
+          </a>
+        ) : null}
+      </div>
+      {ficha}
+      <div className="-mx-1.5">
+        {deEmpresa.map((f) => (
+          <FilaLugar key={f[0]} titulo={titulo(f)} detalle={detalle(f)} cifra={ha(f[4])} barra={f[4] / Math.max(1, ...deEmpresa.map((x) => x[4]))} activa={elegido === f[0]} onClick={() => ir(f)} />
+        ))}
+      </div>
+    </div>
+  ) : (
+    <div className="space-y-3">
+      <div className="relative">
+        <label htmlFor="forestal-buscar" className="sr-only">
+          Buscar una concesión forestal por contrato, titular o región
+        </label>
+        <IconoPixel nombre="explorar" tamano={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-granate" />
+        <input id="forestal-buscar" type="search" value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="Contrato, empresa, persona o región" autoComplete="off" className="min-h-12 w-full rounded-xl border-2 border-line bg-paper pl-10 pr-3 text-cuerpo text-ink placeholder:text-mute focus:border-granate focus:outline-none" />
+      </div>
+      <div role="tablist" aria-label="Qué buscar" className="grid grid-cols-3 gap-1 rounded-xl border border-line bg-paperSoft p-1">
+        {(
+          [
+            ["concesiones", "Concesiones", halladas.length],
+            ["empresas", "Empresas", empresasHalladas.length],
+            ["personas", "Personas", personasHalladas.length],
+          ] as const
+        ).map(([k, t, v]) => (
+          <button key={k} type="button" role="tab" aria-selected={queBusca === k} onClick={() => setQueBusca(k)} className={cn("nat-boton min-h-12 rounded-lg px-1 text-micro font-semibold leading-tight", queBusca === k ? "bg-paper text-ink shadow-sm" : "text-inkSoft hover:text-ink")}>
+            <span className="block font-display text-dato font-bold tabular-nums">{n(v)}</span>
+            {t}
+          </button>
+        ))}
+      </div>
+      {cargando}
+      {queBusca === "concesiones" ? (
+        <>
+          {ficha}
+          <div className="-mx-1.5">
+            {halladas.slice(paginaBusca * 10, (paginaBusca + 1) * 10).map((f) => (
+              <FilaLugar key={f[0]} titulo={titulo(f)} detalle={`${detalle(f)}${tituDe(f[0]) ? `. ${tituDe(f[0])![0]}` : ""}`} cifra={ha(f[4])} activa={elegido === f[0]} onClick={() => ir(f)} />
+            ))}
+            {filas && !halladas.length ? <p className="px-1.5 py-2 text-meta text-inkSoft">Ninguna concesión con «{texto.trim()}».</p> : null}
+          </div>
+        </>
+      ) : (
+        <>
+          <p className="text-micro leading-relaxed text-inkSoft">{queBusca === "empresas" ? "Empresas, asociaciones y comunidades, de más a menos bosque. Toca una y el mapa marca todas sus concesiones." : "Personas naturales, con el apellido materno tapado, de más a menos bosque. Toca una y el mapa marca sus concesiones."}</p>
+          <div className="-mx-1.5">
+            {(queBusca === "empresas" ? empresasHalladas : personasHalladas).slice(paginaBusca * 10, (paginaBusca + 1) * 10).map((e) => (
+              <FilaLugar key={e.id} titulo={e.nombre} detalle={`${n(e.n)} ${e.n === 1 ? "concesión" : "concesiones"}`} cifra={ha(Math.round(e.ha))} barra={e.ha / Math.max(1, (queBusca === "empresas" ? lista3.empresas : lista3.personas)[0]?.ha ?? 1)} onClick={() => setEmpresa(e.id)} />
+            ))}
+            {filas && !listaBusca.length ? <p className="px-1.5 py-2 text-meta text-inkSoft">Nadie con «{texto.trim()}».</p> : null}
+          </div>
+        </>
+      )}
+      {paginador}
     </div>
   );
 
@@ -429,6 +612,7 @@ export default function AppConcesiones({ datos, base }: { datos: DatosConcesione
           alCambiar={setPestana}
           pestanas={[
             { clave: "resumen", texto: "Resumen", contenido: resumen },
+            { clave: "buscar", texto: "Buscar", contenido: panelBuscar },
             { clave: "areas", texto: "Sobre áreas protegidas", contenido: panelAreas },
             { clave: "comunidades", texto: "Con comunidades", contenido: panelComunidades },
             { clave: "regiones", texto: "Regiones", contenido: panelRegiones },

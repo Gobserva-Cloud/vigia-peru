@@ -16,7 +16,7 @@ export const revalidate = 3600;
 
 /**
  * Concesiones forestales (v2, Fase 4): la app de mapa de las concesiones del SERFOR, por tipo, con sus cruces con áreas
- * protegidas y comunidades. El registro no trae titular.
+ * protegidas y comunidades. El titular, del visor del SERFOR: empresas con su nombre, personas con un apellido tapado.
  */
 export default async function ConcesionesForestales() {
   const base = baseFija("naturaleza");
@@ -31,7 +31,7 @@ export default async function ConcesionesForestales() {
       { valor: numero(t.con_comunidades), etiqueta: "tienen comunidades adentro", tono: "fuego", ir: "comunidades" },
     ],
     fuente: concesiones.fuente,
-    nota: "Registro del SERFOR, sin titular.",
+    nota: "Registro del SERFOR. Las personas, con un apellido tapado.",
     consultado: fechaCorta(concesiones.consultado),
     ayer: new Date(Date.now() - 5 * 3600_000 - 86_400_000).toISOString().slice(0, 10),
   };

@@ -16,6 +16,7 @@ import { SERNANP, SERNANP_BORDES, COLOR_EXTINGUIDA, COLOR_TITULADA, COLOR_TRAMIT
 import { Aviso, Bloque, CifraViva } from "../piezas/Bloques";
 import { Espacio, FilaLugar, InterruptorCapa, PanelApp } from "./Espacio";
 import { MineriaHistoria, type SerieMineria } from "./MineriaHistoria";
+import { BuscarMineria } from "./BuscarMineria";
 import { atenuarFondo, useMapaBase, volar } from "./useMapaBase";
 import { guardarUrl, leerUrl } from "../piezas/Volver";
 
@@ -759,6 +760,7 @@ export default function AppMineria({ datos, base }: { datos: DatosMineria; base:
       alCambiar={setPestana}
       pestanas={[
         { clave: "resumen", texto: "Resumen", contenido: resumen },
+        { clave: "buscar", texto: "Buscar", contenido: <BuscarMineria mb={mb} base={base} /> },
         ...(panelHistoria ? [{ clave: "historia", texto: "Desde 1985", contenido: panelHistoria }] : []),
         { clave: "lugares", texto: "Dónde", contenido: lugares },
         ...(panelCatastro ? [{ clave: "concesiones", texto: "Concesiones", contenido: panelCatastro }] : []),

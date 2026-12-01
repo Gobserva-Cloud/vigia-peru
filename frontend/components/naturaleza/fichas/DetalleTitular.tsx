@@ -133,7 +133,12 @@ export function DetalleTitular({ id, base, departamentos }: { id: number; base: 
 
       {centros && Object.keys(centros).length ? (
         <section className="border-t border-line px-4 py-3.5 sm:px-5">
-          <p className="text-dato font-semibold text-ink">Dónde están</p>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-dato font-semibold text-ink">Dónde están</p>
+            <Link href={rutaEn(base, `/mineria-ilegal?p=buscar&titular=${t.id}&desde=titulares`)} className="nat-boton inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-granate px-3 text-micro font-semibold text-paper">
+              <IconoPixel nombre="satelite" tamano={12} /> Verlas todas en el mapa
+            </Link>
+          </div>
           <FormaMapa
             descripcion={`Las concesiones de ${t.nombre} en el mapa del Perú`}
             minimo={8}

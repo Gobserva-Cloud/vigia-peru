@@ -31,6 +31,8 @@ const SECCIONES: Record<string, { texto: string; ruta: string }> = {
   mar: { texto: "Mar", ruta: "/mar" },
   petroleo: { texto: "Petróleo y gas", ruta: "/petroleo" },
   concesiones: { texto: "Concesiones forestales", ruta: "/concesiones-forestales" },
+  catastro: { texto: "Concesiones mineras", ruta: "/concesiones-mineras" },
+  titulares: { texto: "Titulares mineros", ruta: "/concesiones-mineras/titulares" },
   territorios: { texto: "Territorios indígenas", ruta: "/territorios-indigenas" },
 };
 const CLAVE = "nat-vista:";

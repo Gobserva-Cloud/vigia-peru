@@ -499,7 +499,7 @@ export const CONJUNTOS: Conjunto[] = [
     clave: "concesiones-forestales",
     titulo: "Concesiones forestales, y con qué se cruzan",
     tema: "Bosques",
-    que: "Una concesión por fila: su tipo, el código de su contrato, su región, su superficie, el plazo, cuántas comunidades tienen su centro adentro y qué áreas protegidas se superponen. El registro no trae titular. Una concesión no es una falta.",
+    que: "Una concesión por fila: su tipo, el código de su contrato, su región, su superficie, el plazo, cuántas comunidades tienen su centro adentro y qué áreas protegidas se superponen. Sin titular en esta tabla (está en el mapa, con las personas tapadas). Una concesión no es una falta.",
     fuente: "SERFOR, geoportal",
     licencia: "Dato público; sin licencia declarada",
     fecha: concesiones.consultado,

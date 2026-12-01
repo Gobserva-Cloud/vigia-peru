@@ -121,6 +121,19 @@ test("privacidad: ningún campo de persona natural, DNI ni RUC 10 en los datos",
         }
       }
     }
+    // El índice para buscar (titulares_indice.py): las personas y las familias, también tapadas.
+    const indice = join(tit, "indice.json");
+    if (existsSync(indice)) {
+      const d = JSON.parse(readFileSync(indice, "utf-8")) as { t: [number, string, string][]; f: [number, string][] };
+      for (const r of d.t) if (r[2] === "p") tapado(r[1], `titulares-mineros/indice.json titular ${r[0]}`);
+      for (const r of d.f) tapado(r[1], `titulares-mineros/indice.json familia ${r[0]}`);
+    }
+  }
+  // Los titulares de las concesiones forestales (concesiones_titulares.py): toda persona natural, tapada.
+  const forestales = join(RAIZ, "data", "naturaleza", "concesiones_titulares.json");
+  if (existsSync(forestales)) {
+    const d = JSON.parse(readFileSync(forestales, "utf-8")) as { titulares: [number, string, string][] };
+    for (const r of d.titulares) if (r[2] === "p") assert.match(r[1], / ••• |•••$/, `concesiones_titulares.json ${r[0]}: una persona sin el apellido materno tapado`);
   }
   // El detalle de las sanciones del OEFA, que va aparte en public/ (sanciones.py): la misma revisión.
   const oefa = join(RAIZ, "public", "naturaleza", "sanciones-oefa");

@@ -169,9 +169,14 @@ export default async function ConcesionesMineras(props: { searchParams?: Promise
                 {numero(titulares.totales.titulares)} titulares: {numero(titulares.totales.empresas)} empresas o entidades y {numero(titulares.totales.personas)} personas. {numero(titulares.totales.personas_en_familias)} personas comparten los dos apellidos con otras titulares: {numero(titulares.totales.familias)} familias.
               </p>
             </div>
-            <Link href={rutaEn(base, "/concesiones-mineras/titulares")} className="nat-boton inline-flex min-h-11 items-center gap-2 rounded-xl bg-granate px-4 text-meta font-semibold text-paper">
-              Ver todos los titulares <IconoPixel nombre="flecha" tamano={11} />
-            </Link>
+            <div className="flex flex-wrap gap-2">
+              <Link href={rutaEn(base, "/mineria-ilegal?p=buscar&desde=catastro")} className="nat-boton inline-flex min-h-11 items-center gap-2 rounded-xl bg-granate px-4 text-meta font-semibold text-paper">
+                <IconoPixel nombre="explorar" tamano={13} /> Buscar una empresa o persona en el mapa
+              </Link>
+              <Link href={rutaEn(base, "/concesiones-mineras/titulares")} className="nat-boton inline-flex min-h-11 items-center gap-2 rounded-xl border border-line px-4 text-meta font-semibold text-ink hover:bg-paperSoft">
+                Ver todos los titulares <IconoPixel nombre="flecha" tamano={11} className="text-granate" />
+              </Link>
+            </div>
           </div>
           <div className="mt-4 grid gap-4 lg:grid-cols-3">
             {(

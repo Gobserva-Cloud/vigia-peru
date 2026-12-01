@@ -13,7 +13,7 @@ import { FuenteDato, hectareas } from "@/components/naturaleza/marco/comun";
 import { baseFija, rutaEn, urlCanonica } from "@/lib/gobserva";
 import { numero } from "@/lib/formato";
 import { aqui } from "@/lib/naturaleza/aqui";
-import { concesiones, nombreTipo } from "@/lib/naturaleza/concesiones";
+import { concesiones, nombreTipo, titularDe } from "@/lib/naturaleza/concesiones";
 import { derechosEn } from "@/lib/naturaleza/derechos";
 import { DEPARTAMENTOS } from "@/lib/naturaleza/regiones";
 
@@ -36,7 +36,8 @@ export async function generateMetadata(props: { params: Promise<{ id: string }> 
 
 /**
  * La página de una concesión forestal (v2): cuánto mide, hasta cuándo rige, con qué se cruza y cómo se ve desde el satélite.
- * El registro del SERFOR no trae al titular: aquí no hay nombres de personas ni de empresas.
+ * El titular sale del visor del SERFOR (concesiones_titulares.py): una empresa con su nombre, una persona con el apellido
+ * materno tapado, como en Vigía.
  */
 export default async function PaginaConcesion(props: { params: Promise<{ id: string }> }) {
   const { id } = await props.params;
@@ -49,6 +50,7 @@ export default async function PaginaConcesion(props: { params: Promise<{ id: str
   const d = derechosEn(lon, lat);
   const hoy = new Date().getFullYear();
   const visor = `/satelite?c=${lon.toFixed(3)},${lat.toFixed(3)},11&desde=concesiones`;
+  const titular = titularDe(f[0]);
   const nombreArea = (c: string) => concesiones.areas.find((a) => a.codigo === c)?.nombre ?? c;
   const delTipo = concesiones.por_tipo.find((t) => t.clave === tipo);
   const mayores = concesiones.concesiones.filter((x) => x[4] > ha).length;
@@ -80,6 +82,26 @@ export default async function PaginaConcesion(props: { params: Promise<{ id: str
           </div>
           <h1 className="mt-2.5 break-words font-display text-titulo font-bold leading-tight tracking-[-0.025em] text-ink sm:text-portada">{titulo(f)}</h1>
           <p className="mt-2 max-w-[68ch] text-destacado leading-relaxed text-inkSoft">{frase}</p>
+          {titular ? (
+            <p className="mt-3 flex items-start gap-2 text-meta leading-relaxed text-inkSoft">
+              <IconoPixel nombre="quien" tamano={15} className="mt-0.5 shrink-0 text-granate" />
+              <span className="min-w-0">
+                <b className="font-semibold text-ink [overflow-wrap:anywhere]">{titular.nombre}</b>{" "}
+                {titular.tipo === "e" ? "es su titular" : "es su titular (persona natural, con el apellido materno tapado)"}, según el SERFOR
+                {titular.concesiones > 1 ? (
+                  <>
+                    . Tiene {numero(titular.concesiones)} concesiones:{" "}
+                    <Link href={rutaEn(base, `/concesiones-forestales?p=buscar&desde=concesiones`)} className="font-semibold text-granate hover:underline">
+                      búscalo en el mapa
+                    </Link>
+                    .
+                  </>
+                ) : (
+                  "."
+                )}
+              </span>
+            </p>
+          ) : null}
           <div className="mt-4 flex flex-wrap gap-2">
             <Link href={rutaEn(base, visor)} className="nat-boton inline-flex min-h-11 items-center gap-2 rounded-xl bg-granate px-4 text-meta font-semibold text-paper">
               <IconoPixel nombre="satelite" tamano={14} /> Verla desde el satélite

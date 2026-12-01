@@ -76,6 +76,47 @@ export async function deConcesion(codigo: string): Promise<{ nombre: string | nu
   return { nombre: x?.n ?? null, ids: x?.t ?? [] };
 }
 
+/** Una fila del índice para buscar (titulares_indice.py): [id, nombre, tipo, concesiones, ha, tituladas, en trámite, familia]. */
+export type FilaIndiceTitular = [number, string, "e" | "p", number, number, number, number, number];
+/** [id, rótulo, personas, concesiones, ha]. */
+export type FilaIndiceFamilia = [number, string, number, number, number];
+
+/** Todas las empresas, personas (apellido materno tapado) y familias, de más a menos concesiones. Unos 320 KB: se pide al buscar. */
+export async function indiceTitulares(): Promise<{ t: FilaIndiceTitular[]; f: FilaIndiceFamilia[] }> {
+  return (await parte(`${RAIZ}/indice.json`)) as unknown as { t: FilaIndiceTitular[]; f: FilaIndiceFamilia[] };
+}
+
+const sinTildes = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+/** El archivo de nombres de una búsqueda: el de la primera letra o cifra («_» lo demás). */
+const letraDe = (s: string) => {
+  const c = sinTildes(s.trim()).charAt(0);
+  return /[a-z0-9]/.test(c) ? c : "_";
+};
+
+/**
+ * Las concesiones cuyo nombre empieza con lo escrito (o lo contiene, entre las de esa letra): [nombre, códigos]. Sólo los
+ * nombres que se publican (los que no parecen de una persona).
+ */
+export async function buscarConcesionesPorNombre(q: string, tope = 30): Promise<[string, string[]][]> {
+  const t = sinTildes(q.trim());
+  if (t.length < 2) return [];
+  let d: Record<string, string[]>;
+  try {
+    d = (await parte(`${RAIZ}/nombres/${letraDe(q)}.json`)) as unknown as Record<string, string[]>;
+  } catch {
+    return [];
+  }
+  const empiezan: [string, string[]][] = [];
+  const contienen: [string, string[]][] = [];
+  for (const [nombre, codigos] of Object.entries(d)) {
+    const s = sinTildes(nombre);
+    if (s.startsWith(t)) empiezan.push([nombre, codigos]);
+    else if (s.includes(t)) contienen.push([nombre, codigos]);
+    if (empiezan.length >= tope) break;
+  }
+  return [...empiezan, ...contienen].slice(0, tope);
+}
+
 /** Los titulares de una concesión (uno o varios), con su resumen. */
 export async function titularesDe(codigo: string): Promise<Titular[]> {
   const { ids } = await deConcesion(codigo);

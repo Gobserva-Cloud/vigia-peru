@@ -22,6 +22,7 @@ from urllib.parse import urlencode
 
 from pathlib import Path
 
+import titulares_indice
 import titulares_mineros
 from comun import AGENTE, DEPARTAMENTOS, escribir, hoy
 
@@ -121,6 +122,8 @@ def main() -> None:
     })
     # Los titulares, sus concesiones y las familias (titulares_mineros.py): empresas con su nombre, personas con un apellido tapado.
     titulares_mineros.procesar(filas)
+    # Los índices para buscarlos desde el mapa de minería (titulares_indice.py).
+    titulares_indice.main()
     print(ruta, total, "concesiones;", sin_lugar, "sin lugar;", plano(pais))
     print([(d["nombre"], d["tituladas"], d["tituladas_ha"]) for d in sorted(({"nombre": DEPARTAMENTOS[k], **plano(v)} for k, v in deps.items()), key=lambda x: -x["tituladas_ha"])[:8]])
 
