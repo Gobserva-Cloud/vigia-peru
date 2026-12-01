@@ -236,6 +236,12 @@ El usuario: «busquemos datasets, imágenes… de animales, flora, fauna» y, al
   debe tener sólo 200 aves y ya»): las 19 251 especies confirmadas en el Perú en iNaturalist, en diez grupos (con
   arácnidos y moluscos), 9 080 con foto libre; las demás salen con su grupo en pixel art (`FotoEspecie`) y un enlace a
   sus fotos en iNaturalist. Cada grupo lista todas; el buscador general del sitio indexa sólo las 3 000 más vistas.
+- **Una ficha por especie, también en vivo** (`lib/naturaleza/inat-en-vivo.ts`, `components/naturaleza/fichas/EspecieEnVivo.tsx`;
+  el usuario: «quiero tener una ficha por especie… si no hay foto, "aún en búsqueda de su foto. ¿La tienes tú? Súbela"»):
+  lo que no está preparado (resumen, foto, galería, canto, láminas, dónde y cuándo) se pide desde el navegador a
+  iNaturalist y a Commons al abrir la ficha, con las mismas reglas de licencia. Si no hay ninguna foto libre, la ficha lo
+  dice y el botón lleva a subirla a iNaturalist con la especie elegida (`/observations/new?taxon_id=`): la comunidad la
+  confirma y, con licencia libre, aparece aquí. No se suben fotos a Gobserva: no hay quién las modere.
 - **Galería, canto y láminas** (`especies_medios.py`, `components/naturaleza/fichas/MediosEspecie.tsx` y
   `CantoEspecie.tsx`): fotos de observaciones en el Perú con licencia CC0, CC BY o CC BY-SA; el canto con licencia
   abierta de iNaturalist (xeno-canto es casi todo NC y su API pide cuenta); láminas antiguas de Wikimedia Commons de

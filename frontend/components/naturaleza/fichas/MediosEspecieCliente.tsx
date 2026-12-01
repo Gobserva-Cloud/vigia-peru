@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { fotosEnVivo, laminasEnVivo, sonidoEnVivo } from "@/lib/naturaleza/inat-en-vivo";
 import { Caja } from "../piezas/ui";
 import { CantoEspecie } from "./CantoEspecie";
 import { GaleriaEspecie, LaminasEspecie, type FotoGaleria, type Lamina } from "./MediosEspecie";
@@ -35,22 +36,40 @@ function parte(id: number): Promise<Record<string, Medios>> {
   return p;
 }
 
-function useMedios(id: number): Medios | null {
+/**
+ * Lo preparado de la especie (los fragmentos de public/) y, si no está preparada, lo mismo pedido en vivo a iNaturalist y a
+ * Wikimedia Commons (lib/naturaleza/inat-en-vivo.ts). `animal`: si se busca su canto.
+ */
+const enVivo = new Map<number, Promise<Medios>>();
+function vivo(id: number, cientifico: string, animal: boolean): Promise<Medios> {
+  let p = enVivo.get(id);
+  if (!p) {
+    p = Promise.all([fotosEnVivo(id).catch(() => []), animal ? sonidoEnVivo(id).catch(() => null) : Promise.resolve(null), laminasEnVivo(cientifico).catch(() => [])]).then(([galeria, sonido, ilustraciones]) => ({ galeria, sonido: sonido ?? undefined, ilustraciones }));
+    enVivo.set(id, p);
+  }
+  return p;
+}
+
+function useMedios(id: number, cientifico: string, animal: boolean): Medios | null {
   const [m, setM] = useState<Medios | null>(null);
   useEffect(() => {
-    let vivo = true;
+    let activo = true;
     parte(id)
-      .then((d) => vivo && setM(d[String(id)] ?? null))
+      .catch(() => ({}) as Record<string, Medios>)
+      .then((d) => d[String(id)] ?? vivo(id, cientifico, animal))
+      .then((x) => activo && setM(x))
       .catch(() => undefined);
     return () => {
-      vivo = false;
+      activo = false;
     };
-  }, [id]);
+  }, [id, cientifico, animal]);
   return m;
 }
 
-export function GaleriaCliente({ id, nombre }: { id: number; nombre: string }) {
-  const m = useMedios(id);
+type Props = { id: number; nombre: string; cientifico: string; animal: boolean };
+
+export function GaleriaCliente({ id, nombre, cientifico, animal }: Props) {
+  const m = useMedios(id, cientifico, animal);
   if (!m?.galeria.length) return null;
   return (
     <Caja icono="flora" titulo="Fotos tomadas en el Perú" meta={`Las ${m.galeria.length} con más votos en iNaturalist, todas con licencia libre. Toca una para verla grande o bajarla.`} cuerpo="p-2 sm:p-3">
@@ -59,8 +78,8 @@ export function GaleriaCliente({ id, nombre }: { id: number; nombre: string }) {
   );
 }
 
-export function CantoCliente({ id, nombre }: { id: number; nombre: string }) {
-  const m = useMedios(id);
+export function CantoCliente({ id, nombre, cientifico, animal }: Props) {
+  const m = useMedios(id, cientifico, animal);
   if (!m?.sonido) return null;
   return (
     <div id="escuchala" className="scroll-mt-24">
@@ -71,8 +90,8 @@ export function CantoCliente({ id, nombre }: { id: number; nombre: string }) {
   );
 }
 
-export function LaminasCliente({ id, nombre }: { id: number; nombre: string }) {
-  const m = useMedios(id);
+export function LaminasCliente({ id, nombre, cientifico, animal }: Props) {
+  const m = useMedios(id, cientifico, animal);
   const laminas = m?.ilustraciones ?? [];
   if (!laminas.length) return null;
   const antiguas = laminas.every((x) => x.anio != null && x.anio < 1930);

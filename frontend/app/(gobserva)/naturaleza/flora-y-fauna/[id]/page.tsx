@@ -13,6 +13,7 @@ import { numero } from "@/lib/formato";
 import { fechaCorta, nombreMes } from "@/lib/naturaleza/datos";
 import { AMENAZA, CATEGORIA_UICN, especiesPorId, lugaresConsultado, lugaresDe, proteccionDe } from "@/lib/naturaleza/especies";
 import { CantoCliente, GaleriaCliente, LaminasCliente } from "@/components/naturaleza/fichas/MediosEspecieCliente";
+import { FotoPrincipalEnVivo, LugaresEnVivoCajas, ResumenEnVivo } from "@/components/naturaleza/fichas/EspecieEnVivo";
 import { ProteccionEspecie } from "@/components/naturaleza/fichas/MediosEspecie";
 import { LupaImagen } from "@/components/naturaleza/piezas/LupaImagen";
 import { FotoEspecie } from "@/components/naturaleza/fichas/Especie";
@@ -58,6 +59,9 @@ export default async function FichaEspecie(props: { params: Promise<{ id: string
   const l = lugaresDe(e.id);
   // Lo que se sumó el 2026-12-01: qué la protege (aquí) y su galería, su canto y sus láminas (desde el navegador).
   const proteccion = proteccionDe(e.cientifico);
+  // Los animales se pueden escuchar; las plantas y los hongos, no.
+  const animal = !["plantas", "hongos"].includes((e as { claveGrupo?: string }).claveGrupo ?? "");
+  const medio = { id: e.id, nombre: e.nombre, cientifico: e.cientifico, animal };
   const amenazada = AMENAZA.has(e.estado?.codigo ?? "");
   const maxCelda = Math.max(1, ...(l?.celdas.map((c) => c[2]) ?? [1]));
   const puntos = (l?.celdas ?? []).map(([lon, lat, n]): [number, number, number] => [(lon - silueta.oeste) * silueta.escala, (silueta.norte - lat) * silueta.escala, 1.6 + Math.sqrt(n / maxCelda) * 2.6]);
@@ -87,17 +91,18 @@ export default async function FichaEspecie(props: { params: Promise<{ id: string
 
       <header className="mt-4 grid overflow-hidden rounded-2xl border border-line bg-paper md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
         <figure className="relative min-w-0">
-          <FotoEspecie especie={e} grande prioridad className="block aspect-[4/3] h-full w-full md:aspect-auto md:max-h-[26rem] md:min-h-[20rem]" />
+          {e.foto.medio ? (
+            <FotoEspecie especie={e} grande prioridad className="block aspect-[4/3] h-full w-full md:aspect-auto md:max-h-[26rem] md:min-h-[20rem]" />
+          ) : (
+            // Sin foto libre en el catálogo: se busca en vivo; si no hay, «Aún en búsqueda de su foto. ¿La tienes tú? Súbela».
+            <FotoPrincipalEnVivo id={e.id} nombre={e.nombre} className="block aspect-[4/3] h-full w-full object-cover md:aspect-auto md:max-h-[26rem] md:min-h-[20rem]" />
+          )}
           {e.foto.medio ? (
             <figcaption className="absolute bottom-0 right-0 max-w-full truncate bg-black/60 px-2 py-1 text-micro text-white/90">
               Foto: {e.foto.autor}, {e.foto.licencia}
               {e.foto.en_peru ? ", tomada en el Perú" : ""}
             </figcaption>
-          ) : (
-            <a href={`https://www.inaturalist.org/taxa/${e.id}/browse_photos`} target="_blank" rel="noopener noreferrer" className="absolute bottom-0 right-0 bg-black/60 px-2 py-1 text-micro text-white/90 hover:underline">
-              Sus fotos en iNaturalist (con otras licencias)
-            </a>
-          )}
+          ) : null}
         </figure>
         <div className="flex min-w-0 flex-col p-4 sm:p-6">
           <div className="flex flex-wrap gap-1.5">
@@ -114,7 +119,7 @@ export default async function FichaEspecie(props: { params: Promise<{ id: string
           </div>
           <h1 className="mt-2.5 font-display text-titulo font-bold leading-tight tracking-[-0.025em] text-ink sm:text-portada">{e.nombre}</h1>
           <p className="mt-0.5 text-destacado italic text-inkSoft">{e.cientifico}</p>
-          {e.resumen ? <p className="mt-3 line-clamp-5 max-w-[68ch] text-cuerpo leading-relaxed text-ink">{e.resumen}</p> : null}
+          {e.resumen ? <p className="mt-3 line-clamp-5 max-w-[68ch] text-cuerpo leading-relaxed text-ink">{e.resumen}</p> : <ResumenEnVivo id={e.id} />}
           <p className="mt-3 max-w-[68ch] text-meta leading-relaxed text-inkSoft">{frase}</p>
           <div className="mt-auto flex flex-wrap gap-2 pt-4">
             <a href={e.url} target="_blank" rel="noopener noreferrer" className="nat-boton inline-flex min-h-11 items-center gap-2 rounded-xl bg-granate px-4 text-meta font-semibold text-paper">
@@ -131,15 +136,15 @@ export default async function FichaEspecie(props: { params: Promise<{ id: string
 
       <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Cifra base={base} procedencia="especies" icono="flora" tono="acento" valor={numero(e.observaciones)} etiqueta="registros confirmados en el Perú" />
-        <Cifra base={base} procedencia="especies" icono="lugar" valor={deps.length ? numero(deps.length) : "Sin dato"} etiqueta={deps.length === 1 ? "región donde se la ha visto" : "regiones donde se la ha visto"} nota={deps.length ? `De 25. La primera: ${DEPARTAMENTOS[deps[0][0]]}` : undefined} />
-        <Cifra base={base} procedencia="especies" icono="areas" valor={numero(areas.length)} etiqueta="áreas protegidas con registros" nota={areas[0] ? areas[0].area.nombre : "Ninguna entre sus registros recientes"} />
+        {l ? <Cifra base={base} procedencia="especies" icono="lugar" valor={deps.length ? numero(deps.length) : "Sin dato"} etiqueta={deps.length === 1 ? "región donde se la ha visto" : "regiones donde se la ha visto"} nota={deps.length ? `De 25. La primera: ${DEPARTAMENTOS[deps[0][0]]}` : undefined} /> : null}
+        {l ? <Cifra base={base} procedencia="especies" icono="areas" valor={numero(areas.length)} etiqueta="áreas protegidas con registros" nota={areas[0] ? areas[0].area.nombre : "Ninguna entre sus registros recientes"} /> : null}
         <Cifra base={base} procedencia="especies" icono="alerta" tono={amenazada ? "fuego" : "neutro"} valor={e.estado?.codigo ?? "Sin evaluar"} etiqueta={e.estado ? `${e.estado.nombre}${e.estado.ambito === "Perú" ? ", lista del Perú" : ", Lista Roja de la UICN"}` : "sin categoría de conservación"} />
       </div>
 
       <LupaImagen />
       <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
         <div className="min-w-0 space-y-4">
-          <GaleriaCliente id={e.id} nombre={e.nombre} />
+          <GaleriaCliente {...medio} />
           {l && deps.length ? (
             <Caja icono="lugar" titulo="Dónde se la ha visto" meta={`Sus ${numero(l.leidas)} registros más recientes. Cada cuadro junta los de unos 11 km a la redonda; toca una región para abrir su ficha.`} cuerpo="p-0">
               <div className="grid md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
@@ -169,10 +174,12 @@ export default async function FichaEspecie(props: { params: Promise<{ id: string
                 </p>
               ) : null}
             </Caja>
+          ) : !l ? (
+            <LugaresEnVivoCajas id={e.id} base={base} />
           ) : (
             <Caja icono="lugar" titulo="Dónde se la ha visto">
               <p className="text-meta leading-relaxed text-inkSoft">
-                Todavía no juntamos sus registros por región para esta especie.{" "}
+                Sus registros en el Perú no traen el lugar a la vista.{" "}
                 <a href={`https://www.inaturalist.org/observations?place_id=7513&taxon_id=${e.id}&subview=map`} target="_blank" rel="noopener noreferrer" className="font-semibold text-granate hover:underline">
                   Míralos en el mapa de iNaturalist
                 </a>
@@ -197,11 +204,11 @@ export default async function FichaEspecie(props: { params: Promise<{ id: string
               </p>
             </Caja>
           ) : null}
-          <LaminasCliente id={e.id} nombre={e.nombre} />
+          <LaminasCliente {...medio} />
         </div>
 
         <div className="min-w-0 space-y-4">
-          <CantoCliente id={e.id} nombre={e.nombre} />
+          <CantoCliente {...medio} />
           {proteccion && (proteccion.ds || proteccion.cites || proteccion.lr) ? (
             <Caja icono="normas" tono="fuego" titulo="Qué la protege" meta="Las listas oficiales del Perú y el convenio CITES, que ordena su comercio entre países.">
               <ProteccionEspecie p={proteccion} />

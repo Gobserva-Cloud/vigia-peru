@@ -19,7 +19,7 @@ export function FotoEspecie({ especie, grande, prioridad, className }: { especie
     <span role="img" aria-label={`${especie.nombre}: sin foto con licencia libre`} className={cn(className, "grid place-items-center bg-paperDeep text-mute")}>
       <span className="flex flex-col items-center gap-1.5 px-2 text-center">
         <IconoPixel nombre={icono} tamano={grande ? 40 : 26} className="text-granate/70" />
-        <span className="text-micro leading-snug">Sin foto libre</span>
+        <span className="text-micro leading-snug">Aún en búsqueda de su foto</span>
       </span>
     </span>
   );

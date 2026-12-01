@@ -115,7 +115,8 @@ function deCatalogo(f: FilaCatalogo, endemica: boolean): EspecieEnLista {
   const [codigo, alcance] = (f[5] ?? "").split("-");
   return {
     id: f[0],
-    nombre: f[1],
+    // iNaturalist escribe a veces el nombre común en minúscula («onagra»).
+    nombre: f[1].charAt(0).toUpperCase() + f[1].slice(1),
     cientifico: f[2],
     observaciones: f[4],
     estado: codigo ? { codigo, nombre: catalogo.estados[codigo] ?? codigo, ambito: alcance === "PE" ? "Perú" : "Mundo", autoridad: alcance === "PE" ? null : "IUCN Red List" } : null,
