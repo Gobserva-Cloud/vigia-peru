@@ -224,6 +224,26 @@ de qué se trae. El panel de cada app cambia de pestaña en tres saltos (`.nat-p
 y los números de los filtros saltan al cambiar (`.nat-cifra-cambia`, con `key` en el valor). Todo a pasos y quieto con
 movimiento reducido.
 
+## 4b4. Flora y fauna ampliada (2026-12-01)
+
+El usuario: «busquemos datasets, imágenes… de animales, flora, fauna» y, al ver la lista, «SOLO 30». Ahora:
+
+- **2 023 especies con ficha** (antes 314): `especies.py` pide los detalles de a 30 por consulta (`/taxa/1,2,3…`) y toma
+  la foto curada del taxón si su licencia es libre (revisada foto por foto: la «por defecto» puede ser NC). Topes en
+  `POR_GRUPO`. El índice tiene buscador por nombre (`?q=`) y la vista «Protegidas por ley». El build arma sólo las 150
+  fichas más vistas; las demás se arman en su primera visita.
+- **Galería, canto y láminas** (`especies_medios.py`, `components/naturaleza/fichas/MediosEspecie.tsx` y
+  `CantoEspecie.tsx`): fotos de observaciones en el Perú con licencia CC0, CC BY o CC BY-SA; el canto con licencia
+  abierta de iNaturalist (xeno-canto es casi todo NC y su API pide cuenta); láminas antiguas de Wikimedia Commons de
+  dominio público, en el ancho estándar de 500 px. Por ahora, para las 314 especies de antes.
+- **Qué la protege** (`especies_legal.py`): DS 004-2014-MINAGRI (fauna), DS 043-2006-AG (flora), el Libro Rojo del
+  SERFOR (2018) y los listados CITES del MINAM, en datos de los paquetes de R de Paul E. Santos (MIT); se leen con
+  `pyreadr`.
+- **Vida marina** (`mar_vida.py`, pestaña de la app del mar): OBIS (zona 190): especies, registros, las 64 amenazadas con
+  foto y una grilla de registros en el mapa.
+- **Sin dataset abierto**: decomisos o tráfico de fauna por especie (ni SERFOR, ni OSINFOR, ni Fiscalía). GBIF sirve para
+  «qué vive aquí» (pendiente), y el Registro de Infractores del SERFOR trae DNI: sólo empresas, si se usa.
+
 ## 4c. Velocidad (2026-12-01)
 
 - **La caché de borde:** `naturaleza.gobserva.cloud` entra por el Worker `gobserva-borde`

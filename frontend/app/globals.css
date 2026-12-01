@@ -1375,6 +1375,11 @@ html[data-modo="dia"] [data-producto="naturaleza"] {
 .nat-cifra-cambia { animation: nat-cifra-cambia 0.32s steps(4, end); }
 @keyframes nat-cifra-cambia { from { transform: translateY(5px); color: rgb(var(--granate)); } to { transform: none; } }
 
+/* El canto de una especie (CantoEspecie): mientras suena, las barras suben y bajan a pasos, cada una a su ritmo. */
+.nat-canto-barra { transform-origin: bottom; }
+.nat-canto-sonando .nat-canto-barra { animation: nat-canto 0.6s steps(3, end) infinite alternate; }
+@keyframes nat-canto { from { transform: scaleY(0.4); } to { transform: scaleY(1); } }
+
 /* El párpado de una criatura (CriaturaPixel): abierto casi siempre, se cierra un instante cada 4,2 s. */
 .nat-parpado { visibility: hidden; animation: nat-parpado 4.2s steps(1, end) infinite; animation-delay: -1.3s; }
 @keyframes nat-parpado { 0%, 93% { visibility: hidden; } 94%, 97% { visibility: visible; } 98%, 100% { visibility: hidden; } }
@@ -1389,6 +1394,7 @@ html[data-modo="dia"] [data-producto="naturaleza"] {
   .nat-cuadro-oculto { visibility: hidden; }
   .nat-camina, .nat-vuela, .nat-flota, .nat-respira, .nat-parpado, .nat-obi-suelo, .nat-panel-entra, .nat-pestana[aria-selected="true"], .nat-cifra-cambia { animation: none; }
   .nat-puntos-carga { animation: none; width: auto; }
+  .nat-canto-sonando .nat-canto-barra { animation: none; }
   .nat-entra { animation: none; }
 }
 

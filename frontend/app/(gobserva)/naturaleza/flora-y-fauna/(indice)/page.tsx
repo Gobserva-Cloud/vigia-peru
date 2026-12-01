@@ -9,9 +9,9 @@ import { Caja, Chip, Fecha, Tablero } from "@/components/naturaleza/piezas/ui";
 import { baseFija, rutaEn, urlCanonica } from "@/lib/gobserva";
 import { numero } from "@/lib/formato";
 import { fechaCorta } from "@/lib/naturaleza/datos";
-import { AMENAZA, especies, type Especie } from "@/lib/naturaleza/especies";
+import { AMENAZA, especies, especiesPorId, legalFuentes, legalTotales, proteccionDe, type Especie } from "@/lib/naturaleza/especies";
 
-type Params = { ver?: string; pagina?: string };
+type Params = { q?: string; ver?: string; pagina?: string };
 
 export const metadata: Metadata = {
   title: "Flora y fauna del Perú",
@@ -33,6 +33,7 @@ function conocidas(clave: string): number | null {
 function iconoDe(clave: string): NombreIconoPixel {
   if (clave === "amenazadas") return "alerta";
   if (clave === "endemicas") return "lugar";
+  if (clave === "ley") return "normas";
   if (clave === "aves") return "ave";
   if (clave === "plantas" || clave === "hongos") return "hoja";
   return "flora";
@@ -62,6 +63,13 @@ export default async function FloraYFauna(props: { searchParams?: Promise<Params
       lista: especies.endemicas,
       intro: "Especies endémicas: no viven en ningún otro país. Si desaparecen del Perú, desaparecen del planeta.",
     },
+    // Las que la ley peruana declara amenazadas (especies_legal.py, 2026-12-01), entre las que tienen ficha.
+    {
+      clave: "ley",
+      texto: "Protegidas por ley",
+      lista: [...especiesPorId().values()].filter((e) => proteccionDe(e.cientifico)?.ds),
+      intro: `Especies con ficha que la ley peruana declara amenazadas. En total, los decretos supremos protegen ${numero(Object.values(legalTotales.fauna_ds004).reduce((a, b) => a + b, 0))} animales y ${numero(Object.values(legalTotales.flora_ds043).reduce((a, b) => a + b, 0))} plantas.`,
+    },
     ...especies.grupos.map((g) => {
       const c = conocidas(g.clave);
       return {
@@ -74,7 +82,15 @@ export default async function FloraYFauna(props: { searchParams?: Promise<Params
       };
     }),
   ];
-  const activa = vistas.find((p) => p.clave === searchParams?.ver) ?? vistas[0];
+  // Buscar por nombre (común o científico) entre todas las especies con ficha (2026-12-01: ya son unas 2 000).
+  const q = (searchParams?.q ?? "").trim().slice(0, 60);
+  const sinT = (x: string) => x.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  if (q) {
+    const qq = sinT(q);
+    const halladas = [...especiesPorId().values()].filter((e) => sinT(`${e.nombre} ${e.cientifico}`).includes(qq)).sort((a, b) => b.observaciones - a.observaciones);
+    vistas.unshift({ clave: "buscar", texto: `«${q}»`, lista: halladas, intro: halladas.length ? `${numero(halladas.length)} ${halladas.length === 1 ? "especie" : "especies"} con «${q}» en su nombre común o científico.` : `Ninguna especie con ficha tiene «${q}» en su nombre. Prueba con otra palabra o con su nombre científico.` });
+  }
+  const activa = q ? vistas[0] : (vistas.find((p) => p.clave === searchParams?.ver) ?? vistas[0]);
   const paginas = Math.max(1, Math.ceil(activa.lista.length / TAMANO));
   const pag = Math.min(Math.max(1, Number(searchParams?.pagina) || 1), paginas);
   const visibles = activa.lista.slice((pag - 1) * TAMANO, pag * TAMANO);
@@ -99,14 +115,22 @@ export default async function FloraYFauna(props: { searchParams?: Promise<Params
         { valor: `+${numero(o.plantas)}`, etiqueta: "de plantas" },
       ]}
       navTitulo="Qué especies ver"
-      nav={vistas.map((v) => ({
-        href: url({ ver: v.clave === vistas[0].clave ? undefined : v.clave }),
+      nav={vistas.filter((v) => v.clave !== "buscar").map((v) => ({
+        href: url({ ver: v.clave === "amenazadas" ? undefined : v.clave }),
         texto: v.texto,
         icono: iconoDe(v.clave),
         cuenta: numero(v.lista.length),
         activa: v.clave === activa.clave,
       }))}
       lateral={
+        <>
+        <form action={ruta} method="get" role="search" className="relative mb-3">
+          <label htmlFor="especie-buscar" className="sr-only">
+            Buscar una especie por su nombre
+          </label>
+          <IconoPixel nombre="explorar" tamano={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-granate" />
+          <input id="especie-buscar" name="q" type="search" defaultValue={q} placeholder={`Busca entre ${numero(especiesPorId().size)} especies`} className="min-h-11 w-full rounded-xl border-2 border-line bg-paper pl-9 pr-3 text-meta text-ink placeholder:text-mute focus:border-granate focus:outline-none" />
+        </form>
         <div className="flex items-end gap-3 rounded-xl border border-line bg-paperSoft p-3">
           <CriaturaPixel nombre="gallito" escala={2} duracion={2200} className="shrink-0" />
           <p className="text-micro leading-relaxed text-inkSoft">
@@ -117,6 +141,7 @@ export default async function FloraYFauna(props: { searchParams?: Promise<Params
             . En iNaturalist, la gente registró {numero(especies.especies_registradas)} especies en el Perú.
           </p>
         </div>
+        </>
       }
       pie={
         <>
@@ -213,10 +238,80 @@ export default async function FloraYFauna(props: { searchParams?: Promise<Params
                 total={activa.lista.length}
                 tamano={TAMANO}
                 nombre="especies"
-                href={(n) => url({ ver: activa.clave === vistas[0].clave ? undefined : activa.clave, pagina: n > 1 ? String(n) : undefined })}
+                href={(n) => url({ q: q || undefined, ver: q || activa.clave === "amenazadas" ? undefined : activa.clave, pagina: n > 1 ? String(n) : undefined })}
               />
             </div>
           ) : null}
+        </Caja>
+
+        <Caja titulo="Lo que protege la ley" icono="normas" tono="fuego" meta="Las listas oficiales del Perú y los listados CITES. Cazar, extraer o comerciar una especie protegida sin autorización está penado.">
+          <div className="grid gap-4 md:grid-cols-2">
+            {(
+              [
+                ["Animales, DS 004-2014-MINAGRI", legalTotales.fauna_ds004],
+                ["Plantas, DS 043-2006-AG", legalTotales.flora_ds043],
+              ] as const
+            ).map(([titulo, cats]) => {
+              const total = Object.values(cats).reduce((a, b) => a + b, 0);
+              return (
+                <div key={titulo} className="min-w-0">
+                  <p className="flex items-baseline justify-between gap-2">
+                    <span className="text-dato font-semibold text-ink">{titulo}</span>
+                    <span className="font-display text-bloque font-bold tabular-nums text-ink">{numero(total)}</span>
+                  </p>
+                  <div className="mt-2 flex h-4 overflow-hidden rounded-md" aria-hidden>
+                    {(["CR", "EN", "VU", "NT", "DD"] as const).map((c) =>
+                      cats[c] ? <span key={c} className={c === "CR" ? "bg-[rgb(var(--nat-fuego))]" : c === "EN" ? "bg-[rgb(var(--nat-brasa))]" : c === "VU" ? "bg-[rgb(var(--nat-oro))]" : c === "NT" ? "bg-granate/60" : "bg-paperDeep"} style={{ width: `${(cats[c] / total) * 100}%` }} /> : null,
+                    )}
+                  </div>
+                  <ul className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-micro text-inkSoft">
+                    {(
+                      [
+                        ["CR", "en peligro crítico"],
+                        ["EN", "en peligro"],
+                        ["VU", "vulnerables"],
+                        ["NT", "casi amenazadas"],
+                        ["DD", "con datos insuficientes"],
+                      ] as const
+                    ).map(([c, t]) =>
+                      cats[c] ? (
+                        <li key={c}>
+                          <b className="font-semibold tabular-nums text-ink">{numero(cats[c])}</b> {t}
+                        </li>
+                      ) : null,
+                    )}
+                  </ul>
+                </div>
+              );
+            })}
+          </div>
+          <dl className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
+            {(
+              [
+                [numero(legalTotales.cites_fauna.I ?? 0), "animales en CITES apéndice I: comercio prohibido"],
+                [numero((legalTotales.cites_fauna.II ?? 0) + (legalTotales.cites_fauna.III ?? 0)), "animales en CITES II y III: con permiso"],
+                [numero(legalTotales.cites_flora.I ?? 0), "plantas en CITES apéndice I"],
+                [numero(legalTotales.cites_flora.II ?? 0), "plantas en CITES II, casi todas orquídeas y cactus"],
+              ] as const
+            ).map(([v, e]) => (
+              <div key={e} className="rounded-xl border border-line bg-paperSoft px-3 py-2">
+                <dd className="font-display text-bloque font-bold tabular-nums text-ink">{v}</dd>
+                <dt className="mt-0.5 text-micro leading-snug text-inkSoft">{e}</dt>
+              </div>
+            ))}
+          </dl>
+          <p className="mt-3 text-micro leading-relaxed text-mute">
+            Fuentes:{" "}
+            {legalFuentes.map((f, i) => (
+              <span key={f.nombre}>
+                {i ? "; " : ""}
+                <a href={f.url} target="_blank" rel="noopener noreferrer" className="font-semibold text-granate hover:underline">
+                  {f.nombre}
+                </a>
+              </span>
+            ))}
+            .
+          </p>
         </Caja>
 
         <Caja titulo="Sobre estos datos" icono="fuentes" tono="neutro" nivel={3}>

@@ -46,7 +46,10 @@ GRUPOS = [
     ("plantas", "Plantas", "Plantae"),
     ("hongos", "Hongos", "Fungi"),
 ]
-POR_GRUPO = 30
+# Cuántas especies por grupo (2026-12-01, el usuario: «SOLO 30»; antes eran 30 por grupo y 48 amenazadas y endémicas).
+POR_GRUPO = {"aves": 300, "mamiferos": 150, "anfibios": 150, "reptiles": 150, "peces": 150, "insectos": 300, "plantas": 400, "hongos": 100}
+TOPE_AMENAZADAS = 300
+TOPE_ENDEMICAS = 300
 
 # MINAM, «Cifras de la Diversidad Biológica» (diciembre de 2019): especies conocidas en el Perú.
 OFICIALES = {
@@ -180,35 +183,89 @@ def ficha(r: dict, solo_amenazadas: bool = False) -> dict | None:
     }
 
 
-def lista(resultados: list[dict], tope: int, ya: set[int], solo_amenazadas: bool = False) -> list[dict]:
-    salida = []
-    for r in resultados:
+def foto_del_taxon(r: dict, detalle: dict) -> dict | None:
+    """Sin pedir nada más: la foto del conteo o una curada del taxón, si su licencia es libre (revisada foto por foto)."""
+    f = r["taxon"].get("default_photo") or {}
+    lic = (f.get("license_code") or "").lower()
+    if lic in LICENCIAS and f.get("url"):
+        return armar_foto(f, lic, None, False)
+    for tf in detalle.get("taxon_photos", []):
+        f = tf.get("photo") or {}
+        lic = (f.get("license_code") or "").lower()
+        if lic in LICENCIAS and f.get("url"):
+            return armar_foto(f, lic, None, False)
+    return None
+
+
+def lista(resultados: list[dict], tope: int, ya: set[int], solo_amenazadas: bool = False, fotos_extra: int = 40) -> list[dict]:
+    """Las fichas de una lista, de a 30 por pedido (/taxa/1,2,3…): con miles de especies, pedir de a una tomaba horas. Si
+    el taxón no trae una foto libre, se busca una de una observación en el Perú, hasta `fotos_extra` veces."""
+    salida: list[dict] = []
+    candidatos = [r for r in resultados if r["taxon"].get("rank") == "species" and r["taxon"]["id"] not in ya]
+    for i in range(0, len(candidatos), 30):
         if len(salida) >= tope:
             break
-        if r["taxon"].get("rank") != "species" or r["taxon"]["id"] in ya:
-            continue
-        f = ficha(r, solo_amenazadas)
-        if f:
-            salida.append(f)
-            ya.add(f["id"])
-            print("   ", f["nombre"], f["foto"]["licencia"], (f["estado"] or {}).get("codigo"))
+        lote = candidatos[i : i + 30]
+        ids = ",".join(str(r["taxon"]["id"]) for r in lote)
+        detalles = {t["id"]: t for t in pedir(f"/taxa/{ids}", {"locale": "es", "preferred_place_id": PERU}).get("results", [])}
+        for r in lote:
+            if len(salida) >= tope:
+                break
+            t = r["taxon"]
+            detalle = detalles.get(t["id"]) or {}
+            estado = estado_de(detalle)
+            if solo_amenazadas and (estado or {}).get("codigo") not in AMENAZA:
+                continue
+            foto = foto_del_taxon(r, detalle)
+            if not foto and fotos_extra > 0:
+                fotos_extra -= 1
+                foto = foto_libre(t["id"], detalle)
+            if not foto:
+                continue
+            salida.append({
+                "id": t["id"],
+                "nombre": detalle.get("preferred_common_name") or t.get("preferred_common_name") or t["name"],
+                "cientifico": t["name"],
+                "observaciones": r["count"],
+                "estado": estado,
+                "resumen": resumen(detalle.get("wikipedia_summary")),
+                "wikipedia": detalle.get("wikipedia_url"),
+                "foto": foto,
+                "url": f"https://www.inaturalist.org/taxa/{t['id']}",
+            })
+            ya.add(t["id"])
+        print(f"    {len(salida)} de {tope}", flush=True)
     return salida
+
+
+def todos_los_conteos(tope: int, **filtros) -> tuple[list[dict], int]:
+    """Los conteos de especies, de a 500 por página, hasta juntar unas `tope` (con margen para las que no tienen foto)."""
+    resultados: list[dict] = []
+    total = 0
+    pagina = 1
+    while len(resultados) < tope * 1.6:
+        d = conteos(per_page=500, page=pagina, **filtros)
+        total = d["total_results"]
+        resultados += d["results"]
+        if len(d["results"]) < 500:
+            break
+        pagina += 1
+    return resultados, total
 
 
 def main() -> None:
     hoy = dt.date.today().isoformat()
     grupos = []
     for clave, nombre, iconico in GRUPOS:
-        print(nombre)
-        d = conteos(iconic_taxa=iconico)
-        grupos.append({"clave": clave, "nombre": nombre, "especies_registradas": d["total_results"],
-                       "especies": lista(d["results"], POR_GRUPO, set())})
-    print("amenazadas")
+        print(nombre, flush=True)
+        resultados, total = todos_los_conteos(POR_GRUPO[clave], iconic_taxa=iconico)
+        grupos.append({"clave": clave, "nombre": nombre, "especies_registradas": total, "especies": lista(resultados, POR_GRUPO[clave], set())})
+    print("amenazadas", flush=True)
     # El filtro «threatened» de iNaturalist junta cualquier lista (CITES, por ejemplo): se quedan sólo las que están en
     # peligro crítico, en peligro o vulnerables, en el Perú o en la UICN.
-    amenazadas = lista(conteos(threatened="true", per_page=200)["results"], 48, set(), solo_amenazadas=True)
-    print("endémicas")
-    endemicas = lista(conteos(endemic="true")["results"], 48, set())
+    amenazadas = lista(todos_los_conteos(TOPE_AMENAZADAS * 2, threatened="true")[0], TOPE_AMENAZADAS, set(), solo_amenazadas=True, fotos_extra=150)
+    print("endémicas", flush=True)
+    endemicas = lista(todos_los_conteos(TOPE_ENDEMICAS, endemic="true")[0], TOPE_ENDEMICAS, set(), fotos_extra=150)
     total = conteos()["total_results"]
     especies = {
         "consultado": hoy,

@@ -57,6 +57,28 @@ export interface DatosMar {
   cifras: { valor: string; etiqueta: string; tono?: "acento" | "fuego" | "oro" }[];
   atribucion: { texto: string; url: string };
   consultado: string;
+  /** La vida del mar, de OBIS (mar_vida.py). */
+  vida: {
+    totales: { registros: number; especies: number; bases: number; desde: number; hasta: number };
+    categorias: Record<string, string>;
+    amenazadas: SerMarino[];
+    mas: SerMarino[];
+    grilla: { lado: number; celdas: [number, number, number][] };
+    fuente: { nombre: string; url: string };
+    nota: string;
+    consultado: string;
+  };
+}
+
+export interface SerMarino {
+  cientifico: string;
+  nombre: string | null;
+  categoria: string | null;
+  registros: number;
+  grupo: string;
+  foto: { m: string; a: string | null; l: string } | null;
+  enlace: string | null;
+  propia: boolean;
 }
 
 const LUGARES: { nombre: string; detalle: string; punto: [number, number]; zoom: number }[] = [
@@ -121,7 +143,8 @@ export default function AppMar({ datos, base, pestanaInicial, barcoInicial }: { 
   const div = useRef<HTMLDivElement>(null);
   const mb = useMapaBase(div, { encuadre: [[-20.5, -87], [-2.5, -70]], maxZoom: 11 });
   const [pestana, setPestana] = useState(pestanaInicial);
-  const [capas, setCapas] = useState({ pesca: true, manchas: true, limite: true, areas: true, radar: false, temperatura: false, clorofila: false });
+  const [capas, setCapas] = useState({ pesca: true, manchas: true, limite: true, areas: true, radar: false, temperatura: false, clorofila: false, vida: false });
+  const [paginaVida, setPaginaVida] = useState(0);
   const [grupos, setGrupos] = useState<Record<Grupo, boolean>>({ PER: true, CHN: true, OTR: true });
   const [anio, setAnio] = useState(datos.barcos[datos.barcos.length - 2]?.anio ?? datos.barcos[0].anio);
   const [lugar, setLugar] = useState(0);
@@ -215,6 +238,18 @@ export default function AppMar({ datos, base, pestanaInicial, barcoInicial }: { 
     poner("clorofila", capas.clorofila, () =>
       L.tileLayer(`${GIBS}/OCI_PACE_Chlorophyll_a/default/${datos.diaNasa}/GoogleMapsCompatible_Level7/{z}/{y}/{x}.png`, { pane: "imagen", maxNativeZoom: 7, maxZoom: 11, opacity: 0.9, attribution: "Clorofila: NASA PACE" }),
     );
+    // La vida del mar (OBIS): cuántos registros de especies hay en cada cuadro de 1,4°. Se prende sola en su pestaña.
+    poner("vida", capas.vida || pestana === "vida", () => {
+      const grupo = L.layerGroup();
+      const lienzo = L.canvas({ pane: "capas" });
+      const m2 = datos.vida.grilla.lado / 2;
+      const tope = Math.max(1, ...datos.vida.grilla.celdas.map((c) => c[2]));
+      for (const [lon, lat, nn] of datos.vida.grilla.celdas)
+        L.rectangle([[lat - m2, lon - m2], [lat + m2, lon + m2]], { renderer: lienzo, color: "rgb(120 225 200)", weight: 0.6, fillColor: "rgb(120 225 200)", fillOpacity: 0.12 + 0.6 * (Math.log(1 + nn) / Math.log(1 + tope)) })
+          .bindPopup(`<p class="nat-popup-t">${n(nn)} registros de especies marinas</p><p class="nat-popup-d">En este cuadro de unos 155 km de lado, de ${datos.vida.totales.desde} a hoy, según OBIS.</p><p class="nat-popup-pie">Más registros dice dónde se buscó más (puertos, cruceros científicos), no siempre dónde hay más vida.</p>`, { className: "nat-popup", maxWidth: 290 })
+          .addTo(grupo);
+      return grupo;
+    });
     poner("radar", capas.radar && !!extra, () => {
       const grupo = L.layerGroup();
       const lienzo = L.canvas({ pane: "capas" });
@@ -242,7 +277,7 @@ export default function AppMar({ datos, base, pestanaInicial, barcoInicial }: { 
       }
       return grupo;
     });
-  }, [mb, capas, datos, extra]);
+  }, [mb, capas, datos, extra, pestana]);
 
   const nombreDe = (codigo: string) => datos.banderas[codigo] ?? (codigo === "PER" ? "Perú" : codigo === "CHN" ? "China" : codigo === "SIN" ? "Sin bandera identificada" : codigo);
   // La pesca por celdas: se rehace al cambiar qué banderas se ven.
@@ -252,7 +287,7 @@ export default function AppMar({ datos, base, pestanaInicial, barcoInicial }: { 
     s.current.pesca?.remove();
     delete s.current.pesca;
     // En «Buscar barcos» el mapa es de los recorridos: los cuadros de pesca se apartan para que se lean.
-    if (!capas.pesca || pestana === "buscar") return;
+    if (!capas.pesca || pestana === "buscar" || pestana === "vida") return;
     const grupo = L.layerGroup();
     const m = datos.celdas.grados / 2;
     const lienzo = L.canvas({ pane: "capas" });
@@ -327,12 +362,17 @@ export default function AppMar({ datos, base, pestanaInicial, barcoInicial }: { 
         </button>
         <div className={cn("px-3 pb-3", !leyenda && "hidden")}>
           <ul className="space-y-1.5 text-micro text-ink">
+            {pestana === "vida" || capas.vida ? (
+              <li className="flex items-center gap-2">
+                <span aria-hidden className="h-3.5 w-3.5 shrink-0 rounded-[2px] border border-black/50 bg-[rgb(120_225_200)]" /> Registros de vida marina (OBIS), más intenso con más registros
+              </li>
+            ) : null}
             {pestana === "buscar" ? (
               <li className="flex items-center gap-2">
                 <span aria-hidden className="h-0.5 w-3.5 shrink-0 rounded bg-[rgb(255_84_64)]" /> Recorrido de cada barco, del color de su bandera
               </li>
             ) : null}
-            {capas.pesca && pestana !== "buscar"
+            {capas.pesca && pestana !== "buscar" && pestana !== "vida"
               ? (Object.keys(COLOR) as Grupo[]).map((g) => (
                   <li key={g}>
                     <button type="button" aria-pressed={grupos[g]} onClick={() => setGrupos((x) => ({ ...x, [g]: !x[g] }))} className={cn("flex min-h-8 w-full items-center gap-2 rounded-md text-left", !grupos[g] && "opacity-45")}>
@@ -835,6 +875,100 @@ export default function AppMar({ datos, base, pestanaInicial, barcoInicial }: { 
     </div>
   );
 
+  const ser = (x: SerMarino, grande?: boolean) => {
+    const cuerpo = (
+      <>
+        {x.foto ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={x.foto.m} alt="" loading="lazy" decoding="async" className={cn("shrink-0 rounded-lg bg-paperDeep object-cover", grande ? "aspect-square w-full" : "h-14 w-14")} />
+        ) : (
+          <span aria-hidden className={cn("grid shrink-0 place-items-center rounded-lg bg-paperDeep text-mute", grande ? "aspect-square w-full" : "h-14 w-14")}>
+            <IconoPixel nombre="ave" tamano={18} />
+          </span>
+        )}
+        <span className={cn("min-w-0", grande ? "mt-1.5 block" : "flex-1")}>
+          <span className="block truncate text-dato font-semibold leading-snug text-ink group-hover:text-granate">{x.nombre ? x.nombre.charAt(0).toUpperCase() + x.nombre.slice(1) : x.cientifico}</span>
+          <span className="block truncate text-micro italic text-inkSoft">{x.cientifico}</span>
+          {!grande ? (
+            <span className="block text-micro text-inkSoft">
+              {x.grupo !== "otro" ? `${x.grupo.charAt(0).toUpperCase() + x.grupo.slice(1)}. ` : ""}
+              {n(x.registros)} registros
+            </span>
+          ) : null}
+        </span>
+        {x.categoria && !grande ? (
+          <span className={cn("shrink-0 rounded-md px-1.5 py-0.5 font-mono text-micro font-bold", x.categoria === "CR" || x.categoria === "EN" ? "bg-[rgb(var(--nat-fuego))] text-paper" : "bg-[rgb(var(--nat-oro)/0.3)] text-ink")} title={datos.vida.categorias[x.categoria]}>
+            {x.categoria}
+          </span>
+        ) : null}
+      </>
+    );
+    const clase = cn("nat-boton group flex rounded-xl border border-line bg-paper p-2 hover:border-granate/50", grande ? "flex-col" : "items-center gap-3");
+    return x.enlace ? (
+      <a href={x.enlace} target={x.propia ? undefined : "_blank"} rel={x.propia ? undefined : "noopener noreferrer"} className={clase}>
+        {cuerpo}
+      </a>
+    ) : (
+      <div className={clase}>{cuerpo}</div>
+    );
+  };
+  const vt = datos.vida.totales;
+  const amen = datos.vida.amenazadas;
+  const panelVida = (
+    <div className="space-y-3">
+      <dl className="grid grid-cols-3 gap-2">
+        {(
+          [
+            [n(vt.especies), "especies registradas en el mar del Perú"],
+            [n(vt.registros), "registros, de " + n(vt.bases) + " bases de datos"],
+            [String(vt.desde), "el registro más antiguo"],
+          ] as const
+        ).map(([v, e]) => (
+          <div key={e} className="rounded-xl border border-line bg-paperSoft px-2.5 py-2">
+            <dd className="font-display text-bloque font-bold leading-none tabular-nums text-ink">{v}</dd>
+            <dt className="mt-1 text-micro leading-snug text-inkSoft">{e}</dt>
+          </div>
+        ))}
+      </dl>
+      <section aria-labelledby="vida-amenazadas" className={bloque}>
+        {cabecera("alerta", `${n(amen.length)} especies amenazadas`, "Según la Lista Roja de la UICN, de más a menos riesgo. Toca una para ver su ficha o su página en iNaturalist.", "vida-amenazadas")}
+        <ul className="mt-2.5 grid gap-1.5">
+          {amen.slice(paginaVida * 10, (paginaVida + 1) * 10).map((x) => (
+            <li key={x.cientifico}>{ser(x)}</li>
+          ))}
+        </ul>
+        {amen.length > 10 ? (
+          <div className="mt-2 flex items-center justify-between gap-2">
+            <button type="button" disabled={paginaVida === 0} onClick={() => setPaginaVida((p) => p - 1)} className="nat-boton inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-line bg-paper px-3 text-micro font-semibold text-ink hover:border-granate/60 disabled:pointer-events-none disabled:opacity-40">
+              <IconoPixel nombre="flecha" tamano={9} className="rotate-180" /> Anteriores
+            </button>
+            <span className="font-mono text-micro tabular-nums text-inkSoft">
+              {n(paginaVida * 10 + 1)} a {n(Math.min(amen.length, (paginaVida + 1) * 10))} de {n(amen.length)}
+            </span>
+            <button type="button" disabled={(paginaVida + 1) * 10 >= amen.length} onClick={() => setPaginaVida((p) => p + 1)} className="nat-boton inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-line bg-paper px-3 text-micro font-semibold text-ink hover:border-granate/60 disabled:pointer-events-none disabled:opacity-40">
+              Siguientes <IconoPixel nombre="flecha" tamano={9} />
+            </button>
+          </div>
+        ) : null}
+      </section>
+      <section aria-labelledby="vida-mas" className={bloque}>
+        {cabecera("satelite", "Las más registradas", "Las especies que más veces se anotaron en el mar del Perú.", "vida-mas")}
+        <ul className="mt-2.5 grid grid-cols-3 gap-1.5">
+          {datos.vida.mas.slice(0, 9).map((x) => (
+            <li key={x.cientifico}>{ser(x, true)}</li>
+          ))}
+        </ul>
+      </section>
+      <p className="rounded-xl border border-line bg-paperSoft p-3 text-micro leading-relaxed text-inkSoft">
+        {datos.vida.nota} En el mapa, los cuadros más intensos tienen más registros.{" "}
+        <a href={datos.vida.fuente.url} target="_blank" rel="noopener noreferrer" className="font-semibold text-granate hover:underline">
+          {datos.vida.fuente.nombre}
+        </a>
+        , consultado el {datos.vida.consultado}. Fotos de iNaturalist con licencia libre.
+      </p>
+    </div>
+  );
+
   const panelAreas = (
     <div>
       <p className="text-meta leading-relaxed text-inkSoft">Las áreas protegidas de mar y costa. Toca una para verla en el mapa; su ficha tiene el detalle.</p>
@@ -853,6 +987,7 @@ export default function AppMar({ datos, base, pestanaInicial, barcoInicial }: { 
     <div className="space-y-3">
       <div className="-mx-3 space-y-0.5">
         <InterruptorCapa activa={capas.pesca} alCambiar={(v) => setCapas((c) => ({ ...c, pesca: v }))} color="rgb(255 84 64)" nombre="Pesca del último año" texto={`Global Fishing Watch: horas de pesca por celda, del ${datos.celdas.desde} al ${datos.celdas.hasta}.`} />
+        <InterruptorCapa activa={capas.vida} alCambiar={(v) => setCapas((c) => ({ ...c, vida: v }))} color="rgb(120 225 200)" nombre="Registros de vida marina" texto="OBIS: cuántas veces se anotó una especie en cada cuadro, desde 1846. Se prende sola en la pestaña «Vida marina»." />
         <InterruptorCapa activa={capas.radar} alCambiar={(v) => setCapas((c) => ({ ...c, radar: v }))} color={RADAR} nombre="Barcos sin señal, vistos por radar" texto="Global Fishing Watch con el radar Sentinel-1: detecciones del último año que no coinciden con ningún barco que transmita." />
         <InterruptorCapa activa={capas.manchas} alCambiar={(v) => setCapas((c) => ({ ...c, manchas: v }))} color="rgb(255 60 90)" nombre="Posibles manchas de petróleo" texto="SkyTruth Cerulean, en imágenes de radar Sentinel-1." />
         <InterruptorCapa activa={capas.limite} alCambiar={(v) => setCapas((c) => ({ ...c, limite: v }))} color="rgb(255 255 255)" nombre="Límite de las 200 millas" texto="Marine Regions (VLIZ). Referencial: no tiene valor legal." />
@@ -913,6 +1048,7 @@ export default function AppMar({ datos, base, pestanaInicial, barcoInicial }: { 
         { clave: "resumen", texto: "Resumen", contenido: resumen },
         { clave: "buscar", texto: "Buscar barcos", contenido: buscar },
         { clave: "barcos", texto: "Banderas", contenido: barcos },
+        { clave: "vida", texto: "Vida marina", contenido: panelVida },
         { clave: "manchas", texto: "Manchas", contenido: manchas },
         { clave: "areas", texto: "Áreas", contenido: panelAreas },
         { clave: "mas", texto: "Más", contenido: mas },

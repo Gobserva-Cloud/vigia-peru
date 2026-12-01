@@ -5,6 +5,8 @@
 import "server-only";
 import especiesJson from "@/data/naturaleza/especies.json";
 import lugaresJson from "@/data/naturaleza/especies_lugares.json";
+import mediosJson from "@/data/naturaleza/especies_medios.json";
+import legalJson from "@/data/naturaleza/especies_legal.json";
 import type { Fuente } from "./datos";
 
 export interface Especie {
@@ -127,6 +129,58 @@ export function especiesDeArea(codigo: string): { especie: EspecieEnLista; n: nu
   const peso = (e: Especie) => (AMENAZA.has(e.estado?.codigo ?? "") ? 0 : 1);
   return salida.sort((a, b) => peso(a.especie) - peso(b.especie) || b.n - a.n);
 }
+
+/** Una foto de la galería de una especie (especies_medios.py): mediana, grande, autor, licencia y su página. */
+export interface FotoGaleria {
+  m: string;
+  g: string;
+  a: string | null;
+  l: string;
+  u: string;
+}
+export interface SonidoEspecie {
+  url: string;
+  a: string | null;
+  l: string;
+  u: string;
+  peru: boolean;
+}
+/** Una lámina antigua de Wikimedia Commons, de dominio público o con licencia abierta. */
+export interface Lamina {
+  m: string;
+  a: string;
+  l: string;
+  t: string;
+  anio: number | null;
+  u: string;
+}
+export interface MediosEspecie {
+  galeria: FotoGaleria[];
+  sonido?: SonidoEspecie;
+  ilustraciones?: Lamina[];
+}
+const medios = mediosJson as unknown as { consultado: string; especies: Record<string, MediosEspecie> };
+export const mediosConsultado = medios.consultado;
+export const mediosDe = (id: number): MediosEspecie | null => medios.especies[String(id)] ?? null;
+
+/** Qué protege a una especie (especies_legal.py): la norma peruana, CITES y el Libro Rojo. */
+export interface Proteccion {
+  ds?: string;
+  norma?: "fauna" | "flora";
+  comun?: string;
+  lr?: string;
+  cites?: string;
+}
+const legal = legalJson as unknown as {
+  consultado: string;
+  fuentes: { nombre: string; url: string }[];
+  totales: { fauna_ds004: Record<string, number>; flora_ds043: Record<string, number>; libro_rojo: number; cites_fauna: Record<string, number>; cites_flora: Record<string, number> };
+  especies: Record<string, Proteccion>;
+};
+export const legalTotales = legal.totales;
+export const legalFuentes = legal.fuentes;
+/** La protección de una especie por su nombre científico («Panthera onca»). */
+export const proteccionDe = (cientifico: string): Proteccion | null => legal.especies[cientifico.toLowerCase().split(/\s+/).slice(0, 2).join(" ")] ?? null;
 
 /** Lo que quiere decir cada categoría de la Lista Roja, en una frase. */
 export const CATEGORIA_UICN: Record<string, string> = {

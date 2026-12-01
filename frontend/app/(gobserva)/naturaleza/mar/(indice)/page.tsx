@@ -2,6 +2,8 @@ import { MarMasDatos } from "@/components/naturaleza/fichas/MarMasDatos";
 import { VisorImagen } from "@/components/naturaleza/piezas/VisorImagen";
 import type { Metadata } from "next";
 import siluetaJson from "@/data/naturaleza/silueta.json";
+import marVidaJson from "@/data/naturaleza/mar_vida.json";
+import { especiesPorId } from "@/lib/naturaleza/especies";
 import Link from "next/link";
 import { IconoPixel } from "@/components/naturaleza/pixel/IconoPixel";
 import type { NombreIconoPixel } from "@/components/naturaleza/pixel/iconosPixel";
@@ -169,6 +171,23 @@ export default async function Mar(
       ],
       atribucion: { texto: barcos.atribucion, url: barcos.fuente.url },
       consultado: fechaCorta(barcos.consultado),
+      // La vida del mar (OBIS, mar_vida.py; 2026-12-01): cifras, amenazadas, las más registradas y la grilla del mapa.
+      vida: (() => {
+        type Ser = { cientifico: string; nombre?: string | null; categoria?: string; registros: number; grupo: string; inat?: number; foto?: { m: string; a: string | null; l: string } };
+        const v = marVidaJson as unknown as { consultado: string; fuente: { nombre: string; url: string }; nota: string; totales: { registros: number; especies: number; bases: number; desde: number; hasta: number }; categorias: Record<string, string>; amenazadas: Ser[]; mas_registradas: Ser[]; grilla: { lado: number; celdas: [number, number, number][] } };
+        const conFicha = especiesPorId();
+        const uno = (x: Ser) => ({
+          cientifico: x.cientifico,
+          nombre: x.nombre ?? null,
+          categoria: x.categoria ?? null,
+          registros: x.registros,
+          grupo: x.grupo,
+          foto: x.foto ?? null,
+          enlace: x.inat ? (conFicha.has(x.inat) ? rutaEn(base, `/flora-y-fauna/${x.inat}?desde=mar`) : `https://www.inaturalist.org/taxa/${x.inat}`) : null,
+          propia: !!x.inat && conFicha.has(x.inat),
+        });
+        return { totales: v.totales, categorias: v.categorias, amenazadas: v.amenazadas.map(uno), mas: v.mas_registradas.map(uno), grilla: v.grilla, fuente: v.fuente, nota: v.nota, consultado: fechaCorta(v.consultado) };
+      })(),
     };
     return <AppMar datos={datos} base={base} pestanaInicial={ver === "entran" || ver === "buscar" ? "buscar" : ver === "barcos" || ver === "manchas" ? ver : "resumen"} barcoInicial={/^\d+$/.test(searchParams?.barco ?? "") ? Number(searchParams!.barco) : null} />;
   }
