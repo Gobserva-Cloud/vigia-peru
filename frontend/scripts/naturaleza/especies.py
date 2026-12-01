@@ -156,6 +156,12 @@ def armar_foto(f: dict, lic: str, autor: str | None, en_peru: bool) -> dict:
     if not autor:
         m = re.match(r"\(c\)\s*([^,]+)", atrib)
         autor = m.group(1).strip() if m else None
+    # Algunos nombres llegan mal codificados desde la fuente («CristÃ³bal»): se reparan si se puede.
+    if autor and re.search(r"Ã.|Â.", autor):
+        try:
+            autor = autor.encode("latin-1").decode("utf-8")
+        except (UnicodeEncodeError, UnicodeDecodeError):
+            pass
     return {"medio": medio, "grande": grande, "autor": autor or "iNaturalist", "licencia": LICENCIAS[lic], "en_peru": en_peru}
 
 

@@ -2,14 +2,14 @@ import type { Metadata } from "next";
 import { ArrowUpRight } from "lucide-react";
 import { Paginacion } from "@/components/gobserva/ui/Paginacion";
 import { CriaturaPixel } from "@/components/naturaleza/pixel/CriaturaPixel";
-import { EstadoEspecie, TarjetaEspecie } from "@/components/naturaleza/fichas/Especie";
+import { EstadoEspecie, FotoEspecie, TarjetaEspecie } from "@/components/naturaleza/fichas/Especie";
 import { IconoPixel } from "@/components/naturaleza/pixel/IconoPixel";
 import type { NombreIconoPixel } from "@/components/naturaleza/pixel/iconosPixel";
 import { Caja, Chip, Fecha, Tablero } from "@/components/naturaleza/piezas/ui";
 import { baseFija, rutaEn, urlCanonica } from "@/lib/gobserva";
 import { numero } from "@/lib/formato";
 import { fechaCorta } from "@/lib/naturaleza/datos";
-import { AMENAZA, especies, especiesPorId, legalFuentes, legalTotales, proteccionDe, type Especie } from "@/lib/naturaleza/especies";
+import { AMENAZA, catalogoGrupos, catalogoTotal, especies, especiesDeGrupo, especiesPorId, legalFuentes, legalTotales, proteccionDe, type Especie } from "@/lib/naturaleza/especies";
 
 type Params = { q?: string; ver?: string; pagina?: string };
 
@@ -36,6 +36,7 @@ function iconoDe(clave: string): NombreIconoPixel {
   if (clave === "ley") return "normas";
   if (clave === "aves") return "ave";
   if (clave === "plantas" || clave === "hongos") return "hoja";
+  if (clave === "peces" || clave === "moluscos") return "ave";
   return "flora";
 }
 
@@ -54,7 +55,7 @@ export default async function FloraYFauna(props: { searchParams?: Promise<Params
     {
       clave: "amenazadas",
       texto: "Amenazadas",
-      lista: especies.amenazadas,
+      lista: [...especiesPorId().values()].filter((e) => AMENAZA.has(e.estado?.codigo ?? "")).sort((a, b) => b.observaciones - a.observaciones),
       intro: "Especies en peligro crítico, en peligro o vulnerables (según el Perú o la UICN) que la gente sigue viendo en el país.",
     },
     {
@@ -70,15 +71,17 @@ export default async function FloraYFauna(props: { searchParams?: Promise<Params
       lista: [...especiesPorId().values()].filter((e) => proteccionDe(e.cientifico)?.ds),
       intro: `Especies con ficha que la ley peruana declara amenazadas. En total, los decretos supremos protegen ${numero(Object.values(legalTotales.fauna_ds004).reduce((a, b) => a + b, 0))} animales y ${numero(Object.values(legalTotales.flora_ds043).reduce((a, b) => a + b, 0))} plantas.`,
     },
-    ...especies.grupos.map((g) => {
-      const c = conocidas(g.clave);
+    // Cada grupo con TODAS sus especies con foto libre (2026-12-01, el usuario: «no debe tener sólo 200 aves y ya»).
+    ...Object.entries(catalogoGrupos).map(([clave, g]) => {
+      const c = conocidas(clave);
+      const lista = especiesDeGrupo(clave);
       return {
-        clave: g.clave,
+        clave,
         texto: g.nombre,
-        lista: g.especies,
-        intro: `${numero(g.especies_registradas)} especies de ${g.nombre.toLowerCase()} registradas por la gente en el Perú${
-          c ? ` (el MINAM reconoce ${g.clave === "plantas" ? "más de " : ""}${numero(c)})` : ""
-        }. Aquí, las más vistas.`,
+        lista,
+        intro: `${numero(lista.length)} especies de ${g.nombre.toLowerCase()} registradas en el Perú en iNaturalist (${numero(g.con_foto)} con foto libre)${
+          c ? `. El MINAM reconoce ${clave === "plantas" ? "más de " : ""}${numero(c)} en el país` : ""
+        }. De la más vista a la menos.`,
       };
     }),
   ];
@@ -95,7 +98,7 @@ export default async function FloraYFauna(props: { searchParams?: Promise<Params
   const pag = Math.min(Math.max(1, Number(searchParams?.pagina) || 1), paginas);
   const visibles = activa.lista.slice((pag - 1) * TAMANO, pag * TAMANO);
   // La que abre la vista: en la primera página, la primera con resumen y foto tomada en el Perú (si no, la primera).
-  const destacada = pag === 1 ? (visibles.find((e) => e.resumen && e.foto.en_peru) ?? visibles[0]) : null;
+  const destacada = pag === 1 ? (visibles.find((e) => e.resumen && e.foto.en_peru) ?? visibles.find((e) => e.foto.medio) ?? visibles[0]) : null;
   const resto = destacada ? visibles.filter((e) => e.id !== destacada.id) : visibles;
   const url = (p: Record<string, string | undefined>) => {
     const q = new URLSearchParams(Object.entries(p).filter((e): e is [string, string] => !!e[1]));
@@ -138,7 +141,7 @@ export default async function FloraYFauna(props: { searchParams?: Promise<Params
             <a href={o.fuente.url} target="_blank" rel="noopener noreferrer" className="font-semibold text-granate hover:underline">
               Ministerio del Ambiente
             </a>
-            . En iNaturalist, la gente registró {numero(especies.especies_registradas)} especies en el Perú.
+            . En iNaturalist, la gente registró {numero(especies.especies_registradas)} especies en el Perú: aquí están las {numero(catalogoTotal)}.
           </p>
         </div>
         </>
@@ -167,16 +170,13 @@ export default async function FloraYFauna(props: { searchParams?: Promise<Params
         {destacada ? (
           <article className="grid overflow-hidden rounded-2xl border border-line bg-paper md:grid-cols-[minmax(0,6fr)_minmax(0,5fr)]">
             <figure className="relative min-w-0">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={destacada.foto.grande}
-                alt={`${destacada.nombre} (${destacada.cientifico})`}
-                className="block aspect-[4/3] h-full w-full bg-paperDeep object-cover md:aspect-auto md:min-h-[22rem]"
-              />
+              <FotoEspecie especie={destacada} grande prioridad className="block aspect-[4/3] h-full w-full md:aspect-auto md:min-h-[22rem]" />
               <EstadoEspecie especie={destacada} className="absolute left-3 top-3" />
-              <figcaption className="absolute bottom-0 right-0 max-w-full truncate bg-black/60 px-2 py-1 text-micro text-white/90">
-                Foto: {destacada.foto.autor}, {destacada.foto.licencia}
-              </figcaption>
+              {destacada.foto.medio ? (
+                <figcaption className="absolute bottom-0 right-0 max-w-full truncate bg-black/60 px-2 py-1 text-micro text-white/90">
+                  Foto: {destacada.foto.autor}, {destacada.foto.licencia}
+                </figcaption>
+              ) : null}
             </figure>
             <div className="flex min-w-0 flex-col p-5 sm:p-6">
               <div className="flex flex-wrap gap-1.5">

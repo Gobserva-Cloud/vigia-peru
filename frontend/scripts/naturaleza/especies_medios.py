@@ -24,7 +24,6 @@ import time
 
 import requests
 
-from comun import escribir, hoy
 from especies import DATOS, LICENCIAS, pedir
 
 ABIERTAS = "cc-by,cc0,cc-by-sa"
@@ -137,37 +136,56 @@ def ilustraciones(cientifico: str) -> list[dict]:
     return salida
 
 
+PUBLICO = DATOS.parents[1] / "public" / "naturaleza" / "especies-medios"
+PARTES = 64
+
+
 def main() -> None:
+    """Escribe public/naturaleza/especies-medios/NN.json (número de iNaturalist módulo 64): la ficha los pide desde el
+    navegador, así no engordan el Worker (con 2 000 especies serían unos 4 MB). Retoma lo ya hecho."""
     e = json.loads((DATOS / "especies.json").read_text(encoding="utf-8"))
     especies: dict[int, tuple[str, str]] = {}
     for g in e["grupos"]:
         for s in g["especies"]:
             especies[s["id"]] = (s["cientifico"], g["clave"])
     for s in e["amenazadas"] + e["endemicas"]:
-        especies.setdefault(s["id"], (s["cientifico"], s.get("grupo_clave") or s.get("grupo") or ""))
-    salida: dict[str, dict] = {}
-    for i, (taxon, (cientifico, grupo)) in enumerate(sorted(especies.items())):
+        especies.setdefault(s["id"], (s["cientifico"], ""))
+    hecho: dict[str, dict] = {}
+    for f in PUBLICO.glob("*.json"):
+        hecho.update(json.loads(f.read_text(encoding="utf-8")))
+    viejo = DATOS / "especies_medios.json"
+    if viejo.exists():
+        for k, v in json.loads(viejo.read_text(encoding="utf-8"))["especies"].items():
+            hecho.setdefault(k, v)
+
+    def guardar() -> None:
+        PUBLICO.mkdir(parents=True, exist_ok=True)
+        partes: dict[int, dict] = {}
+        for k, v in hecho.items():
+            if int(k) in especies:
+                partes.setdefault(int(k) % PARTES, {})[k] = v
+        for n, d in partes.items():
+            (PUBLICO / f"{n:02d}.json").write_text(json.dumps(d, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+
+    pendientes = [(t, c, g) for t, (c, g) in sorted(especies.items()) if str(t) not in hecho]
+    print(len(especies), "especies;", len(pendientes), "por hacer", flush=True)
+    for i, (taxon, cientifico, grupo) in enumerate(pendientes):
         x: dict = {"galeria": galeria(taxon)}
         # El canto: para los animales que suenan (si no se sabe el grupo, se prueba igual).
         if not grupo or any(k in grupo.lower() for k in CON_SONIDO):
-            s = sonido(taxon)
-            if s:
-                x["sonido"] = s
+            son = sonido(taxon)
+            if son:
+                x["sonido"] = son
         ils = ilustraciones(cientifico)
         if ils:
             x["ilustraciones"] = ils
-        salida[str(taxon)] = x
+        hecho[str(taxon)] = x
         if i % 25 == 0:
-            print(f"{i + 1}/{len(especies)} {cientifico}: {len(x['galeria'])} fotos, {'canto' if 'sonido' in x else 'sin canto'}, {len(ils)} láminas", flush=True)
-    escribir("especies_medios", {
-        "consultado": hoy(),
-        "fuentes": [
-            {"nombre": "iNaturalist (fotos y sonidos con licencia abierta)", "url": "https://www.inaturalist.org/"},
-            {"nombre": "Wikimedia Commons (ilustraciones antiguas)", "url": "https://commons.wikimedia.org/"},
-        ],
-        "especies": salida,
-    })
-    print(len(salida), "especies;", sum(len(v["galeria"]) for v in salida.values()), "fotos;", sum(1 for v in salida.values() if "sonido" in v), "cantos;", sum(len(v.get("ilustraciones", [])) for v in salida.values()), "láminas")
+            print(f"{i + 1}/{len(pendientes)} {cientifico}: {len(x['galeria'])} fotos, {'canto' if 'sonido' in x else 'sin canto'}, {len(ils)} láminas", flush=True)
+            guardar()
+    guardar()
+    con = [v for k, v in hecho.items() if int(k) in especies]
+    print(len(con), "especies;", sum(len(v["galeria"]) for v in con), "fotos;", sum(1 for v in con if "sonido" in v), "cantos;", sum(len(v.get("ilustraciones", [])) for v in con), "láminas")
 
 
 if __name__ == "__main__":

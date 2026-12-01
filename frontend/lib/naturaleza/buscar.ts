@@ -77,7 +77,8 @@ export function indice(): Hallazgo[] {
     ...alertas.anio.distritos.map((d) => ({ t: "distrito", n: d.distrito, d: `${[d.provincia, d.departamento].filter(Boolean).join(", ")}. ${d.alertas.toLocaleString("es-PE")} alertas`, r: `/distritos/${d.ubigeo}`, u: d.ubigeo })),
     ...LEYES_DETALLE.map((l) => ({ t: "ley", n: `${l.numero}: ${metas.leyes.find((x) => x.numero === l.numero)?.nombre ?? ""}`, d: l.en_breve, r: `/normas/ley/${l.clave}` })),
     ...SECCIONES.map(([n, d, r]) => ({ t: "seccion", n, d, r })),
-    ...[...especiesPorId().values()].map((e) => ({ t: "especie", n: e.nombre, d: `${e.cientifico}. ${e.grupo}${e.estado ? `. ${e.estado.nombre}` : ""}`, r: `/flora-y-fauna/${e.id}` })),
+    // Las 3 000 especies más vistas (el catálogo tiene unas 10 000: las demás, en el buscador de Flora y fauna).
+    ...[...especiesPorId().values()].sort((x, y) => y.observaciones - x.observaciones).slice(0, 3000).map((e) => ({ t: "especie", n: e.nombre, d: `${e.cientifico}. ${e.grupo}${e.estado ? `. ${e.estado.nombre}` : ""}`, r: `/flora-y-fauna/${e.id}` })),
     ...sancionados().map((s) => ({ t: "sancionado", n: s.nombre, d: `${s.tipo}. ${s.hechos.length} ${s.hechos.length === 1 ? "sanción reciente" : "sanciones recientes"}${s.departamentos.length ? `. ${s.departamentos.slice(0, 2).join(", ")}` : ""}`, r: `/quien-incumple/${s.clave}` })),
     ...ramsar.sitios.map((s) => ({ t: "area", n: s.nombre, d: `Sitio Ramsar${s.donde ? ` en ${s.donde}` : ""}. ${hectareas(s.ha)}`, r: `/areas-protegidas/ramsar/${s.id}` })),
     // recorte: los puertos con diez visitas o más de barcos con ficha.

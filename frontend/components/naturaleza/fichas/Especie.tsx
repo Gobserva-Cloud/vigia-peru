@@ -1,6 +1,29 @@
 import { ArrowUpRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { Especie } from "@/lib/naturaleza/especies";
+import { IconoPixel } from "../pixel/IconoPixel";
+import type { NombreIconoPixel } from "../pixel/iconosPixel";
+
+/**
+ * La foto de una especie, o, si no tiene una con licencia libre (el catálogo completo trae unas 10 000 así, 2026-12-01), su
+ * grupo dibujado en pixel art y un enlace a sus fotos en iNaturalist. Las clases de tamaño van en `className`.
+ */
+export function FotoEspecie({ especie, grande, prioridad, className }: { especie: Especie & { claveGrupo?: string }; grande?: boolean; prioridad?: boolean; className?: string }) {
+  if (especie.foto.medio) {
+    // eslint-disable-next-line @next/next/no-img-element
+    return <img src={grande ? especie.foto.grande : especie.foto.medio} alt={`${especie.nombre} (${especie.cientifico})`} loading={prioridad ? "eager" : "lazy"} decoding="async" className={cn("bg-paperDeep object-cover", className)} />;
+  }
+  const g = especie.claveGrupo ?? "";
+  const icono: NombreIconoPixel = g === "aves" || g === "peces" || g === "moluscos" ? "ave" : g === "plantas" || g === "hongos" ? "hoja" : "flora";
+  return (
+    <span role="img" aria-label={`${especie.nombre}: sin foto con licencia libre`} className={cn(className, "grid place-items-center bg-paperDeep text-mute")}>
+      <span className="flex flex-col items-center gap-1.5 px-2 text-center">
+        <IconoPixel nombre={icono} tamano={grande ? 40 : 26} className="text-granate/70" />
+        <span className="text-micro leading-snug">Sin foto libre</span>
+      </span>
+    </span>
+  );
+}
 
 /**
  * Una especie de la flora o la fauna del Perú (Gobserva Naturaleza): su foto real (iNaturalist, licencia libre, con el
@@ -36,17 +59,13 @@ export function TarjetaEspecie({ especie, larga = false, prioridad = false, href
   return (
     <figure className={cn("group relative flex h-full min-w-0 flex-col overflow-hidden rounded-xl border border-line bg-paper", href && "transition-colors duration-rapido hover:border-granate/50")}>
       <div className="relative">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={f.medio}
-          alt={`${especie.nombre} (${especie.cientifico})`}
-          loading={prioridad ? "eager" : "lazy"}
-          className="block aspect-[4/5] w-full bg-paperDeep object-cover"
-        />
+        <FotoEspecie especie={especie} prioridad={prioridad} className="block aspect-[4/5] w-full" />
         <EstadoEspecie especie={especie} className="absolute left-2 top-2" />
-        <span className="absolute bottom-0 right-0 max-w-full truncate bg-black/60 px-1.5 py-0.5 text-micro text-white/90">
-          {f.autor}, {f.licencia}
-        </span>
+        {f.medio ? (
+          <span className="absolute bottom-0 right-0 max-w-full truncate bg-black/60 px-1.5 py-0.5 text-micro text-white/90">
+            {f.autor}, {f.licencia}
+          </span>
+        ) : null}
       </div>
       <figcaption className="flex flex-1 flex-col p-3">
         {href ? (
@@ -61,7 +80,7 @@ export function TarjetaEspecie({ especie, larga = false, prioridad = false, href
         {larga ? (
           <span className="relative z-10 mt-auto flex flex-wrap gap-x-3 pt-2 text-meta">
             <a href={especie.url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center font-semibold text-granate hover:underline">
-              {especie.observaciones.toLocaleString("es-PE")} registros
+              {especie.observaciones.toLocaleString("es-PE")} {especie.observaciones === 1 ? "registro" : "registros"}
               <ArrowUpRight size={12} aria-hidden className="ml-0.5" />
             </a>
             {especie.wikipedia ? (
@@ -88,8 +107,7 @@ export function MiniaturasEspecies({ items, href }: { items: { especie: Especie;
         <li key={e.id} className="min-w-0">
           <a href={href(e.id)} className="group block h-full overflow-hidden rounded-xl border border-line bg-paperSoft transition-colors duration-rapido hover:border-granate/50">
             <span className="relative block">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={e.foto.medio} alt={`${e.nombre} (${e.cientifico})`} loading="lazy" className="block aspect-[4/3] w-full bg-paperDeep object-cover" />
+              <FotoEspecie especie={e} className="block aspect-[4/3] w-full" />
               <EstadoEspecie especie={e} className="absolute left-1.5 top-1.5" />
             </span>
             <span className="block p-2.5">

@@ -11,10 +11,11 @@ import { RecordarVista, VolverDesde } from "@/components/naturaleza/piezas/Volve
 import { baseFija, rutaEn, urlCanonica } from "@/lib/gobserva";
 import { numero } from "@/lib/formato";
 import { fechaCorta, nombreMes } from "@/lib/naturaleza/datos";
-import { AMENAZA, CATEGORIA_UICN, especiesPorId, lugaresConsultado, lugaresDe, mediosDe, proteccionDe } from "@/lib/naturaleza/especies";
-import { CantoEspecie } from "@/components/naturaleza/fichas/CantoEspecie";
-import { GaleriaEspecie, LaminasEspecie, ProteccionEspecie } from "@/components/naturaleza/fichas/MediosEspecie";
+import { AMENAZA, CATEGORIA_UICN, especiesPorId, lugaresConsultado, lugaresDe, proteccionDe } from "@/lib/naturaleza/especies";
+import { CantoCliente, GaleriaCliente, LaminasCliente } from "@/components/naturaleza/fichas/MediosEspecieCliente";
+import { ProteccionEspecie } from "@/components/naturaleza/fichas/MediosEspecie";
 import { LupaImagen } from "@/components/naturaleza/piezas/LupaImagen";
+import { FotoEspecie } from "@/components/naturaleza/fichas/Especie";
 import { DEPARTAMENTOS } from "@/lib/naturaleza/regiones";
 import { anp } from "@/lib/naturaleza/resumen";
 
@@ -55,11 +56,8 @@ export default async function FichaEspecie(props: { params: Promise<{ id: string
   if (!e) notFound();
   const base = baseFija("naturaleza");
   const l = lugaresDe(e.id);
-  // Lo que se sumó el 2026-12-01: su galería, su canto, sus láminas antiguas y qué la protege.
-  const medios = mediosDe(e.id);
+  // Lo que se sumó el 2026-12-01: qué la protege (aquí) y su galería, su canto y sus láminas (desde el navegador).
   const proteccion = proteccionDe(e.cientifico);
-  const laminas = medios?.ilustraciones ?? [];
-  const antiguas = laminas.length > 0 && laminas.every((x) => x.anio != null && x.anio < 1930);
   const amenazada = AMENAZA.has(e.estado?.codigo ?? "");
   const maxCelda = Math.max(1, ...(l?.celdas.map((c) => c[2]) ?? [1]));
   const puntos = (l?.celdas ?? []).map(([lon, lat, n]): [number, number, number] => [(lon - silueta.oeste) * silueta.escala, (silueta.norte - lat) * silueta.escala, 1.6 + Math.sqrt(n / maxCelda) * 2.6]);
@@ -89,12 +87,17 @@ export default async function FichaEspecie(props: { params: Promise<{ id: string
 
       <header className="mt-4 grid overflow-hidden rounded-2xl border border-line bg-paper md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
         <figure className="relative min-w-0">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={e.foto.grande} alt={`${e.nombre} (${e.cientifico})`} className="block aspect-[4/3] h-full w-full bg-paperDeep object-cover md:aspect-auto md:max-h-[26rem] md:min-h-[20rem]" />
-          <figcaption className="absolute bottom-0 right-0 max-w-full truncate bg-black/60 px-2 py-1 text-micro text-white/90">
-            Foto: {e.foto.autor}, {e.foto.licencia}
-            {e.foto.en_peru ? ", tomada en el Perú" : ""}
-          </figcaption>
+          <FotoEspecie especie={e} grande prioridad className="block aspect-[4/3] h-full w-full md:aspect-auto md:max-h-[26rem] md:min-h-[20rem]" />
+          {e.foto.medio ? (
+            <figcaption className="absolute bottom-0 right-0 max-w-full truncate bg-black/60 px-2 py-1 text-micro text-white/90">
+              Foto: {e.foto.autor}, {e.foto.licencia}
+              {e.foto.en_peru ? ", tomada en el Perú" : ""}
+            </figcaption>
+          ) : (
+            <a href={`https://www.inaturalist.org/taxa/${e.id}/browse_photos`} target="_blank" rel="noopener noreferrer" className="absolute bottom-0 right-0 bg-black/60 px-2 py-1 text-micro text-white/90 hover:underline">
+              Sus fotos en iNaturalist (con otras licencias)
+            </a>
+          )}
         </figure>
         <div className="flex min-w-0 flex-col p-4 sm:p-6">
           <div className="flex flex-wrap gap-1.5">
@@ -108,11 +111,6 @@ export default async function FichaEspecie(props: { params: Promise<{ id: string
             {e.endemica ? <Chip tono="oro">Sólo vive en el Perú</Chip> : null}
             {proteccion?.ds ? <Chip tono="fuego">Protegida por ley peruana</Chip> : null}
             {proteccion?.cites ? <Chip tono="neutro">CITES {proteccion.cites}</Chip> : null}
-            {medios?.sonido ? (
-              <a href="#escuchala" className="inline-flex">
-                <Chip tono="acento">Escúchala</Chip>
-              </a>
-            ) : null}
           </div>
           <h1 className="mt-2.5 font-display text-titulo font-bold leading-tight tracking-[-0.025em] text-ink sm:text-portada">{e.nombre}</h1>
           <p className="mt-0.5 text-destacado italic text-inkSoft">{e.cientifico}</p>
@@ -141,11 +139,7 @@ export default async function FichaEspecie(props: { params: Promise<{ id: string
       <LupaImagen />
       <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
         <div className="min-w-0 space-y-4">
-          {medios?.galeria.length ? (
-            <Caja icono="flora" titulo="Fotos tomadas en el Perú" meta={`Las ${medios.galeria.length} con más votos en iNaturalist, todas con licencia libre. Toca una para verla grande o bajarla.`} cuerpo="p-2 sm:p-3">
-              <GaleriaEspecie fotos={medios.galeria} nombre={e.nombre} />
-            </Caja>
-          ) : null}
+          <GaleriaCliente id={e.id} nombre={e.nombre} />
           {l && deps.length ? (
             <Caja icono="lugar" titulo="Dónde se la ha visto" meta={`Sus ${numero(l.leidas)} registros más recientes. Cada cuadro junta los de unos 11 km a la redonda; toca una región para abrir su ficha.`} cuerpo="p-0">
               <div className="grid md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
@@ -203,21 +197,11 @@ export default async function FichaEspecie(props: { params: Promise<{ id: string
               </p>
             </Caja>
           ) : null}
-          {laminas.length ? (
-            <Caja icono="fuentes" tono="oro" titulo={antiguas ? "Cómo la dibujaron hace más de un siglo" : "Cómo la dibujaron"} meta="Láminas de libros de historia natural, de dominio público, en Wikimedia Commons.">
-              <LaminasEspecie laminas={laminas} nombre={e.nombre} />
-            </Caja>
-          ) : null}
+          <LaminasCliente id={e.id} nombre={e.nombre} />
         </div>
 
         <div className="min-w-0 space-y-4">
-          {medios?.sonido ? (
-            <div id="escuchala" className="scroll-mt-24">
-              <Caja icono="ave" tono="acento" titulo="Escúchala" meta="Su canto o su llamada, grabados por alguien que la encontró.">
-                <CantoEspecie url={medios.sonido.url} autor={medios.sonido.a} licencia={medios.sonido.l} enlace={medios.sonido.u} enPeru={medios.sonido.peru} nombre={e.nombre} />
-              </Caja>
-            </div>
-          ) : null}
+          <CantoCliente id={e.id} nombre={e.nombre} />
           {proteccion && (proteccion.ds || proteccion.cites || proteccion.lr) ? (
             <Caja icono="normas" tono="fuego" titulo="Qué la protege" meta="Las listas oficiales del Perú y el convenio CITES, que ordena su comercio entre países.">
               <ProteccionEspecie p={proteccion} />
@@ -279,8 +263,7 @@ export default async function FichaEspecie(props: { params: Promise<{ id: string
             {otras.map((x) => (
               <li key={x.id}>
                 <Link href={rutaEn(base, `/flora-y-fauna/${x.id}`)} className="group flex h-full flex-col overflow-hidden rounded-xl border border-line bg-paper hover:border-granate/50">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={x.foto.medio} alt="" loading="lazy" className="block aspect-[4/3] w-full bg-paperDeep object-cover" />
+                  <FotoEspecie especie={x} className="block aspect-[4/3] w-full" />
                   <span className="p-3">
                     <span className="block text-dato font-semibold leading-snug text-ink group-hover:text-granate">{x.nombre}</span>
                     <span className="block text-micro italic text-inkSoft">{x.cientifico}</span>

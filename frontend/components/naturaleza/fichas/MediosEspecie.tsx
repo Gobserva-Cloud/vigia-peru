@@ -1,5 +1,23 @@
 import { cn } from "@/lib/utils";
-import type { FotoGaleria, Lamina, Proteccion } from "@/lib/naturaleza/especies";
+import type { Proteccion } from "@/lib/naturaleza/especies";
+
+/** Una foto de la galería (especies_medios.py): mediana, grande, autor, licencia y su página. */
+export interface FotoGaleria {
+  m: string;
+  g: string;
+  a: string | null;
+  l: string;
+  u: string;
+}
+/** Una lámina antigua de Wikimedia Commons, de dominio público o con licencia abierta. */
+export interface Lamina {
+  m: string;
+  a: string;
+  l: string;
+  t: string;
+  anio: number | null;
+  u: string;
+}
 
 /**
  * Lo que se suma a la ficha de una especie (Gobserva Naturaleza, 2026-12-01; el usuario: «busquemos datasets, imágenes,

@@ -452,7 +452,7 @@ const HERRAMIENTAS: { name: string; description: string; inputSchema: object; ru
         resumen: e.resumen, registros_confirmados_en_peru: e.observaciones,
         donde: l ? { registros_leidos: l.leidas, regiones: l.departamentos.filter(([u]) => DEPARTAMENTOS[u]).map(([u, n]) => ({ region: DEPARTAMENTOS[u], registros: n })), areas_protegidas: l.areas.map(([c, n]) => ({ area: anp.areas.find((x) => x.codigo === c)?.nombre ?? c, registros: n, url: `${H}/areas-protegidas/${c}` })), con_lugar_difuminado: l.difusas } : null,
         meses: l ? Object.fromEntries(["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"].map((m, i) => [m, l.meses[i] ?? 0])) : null,
-        foto: { url: e.foto.grande, autor: e.foto.autor, licencia: e.foto.licencia },
+        foto: e.foto.grande ? { url: e.foto.grande, autor: e.foto.autor, licencia: e.foto.licencia } : null,
         url: `${H}/flora-y-fauna/${e.id}`, fuente: `iNaturalist (${e.url})`, nota: "Los registros dicen dónde hay gente mirando, no toda el área donde vive la especie. Un área protegida cuenta si el registro cae en el rectángulo que la encierra.",
       };
     },

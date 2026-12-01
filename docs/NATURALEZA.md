@@ -232,10 +232,14 @@ El usuario: «busquemos datasets, imágenes… de animales, flora, fauna» y, al
   la foto curada del taxón si su licencia es libre (revisada foto por foto: la «por defecto» puede ser NC). Topes en
   `POR_GRUPO`. El índice tiene buscador por nombre (`?q=`) y la vista «Protegidas por ley». El build arma sólo las 150
   fichas más vistas; las demás se arman en su primera visita.
+- **El catálogo completo** (`especies_catalogo.py`, `data/naturaleza/especies_catalogo.json`, 2,4 MB; el usuario: «no
+  debe tener sólo 200 aves y ya»): las 19 251 especies confirmadas en el Perú en iNaturalist, en diez grupos (con
+  arácnidos y moluscos), 9 080 con foto libre; las demás salen con su grupo en pixel art (`FotoEspecie`) y un enlace a
+  sus fotos en iNaturalist. Cada grupo lista todas; el buscador general del sitio indexa sólo las 3 000 más vistas.
 - **Galería, canto y láminas** (`especies_medios.py`, `components/naturaleza/fichas/MediosEspecie.tsx` y
   `CantoEspecie.tsx`): fotos de observaciones en el Perú con licencia CC0, CC BY o CC BY-SA; el canto con licencia
   abierta de iNaturalist (xeno-canto es casi todo NC y su API pide cuenta); láminas antiguas de Wikimedia Commons de
-  dominio público, en el ancho estándar de 500 px. Por ahora, para las 314 especies de antes.
+  dominio público, en el ancho estándar de 500 px, en `public/naturaleza/especies-medios/NN.json` (la ficha los pide desde el navegador: no viajan en el Worker). Se completan para las 2 023 de `especies.json`.
 - **Qué la protege** (`especies_legal.py`): DS 004-2014-MINAGRI (fauna), DS 043-2006-AG (flora), el Libro Rojo del
   SERFOR (2018) y los listados CITES del MINAM, en datos de los paquetes de R de Paul E. Santos (MIT); se leen con
   `pyreadr`.

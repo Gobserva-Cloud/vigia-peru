@@ -5,8 +5,8 @@
 import "server-only";
 import especiesJson from "@/data/naturaleza/especies.json";
 import lugaresJson from "@/data/naturaleza/especies_lugares.json";
-import mediosJson from "@/data/naturaleza/especies_medios.json";
 import legalJson from "@/data/naturaleza/especies_legal.json";
+import catalogoJson from "@/data/naturaleza/especies_catalogo.json";
 import type { Fuente } from "./datos";
 
 export interface Especie {
@@ -96,16 +96,64 @@ export interface EspecieEnLista extends Especie {
   endemica: boolean;
 }
 
+/** [id, nombre, científico, grupo, registros, estado («VU» de la UICN, «VU-PE» del Perú), foto, autor, licencia] */
+type FilaCatalogo = [number, string, string, string, number, string | null, string | null, string | null, string | null];
+const catalogo = catalogoJson as unknown as {
+  consultado: string;
+  fuente: Fuente;
+  nota: string;
+  estados: Record<string, string>;
+  grupos: Record<string, { nombre: string; registradas: number; con_foto: number; en_lista: number }>;
+  especies: FilaCatalogo[];
+};
+/** El catálogo completo (especies_catalogo.py, 2026-12-01): todas las especies confirmadas en el Perú con foto libre. */
+export const catalogoGrupos = catalogo.grupos;
+export const catalogoConsultado = catalogo.consultado;
+export const catalogoTotal = catalogo.especies.length;
+
+function deCatalogo(f: FilaCatalogo, endemica: boolean): EspecieEnLista {
+  const [codigo, alcance] = (f[5] ?? "").split("-");
+  return {
+    id: f[0],
+    nombre: f[1],
+    cientifico: f[2],
+    observaciones: f[4],
+    estado: codigo ? { codigo, nombre: catalogo.estados[codigo] ?? codigo, ambito: alcance === "PE" ? "Perú" : "Mundo", autoridad: alcance === "PE" ? null : "IUCN Red List" } : null,
+    resumen: null,
+    wikipedia: null,
+    // Sin foto libre: la foto va vacía y las vistas dibujan un ícono en su lugar (FotoEspecie).
+    foto: { medio: f[6] ?? "", grande: f[6] ? f[6].replace(/\/medium\./, "/large.") : "", autor: f[7] ?? "iNaturalist", licencia: f[8] ?? "", en_peru: false },
+    url: `https://www.inaturalist.org/taxa/${f[0]}`,
+    grupo: catalogo.grupos[f[3]]?.nombre ?? f[3],
+    claveGrupo: f[3],
+    endemica,
+  } as EspecieEnLista;
+}
+
 let todas: Map<number, EspecieEnLista> | null = null;
-/** Todas las especies con ficha, por su número de iNaturalist. */
+/**
+ * Todas las especies con ficha, por su número de iNaturalist: las más vistas con ficha completa (especies.json) y, desde
+ * el 2026-12-01, todas las del catálogo con foto libre (sin resumen ni lugares hasta que se junten).
+ */
 export function especiesPorId(): Map<number, EspecieEnLista> {
   if (todas) return todas;
   todas = new Map();
   const endemicas = new Set(especies.endemicas.map((e) => e.id));
+  const grupoDe = new Map(catalogo.especies.map((f) => [f[0], f[3]]));
   for (const g of especies.grupos) for (const e of g.especies) todas.set(e.id, { ...e, grupo: g.nombre, claveGrupo: g.clave, endemica: endemicas.has(e.id) });
-  for (const e of especies.amenazadas) if (!todas.has(e.id)) todas.set(e.id, { ...e, grupo: "Amenazadas", claveGrupo: "amenazadas", endemica: endemicas.has(e.id) });
-  for (const e of especies.endemicas) if (!todas.has(e.id)) todas.set(e.id, { ...e, grupo: "Sólo viven aquí", claveGrupo: "endemicas", endemica: true });
+  // Las amenazadas y endémicas de la lista corta, en su grupo si el catálogo lo sabe.
+  for (const e of [...especies.amenazadas, ...especies.endemicas]) {
+    if (todas.has(e.id)) continue;
+    const g = grupoDe.get(e.id);
+    todas.set(e.id, { ...e, grupo: g ? catalogo.grupos[g]?.nombre ?? g : "Otras", claveGrupo: g ?? "otras", endemica: endemicas.has(e.id) });
+  }
+  for (const f of catalogo.especies) if (!todas.has(f[0])) todas.set(f[0], deCatalogo(f, endemicas.has(f[0])));
   return todas;
+}
+
+/** Las especies de un grupo del catálogo, de la más registrada a la menos. */
+export function especiesDeGrupo(clave: string): EspecieEnLista[] {
+  return [...especiesPorId().values()].filter((e) => e.claveGrupo === clave).sort((a, b) => b.observaciones - a.observaciones);
 }
 
 /** Las especies con ficha vistas en un departamento, de la más registrada ahí a la menos; las amenazadas primero. */
@@ -129,39 +177,6 @@ export function especiesDeArea(codigo: string): { especie: EspecieEnLista; n: nu
   const peso = (e: Especie) => (AMENAZA.has(e.estado?.codigo ?? "") ? 0 : 1);
   return salida.sort((a, b) => peso(a.especie) - peso(b.especie) || b.n - a.n);
 }
-
-/** Una foto de la galería de una especie (especies_medios.py): mediana, grande, autor, licencia y su página. */
-export interface FotoGaleria {
-  m: string;
-  g: string;
-  a: string | null;
-  l: string;
-  u: string;
-}
-export interface SonidoEspecie {
-  url: string;
-  a: string | null;
-  l: string;
-  u: string;
-  peru: boolean;
-}
-/** Una lámina antigua de Wikimedia Commons, de dominio público o con licencia abierta. */
-export interface Lamina {
-  m: string;
-  a: string;
-  l: string;
-  t: string;
-  anio: number | null;
-  u: string;
-}
-export interface MediosEspecie {
-  galeria: FotoGaleria[];
-  sonido?: SonidoEspecie;
-  ilustraciones?: Lamina[];
-}
-const medios = mediosJson as unknown as { consultado: string; especies: Record<string, MediosEspecie> };
-export const mediosConsultado = medios.consultado;
-export const mediosDe = (id: number): MediosEspecie | null => medios.especies[String(id)] ?? null;
 
 /** Qué protege a una especie (especies_legal.py): la norma peruana, CITES y el Libro Rojo. */
 export interface Proteccion {
