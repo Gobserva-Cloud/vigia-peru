@@ -1,6 +1,7 @@
 import { RamsarLugar } from "@/components/naturaleza/fichas/RamsarLugar";
 import { Insertar } from "@/components/naturaleza/fichas/Insertar";
 import { DerechosLugar } from "@/components/naturaleza/fichas/DerechosLugar";
+import { ConcesionesRegion } from "@/components/naturaleza/fichas/ConcesionesRegion";
 import { AQuienAcudir } from "@/components/naturaleza/fichas/AQuienAcudir";
 import type { Metadata } from "next";
 import mapaJson from "@/data/naturaleza/regiones_mapa.json";
@@ -285,6 +286,7 @@ export default async function FichaRegion(props: { params: Promise<{ ubigeo: str
       </div>
 
       <DerechosLugar className="mt-4" ubigeo={r.ubigeo} lugar={r.nombre} base={base} desde="regiones" />
+      <ConcesionesRegion className="mt-4" ubigeo={r.ubigeo} nombre={r.nombre} base={base} />
       <RamsarLugar className="mt-4" region={r.nombre} base={base} />
       <AQuienAcudir className="mt-4" ubigeo={r.ubigeo} region={r.nombre} base={base} />
       <Insertar className="mt-4" ruta={`/embeber/region/${r.ubigeo}`} titulo={r.nombre} />

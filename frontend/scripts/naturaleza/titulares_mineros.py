@@ -11,7 +11,8 @@ FEC_DENU, DEMAGIS). Escribe:
                                                  los caracteres del código, módulo 64; igual que lib/naturaleza/formato.ts)
   public/naturaleza/titulares-mineros/t/NN.json cada titular con todas sus concesiones (parte = número de titular, módulo 64)
   public/naturaleza/titulares-mineros/f/NN.json cada familia con sus miembros (parte = número de familia, módulo 64)
-  public/naturaleza/titulares-mineros/d/NN.json en cada distrito, quién tiene más concesiones (parte = ubigeo, módulo 64)
+  public/naturaleza/titulares-mineros/d/NN.json en cada distrito y región, quién tiene más concesiones (parte = ubigeo de
+                                                 seis o de dos cifras, módulo 64)
 
 Privacidad (la regla de Vigía): una empresa (persona jurídica, comun.es_juridica) va con su nombre; una persona natural,
 con el apellido paterno, el materno tapado («•••») y sus nombres. El catastro escribe a las personas con los nombres
@@ -198,10 +199,11 @@ def procesar(filas: list[dict]) -> None:
             llaves.append(t["llave"])
         if llaves:
             por_concesion[codigo] = llaves
-            for u in dict.fromkeys(x.strip() for x in str(f.get("DEMAGIS") or "").split(";")):
-                if len(u) == 6 and u.isdigit():
-                    for k in llaves:
-                        por_distrito[u][k] += 1
+            ubis = [u for u in dict.fromkeys(x.strip() for x in str(f.get("DEMAGIS") or "").split(";")) if len(u) == 6 and u.isdigit()]
+            # En cada distrito que toca y en cada región (dos cifras): las regiones van en la misma carpeta d/.
+            for u in ubis + list(dict.fromkeys(u[:2] for u in ubis)):
+                for k in llaves:
+                    por_distrito[u][k] += 1
 
     # 2. Números de orden: el que más concesiones tiene primero.
     orden = sorted(tit, key=lambda k: (-len(tit[k]["concesiones"]), tit[k]["mostrar"]))

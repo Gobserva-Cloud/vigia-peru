@@ -4,9 +4,9 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { rutaEn } from "@/lib/gobserva";
 import { VISOR_INGEMMET, consultarConcesionesLugar, estadoConcesion, sustanciaTexto, type ConcesionEnLista } from "@/lib/naturaleza/catastro-minero";
-import { quienPideEn, type QuienPide } from "@/lib/naturaleza/titulares";
 import { cn } from "@/lib/utils";
 import { IconoPixel } from "../pixel/IconoPixel";
+import { QuienPideAqui } from "./QuienPideAqui";
 
 type Estado = "todas" | "tituladas" | "tramite" | "extinguidas";
 const ES: Record<Exclude<Estado, "todas">, (l: string) => boolean> = {
@@ -32,17 +32,6 @@ export function ConcesionesDelDistrito({ ubigeo, lugar, base }: { ubigeo: string
   const [anio, setAnio] = useState<string | null>(null);
   const [orden, setOrden] = useState<"recientes" | "grandes">("recientes");
   const [pagina, setPagina] = useState(1);
-  const [quien, setQuien] = useState<QuienPide | null>(null);
-  useEffect(() => {
-    if (!Array.isArray(lista)) return;
-    let vivo = true;
-    quienPideEn(ubigeo)
-      .then((q) => vivo && setQuien(q))
-      .catch(() => undefined);
-    return () => {
-      vivo = false;
-    };
-  }, [ubigeo, lista]);
 
   useEffect(() => {
     const el = caja.current;
@@ -167,43 +156,7 @@ export function ConcesionesDelDistrito({ ubigeo, lugar, base }: { ubigeo: string
         <p className="mt-2 text-micro text-mute">Los últimos {anios.length} años con pedidos; el año va abreviado (25 es 2025). Cada barra se pinta por el estado de hoy.</p>
       </div>
 
-      {quien?.top.length ? (
-        <div className="rounded-xl border border-line p-3">
-          <p className="flex flex-wrap items-baseline justify-between gap-2 text-dato font-semibold text-ink">
-            Quién pide aquí
-            <span className="text-micro font-normal text-inkSoft">{n(quien.titulares)} titulares en {lugar}. Las personas, con el apellido materno tapado.</span>
-          </p>
-          <ol className="mt-2 grid gap-1.5 md:grid-cols-2">
-            {quien.top.map((x, i) => (
-              <li key={x.id}>
-                <Link href={rutaEn(base, `/concesiones-mineras/titulares?t=${x.id}`)} className="nat-boton gs-mira group block rounded-lg border border-line px-2.5 py-1.5 hover:border-granate/60">
-                  <span className="flex items-baseline justify-between gap-2">
-                    <span className="min-w-0 truncate text-meta font-semibold text-ink group-hover:text-granate">
-                      <span className="mr-1 font-mono text-micro text-inkSoft">{i + 1}</span>
-                      {x.nombre}
-                    </span>
-                    <span className="shrink-0 font-mono text-micro font-bold tabular-nums text-ink">{x.n}</span>
-                  </span>
-                  <span className="block text-micro text-inkSoft">
-                    {x.tipo === "e" ? "Empresa" : "Persona natural"}
-                    {x.total > x.n ? `, ${n(x.total)} en todo el país` : ""}
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ol>
-          {quien.familias.length ? (
-            <p className="mt-2.5 flex flex-wrap items-center gap-1.5 text-micro text-inkSoft">
-              Familias con concesiones aquí:
-              {quien.familias.map((f) => (
-                <Link key={f.id} href={rutaEn(base, `/concesiones-mineras/titulares?f=${f.id}`)} className="nat-boton inline-flex min-h-8 items-center gap-1 rounded-lg border border-line px-2 font-semibold text-ink hover:border-granate/60">
-                  {f.rotulo} <span className="font-mono text-inkSoft">{f.n}</span>
-                </Link>
-              ))}
-            </p>
-          ) : null}
-        </div>
-      ) : null}
+      <QuienPideAqui ubigeo={ubigeo} lugar={lugar} base={base} />
 
       <div>
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
