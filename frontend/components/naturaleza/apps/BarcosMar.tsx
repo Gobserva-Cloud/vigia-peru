@@ -231,18 +231,37 @@ export function BarcosMar({ mb, base, limite, franjaMillas, banderaInicial, barc
 
   const q = sinTildes(texto.trim());
   const puertoElegido = puertos.find((p) => p.clave === puertoFiltro) ?? null;
+  // Cada filtro por separado. La lista los cumple todos; los números de cada opción cuentan con los demás puestos (el
+  // 2026-12-01 el selector decía «China (143)» con «Dentro de las 200 millas» y la lista salía vacía).
+  type Filtro = "zona" | "bandera" | "permiso" | "puerto" | "texto";
+  const pasa = (f: FichaBarco, salvo?: Filtro) =>
+    (salvo === "zona" || zona === "todos" || f.zonas.includes(zona)) &&
+    (salvo === "bandera" || !bandera || (f.bandera ?? "SIN") === bandera) &&
+    (salvo === "permiso" || !soloSinPermiso || (!!f.permisoPeru && !f.permisoPeru.hallado)) &&
+    (salvo === "puerto" || !puertoElegido || puertoElegido.barcos.has(f.id)) &&
+    (salvo === "texto" || !q || sinTildes(f.nombre ?? "").includes(q) || (f.mmsi ?? "").includes(q) || (f.imo ?? "").includes(q));
+  const conteos = useMemo(() => {
+    const porBandera = new Map<string, number>();
+    const porZona = { todos: 0, dentro: 0, franja: 0 };
+    let sinPermisoN = 0;
+    for (const f of fichas ?? []) {
+      if (pasa(f, "bandera")) porBandera.set(f.bandera ?? "SIN", (porBandera.get(f.bandera ?? "SIN") ?? 0) + 1);
+      if (pasa(f, "zona")) {
+        porZona.todos++;
+        if (f.zonas.includes("dentro")) porZona.dentro++;
+        if (f.zonas.includes("franja")) porZona.franja++;
+      }
+      if (pasa(f, "permiso") && f.permisoPeru && !f.permisoPeru.hallado) sinPermisoN++;
+    }
+    return { porBandera, porZona, sinPermisoN };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fichas, zona, bandera, soloSinPermiso, puertoElegido, q]);
   // Los barcos que calzan con la búsqueda y los filtros: son la lista y los recorridos del mapa.
   const lista = useMemo(() => {
     return (fichas ?? [])
-      .filter(
-        (f) =>
-          (zona === "todos" || f.zonas.includes(zona)) &&
-          (!bandera || (f.bandera ?? "SIN") === bandera) &&
-          (!soloSinPermiso || (!!f.permisoPeru && !f.permisoPeru.hallado)) &&
-          (!puertoElegido || puertoElegido.barcos.has(f.id)) &&
-          (!q || sinTildes(f.nombre ?? "").includes(q) || (f.mmsi ?? "").includes(q) || (f.imo ?? "").includes(q)),
-      )
+      .filter((f) => pasa(f))
       .sort((a, b) => (orden === "horas" ? horas(b) - horas(a) : orden === "apagones" ? b.apagones.total - a.apagones.total || horas(b) - horas(a) : b.encuentros.total - a.encuentros.total || horas(b) - horas(a)));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fichas, zona, bandera, soloSinPermiso, puertoElegido, q, orden]);
   // Lo que también calza con lo escrito: países y puertos, para tocarlos.
   const paisesQueCalzan = q.length >= 2 ? banderas.filter((b) => sinTildes(b.nombre).includes(q)).slice(0, 3) : [];
@@ -725,7 +744,6 @@ export function BarcosMar({ mb, base, limite, franjaMillas, banderaInicial, barc
     { k: "encuentros", t: "Encuentros", n: encuentros.length },
     { k: "apagones", t: "Señal apagada", n: apagones.length },
   ];
-  const sinPermiso = fichas.filter((f) => f.permisoPeru && !f.permisoPeru.hallado).length;
   const nombreBandera = bandera ? banderas.find((b) => b.codigo === bandera)?.nombre ?? bandera : null;
   const frase = [
     `${n(lista.length)} ${lista.length === 1 ? "barco" : "barcos"}`,
@@ -818,8 +836,8 @@ export function BarcosMar({ mb, base, limite, franjaMillas, banderaInicial, barc
                   ["franja", "Justo afuera"],
                 ] as const
               ).map(([k, t]) => (
-                <button key={k} type="button" aria-pressed={zona === k} onClick={() => setZona(k)} className={segmento(zona === k)}>
-                  {t}
+                <button key={k} type="button" aria-pressed={zona === k} disabled={conteos.porZona[k] === 0 && zona !== k} onClick={() => setZona(k)} className={cn(segmento(zona === k), "disabled:opacity-40")}>
+                  {t} <span className="font-mono font-normal tabular-nums opacity-75">{n(conteos.porZona[k])}</span>
                 </button>
               ))}
             </div>
@@ -827,12 +845,16 @@ export function BarcosMar({ mb, base, limite, franjaMillas, banderaInicial, barc
               <label className="block min-w-0">
                 <span className="mb-0.5 block text-micro font-semibold text-inkSoft">País</span>
                 <select value={bandera ?? ""} onChange={(e) => setBandera(e.target.value || null)} className={control}>
-                  <option value="">Todos ({n(fichas.length)})</option>
-                  {banderas.map((b) => (
-                    <option key={b.codigo} value={b.codigo}>
-                      {b.nombre} ({n(b.n)})
-                    </option>
-                  ))}
+                  <option value="">Todos ({n([...conteos.porBandera.values()].reduce((a, b) => a + b, 0))})</option>
+                  {banderas
+                    .map((b) => ({ ...b, ahora: conteos.porBandera.get(b.codigo) ?? 0 }))
+                    .filter((b) => b.ahora > 0 || b.codigo === bandera)
+                    .sort((a, b) => b.ahora - a.ahora)
+                    .map((b) => (
+                      <option key={b.codigo} value={b.codigo}>
+                        {b.nombre} ({n(b.ahora)})
+                      </option>
+                    ))}
                 </select>
               </label>
               <label className="block min-w-0">
@@ -846,7 +868,7 @@ export function BarcosMar({ mb, base, limite, franjaMillas, banderaInicial, barc
             </div>
             <label className="flex min-h-9 cursor-pointer items-center gap-2 text-micro text-ink">
               <input type="checkbox" checked={soloSinPermiso} onChange={(e) => setSoloSinPermiso(e.target.checked)} className="h-4 w-4 accent-[rgb(var(--granate))]" />
-              Sólo los de otra bandera que pescaron dentro sin permiso de PRODUCE hallado <span className="font-mono text-inkSoft">({n(sinPermiso)})</span>
+              Sólo los de otra bandera que pescaron dentro sin permiso de PRODUCE hallado <span className="font-mono text-inkSoft">({n(conteos.sinPermisoN)})</span>
             </label>
           </div>
 
@@ -890,7 +912,7 @@ export function BarcosMar({ mb, base, limite, franjaMillas, banderaInicial, barc
             </>
           ) : (
             <div className="rounded-xl bg-paperSoft p-3 text-meta text-inkSoft">
-              Ningún barco calza con esta búsqueda.{" "}
+              {nombreBandera && zona === "dentro" ? `Ningún barco de ${nombreBandera} pescó dentro de las 200 millas en el año, según su señal. ` : "Ningún barco calza con esta búsqueda. "}
               <button type="button" onClick={quitarFiltros} className="font-semibold text-granate hover:underline">
                 Ver todos
               </button>
