@@ -39,6 +39,10 @@ export interface FamiliaresReinfo {
   por_entidad: { entidad: string; n: number }[];
   por_parentesco: { parentesco: string; n: number }[];
   nombrados: { funcionario: string; cargo: string; entidad: string; leida: string | null; parentesco: string; inscripciones: number; derechos: string[]; departamentos: string[] }[];
+  /** Autoridades y directivos con un pariente en el REINFO. */
+  directivos: number;
+  /** De ellos, los que no se nombran: su parentesco (hermano, hijo, primo…) destaparía al pariente. */
+  reservados: number;
 }
 export const familiaresReinfo = familiaresJson as unknown as FamiliaresReinfo;
 

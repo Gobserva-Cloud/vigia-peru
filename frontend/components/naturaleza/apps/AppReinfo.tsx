@@ -67,6 +67,8 @@ export interface DatosReinfo {
     porParentesco: { parentesco: string; n: number }[];
     porEntidad: { entidad: string; n: number }[];
     nombrados: { funcionario: string; cargo: string; entidad: string; parentesco: string; inscripciones: number; derechos: string[]; departamentos: string[] }[];
+    directivos: number;
+    reservados: number;
     fuente: { nombre: string; url: string };
   } | null;
 }
@@ -615,7 +617,10 @@ function FamiliaresFuncionarios({ f, alElegirDerecho }: { f: NonNullable<DatosRe
           </li>
         ))}
       </ul>
-      <p className="mt-3 text-micro font-semibold text-inkSoft">Autoridades y cargos directivos ({n(f.nombrados.length)}):</p>
+      <p className="mt-3 text-micro font-semibold text-inkSoft">
+        Autoridades y cargos directivos: {n(f.directivos)}.{" "}
+        {f.reservados ? `Nombramos a ${n(f.nombrados.length)}; de ${n(f.reservados)} sólo damos el total, porque su parentesco (hermano, hijo, primo, sobrino) dejaría reconocer al pariente.` : ""}
+      </p>
       <ol className="mt-1.5 space-y-1.5">
         {/* recorte: de diez en diez, con «Ver más» abajo. */}
         {f.nombrados.slice(0, hasta).map((x) => (
@@ -641,7 +646,7 @@ function FamiliaresFuncionarios({ f, alElegirDerecho }: { f: NonNullable<DatosRe
         </button>
       ) : null}
       <p className="mt-3 text-micro leading-relaxed text-inkSoft">
-        Del resto ({n(f.total - f.nombrados.length)}, sobre todo colaboradores) sólo damos totales. Las entidades con más:{" "}
+        Del resto ({n(f.total - f.directivos)}, sobre todo colaboradores) sólo damos totales. Las entidades con más:{" "}
         {/* recorte: las cinco entidades con más casos, en una frase. */}
         {f.porEntidad
           .slice(0, 5)

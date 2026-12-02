@@ -24,6 +24,30 @@ from mineria_financia import PAGINA, consultar, persona_tapada  # noqa: E402
 from tunel_rds import conexion  # noqa: E402
 
 SALIDA = RAIZ / "frontend" / "data" / "naturaleza" / "reinfo_familiares.json"
+# La misma lista CERRADA de Vigía (backend/api/src/lib/privacidad.ts, PARENTESCO_PUBLICABLE y FAMILIA_POLITICA): con el
+# nombre del funcionario a la vista, sólo estos parentescos no permiten deducir el apellido del pariente. Hermano(a),
+# hijo(a), sobrino(a), primo(a), nieto(a) o un parentesco desconocido destapan: esos van sólo en los totales.
+PUBLICABLE = {
+    "CONYUGE": "Cónyuge", "CONVIVIENTE": "Conviviente", "PADRE DEL DECLARANTE": "Padre", "MADRE DEL DECLARANTE": "Madre",
+    "TIO (A)": "Tío o tía", "TIO(A)": "Tío o tía", "TIO(A) ABUELO(A)": "Tío abuelo o tía abuela",
+    "ABUELO PATERNO DEL DECLARANTE": "Abuelo paterno", "ABUELA PATERNA DEL DECLARANTE": "Abuela paterna",
+    "ABUELO MATERNO DEL DECLARANTE": "Abuelo materno", "ABUELA MATERNA DEL DECLARANTE": "Abuela materna",
+    "BISABUELO(A)": "Bisabuelo o bisabuela", "TATARABUELO(A)": "Tatarabuelo o tatarabuela", "CUNADO(A)": "Cuñado o cuñada",
+    "SUEGRO(A)": "Suegro o suegra", "YERNO": "Yerno", "NUERA": "Nuera", "HIJASTRO(A)": "Hijastro o hijastra",
+    "HIJASTRO(A) POR PARTE DEL CONYUGE": "Hijastro o hijastra", "NIETASTRO(A) POR PARTE DEL CONYUGE": "Nietastro o nietastra",
+}
+FAMILIA_POLITICA = re.compile(r"^(PADRE|MADRE|HERMANO\(A\)|HIJO|HIJO\(A\)|NIETO\(A\)|ABUEL[OA] (PATERN|MATERN)[OA]) DEL (CONYUGE|CONVIVIENTE|EXCONYUGE)$")
+
+
+def parentesco_publicable(p: str | None) -> str | None:
+    import unicodedata
+    t = " ".join("".join(c for c in unicodedata.normalize("NFD", p or "") if unicodedata.category(c) != "Mn").upper().split())
+    if t in PUBLICABLE:
+        return PUBLICABLE[t]
+    m = FAMILIA_POLITICA.match(t)
+    return f"Familiar de su {dict(CONYUGE='cónyuge', CONVIVIENTE='conviviente', EXCONYUGE='excónyuge')[m.group(3)]}" if m else None
+
+
 # Sólo se nombra a quien decide: autoridades y cargos directivos. Del resto (colaboradores, «otro cargo») van totales.
 AUTORIDAD = re.compile(r"CONGRESISTA|ALCALDE|REGIDOR|GOBERNADOR|CONSEJER|MINISTR|PRESIDENT|GERENTE|DIRECTOR|JEFE|PREFECT|FISCAL|JUEZ|INTENDENTE|SUPERINTENDENTE|SECRETARI[OA] GENERAL|PROCURADOR|DEFENSOR|VOCAL|ADMINISTRADOR", re.I)
 
@@ -93,6 +117,7 @@ def main() -> None:
             "entidad": " ".join(str(entidad or "").split()),
             "leida": presentada or None,
             "parentesco": titulo(parentesco or grado),
+            "publicable": parentesco_publicable(parentesco),
             "inscripciones": len(p["derechos"]),
             "derechos": sorted(p["derechos"])[:6],
             "departamentos": sorted(p["departamentos"]),
@@ -103,7 +128,12 @@ def main() -> None:
     for x in lista:
         por_entidad[x["entidad"]] += 1
         por_parentesco[x["parentesco"].replace(" del Declarante", "")] += 1
-    nombrados = [x for x in lista if AUTORIDAD.search(x["cargo"] or "")]
+    directivos = [x for x in lista if AUTORIDAD.search(x["cargo"] or "")]
+    # Con nombre, sólo si el parentesco no destapa al pariente; el resto de los directivos va como «reservados».
+    nombrados = [{**x, "parentesco": x["publicable"]} for x in directivos if x["publicable"]]
+    reservados = len(directivos) - len(nombrados)
+    for x in lista:
+        x.pop("publicable", None)
     salida = {
         "consultado": dt.date.today().isoformat(),
         "fuentes": [
@@ -117,6 +147,8 @@ def main() -> None:
         "entidades": len(por_entidad),
         "por_parentesco": sorted(({"parentesco": k, "n": v} for k, v in por_parentesco.items()), key=lambda x: -x["n"]),
         "nombrados": nombrados,
+        "directivos": len(directivos),
+        "reservados": reservados,
     }
     SALIDA.write_text(json.dumps(salida, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print("reinfo_familiares.json:", len(lista), "vínculos de", len(por_entidad), "entidades", flush=True)

@@ -52,6 +52,8 @@ export default function Reinfo() {
           porParentesco: familiaresReinfo.por_parentesco,
           porEntidad: familiaresReinfo.por_entidad,
           nombrados: familiaresReinfo.nombrados.map((x) => ({ funcionario: x.funcionario, cargo: x.cargo, entidad: x.entidad, parentesco: x.parentesco, inscripciones: x.inscripciones, derechos: x.derechos, departamentos: x.departamentos })),
+          directivos: familiaresReinfo.directivos,
+          reservados: familiaresReinfo.reservados,
           fuente: familiaresReinfo.fuentes[0],
         }
       : null,
