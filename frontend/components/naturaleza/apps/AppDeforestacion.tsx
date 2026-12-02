@@ -23,7 +23,7 @@ import { useMapaBase, volar } from "./useMapaBase";
  *                pinta hasta el año elegido, con «Reproducir» año por año.
  *   Últimos días Alertas integradas de GFW (GLAD y RADD), la fecha en rojo × 255 + verde; se pinta la ventana elegida.
  *   Imagen       La foto de 30 m (HLS) del distrito elegido, cuando la hay.
- * El panel: las regiones, los distritos (con buscador, de diez en diez y su detalle), las alertas por mes y las capas.
+ * El panel: las regiones, los distritos (con buscador, de 25 en 25 y su detalle), las alertas por mes y las capas.
  */
 
 const GIBS = "https://gibs.earthdata.nasa.gov/wmts/epsg3857/best";
@@ -34,7 +34,7 @@ const ULTIMO_ANIO = 2025;
 const DIA0 = Date.UTC(2014, 11, 31);
 const DIA_MS = 86_400_000;
 const VENTANAS = [7, 30, 90];
-const TAMANO = 10;
+const TAMANO = 25;
 const ZOOM_PUNTOS = 8;
 /** Las cinco clases de las regiones pintadas (de menos a más alertas), en opacidad del mismo tono. */
 const OPACIDADES = [0.12, 0.28, 0.44, 0.62, 0.82];
@@ -112,7 +112,6 @@ export default function AppDeforestacion({
   const [depto, setDepto] = useState<string | null>(departamentoInicial);
   // Qué se cuenta en la lista de regiones y si se ven todas.
   const [medida, setMedida] = useState<"anio" | "ultima">("anio");
-  const [todasRegiones, setTodasRegiones] = useState(false);
   const [distrito, setDistrito] = useState<string | null>(null);
   const [busca, setBusca] = useState("");
   const [pagina, setPagina] = useState(1);
@@ -520,8 +519,7 @@ export default function AppDeforestacion({
 
       <Bloque icono="lugar" titulo="Por región" pista="Toca una y el mapa va ahí; la pestaña Distritos muestra los suyos." id="def-regiones">
         <div className="-mx-1.5">
-          {/* recorte: diez regiones; el botón de abajo las abre todas. */}
-          {(todasRegiones ? ordenadas : ordenadas.slice(0, 10)).map((d) => (
+          {ordenadas.map((d) => (
             <FilaLugar
               key={d.ubigeo}
               titulo={d.nombre}
@@ -536,11 +534,6 @@ export default function AppDeforestacion({
             />
           ))}
         </div>
-        {ordenadas.length > 10 ? (
-          <button type="button" onClick={() => setTodasRegiones((v) => !v)} aria-expanded={todasRegiones} className="nat-boton mt-2 flex min-h-11 w-full items-center justify-center rounded-xl border border-line bg-paperSoft px-4 text-meta font-semibold text-ink hover:border-granate/60">
-            {todasRegiones ? "Ver sólo las 10 primeras" : `Ver las ${ordenadas.length}`}
-          </button>
-        ) : null}
       </Bloque>
 
       <Aviso titulo="Una alerta no es una hectárea.">Es un punto donde el satélite vio caer bosque este año: avisa pronto. La hectárea es la medida oficial de cada año y llega después.</Aviso>

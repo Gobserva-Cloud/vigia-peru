@@ -88,8 +88,8 @@ export default async function Aportes(
   const maxCandOrg = Math.max(1, ...c.organizaciones.map((o) => o.candidatos));
   const maxCandDep = Math.max(1, ...c.por_departamento.map((d) => d.candidatos));
   const maxCandProc = Math.max(1, ...c.por_proceso.map((p) => p.candidatos));
-  // Las dos listas, de diez en diez; se pueden filtrar por organización.
-  const POR_PAGINA = 10;
+  // Las dos listas, de 25 en 25; se pueden filtrar por organización.
+  const POR_PAGINA = 25;
   const org = searchParams?.org ?? "";
   const listaAportes = org ? f.lista_aportes.filter((x) => x.organizacion === org) : f.lista_aportes;
   const listaCandidatos = org ? f.lista_candidatos.filter((x) => x.organizacion === org) : f.lista_candidatos;
@@ -183,6 +183,7 @@ export default async function Aportes(
         activa: v.clave === vista,
         cuenta: v.clave === "aportes" ? f.aportes : v.clave === "lista" ? c.candidaturas : v.clave === "organizaciones" ? f.organizaciones_total : v.clave === "regiones" ? f.por_departamento.length : v.clave === "cuando" ? f.por_proceso.length : v.clave === "candidatos" ? c.total : v.clave === "empresas" ? f.empresas.length : undefined,
       }))}
+      lateralAlFinal
       lateral={
         <div className="space-y-2">
           <CopiarTexto texto={resumen} etiqueta="Copiar el resumen" />

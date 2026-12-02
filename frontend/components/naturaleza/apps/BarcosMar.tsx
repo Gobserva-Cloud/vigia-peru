@@ -15,7 +15,7 @@ import { ObiBuscando } from "../pixel/ObiBuscando";
  * Buscar barcos (Gobserva Naturaleza; rehecho el 2026-12-01, el usuario: «esto está demasiado apilado y no tiene
  * sentido… una sección de buscar donde ahí se filtre, busque barcos, países y demás, y eso se ve en el mapa todo su
  * recorrido»). Un buscador (barco, MMSI, país o puerto), qué mirar (barcos, puertos, encuentros, señal apagada), los
- * filtros en una fila y la lista de a diez. El mapa dibuja el recorrido de todos los barcos que calzan, del color de su
+ * filtros en una fila y la lista de a 25. El mapa dibuja el recorrido de todos los barcos que calzan, del color de su
  * bandera; al pasar por uno de la lista se resalta el suyo. Al elegir un barco, el mapa deja sólo el suyo (pesca,
  * encuentros, vacíos de señal y puertos) y su ficha va en pestañas. Datos de la nave: nada del armador ni del dueño.
  */
@@ -56,7 +56,7 @@ const APAGON = "rgb(200 150 255)";
 const PUERTO = "rgb(120 235 160)";
 /** El color del recorrido de un barco por su bandera: China, Perú, las demás y sin bandera. */
 const colorBandera = (b: string | null) => (b === "CHN" ? "rgb(255 84 64)" : b === "PER" ? "rgb(70 200 120)" : b ? "rgb(250 200 70)" : "rgb(205 205 215)");
-const POR_PAGINA = 10;
+const POR_PAGINA = 25;
 const sinTildes = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 /** Frente al Perú (algunos barcos pescan también al otro lado del Pacífico: el mapa encuadra sólo lo de aquí). */
 const cercaDelPeru = (lat: number, lon: number) => lon > -96 && lon < -68 && lat > -26 && lat < 3;

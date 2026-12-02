@@ -19,7 +19,7 @@ export const metadata: Metadata = {
 
 export const revalidate = 86400;
 
-const POR_PAGINA = 12;
+const POR_PAGINA = 25;
 const titulo = (t: string) => t.toLowerCase().replace(/(^|\s)\p{L}/gu, (c) => c.toUpperCase());
 
 /** Los puertos (v2): una tarjeta por puerto, de más a menos visitas; se filtra por país y se pagina de a doce. */

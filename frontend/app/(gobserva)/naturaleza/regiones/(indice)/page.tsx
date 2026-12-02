@@ -52,6 +52,7 @@ export default async function Regiones(props: { searchParams?: Promise<{ orden?:
       ]}
       navTitulo="Ordenar"
       nav={ORDENES.map((o) => ({ href: rutaEn(base, o.clave === "alertas" ? "/regiones" : `/regiones?orden=${o.clave}`), texto: o.texto, icono: o.icono, activa: o.clave === orden }))}
+      lateralAlFinal
       lateral={
         <div className="space-y-2">
           <Link href={rutaEn(base, "/regiones/comparar")} className="nat-boton flex min-h-11 items-center justify-between gap-2 rounded-xl bg-granate px-3 text-meta font-semibold text-paper">

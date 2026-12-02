@@ -155,6 +155,7 @@ export function Tablero({
   nav,
   navTitulo = "Qué ver",
   lateral,
+  lateralAlFinal,
   pie,
   children,
   ruta,
@@ -168,6 +169,11 @@ export function Tablero({
   navTitulo?: string;
   /** Más cosas en la barra (filtros, buscador). */
   lateral?: ReactNode;
+  /**
+   * El `lateral` es una nota o enlaces, no un filtro: en el celular va al final del contenido y no antes (2026-12-02, el
+   * usuario: «estructuras… que no haya scroll infinito»; «Cómo se lee» empujaba la lista una pantalla más abajo).
+   */
+  lateralAlFinal?: boolean;
   pie?: ReactNode;
   children: ReactNode;
   /** La ruta de la página en el menú: con ella, arriba va el recorrido del grupo y abajo a dónde seguir. */
@@ -189,14 +195,15 @@ export function Tablero({
             </div>
           </div>
           {cifras?.length ? (
-            // En el celular, una fila que se desliza (la barra no debe llenar la primera pantalla); en la computadora, grilla.
-            <dl className="-mx-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] sm:-mx-6 sm:px-6 lg:mx-0 lg:grid lg:grid-cols-2 lg:overflow-visible lg:px-0 [&::-webkit-scrollbar]:hidden">
+            // Una grilla de dos en todas las pantallas (2026-12-02): en el celular era una fila que se deslizaba de lado y la
+            // tercera cifra quedaba cortada. En el celular, más compacta; de cuatro columnas en la tableta.
+            <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-2">
               {cifras.map((c, i) => (
                 <div
                   key={i}
                   className={cn(
-                    "flex w-[44%] min-w-[9rem] shrink-0 flex-col-reverse justify-end rounded-xl border border-line bg-paperSoft px-3 py-2.5 lg:w-auto lg:min-w-0",
-                    cifras.length % 2 === 1 && i === cifras.length - 1 && "lg:col-span-2",
+                    "flex min-w-0 flex-col-reverse justify-end rounded-xl border border-line bg-paperSoft px-3 py-2 lg:py-2.5",
+                    cifras.length % 2 === 1 && i === cifras.length - 1 && "col-span-2 sm:col-span-1 lg:col-span-2",
                   )}
                 >
                   <dt className="mt-1 text-micro leading-snug text-inkSoft">{c.etiqueta}</dt>
@@ -208,15 +215,16 @@ export function Tablero({
           {nav?.length ? (
             <nav aria-label={navTitulo}>
               <p className="mb-1.5 px-1 text-micro font-semibold text-inkSoft">{navTitulo}</p>
-              <ul className="-mx-1 flex gap-1 overflow-x-auto pb-1 [scrollbar-width:none] lg:flex-col lg:overflow-visible lg:pb-0 [&::-webkit-scrollbar]:hidden">
+              {/* En el celular, las opciones se acomodan en filas (antes se deslizaban de lado y la última quedaba cortada). */}
+              <ul className="flex flex-wrap gap-1.5 lg:-mx-1 lg:flex-col lg:flex-nowrap lg:gap-1">
                 {nav.map((n) => (
-                  <li key={n.href} className="shrink-0">
+                  <li key={n.href} className="min-w-0">
                     <Link
                       href={n.href}
                       aria-current={n.activa ? "page" : undefined}
                       className={cn(
-                        "flex min-h-11 items-center gap-2.5 whitespace-nowrap rounded-xl px-3 text-dato transition-colors duration-rapido",
-                        n.activa ? "bg-granate-50 font-semibold text-ink ring-1 ring-inset ring-granate/35" : "font-medium text-inkSoft hover:bg-paperSoft hover:text-ink",
+                        "flex min-h-11 items-center gap-2 whitespace-nowrap rounded-xl border px-3 text-meta transition-colors duration-rapido lg:gap-2.5 lg:border-transparent lg:text-dato",
+                        n.activa ? "border-granate/35 bg-granate-50 font-semibold text-ink ring-1 ring-inset ring-granate/35" : "border-line font-medium text-inkSoft hover:bg-paperSoft hover:text-ink",
                       )}
                     >
                       {n.icono ? <IconoPixel nombre={n.icono} tamano={15} className={n.activa ? "text-granate" : "text-mute"} /> : null}
@@ -228,13 +236,14 @@ export function Tablero({
               </ul>
             </nav>
           ) : null}
-          {lateral}
+          {lateral ? <div className={cn(lateralAlFinal && "hidden lg:block")}>{lateral}</div> : null}
           {pie ? <div className="hidden border-t border-line pt-3 text-micro leading-relaxed text-mute lg:block">{pie}</div> : null}
         </div>
       </aside>
       <div className="min-w-0 px-4 py-5 sm:px-6 lg:px-8 lg:py-7">
         {ruta && base != null ? <Recorrido actual={ruta} base={base} className="mb-5" /> : null}
         {children}
+        {lateralAlFinal && lateral ? <div className="mt-8 border-t border-line pt-5 lg:hidden">{lateral}</div> : null}
         {ruta && base != null ? <SiguientePaso actual={ruta} base={base} className="mt-8" /> : null}
       </div>
     </div>

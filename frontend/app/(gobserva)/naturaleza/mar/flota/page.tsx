@@ -19,7 +19,7 @@ export const metadata: Metadata = {
 
 export const revalidate = 86400;
 
-const POR_PAGINA = 12;
+const POR_PAGINA = 25;
 const ORDENES = [
   { clave: "horas", texto: "Más horas de pesca" },
   { clave: "dentro", texto: "Más horas dentro" },

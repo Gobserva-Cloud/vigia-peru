@@ -63,7 +63,7 @@ export function TarjetaEspecie({ especie, larga = false, prioridad = false, href
   return (
     <figure className={cn("group relative flex h-full min-w-0 flex-col overflow-hidden rounded-xl border border-line bg-paper", href && "transition-colors duration-rapido hover:border-granate/50")}>
       <div className="relative">
-        <FotoEspecie especie={especie} prioridad={prioridad} className="block aspect-[4/5] w-full" />
+        <FotoEspecie especie={especie} prioridad={prioridad} className="block aspect-[4/3] w-full sm:aspect-[4/5]" />
         <EstadoEspecie especie={especie} className="absolute left-2 top-2" />
         {f.medio ? (
           <span className="absolute bottom-0 right-0 max-w-full truncate bg-black/60 px-1.5 py-0.5 text-micro text-white/90">
@@ -80,7 +80,8 @@ export function TarjetaEspecie({ especie, larga = false, prioridad = false, href
           <span className="font-display text-cuerpo font-bold leading-snug text-ink">{especie.nombre}</span>
         )}
         <span className="text-meta italic text-inkSoft">{especie.cientifico}</span>
-        {larga && especie.resumen ? <span className="mt-2 line-clamp-4 text-meta leading-relaxed text-inkSoft">{especie.resumen}</span> : null}
+        {/* En el celular, sin el resumen: 25 tarjetas con cuatro líneas cada una eran una página sin fin (2026-12-02). */}
+        {larga && especie.resumen ? <span className="mt-2 hidden text-meta leading-relaxed text-inkSoft sm:line-clamp-4">{especie.resumen}</span> : null}
         {larga ? (
           <span className="relative z-10 mt-auto flex flex-wrap gap-x-3 pt-2 text-meta">
             <a href={especie.url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center font-semibold text-granate hover:underline">
@@ -88,7 +89,7 @@ export function TarjetaEspecie({ especie, larga = false, prioridad = false, href
               <ArrowUpRight size={12} aria-hidden className="ml-0.5" />
             </a>
             {especie.wikipedia ? (
-              <a href={especie.wikipedia} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center font-semibold text-granate hover:underline">
+              <a href={especie.wikipedia} target="_blank" rel="noopener noreferrer" className="hidden min-h-11 items-center font-semibold text-granate hover:underline sm:inline-flex">
                 Wikipedia
                 <ArrowUpRight size={12} aria-hidden className="ml-0.5" />
               </a>

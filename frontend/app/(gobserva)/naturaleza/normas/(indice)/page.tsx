@@ -26,7 +26,7 @@ export const metadata: Metadata = {
 };
 
 export const revalidate = 3600;
-const TAMANO = 10;
+const TAMANO = 25;
 const POR_CUADRO = 5; // millones de toneladas de CO2e por cuadro en el medidor
 
 interface LeyVotada {
@@ -228,7 +228,7 @@ function Calendario({ desde, hasta, cuenta, elegido, href }: { desde: string; ha
  *   Metas   La meta ante la ONU (NDC 3.0) frente a lo que el Perú emite, en un medidor en cuadros; cómo cambió desde 2020; la
  *           deforestación neta cero y la neutralidad de CO2.
  *   Normas  Las del sector ambiente publicadas en El Peruano (sin designaciones ni renuncias, salvo que se pidan), en tarjetas
- *           agrupadas por día, de diez en diez y por entidad.
+ *           agrupadas por día, de 25 en 25 y por entidad.
  *   Leyes   Las leyes clave del bosque y el clima, en tarjetas por orden de fecha.
  */
 export default async function NormasYMetas(props: { searchParams?: Promise<Params> }) {

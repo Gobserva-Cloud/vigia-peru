@@ -65,6 +65,7 @@ export default async function Datos(props: { searchParams?: Promise<{ tema?: str
         { valor: conjuntos.length, etiqueta: "conjuntos de datos", tono: "acento" },
         { valor: numero(total), etiqueta: "filas en total" },
       ]}
+      lateralAlFinal
       lateral={
         <ul className="space-y-2">
           {(

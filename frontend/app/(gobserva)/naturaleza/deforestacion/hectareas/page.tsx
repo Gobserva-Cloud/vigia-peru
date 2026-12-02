@@ -85,6 +85,7 @@ export default async function Hectareas(
       ]}
       navTitulo="Ordenar los departamentos"
       nav={ordenes.map((o) => ({ href: rutaEn(base, o.clave === "total" ? "/deforestacion/hectareas" : `/deforestacion/hectareas?orden=${o.clave}`), texto: o.texto, icono: "deforestacion" as const, activa: o.clave === orden }))}
+      lateralAlFinal
       lateral={
         <div className="space-y-2">
           <Link href={rutaEn(base, "/deforestacion?ver=historia")} className="nat-boton flex min-h-11 items-center justify-between gap-2 rounded-xl border border-line px-3 text-meta font-semibold text-ink hover:bg-paperSoft">

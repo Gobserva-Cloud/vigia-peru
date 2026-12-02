@@ -25,7 +25,7 @@ export const metadata: Metadata = {
 };
 
 export const revalidate = 3600;
-const TAMANO = 10;
+const TAMANO = 25;
 
 const VISTAS = ["bosques", "forestal", "contaminacion", "repiten"] as const;
 type Vista = (typeof VISTAS)[number];
@@ -64,7 +64,7 @@ interface Filtrable {
 /**
  * Quién incumple (Gobserva Naturaleza; rehecha el 2026-11-30, el usuario: «que dé feedback visual… que permita explorar»).
  * Arriba, tres gráficos que son filtros y se responden entre sí: dónde, cuándo y qué. Tocar una barra filtra la lista y
- * vuelve a contar los otros dos gráficos; tocarla otra vez la suelta. Debajo, las sanciones de diez en diez: a la izquierda
+ * vuelve a contar los otros dos gráficos; tocarla otra vez la suelta. Debajo, las sanciones de 25 en 25: a la izquierda
  * la lista, a la derecha la elegida entera. Sólo se nombran personas jurídicas; las naturales sólo se cuentan.
  */
 export default async function QuienIncumple(props: { searchParams?: Promise<Params> }) {
@@ -391,7 +391,7 @@ export default async function QuienIncumple(props: { searchParams?: Promise<Para
                 {q ? `Resultados para «${q}»` : ver === "repiten" ? "Las que suman más sanciones" : porMulta ? "Las multas más altas" : hayFiltros ? "Las que cumplen el filtro" : "De la más reciente a la más antigua"}
               </h3>
               <p className="mt-0.5 text-meta text-inkSoft">
-                {numero(tarjetas.length)} {ver === "repiten" ? "empresas con más de una sanción" : "sanciones"}, de diez en diez. Elige una para verla entera.
+                {numero(tarjetas.length)} {ver === "repiten" ? "empresas con más de una sanción" : "sanciones"}, de 25 en 25. Elige una para verla entera.
               </p>
             </div>
             {ver === "bosques" || ver === "contaminacion" ? (
@@ -420,6 +420,7 @@ export default async function QuienIncumple(props: { searchParams?: Promise<Para
               inicial={searchParams?.s}
               nombre="Las sanciones de esta página"
               pasos
+              enLinea="xl"
               claseRaiz="grid gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]"
               claseLista="grid content-start gap-1.5"
               claseDetalle="xl:sticky xl:top-24 xl:self-start"

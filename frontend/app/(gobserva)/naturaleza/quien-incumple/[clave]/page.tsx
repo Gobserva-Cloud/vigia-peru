@@ -23,7 +23,7 @@ import { concesionesDeSancionado } from "@/lib/naturaleza/titulares-servidor";
 import { cn } from "@/lib/utils";
 
 export const revalidate = 3600;
-const TAMANO = 10;
+const TAMANO = 25;
 
 type Props = { params: Promise<{ clave: string }>; searchParams?: Promise<{ pagina?: string; s?: string }> };
 
@@ -330,7 +330,7 @@ export default async function FichaSancionado(props: Props) {
             icono="quien"
             tono="fuego"
             titulo="Sus sanciones, de la más reciente a la más antigua"
-            meta={`${numero(s.hechos.length)} en los registros de las tres entidades${paginas > 1 ? `, de diez en diez` : ""}. Elige una para ver qué le impusieron, por qué y su documento.`}
+            meta={`${numero(s.hechos.length)} en los registros de las tres entidades${paginas > 1 ? `, de 25 en 25` : ""}. Elige una para ver qué le impusieron, por qué y su documento.`}
             cuerpo="p-3 sm:p-4"
           >
             <Elegir
@@ -339,6 +339,7 @@ export default async function FichaSancionado(props: Props) {
               inicial={searchParams?.s}
               nombre="Sus sanciones"
               pasos
+              enLinea="xl"
               claseRaiz="grid gap-3 xl:grid-cols-[minmax(0,0.9fr)_minmax(0,1.3fr)]"
               claseLista="grid content-start gap-1.5"
               claseDetalle="xl:sticky xl:top-24 xl:self-start"

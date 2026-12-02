@@ -12,7 +12,7 @@ import { FormaMapa, LeyendaForma } from "./FormaMapa";
 
 const n = (v: number) => v.toLocaleString("es-PE");
 const COLOR: Record<string, string> = { T: "bg-[rgb(255_200_60)]", R: "bg-[rgb(120_200_255)]", E: "bg-inkSoft/40", O: "bg-inkSoft/40" };
-const POR_PAGINA = 10;
+const POR_PAGINA = 25;
 
 /** El nombre de un titular con lo que es: empresa, o persona natural con el apellido materno tapado. */
 export function NombreTitular({ t, className }: { t: Pick<Titular, "nombre" | "tipo">; className?: string }) {

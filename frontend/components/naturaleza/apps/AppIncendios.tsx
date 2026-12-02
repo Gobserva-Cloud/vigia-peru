@@ -1,5 +1,7 @@
 "use client";
 
+import { POR_PAGINA } from "@/lib/naturaleza/formato";
+import { Paginas } from "../piezas/Paginas";
 import "leaflet/dist/leaflet.css";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type * as Leaflet from "leaflet";
@@ -77,8 +79,7 @@ export default function AppIncendios({ datos, base }: { datos: DatosIncendios; b
   const [pestana, setPestana] = useState("regiones");
   const [depto, setDepto] = useState<string | null>(null);
   const [area, setArea] = useState<string | null>(null);
-  const [todasDep, setTodasDep] = useState(false);
-  const [todasAnp, setTodasAnp] = useState(false);
+  const [paginaAnp, setPaginaAnp] = useState(0);
   const [controlesAbiertos, setControlesAbiertos] = useState(false);
   const capasRef = useRef<Partial<Record<"focos" | "anp" | "viirs", Leaflet.Layer>>>({});
 
@@ -297,13 +298,6 @@ export default function AppIncendios({ datos, base }: { datos: DatosIncendios; b
     </div>
   );
 
-  const verTodas = (abierto: boolean, alCambiar: () => void, total: number) =>
-    total > 10 ? (
-      <button type="button" onClick={alCambiar} className="mt-1 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-line text-dato font-semibold text-ink hover:bg-paperSoft">
-        {abierto ? "Ver sólo las 10 primeras" : `Ver las ${total}`}
-      </button>
-    ) : null;
-
   const filtrado = ventana !== "7d" || sinBaja || soloAnp || dia != null;
   const cuenta24 = datos.focos.filter((f) => f[3] === 0).length;
 
@@ -370,11 +364,10 @@ export default function AppIncendios({ datos, base }: { datos: DatosIncendios; b
 
       <Bloque icono="lugar" titulo="Dónde, en 7 días" pista="Toca una región y el mapa va ahí." id="f-dep">
         <div className="-mx-1.5">
-          {(todasDep ? datos.departamentos : datos.departamentos.slice(0, 10)).map((d) => (
+          {datos.departamentos.map((d) => (
             <FilaLugar key={d.ubigeo} titulo={d.nombre} cifra={formato.format(d.n)} barra={d.n / maxDep} tono="fuego" activa={depto === d.ubigeo} onClick={() => irADepto(d.ubigeo)} />
           ))}
         </div>
-        {verTodas(todasDep, () => setTodasDep((v) => !v), datos.departamentos.length)}
       </Bloque>
 
       <Aviso titulo="Foco no es incendio.">{datos.nota}</Aviso>
@@ -387,12 +380,13 @@ export default function AppIncendios({ datos, base }: { datos: DatosIncendios; b
         <b className="font-semibold text-ink">{formato.format(datos.dentro)}</b> de los {formato.format(datos.total7)} focos de la semana cayeron dentro de {formato.format(datos.areas.length)} áreas
         protegidas. Toca una para ir ahí.
       </p>
-      <div className="-mx-3">
-        {(todasAnp ? datos.areas : datos.areas.slice(0, 10)).map((a) => (
+      <div id="f-anp-lista" className="-mx-3 scroll-mt-24">
+        {/* recorte: de 25 en 25, con sus páginas abajo. */}
+        {datos.areas.slice(paginaAnp * POR_PAGINA, (paginaAnp + 1) * POR_PAGINA).map((a) => (
           <FilaLugar key={a.codigo} titulo={a.nombre} cifra={formato.format(a.n)} barra={a.n / maxAnp} tono="fuego" activa={area === a.codigo} onClick={() => irAArea(a)} />
         ))}
       </div>
-      {verTodas(todasAnp, () => setTodasAnp((v) => !v), datos.areas.length)}
+      <Paginas total={datos.areas.length} pagina={paginaAnp} alCambiar={setPaginaAnp} ancla="f-anp-lista" />
       <a href={rutaEn(base, "/areas-protegidas")} className="flex min-h-11 items-center justify-center gap-2 rounded-xl bg-paperSoft text-dato font-semibold text-granate hover:bg-paperDeep">
         Todas las áreas protegidas <IconoPixel nombre="flecha" tamano={11} />
       </a>

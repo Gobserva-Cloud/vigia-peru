@@ -19,12 +19,12 @@ export const metadata: Metadata = {
 export const revalidate = 3600;
 
 const silueta = siluetaJson as unknown as { oeste: number; norte: number; escala: number };
-const POR_PAGINA = 10;
+const POR_PAGINA = 25;
 const limpia = (s: string) => s.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").trim();
 
 /**
  * Los distritos (Gobserva Naturaleza, 2026-11-28): el índice de las fichas por distrito. Se busca por nombre o provincia,
- * se filtra por región y la lista va de diez en diez; el mapa pinta cada distrito de la lista filtrada como un cuadro.
+ * se filtra por región y la lista va de 25 en 25; el mapa pinta cada distrito de la lista filtrada como un cuadro.
  */
 export default async function Distritos(
   props: { searchParams?: Promise<{ q?: string; region?: string; pagina?: string }> }

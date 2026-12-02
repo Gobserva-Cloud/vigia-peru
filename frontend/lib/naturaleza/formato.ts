@@ -37,3 +37,6 @@ export function claveDe(s: string): string {
 export function aniosEntre(desde: string, hasta: string): number {
   return Math.max(0, Math.floor((Date.parse(hasta) - Date.parse(desde)) / (365.25 * 864e5)));
 }
+
+/** Cuántas filas por página en todas las listas de Naturaleza (2026-12-02, el usuario: «mostrar de 25 en 25»). */
+export const POR_PAGINA = 25;

@@ -17,12 +17,12 @@ const ES: Record<Exclude<Estado, "todas">, (l: string) => boolean> = {
 // Los colores del mapa de minería (mapa/capas.ts): titulada amarilla, petitorio celeste, extinguida gris.
 const COLOR: Record<Exclude<Estado, "todas">, string> = { tituladas: "bg-[rgb(255_200_60)]", tramite: "bg-[rgb(120_200_255)]", extinguidas: "bg-inkSoft/40" };
 const n = (v: number) => v.toLocaleString("es-PE", { maximumFractionDigits: 0 });
-const POR_PAGINA = 10;
+const POR_PAGINA = 25;
 
 /**
  * Las concesiones mineras de un distrito, una por una (Gobserva Naturaleza, 2026-11-30; el usuario: «una plataforma
  * detallada y con datos»). Se piden al catastro del INGEMMET cuando la caja llega a la pantalla (no antes): cuántas hay
- * por estado, cuándo llegaron los pedidos año por año (tocar un año filtra) y la lista de diez en diez, cada una con su
+ * por estado, cuándo llegaron los pedidos año por año (tocar un año filtra) y la lista de 25 en 25, cada una con su
  * ficha. Sin titulares ni nombres de concesión.
  */
 export function ConcesionesDelDistrito({ ubigeo, lugar, base }: { ubigeo: string; lugar: string; base: string }) {

@@ -24,7 +24,7 @@ const ORDENES = [
   { clave: "grandes", texto: "Los más grandes" },
   { clave: "areas", texto: "Sobre áreas protegidas" },
 ] as const;
-const POR_PAGINA = 12;
+const POR_PAGINA = 25;
 
 /** Todos los lotes (v2): una tarjeta por lote con su forma, ordenadas por lo que se elija y paginadas de a doce. */
 export default async function PaginaLotes(props: { searchParams?: Promise<{ orden?: string; pagina?: string }> }) {

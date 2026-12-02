@@ -17,9 +17,9 @@ export const metadata: Metadata = {
 
 export const revalidate = 3600;
 
-const POR_PAGINA = 10;
+const POR_PAGINA = 25;
 
-/** Las provincias (v2, Fase 2): el índice de sus fichas, por alertas de bosque, con filtro por región y de diez en diez. */
+/** Las provincias (v2, Fase 2): el índice de sus fichas, por alertas de bosque, con filtro por región y de 25 en 25. */
 export default async function Provincias(props: { searchParams?: Promise<{ region?: string; pagina?: string }> }) {
   const searchParams = await props.searchParams;
   const base = baseFija("naturaleza");

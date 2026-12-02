@@ -180,6 +180,7 @@ export default async function FuentesNaturaleza(props: { searchParams?: Promise<
         ]}
         navTitulo="Temas"
         nav={grupos.map((g) => ({ href: rutaEn(base, `/fuentes?tema=${g.id}#fuentes`), texto: g.titulo, icono: g.icono, cuenta: g.fuentes.length, activa: g.id === elegido.id }))}
+        lateralAlFinal
         lateral={
           <div className="rounded-xl border border-line bg-paperSoft p-3 text-micro leading-relaxed text-inkSoft">
             Gobserva no es una entidad del Estado: ordena datos públicos y enlaza siempre a la fuente. {perdida.nota}

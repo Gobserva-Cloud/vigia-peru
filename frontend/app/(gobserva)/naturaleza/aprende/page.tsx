@@ -205,6 +205,7 @@ export default async function Aprende(props: { searchParams?: Promise<{ a?: stri
         { href: "#actividades", texto: "Actividades", icono: "play", cuenta: actividades.length },
         { href: "#glosario", texto: "Glosario", icono: "normas", cuenta: GLOSARIO.length },
       ]}
+      lateralAlFinal
       lateral={
         <nav aria-label="Si eres una ONG, periodista o investigas" className="rounded-xl border border-line p-2">
           <p className="px-1.5 pb-1 pt-0.5 text-micro font-semibold text-inkSoft">Si eres una ONG, periodista o investigas</p>
@@ -272,6 +273,7 @@ export default async function Aprende(props: { searchParams?: Promise<{ a?: stri
             param="palabra"
             inicial={searchParams?.palabra}
             nombre="Las palabras del glosario"
+            enLinea="lg"
             claseRaiz="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]"
             claseLista="grid grid-cols-2 content-start gap-1.5"
             claseDetalle="lg:sticky lg:top-24 lg:self-start"

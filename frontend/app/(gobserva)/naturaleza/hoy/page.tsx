@@ -54,6 +54,7 @@ export default async function Hoy(props: { searchParams?: Promise<{ ver?: string
       icono="alerta"
       titulo="Lo último"
       bajada="Lo más reciente de cada fuente, con su fecha. Para saber qué cambió sin recorrer todo el sitio."
+      lateralAlFinal
       lateral={
         <div className="space-y-3">
           <ResumenFrescura base={base} />
@@ -81,6 +82,7 @@ export default async function Hoy(props: { searchParams?: Promise<{ ver?: string
         inicial={searchParams?.ver ?? masNueva.clave}
         nombre="Los temas"
         pasos
+        enLinea="xl"
         claseRaiz="grid gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]"
         claseLista="grid grid-cols-2 content-start gap-2"
         claseDetalle="xl:sticky xl:top-24 xl:self-start"

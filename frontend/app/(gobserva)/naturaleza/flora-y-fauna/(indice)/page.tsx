@@ -21,7 +21,7 @@ export const metadata: Metadata = {
 };
 
 export const revalidate = 3600;
-const TAMANO = 12;
+const TAMANO = 25;
 
 /** Lo que dice el MINAM de cada grupo, para contrastar con lo registrado en iNaturalist. */
 function conocidas(clave: string): number | null {
@@ -44,7 +44,7 @@ function iconoDe(clave: string): NombreIconoPixel {
  * Flora y fauna (Gobserva Naturaleza), rehecha como app el 2026-11-27 (el usuario: «¿por qué sigue habiendo texto plano con
  * fondo plano?… idea cards, box»): a la izquierda las cifras oficiales del país y las vistas (amenazadas, endémicas y cada
  * grupo) con cuántas especies tiene cada una; a la derecha, en la primera página, la especie que abre la vista en una caja
- * grande (foto, estado, resumen y registros) y, debajo, las demás en tarjetas con su foto real, de doce en doce.
+ * grande (foto, estado, resumen y registros) y, debajo, las demás en tarjetas con su foto real, de 25 en 25.
  */
 export default async function FloraYFauna(props: { searchParams?: Promise<Params> }) {
   const searchParams = await props.searchParams;

@@ -25,7 +25,7 @@ import { ObiBuscando } from "../pixel/ObiBuscando";
 type Que = "empresas" | "personas" | "familias" | "concesiones";
 type Elegido = { k: "t"; id: number } | { k: "f"; id: number } | { k: "c"; codigo: string };
 type Estado = ConcesionDeTitular[1];
-const POR_PAGINA = 10;
+const POR_PAGINA = 25;
 const TOPE_FORMAS = 400;
 const n = (v: number) => v.toLocaleString("es-PE");
 const ha = (v: number) => `${n(Math.round(v))} ha`;
@@ -334,7 +334,7 @@ function useFormasEnMapa(mb: MapaBase | null, codigos: string[] | null, resaltad
   return { formas, error, ir };
 }
 
-/** La lista de concesiones de un titular o una familia, con filtro por estado, de a diez, ligada al mapa. */
+/** La lista de concesiones de un titular o una familia, con filtro por estado, de a 25, ligada al mapa. */
 function ListaConcesiones({ concesiones, mb, base }: { concesiones: ConcesionDeTitular[]; mb: MapaBase | null; base: string }) {
   const [filtro, setFiltro] = useState<Estado | null>(null);
   const [pagina, setPagina] = useState(0);

@@ -1,5 +1,7 @@
 "use client";
 
+import { POR_PAGINA } from "@/lib/naturaleza/formato";
+import { Paginas } from "../piezas/Paginas";
 import "leaflet/dist/leaflet.css";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type * as Leaflet from "leaflet";
@@ -549,7 +551,7 @@ export default function AppReinfo({ datos, base }: { datos: DatosReinfo; base: s
  * su nombre: son figuras públicas. Primero las que siguen en funciones.
  */
 function AutoridadesElectas({ a, alElegirDerecho }: { a: NonNullable<DatosReinfo["autoridades"]>; alElegirDerecho: (codigo: string) => void }) {
-  const [hasta, setHasta] = useState(10);
+  const [pagina, setPagina] = useState(0);
   const enFunciones = a.electos.filter((x) => x.enFunciones).length;
   return (
     <Bloque
@@ -559,8 +561,8 @@ function AutoridadesElectas({ a, alElegirDerecho }: { a: NonNullable<DatosReinfo
       pista={`${n(a.electos.length)} personas con inscripción vigente fueron electas (${n(enFunciones)} siguen en funciones). Otras ${n(a.candidatos - a.electos.length)} postularon y no ganaron. Elecciones: ${a.elecciones.join(", ")}.`}
     >
       <ol className="space-y-1.5">
-        {/* recorte: de diez en diez, con «Ver más» abajo. */}
-        {a.electos.slice(0, hasta).map((x) => (
+        {/* recorte: de 25 en 25, con sus páginas abajo. */}
+        {a.electos.slice(pagina * POR_PAGINA, (pagina + 1) * POR_PAGINA).map((x) => (
           <li key={`${x.nombre}-${x.eleccion}`} className="rounded-xl border border-line px-3 py-2">
             <p className="flex flex-wrap items-baseline justify-between gap-x-2">
               <span className="text-meta font-semibold text-ink">{x.nombre}</span>
@@ -580,11 +582,7 @@ function AutoridadesElectas({ a, alElegirDerecho }: { a: NonNullable<DatosReinfo
           </li>
         ))}
       </ol>
-      {hasta < a.electos.length ? (
-        <button type="button" onClick={() => setHasta((h) => h + 10)} className="nat-boton mt-2 inline-flex min-h-10 items-center rounded-lg border border-line px-3 text-meta font-semibold text-ink hover:border-granate/60">
-          Ver {n(Math.min(10, a.electos.length - hasta))} más
-        </button>
-      ) : null}
+      <Paginas total={a.electos.length} pagina={pagina} alCambiar={setPagina} ancla="reinfo-autoridades" />
       <p className="mt-3 text-micro leading-relaxed text-inkSoft">
         Ningún congresista, senador ni diputado electo aparece en el REINFO. Ser autoridad e inscrito a la vez es legal; es un dato de interés público.{" "}
         <a href={a.fuente.url} target="_blank" rel="noopener noreferrer" className="font-semibold text-granate hover:underline">
@@ -598,10 +596,10 @@ function AutoridadesElectas({ a, alElegirDerecho }: { a: NonNullable<DatosReinfo
 
 /**
  * Funcionarios que declararon en su DJI a un pariente con inscripción vigente en el REINFO: autoridades y directivos con su
- * nombre, cargo y entidad (de diez en diez); del resto, cuántos y en qué entidades. El pariente nunca se nombra.
+ * nombre, cargo y entidad (de 25 en 25); del resto, cuántos y en qué entidades. El pariente nunca se nombra.
  */
 function FamiliaresFuncionarios({ f, alElegirDerecho }: { f: NonNullable<DatosReinfo["familiares"]>; alElegirDerecho: (codigo: string) => void }) {
-  const [hasta, setHasta] = useState(10);
+  const [pagina, setPagina] = useState(0);
   return (
     <Bloque
       icono="quien"
@@ -622,8 +620,8 @@ function FamiliaresFuncionarios({ f, alElegirDerecho }: { f: NonNullable<DatosRe
         {f.reservados ? `Nombramos a ${n(f.nombrados.length)}; de ${n(f.reservados)} sólo damos el total, porque su parentesco (hermano, hijo, primo, sobrino) dejaría reconocer al pariente.` : ""}
       </p>
       <ol className="mt-1.5 space-y-1.5">
-        {/* recorte: de diez en diez, con «Ver más» abajo. */}
-        {f.nombrados.slice(0, hasta).map((x) => (
+        {/* recorte: de 25 en 25, con sus páginas abajo. */}
+        {f.nombrados.slice(pagina * POR_PAGINA, (pagina + 1) * POR_PAGINA).map((x) => (
           <li key={`${x.funcionario}-${x.entidad}-${x.parentesco}`} className="rounded-xl border border-line px-3 py-2">
             <p className="text-meta font-semibold text-ink">{x.funcionario}</p>
             <p className="text-micro text-inkSoft">
@@ -640,11 +638,7 @@ function FamiliaresFuncionarios({ f, alElegirDerecho }: { f: NonNullable<DatosRe
           </li>
         ))}
       </ol>
-      {hasta < f.nombrados.length ? (
-        <button type="button" onClick={() => setHasta((h) => h + 10)} className="nat-boton mt-2 inline-flex min-h-10 items-center rounded-lg border border-line px-3 text-meta font-semibold text-ink hover:border-granate/60">
-          Ver {n(Math.min(10, f.nombrados.length - hasta))} más
-        </button>
-      ) : null}
+      <Paginas total={f.nombrados.length} pagina={pagina} alCambiar={setPagina} ancla="reinfo-familiares" />
       <p className="mt-3 text-micro leading-relaxed text-inkSoft">
         Del resto ({n(f.total - f.directivos)}, sobre todo colaboradores) sólo damos totales. Las entidades con más:{" "}
         {/* recorte: las cinco entidades con más casos, en una frase. */}

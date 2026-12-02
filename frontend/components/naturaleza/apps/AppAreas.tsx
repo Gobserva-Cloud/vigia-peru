@@ -19,7 +19,7 @@ import { useMapaBase, volar } from "./useMapaBase";
  * La app de áreas protegidas de Gobserva Naturaleza (2026-11-27, el usuario: «que se note tipo app»). El mapa: los bordes
  * del SERNANP y un punto por área en su centro, del tamaño de su superficie y del color de lo que pasa adentro (bosque
  * perdido en el año, minería ilegal o nada); de yapa, los sitios de minería ilegal y las alertas de Geobosques. El panel: la
- * lista con buscador y filtros (de diez en diez), el detalle del área elegida (tocar un punto o una fila lo abre y lleva el
+ * lista con buscador y filtros (de 25 en 25), el detalle del área elegida (tocar un punto o una fila lo abre y lleva el
  * mapa a su caja), por qué se pierde el bosque adentro y las capas.
  */
 
@@ -68,7 +68,7 @@ const AMBITOS: { clave: string; texto: string }[] = [
   { clave: "zona_reservada", texto: "Zonas reservadas" },
 ];
 const AMBITO_LARGO: Record<string, string> = { nacional: "Nacional", regional: "Regional", privada: "Privada", zona_reservada: "Zona reservada" };
-const TAMANO = 10;
+const TAMANO = 25;
 
 const formato = new Intl.NumberFormat("es-PE");
 const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
