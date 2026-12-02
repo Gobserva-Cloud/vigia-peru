@@ -178,7 +178,7 @@ python -m backend.scrapers.pnda_dji.pipeline                                    
 DATASETS=pnda_visitas,jne_infogob SIN_PEDIDOS=1 SIN_DOCUMENTOS=1 bash infrastructure/deploy/gcp/batch-nocturno.sh   # lo que hace el cron
 ```
 
-Filas cargadas, últimas fechas, cruces con las reglas y bloqueos con evidencia: `docs/design/DATASETS.md`.
+De dónde sale cada dato, con qué se carga y dónde queda: [`docs/DATA.md`](../../docs/DATA.md).
 
 ## Cómo agregar una fuente
 
@@ -189,4 +189,4 @@ Filas cargadas, últimas fechas, cruces con las reglas y bloqueos con evidencia:
    (`_core/registro.py`). Reemplazo por clave (periodo/proceso), nunca `INSERT` a ciegas.
 4. Registrarla en `run_all.py` (AUTOMATIC o BROWSER), en la tabla de arriba y en `batch-nocturno.sh` (paso 6).
 5. Si crea tablas nuevas: migración numerada en `backend/db/migrations/` con `fuente, sha256, descargado_at`.
-6. Test con fixture pequeño en `tests/fixtures/` (sin red ni DB) y fila en `docs/design/DATASETS.md`.
+6. Test con fixture pequeño en `tests/fixtures/` (sin red ni DB) y su fila en `docs/DATA.md`.

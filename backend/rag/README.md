@@ -38,7 +38,7 @@ convocatoria y ordena por jerarquía. Si no trae nada, sigue con Chroma.
 
 `corpus.py`, `_comun.py` y `requirements.txt` (con `google-cloud-aiplatform`) son del índice anterior en RAG Engine,
 que sigue en el código con `LEGAL_RAG_BACKEND=rag_engine`. Necesita un proyecto de GCP con facturación, y hoy no lo hay.
-Diseño y evaluación: `docs/design/RAG_NORMATIVO.md`.
+Diseño y evaluación: `docs/design/RAG_NORMATIVO_V2.md` (el anterior, `RAG_NORMATIVO.md`, en el historial de git).
 
 ```bash
 python -m backend.rag.corpus config --serverless   # crea el agente de servicio de RAG Engine

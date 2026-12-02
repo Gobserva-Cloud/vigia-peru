@@ -1285,7 +1285,7 @@ Se abrirá en una ventana nueva
 
 ## Nota de implementación (2026-09-16, Frente R)
 
-Las fichas se cargaron en Vertex AI RAG Engine (ver `docs/design/RAG_NORMATIVO.md` y `backend/rag/fuentes.yaml`).
+Las fichas se cargaron en Vertex AI RAG Engine (ver `docs/design/RAG_NORMATIVO_V2.md`, el vigente, y `backend/rag/fuentes.yaml`).
 Al verificar las URL de los campos 17) y 18) desde IP peruana, la mayoría no resolvía: `elperuano.pe/normas/pdf/...`
 y `busquedas.elperuano.pe/dispositivo/NL/...` devuelven 404; varios IDs de `gob.pe/institucion/.../normas-legales/<id>-...`
 redirigen a normas de otra institución (gob.pe enruta por el ID numérico e ignora el slug); `portal.osce.gob.pe` no responde.

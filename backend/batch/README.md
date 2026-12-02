@@ -25,7 +25,7 @@ descargar documentos ┘   (estado.sqlite)               lotes/<id>/manifest.jso
 | `descargar.py` | CLI `releases` / `records` / `documentos`. Reanudable, paralelo (hilos), reintentos con backoff, logs por día en `dataset/_batch/logs/`. Imprime el id del lote como última línea de stdout. |
 | `subir.py` | Sube los ítems `completed` sin `subido_at` (paralelo, md5 verificado, no re-sube objetos idénticos) y escribe `lotes/<id>/manifest.jsonl` + `lote.json`. |
 | `ingestar.py` | Lee el manifiesto desde GCS y hace el upsert (misma normalización que `scrapers/oece_ocds`), clasifica tipo × etapa si `backend.core.clasificacion` existe y registra documentos en `documentos_gcs`. Idempotente por `(lote_id, clave)`. |
-| `muestreo.py` | Medición de volumen del SEACE (workstream V, ver `docs/design/VOLUMEN_SEACE.md`). |
+| `muestreo.py` | Medición de volumen del SEACE (workstream V; el informe, `docs/design/VOLUMEN_SEACE.md`, en el historial de git). |
 | `Dockerfile` | Imagen del job `vigia-ingest` (contexto mínimo armado por `infrastructure/deploy/gcp/ingest-job.sh`). |
 
 Migración: `backend/db/migrations/14_lotes.sql` (`lotes_ingesta`, `lotes_items`, `documentos_gcs`).
@@ -71,7 +71,7 @@ python -m backend.batch.descargar records --lote releases-2016… --max-por-noch
 
 Con `--max-por-noche 20000` y ~35 records/s medidos, un año (~75 k procesos) son 4 noches de
 records; los releases de un año se bajan en minutos. Documentos: sólo los `clave` y con tope
-de GB (política *metadata-first*, ver `docs/design/VOLUMEN_SEACE.md`).
+de GB (política *metadata-first*; `docs/design/VOLUMEN_SEACE.md`, en el historial de git).
 
 ## Reanudar / operar
 

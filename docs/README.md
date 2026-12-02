@@ -40,18 +40,14 @@ Qué hay en esta carpeta y qué está al día (revisado el 25 de noviembre de 20
 
 ## Histórico
 
-Registros fechados de versiones anteriores, casi todas en Google Cloud. No se reescriben: los que describen la
-arquitectura vieja llevan una nota arriba que manda a lo vigente.
-
-- [../SOLUCION.md](../SOLUCION.md): cómo funcionaba Vigía en el hackathon (junio de 2026).
-- [../vigia_peru.md](../vigia_peru.md): Vigía contado en septiembre de 2026, con la lectura a S/ 3 por contrato.
-- [../propuesta_flujo_trabajo.md](../propuesta_flujo_trabajo.md): la propuesta de ambientes y flujo de trabajo (23 de septiembre de 2026), con lo que se adoptó y lo que no.
-- [hackathon/](hackathon/): el guion del video y la entrega al Google Cloud Rapid Agent Hackathon (junio de 2026).
-- [superpowers/plans/](superpowers/plans/): los planes de trabajo del 14 al 16 de septiembre de 2026.
-- [design/](design/): diseños y auditorías de septiembre de 2026 (orquestador, perfiles de agentes, RAG en Google Cloud, scrapers, volumen del SEACE, cuentas, financiamiento), con sus capturas en `design/capturas/` y la revisión manual de 10 contratos en `design/revision_contratos/`. La excepción vigente es `RAG_NORMATIVO_V2.md`.
-- [ab-modelos/](ab-modelos/): la prueba A/B de modelos del 12 de octubre de 2026.
-- [propuesta-agentes-adk.md](propuesta-agentes-adk.md): la propuesta de agentes más resistentes (11 de octubre de 2026).
-- [PLAN_VISUAL.md](PLAN_VISUAL.md): el plan de mejora visual del frontend (22 de octubre de 2026).
-- [auditoria-visual/2026-10-18/](auditoria-visual/2026-10-18/): la auditoría visual del 18 de octubre de 2026.
-- [auditoria-ui/](auditoria-ui/): las auditorías de densidad y de UX de la interfaz (octubre de 2026).
+- [PLAN_VISUAL.md](PLAN_VISUAL.md): el plan de mejora visual del frontend (22 de octubre de 2026); sus reglas siguen en
+  la guardia de estilo (`npm run auditar:estilo`).
+- [design/](design/): `CUENTAS.md` (con cuenta y sin cuenta) y `RAG_NORMATIVO_V2.md` (el RAG normativo vigente).
 - [auditoria-producto/](auditoria-producto/): la auditoría de producto y la visual completa (12 y 13 de noviembre de 2026).
+
+El 2 de diciembre de 2026 se retiraron del repositorio los documentos de versiones anteriores, casi todos de cuando Vigía
+corría en Google Cloud: `SOLUCION.md`, `vigia_peru.md`, `propuesta_flujo_trabajo.md`, la entrega al hackathon
+(`docs/hackathon/`), los planes de septiembre (`docs/superpowers/`), los diseños de septiembre (`docs/design/`, salvo
+los dos de arriba, con sus capturas y la revisión manual de 10 contratos), la prueba A/B de modelos, la propuesta de
+agentes ADK, la auditoría visual del 18 de octubre y los informes generados de `docs/auditoria-ui/`. Siguen en el
+historial de git: `git log --diff-filter=D --name-only -- docs` los lista y `git show <commit>^:<ruta>` los muestra.

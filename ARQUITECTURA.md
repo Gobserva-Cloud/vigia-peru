@@ -147,4 +147,4 @@ Hasta octubre de 2026 Vigía corrió en Google Cloud: Cloud Run, Cloud SQL, Gemi
 Search, Cloud Storage y trazas en Arize. En octubre la base pasó a AWS RDS y la captura a Cloudflare. Desde el 4 de
 noviembre los agentes corren en AWS Lambda, y desde el 10 de noviembre sólo con modelos abiertos. De Google queda Firebase
 Authentication. El código viejo sigue en el repositorio y se elige por componente en `infrastructure/proveedores.env`
-([docs/PROVEEDORES.md](docs/PROVEEDORES.md)). La versión del hackathon está en [docs/hackathon/](docs/hackathon/).
+([docs/PROVEEDORES.md](docs/PROVEEDORES.md)). La versión del hackathon (junio de 2026) quedó en el historial de git.

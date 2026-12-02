@@ -4,7 +4,7 @@
 > que la automatiza) vive en [`../scrapers/README.md`](../scrapers/README.md).
 > Este archivo solo describe las tablas auxiliares que consulta el
 > `person_network_agent` y sus loaders manuales. Estado, filas cargadas y cruces con las
-> reglas: [`docs/design/DATASETS.md`](../../docs/design/DATASETS.md).
+> reglas: [`docs/DATA.md`](../../docs/DATA.md).
 
 Las tools (`query_onpe_aportantes`, `query_jne_candidaturas`, `query_pep`,
 `query_visitas`) son **schema-aware**: si la tabla no existe devuelven

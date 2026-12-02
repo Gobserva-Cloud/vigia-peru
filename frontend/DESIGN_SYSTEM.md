@@ -670,7 +670,7 @@ para lo largo y secundario. `Paginacion` acepta `paramPagina`. Reglas:
 - **Si el kit no alcanza, se amplía el kit** (con un caso concreto), nunca se copia una
   variante en la página: así llegaron `apilar`, `grupos`, `externo`, `Volver` y
   `Seccion plegable`.
-- **Ampliaciones del 2026-10-26** (auditoría de Impeccable, `docs/auditoria-ui/UX_2026-10-26.md`):
+- **Ampliaciones del 2026-10-26** (auditoría de Impeccable, `docs/auditoria-ui/UX_2026-10-26.md`, en el historial de git):
   - El `detalle` de las filas de una tabla comparte UN panel (`listado/DetalleFilas.tsx`): en escritorio queda
     **anclado y no modal** a la derecha (la lista sigue a la vista y se toca otra fila sin cerrar), con anterior/siguiente
     («3 de 25», Alt+↑/↓) y Escape; en el celular, la hoja de siempre. `detalle.ficha` = **vista previa**: el pie lleva

@@ -343,5 +343,4 @@ universidades y desarrolladores. Ver §8. **No hay, por diseño, un segmento «a
 - Repositorio (PolyForm Noncommercial 1.0.0): `github.com/Gobserva-Cloud/vigia-peru`
 - Contacto: hello@gobserva.cloud
 - Documentación técnica: [ARQUITECTURA.md](../../ARQUITECTURA.md), [OBSERVABILITY.md](../../OBSERVABILITY.md) y el índice
-  [docs/README.md](../README.md). La historia de la entrega al hackathon está en
-  [docs/hackathon/SUBMISSION.md](../hackathon/SUBMISSION.md).
+  [docs/README.md](../README.md). La entrega al hackathon (junio de 2026) quedó en el historial de git.

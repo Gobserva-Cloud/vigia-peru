@@ -10,7 +10,7 @@ Clasifica un proceso del SEACE por tipo y etapa a partir de su release OCDS, y d
   completo del OECE.
 - **Salida:** `Clasificacion`: tipo (bienes, servicios, consultoría, obras, convenio, directa, otro), etapa, modalidad,
   si es procesable, los agentes que corren, las validaciones pendientes y el RUC del proveedor.
-- La matriz completa está en `docs/design/MATRIZ_TIPO_ETAPA.md`.
+- La matriz completa estaba en `docs/design/MATRIZ_TIPO_ETAPA.md` (retirado el 2026-12-02, en el historial de git).
 
 Quién la usa:
 

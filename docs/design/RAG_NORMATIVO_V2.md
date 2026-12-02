@@ -1,6 +1,6 @@
 # RAG normativo v2: por fecha, con jerarquía y en la base propia
 
-Fecha: 2026-11-15. Reemplaza al RAG de Chroma Cloud descrito en `RAG_NORMATIVO.md` (queda como respaldo).
+Fecha: 2026-11-15. Reemplaza al RAG de Chroma Cloud que describía `RAG_NORMATIVO.md` (retirado del repositorio el 2026-12-02; queda en el historial de git).
 
 ## 1. Qué fallaba (auditoría con datos)
 
