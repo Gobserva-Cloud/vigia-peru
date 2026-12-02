@@ -390,7 +390,8 @@ verificar:web:
   script:
     - cd frontend
     - npm ci --no-audit --no-fund
-    - npx tsc --noEmit -p .
+    # Con 3 GB: el montón por defecto de Node (~2 GB en el contenedor) se llenó el 2026-12-02 al crecer el frontend.
+    - NODE_OPTIONS=--max-old-space-size=3072 npx tsc --noEmit -p .
     - npm test
     - npm run auditar:estilo
     # Un Server Component que usa una función de un módulo «use client» se cae al dibujar (2026-11-16): ni tsc lo avisa.
