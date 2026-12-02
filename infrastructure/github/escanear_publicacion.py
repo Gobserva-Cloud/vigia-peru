@@ -32,6 +32,13 @@ FALSOS = re.compile(r"\b(?:0{8}|12345678|87654321|10000000000|10123456789|10\d{0
 DNI_DE_PRUEBA = re.compile(r"\b(?:0000\d{4}|40000001|41234567|47654321|40111222|40333444)\b")
 # Códigos de documento del SEACE (fileCode=…, con forma de UUID) que empiezan con «cfa»: no son tokens de Cloudflare.
 UUID = re.compile(r"[0-9a-f]{3,8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
+# El número de una foto de Flickr en el nombre de un archivo de Wikimedia Commons («A history of British birds
+# (10421958885).jpg», en las fotos de especies de Naturaleza): tiene forma de RUC 10, pero va entre paréntesis en una
+# línea de Wikimedia (2026-12-02).
+def es_foto_de_commons(texto: str, m: re.Match) -> bool:
+    return "wikimedia" in texto and texto[m.start() - 1:m.start()] == "(" and texto[m.end():m.end() + 1] == ")"
+
+
 # Una URL de base de datos a la propia máquina (tests que esperan que la conexión falle) no es una contraseña real.
 LOCAL = re.compile(r"@(?:127\.0\.0\.1|localhost)\b")
 
@@ -55,6 +62,8 @@ for linea in out.splitlines():
     for nombre, pat in PATRONES.items():
         for m in pat.finditer(texto):
             if nombre in ("DNI en campo", "RUC 10") and FALSOS.search(m.group(0)):
+                continue
+            if nombre == "RUC 10" and es_foto_de_commons(texto, m):
                 continue
             if nombre == "DNI en campo" and DNI_DE_PRUEBA.search(m.group(0)):
                 continue
