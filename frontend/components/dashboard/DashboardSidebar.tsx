@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Briefcase, MapPin, FileSearch, Sparkles, ArrowRight, Flag, Building2, Camera, Menu, X, Lock, Activity, Heart, HelpCircle, BookOpen, Landmark, LayoutGrid, MessageSquareWarning, Network, Newspaper, Repeat, Scale, ScanSearch, ScanText, Users, Database, MessageCircleQuestion } from "lucide-react";
+import { Briefcase, MapPin, FileSearch, Sparkles, ArrowRight, Flag, Building2, Camera, Menu, X, Lock, Activity, Heart, HelpCircle, BookOpen, Gavel, Landmark, LayoutGrid, MessageSquareWarning, Network, Newspaper, Repeat, Scale, ScanSearch, ScanText, Users, Database, MessageCircleQuestion } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { LinkIntencion } from "@/components/ui/LinkIntencion";
 import { BotonModo } from "@/components/ui/BotonModo";
@@ -112,6 +112,13 @@ const SECTIONS: Section[] = [
         hint: "Quién gobierna cada región",
         // La ficha de una región (/region/<ubigeo>) se abre desde «Partidos y gobiernos».
         match: (p) => p.startsWith("/app/partidos") || p.startsWith("/region"),
+      },
+      {
+        href: "/app/congreso",
+        label: "Congreso",
+        icon: <Gavel size={16} />,
+        hint: "Congresistas desde el año 2000",
+        match: (p) => p.startsWith("/app/congreso"),
       },
       {
         href: "/app/poder",

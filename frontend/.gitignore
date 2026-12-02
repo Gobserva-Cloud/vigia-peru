@@ -13,3 +13,6 @@ next-env.d.ts
 
 # Capturas e informes del recorrido visual (e2e/visual/recorrer.py)
 e2e/visual/salida/
+
+# Congreso: los crudos de los portales (se rearman con scripts/congreso/congresistas.py y proyectos.py)
+/data/congreso/crudo_*.json

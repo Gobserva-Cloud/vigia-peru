@@ -47,10 +47,11 @@ const NAV: { href: string; label: string; vivo?: boolean; dorado?: boolean; desd
   { href: "/app/hallazgos", label: "Señales", prioridad: 4 },
   { href: "/app/auditoria", label: "Auditoría en vivo", vivo: true, desde: "xl", prioridad: 6 },
   { href: "/app/partidos", label: "Partidos", desde: "xl", prioridad: 7 },
+  { href: "/app/congreso", label: "Congreso", desde: "nunca", prioridad: 8 },
   // Dorado: el reconocimiento público a quienes financian la lectura (el ranking).
   { href: "/app/apoyar?seccion=aliados", label: "Aliados", dorado: true, prioridad: 5 },
-  { href: "/reporte/nuevo", label: "Denunciar", desde: "nunca", prioridad: 8 },
-  { href: "/preguntas", label: "Preguntas", desde: "nunca", prioridad: 9 },
+  { href: "/reporte/nuevo", label: "Denunciar", desde: "nunca", prioridad: 9 },
+  { href: "/preguntas", label: "Preguntas", desde: "nunca", prioridad: 10 },
 ];
 const MOSTRAR: Record<"siempre" | "xl" | "nunca", string> = { siempre: "inline-flex", xl: "hidden xl:inline-flex", nunca: "hidden" };
 const POR_PRIORIDAD = [...NAV].sort((a, b) => a.prioridad - b.prioridad);
