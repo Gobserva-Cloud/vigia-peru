@@ -54,6 +54,12 @@ export interface DatosReinfo {
     votaciones: { id: string; fecha: string; etapa: string; aprobado: boolean; resultado: { si: number; no: number; abstencion: number }; fuente: { nombre: string; url: string }; bancadas: { bancada: string; si: number; no: number; abstencion: number }[]; votos: { nombre: string; bancada: string | null; voto: string }[] }[];
   }[];
   politica: { aportantes: number; aportes: number; monto: number; candidatos: number; personas: number } | null;
+  autoridades: {
+    elecciones: number[];
+    candidatos: number;
+    electos: { nombre: string; cargo: string; eleccion: number; partido: string; lugar: string; enFunciones: boolean; inscripciones: number; derechos: string[]; departamentos: string[] }[];
+    fuente: { nombre: string; url: string };
+  } | null;
   familiares: {
     djisLeidas: number;
     total: number;
@@ -437,6 +443,7 @@ export default function AppReinfo({ datos, base }: { datos: DatosReinfo; base: s
           Ver a quién aportaron y quiénes postularon <IconoPixel nombre="flecha" tamano={11} />
         </a>
       </Bloque>
+      {datos.autoridades ? <AutoridadesElectas a={datos.autoridades} alElegirDerecho={irA} /> : null}
       {datos.familiares ? <FamiliaresFuncionarios f={datos.familiares} alElegirDerecho={irA} /> : null}
       <Aviso titulo="Sólo vínculos documentados.">
         Un apellido igual no prueba parentesco: aquí sólo se cruza por número de documento con registros públicos (la ONPE y las declaraciones juradas
@@ -533,6 +540,58 @@ export default function AppReinfo({ datos, base }: { datos: DatosReinfo; base: s
   );
 
   return <Espacio mapa={mapa} capas={panelCapas} mb={mb} panel={panel} />;
+}
+
+/**
+ * Autoridades electas (JNE) que tienen ellas mismas una inscripción vigente en el REINFO, cruzadas por documento. Van con
+ * su nombre: son figuras públicas. Primero las que siguen en funciones.
+ */
+function AutoridadesElectas({ a, alElegirDerecho }: { a: NonNullable<DatosReinfo["autoridades"]>; alElegirDerecho: (codigo: string) => void }) {
+  const [hasta, setHasta] = useState(10);
+  const enFunciones = a.electos.filter((x) => x.enFunciones).length;
+  return (
+    <Bloque
+      icono="normas"
+      titulo="Autoridades electas en el REINFO"
+      id="reinfo-autoridades"
+      pista={`${n(a.electos.length)} personas con inscripción vigente fueron electas (${n(enFunciones)} siguen en funciones). Otras ${n(a.candidatos - a.electos.length)} postularon y no ganaron. Elecciones: ${a.elecciones.join(", ")}.`}
+    >
+      <ol className="space-y-1.5">
+        {/* recorte: de diez en diez, con «Ver más» abajo. */}
+        {a.electos.slice(0, hasta).map((x) => (
+          <li key={`${x.nombre}-${x.eleccion}`} className="rounded-xl border border-line px-3 py-2">
+            <p className="flex flex-wrap items-baseline justify-between gap-x-2">
+              <span className="text-meta font-semibold text-ink">{x.nombre}</span>
+              {x.enFunciones ? <span className="rounded-md bg-[rgb(var(--nat-oro)/0.18)] px-1.5 py-0.5 text-micro font-bold text-ink">En funciones</span> : null}
+            </p>
+            <p className="text-micro text-inkSoft">
+              {x.cargo} de {x.lugar}, electo en {x.eleccion} por {x.partido}
+            </p>
+            <p className="mt-1 text-micro text-ink">
+              {x.inscripciones === 1 ? "Una inscripción" : `${n(x.inscripciones)} inscripciones`} en el REINFO ({x.departamentos.join(", ")}):
+              {x.derechos.map((c) => (
+                <button key={c} type="button" onClick={() => alElegirDerecho(c)} className="ml-1 rounded border border-line px-1 font-mono text-micro text-granate hover:border-granate/60">
+                  {c}
+                </button>
+              ))}
+            </p>
+          </li>
+        ))}
+      </ol>
+      {hasta < a.electos.length ? (
+        <button type="button" onClick={() => setHasta((h) => h + 10)} className="nat-boton mt-2 inline-flex min-h-10 items-center rounded-lg border border-line px-3 text-meta font-semibold text-ink hover:border-granate/60">
+          Ver {n(Math.min(10, a.electos.length - hasta))} más
+        </button>
+      ) : null}
+      <p className="mt-3 text-micro leading-relaxed text-inkSoft">
+        Ningún congresista, senador ni diputado electo aparece en el REINFO. Ser autoridad e inscrito a la vez es legal; es un dato de interés público.{" "}
+        <a href={a.fuente.url} target="_blank" rel="noopener noreferrer" className="font-semibold text-granate hover:underline">
+          Las candidaturas, en el JNE
+        </a>
+        .
+      </p>
+    </Bloque>
+  );
 }
 
 /**

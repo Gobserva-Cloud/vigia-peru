@@ -333,5 +333,9 @@ políticos».
   autoridades y directivos (26), con su cargo y entidad; del resto van totales. **El pariente nunca se nombra**, y un
   apellido igual NO cuenta como vínculo. No apareció ningún congresista ni alcalde, pero aún faltan DJI por leer
   (ver la memoria de la captura de DJI).
+- **Autoridades electas en el REINFO** (`scripts/naturaleza/reinfo_autoridades.py`): cruce por documento con
+  `jne_candidaturas` (resultado «electo») y `jne_autoridades` (vigentes). Al 2026-12-02: 19 electos (11 alcaldes
+  distritales, 7 regidores, 1 consejero regional; 15 en funciones). Ningún congresista, senador ni diputado. Otros
+  165 inscritos postularon sin ganar. Las autoridades van con nombre: son figuras públicas.
 - **Pendiente:** las inscripciones suspendidas. Sólo están en el formulario del MINEM (`pad.minem.gob.pe/REINFO_WEB`,
   sin captcha; su publicación la manda el D.S. 009-2021-EM). Hay que leerlas con calma, página por página.

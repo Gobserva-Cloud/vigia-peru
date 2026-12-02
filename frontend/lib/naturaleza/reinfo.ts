@@ -8,6 +8,7 @@ import "server-only";
 import reinfoJson from "@/data/naturaleza/reinfo.json";
 import votacionesJson from "@/data/naturaleza/votaciones.json";
 import familiaresJson from "@/data/naturaleza/reinfo_familiares.json";
+import autoridadesJson from "@/data/naturaleza/reinfo_autoridades.json";
 import type { Fuente } from "./datos";
 
 export interface ResumenReinfo {
@@ -40,6 +41,18 @@ export interface FamiliaresReinfo {
   nombrados: { funcionario: string; cargo: string; entidad: string; leida: string | null; parentesco: string; inscripciones: number; derechos: string[]; departamentos: string[] }[];
 }
 export const familiaresReinfo = familiaresJson as unknown as FamiliaresReinfo;
+
+/** Autoridades electas que tienen ellas mismas una inscripción vigente en el REINFO (scripts/naturaleza/reinfo_autoridades.py). */
+export interface AutoridadesReinfo {
+  consultado: string;
+  fuentes: Fuente[];
+  nota: string;
+  elecciones: number[];
+  candidatos: number;
+  candidaturas: number;
+  electos: { nombre: string; cargo: string; eleccion: number; partido: string; lugar: string; en_funciones: boolean; inscripciones: number; derechos: string[]; departamentos: string[] }[];
+}
+export const autoridadesReinfo = autoridadesJson as unknown as AutoridadesReinfo;
 
 /** El día en que vence el proceso (Ley 32537), o antes si entra en vigor la Ley MAPE. */
 export const VENCE = "2026-12-31";

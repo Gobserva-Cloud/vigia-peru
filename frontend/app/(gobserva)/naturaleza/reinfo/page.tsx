@@ -3,7 +3,7 @@ import AppReinfo, { type DatosReinfo } from "@/components/naturaleza/apps/AppRei
 import { baseFija, urlCanonica } from "@/lib/gobserva";
 import { mineria } from "@/lib/naturaleza/mineria";
 import { HISTORIA_REINFO } from "@/lib/naturaleza/reinfo-historia";
-import { familiaresReinfo, reinfo, VENCE, votacionesReinfo } from "@/lib/naturaleza/reinfo";
+import { autoridadesReinfo, familiaresReinfo, reinfo, VENCE, votacionesReinfo } from "@/lib/naturaleza/reinfo";
 
 export const metadata: Metadata = {
   title: "REINFO: los mineros en formalización",
@@ -36,6 +36,14 @@ export default function Reinfo() {
     historia: HISTORIA_REINFO,
     votaciones: votacionesReinfo(),
     politica: f ? { aportantes: f.aportantes, aportes: f.aportes, monto: f.monto, candidatos: f.candidatos?.total ?? 0, personas: f.inscritos_personas } : null,
+    autoridades: autoridadesReinfo.electos.length
+      ? {
+          elecciones: autoridadesReinfo.elecciones,
+          candidatos: autoridadesReinfo.candidatos,
+          electos: autoridadesReinfo.electos.map((x) => ({ nombre: x.nombre, cargo: x.cargo, eleccion: x.eleccion, partido: x.partido, lugar: x.lugar, enFunciones: x.en_funciones, inscripciones: x.inscripciones, derechos: x.derechos, departamentos: x.departamentos })),
+          fuente: autoridadesReinfo.fuentes[0],
+        }
+      : null,
     familiares: familiaresReinfo.total
       ? {
           djisLeidas: familiaresReinfo.djis_leidas,
