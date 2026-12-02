@@ -201,7 +201,8 @@ def main() -> None:
     print("imágenes de 30 m de los lugares…")
     hasta = dt.date.today() - dt.timedelta(days=2)
     for l in lugares:
-        l["imagen"] = geobosques.mejor_fecha(l["centro"][0], l["centro"][1], hasta, 60)
+        # El día más claro de los últimos seis meses (incluye la temporada seca), no el más reciente con pocas nubes.
+        l["imagen"] = geobosques.mas_clara(l["centro"][0], l["centro"][1], hasta - dt.timedelta(days=180), hasta)
         print("  ", l["provincia"], l["departamento"], l["ha"], l["desde"], l["imagen"])
 
     anp = json.loads((DATOS / "anp.json").read_text(encoding="utf-8"))

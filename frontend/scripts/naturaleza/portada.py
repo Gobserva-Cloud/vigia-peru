@@ -101,9 +101,9 @@ def main() -> None:
     anios = [{"anio": a, "tipo": "landsat"} for a in MOSAICOS]
     hoy = dt.date.today()
     for a in range(2014, hoy.year + 1):
+        # El día más claro de la temporada seca (junio a octubre; el año en curso, hasta hoy): sin nubes chicas.
         hasta = dt.date(a, 10, 31) if a < hoy.year else hoy - dt.timedelta(days=2)
-        dias = 150 if a < hoy.year else 120
-        f = geobosques.mejor_fecha(lon, lat, hasta, dias)
+        f = geobosques.mas_clara(lon, lat, dt.date(a, 6, 1), hasta)
         print(a, f)
         if f and f["nitidez"] >= 0.75:
             anios.append({"anio": a, "tipo": "hls", "fecha": f["fecha"], "sensor": f["sensor"]})

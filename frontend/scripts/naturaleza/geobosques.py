@@ -247,6 +247,63 @@ def mejor_fecha(lon: float, lat: float, hasta: dt.date, dias: int) -> dict | Non
     return mejor
 
 
+
+CMR = "https://cmr.earthdata.nasa.gov/search/granules.json"
+
+
+def nubes_blancas(lon: float, lat: float, dia: str, sensor: str) -> float:
+    """
+    Qué parte de las cuatro teselas de zoom 10 alrededor del punto es nube (blanca: los tres colores altos y parejos) o
+    no tiene imagen, de 0 a 1. A diferencia de `nitidez`, no confunde el suelo claro de la minería (beige) con nube, así
+    que distingue un día con unas pocas nubes chicas de uno limpio.
+    """
+    x, y = tesela(lon, lat, 10)
+    malas = total = 0
+    for dx, dy in ((0, 0), (-1, 0), (0, -1), (-1, -1)):
+        try:
+            r = sesion.get(GIBS.format(s=sensor, d=dia, z=10, x=x + dx, y=y + dy), timeout=30)
+        except requests.RequestException:
+            return 1.0
+        if r.status_code != 200 or len(r.content) < 3000:
+            return 1.0
+        a = np.asarray(Image.open(io.BytesIO(r.content)).convert("RGBA")).astype(np.int16)
+        con = a[:, :, 3] > 0
+        rgb = a[:, :, :3]
+        blanco = (rgb.min(axis=2) > 175) & ((rgb.max(axis=2) - rgb.min(axis=2)) < 40) & con
+        malas += int(blanco.sum()) + int((~con).sum())
+        total += con.size
+    return malas / total
+
+
+def mas_clara(lon: float, lat: float, desde: dt.date, hasta: dt.date, candidatos: int = 20) -> dict | None:
+    """
+    El día más claro entre `desde` y `hasta` (2026-12-02; el usuario vio nubes en todas las imágenes): las pasadas de
+    Landsat y Sentinel-2 sobre el punto que NASA CMR lista con menos nubes en su recuadro de 110 km, medidas con
+    `nubes_blancas`, y la de menos nubes de todas. `mejor_fecha` se quedaba con el día más reciente que pasaba un mínimo,
+    y en noviembre (ya en lluvias) eso dejaba nubes chicas sobre el lugar.
+    """
+    vistas: dict[tuple[str, str], float] = {}
+    for corto, sensor in (("HLSS30", "S30"), ("HLSL30", "L30")):
+        try:
+            r = sesion.get(CMR, params={"short_name": corto, "point": f"{lon},{lat}", "temporal": f"{desde}T00:00:00Z,{hasta}T23:59:59Z", "cloud_cover": "0,60", "page_size": 500}, timeout=60)
+            entradas = r.json()["feed"]["entry"]
+        except (requests.RequestException, ValueError, KeyError):
+            continue
+        for e in entradas:
+            clave = (e["time_start"][:10], sensor)
+            nube = float(e.get("cloud_cover") or 100)
+            vistas[clave] = min(nube, vistas.get(clave, 100.0))
+    mejor = None
+    for (dia, sensor), _ in sorted(vistas.items(), key=lambda x: x[1])[:candidatos]:
+        f = nubes_blancas(lon, lat, dia, sensor)
+        if mejor is None or f < mejor[0] or (f == mejor[0] and dia > mejor[1]):
+            mejor = (f, dia, sensor)
+        time.sleep(0.1)
+    if mejor is None or mejor[0] > 0.25:
+        return None
+    return {"fecha": mejor[1], "sensor": mejor[2], "nitidez": round(1 - mejor[0], 3)}
+
+
 # ── Todo junto ───────────────────────────────────────────────────────────────────────────────────────────────────────
 
 def main() -> None:
