@@ -54,6 +54,7 @@ const CLAVE_INDEXNOW = "70c4458a363841ee4aef67be90cc8565";
 const ACTUALIZADA = "2026-11-27";
 // Va en la URL de los scripts de publico/: subirla al cambiarlos (Cloudflare los guarda un día en el navegador).
 const VERSION_JS = "2026-11-20a";
+const VERSION_SPONSORS = "2026-12-02a";
 const ESLOGAN = "Lo de todos, a la vista de todos.";
 
 // Una lista y no un objeto: en un objeto, JavaScript pone las claves "10" a "25" (índices) antes que "01" a "09".
@@ -309,7 +310,33 @@ const SECCIONES = [
   ["como-funciona", "Cómo funciona"],
   ["region", "Tu región"],
   ["principios", "Principios"],
+  ["apoya", "Apóyanos"],
 ];
+
+// Sponsors (2026-12-02; el usuario: «crea una SECCIÓN de SPONSORS para pedir patrocinios… un FORMULARIO, que deje datos de
+// contacto… le enviamos correo»): la página /sponsors. Formas de apoyar: [clave (la API las valida), nombre, qué hace].
+const APOYOS = [
+  ["dinero", "Aporte económico", "Mensual o por proyecto: paga los servidores, la lectura diaria de las fuentes y las secciones nuevas."],
+  ["nube", "Créditos de nube o servicios", "Servidores, mapas, almacenamiento o modelos abiertos de IA."],
+  ["datos", "Datos o acceso a fuentes", "Si tu institución publica datos, ayúdanos a leerlos mejor y más rápido."],
+  ["difusion", "Difusión o alianza", "Medios, universidades y organizaciones que lleven Gobserva a más gente."],
+  ["voluntariado", "Tiempo o conocimiento", "Desarrollo, diseño, derecho, periodismo de datos o revisión de lo que publicamos."],
+];
+// Lo que recibe quien patrocina: [ícono (pixeles.js), título, texto]. Nada que comprometa lo que se publica.
+const SPONSOR_RECIBE = [
+  ["ciudadania", "Tu nombre en esta página", "Si lo autorizas, tu logo o tu nombre aparece aquí, con la forma en que apoyas."],
+  ["cuentas", "Cuentas claras", "Te contamos en qué se usó tu aporte: qué fuentes, qué secciones y para quién."],
+  ["codigo", "Lo que se construye es de todos", "El código queda público en GitHub para que cualquiera lo revise y lo use."],
+  ["escudo", "Sin condiciones sobre los datos", "Ningún patrocinio cambia un dato ni una señal: lo que publicamos sale del Estado, con su fuente."],
+];
+const TIPOS_SPONSOR = [
+  ["empresa", "Empresa"],
+  ["persona", "Persona"],
+  ["organizacion", "Organización o fundación"],
+  ["medio", "Medio de comunicación"],
+  ["academia", "Universidad o centro de estudios"],
+];
+const MONTOS = ["Prefiero conversarlo", "Un aporte único", "Hasta S/ 500 al mes", "De S/ 500 a 2,000 al mes", "De S/ 2,000 a 10,000 al mes", "S/ 10,000 o más al mes"];
 
 /** La lectura de una región: lo que dice cada institución, sin sumar unas con otras (docs/CORRUPCION.md). */
 function ficha(datos, codigo) {
@@ -890,7 +917,122 @@ p { text-wrap: pretty; }
 
 // El modo (día o noche) antes de pintar: lo que la persona eligió con el botón (publico/interfaz.js lo guarda en este
 // navegador); si nunca eligió, noche. Es el único script en línea y la CSP lo deja correr por su hash (cabeceras()).
+const CSS_SPONSORS = `
+/* Sponsors: el botón de la cabecera, la banda de la portada y el formulario (2026-12-02). */
+.boton-sponsor { display: inline-flex; align-items: center; min-height: 2.25rem; padding: .3rem .8rem; font: 700 .75rem/1 var(--f-mono); letter-spacing: .04em; text-transform: uppercase; color: var(--sobre-lima); background: var(--lima); text-decoration: none; }
+.boton-sponsor:hover { box-shadow: var(--halo); }
+:root[data-modo="dia"] .boton-sponsor { background: var(--c-vigia); color: #FFFFFF; }
+.boton { display: inline-flex; align-items: center; gap: .6rem; min-height: 3rem; padding: .75rem 1.25rem; border: 0; font: 700 1rem/1 var(--f-texto); color: var(--sobre-fosforo); background: var(--fosforo); text-decoration: none; cursor: pointer; }
+.boton:hover { box-shadow: var(--halo); }
+.boton:active { transform: translateY(1px); }
+.boton[disabled] { opacity: .6; cursor: progress; }
+.boton .cheuron { width: .5rem; height: auto; }
+.banda-sponsor { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.5rem 2.5rem; padding: clamp(1.5rem, 4vw, 2.5rem); border: 1px solid var(--borde); background: var(--panel); }
+.banda-sponsor h2 { font: 800 clamp(1.5rem, 1.1rem + 1.6vw, 2.25rem)/1.1 var(--f-texto); font-stretch: 110%; letter-spacing: -0.02em; max-width: 24ch; }
+.sponsors-portada .marco { padding-bottom: clamp(2.5rem, 6vw, 4rem); }
+.migas { margin: 0 0 1.25rem; font: 500 var(--t-mono)/1.2 var(--f-mono); color: var(--tenue); text-transform: uppercase; letter-spacing: .06em; }
+.migas a { text-decoration: none; } .migas a:hover { color: var(--fosforo); }
+.sponsors-acciones { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem; margin: 2rem 0 0; }
+.sponsors-portada .entrada { margin-top: 1.5rem; }
+.sponsors-portada .marco { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); column-gap: clamp(2rem, 5vw, 4rem); align-items: end; }
+.sponsors-portada .marco > * { grid-column: 1; }
+.sponsors-portada .sostienes { grid-column: 2; grid-row: 1 / span 4; margin: 0; align-self: end; }
+.sostienes-calle { display: flex; align-items: flex-end; justify-content: space-between; gap: .25rem; padding: 0 .25rem; border-bottom: 4px dashed var(--suelo); }
+.sostienes-calle .puerta { flex: none; padding: 0; display: block; }
+.sostienes-calle .px-sprite { display: block; width: auto; height: 4.75rem; color: var(--px-marca); }
+.sostienes figcaption { margin-top: .75rem; font: 500 var(--t-mono)/1.5 var(--f-mono); color: var(--tenue); }
+@media (max-width: 56rem) {
+  .sponsors-portada .marco { grid-template-columns: minmax(0, 1fr); }
+  .sponsors-portada .sostienes { grid-column: 1; grid-row: auto; margin-top: 2.5rem; }
+  .sostienes-calle .px-sprite { height: 3.25rem; }
+}
+.sponsors-rejilla { display: grid; grid-template-columns: minmax(0, 20rem) minmax(0, 1fr); gap: 2rem clamp(1.5rem, 4vw, 3.5rem); align-items: start; margin-top: 2rem; }
+.recibe { position: sticky; top: 6rem; }
+.recibe h3 { font-size: 1rem; text-transform: uppercase; letter-spacing: .06em; font-family: var(--f-mono); font-weight: 600; color: var(--tenue); }
+.recibe ul { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; gap: 1.125rem; }
+.recibe li { display: flex; gap: .75rem; align-items: flex-start; padding-top: 1rem; border-top: 1px solid var(--linea); }
+.recibe .px { color: var(--fosforo); width: 1.5rem; height: 1.5rem; }
+.recibe b { display: block; font-size: .9375rem; }
+.recibe p { margin: .25rem 0 0; font-size: var(--t-caption); line-height: 1.5; color: var(--tinta-suave); }
+.sponsors-forma .formulario, .sponsors-forma .gracias { margin-top: 0; max-width: none; }
+@media (max-width: 56rem) { .sponsors-rejilla { grid-template-columns: minmax(0, 1fr); } .recibe { position: static; } .recibe ul { grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); } }
+.formulario { display: grid; gap: 1.5rem; margin-top: 2rem; max-width: 52rem; padding: clamp(1.25rem, 3vw, 2rem); border: 1px solid var(--borde); background: var(--panel); }
+.campos { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1rem 1.25rem; }
+.campo { display: grid; gap: .375rem; font-size: var(--t-small); font-weight: 600; }
+.campo input, .campo select, .campo textarea { width: 100%; min-height: 2.875rem; padding: .625rem .75rem; font: 400 1rem/1.4 var(--f-texto); color: var(--tinta); background: var(--fondo); border: 1px solid var(--borde); border-radius: 0; }
+.campo textarea { resize: vertical; min-height: 6rem; }
+.campo input:focus, .campo select:focus, .campo textarea:focus { outline: 2px solid var(--fosforo); outline-offset: 0; border-color: var(--fosforo); }
+.campo-grupo { margin: 0; padding: 0; border: 0; min-width: 0; }
+.campo-grupo legend { padding: 0; margin-bottom: .625rem; font-size: var(--t-small); font-weight: 600; }
+.campo-grupo legend small { font-weight: 400; color: var(--tenue); }
+abbr[title] { text-decoration: none; color: var(--fosforo); }
+.tipos { display: flex; flex-wrap: wrap; gap: .5rem; }
+.tipo input { position: absolute; opacity: 0; pointer-events: none; }
+.tipo span { display: inline-flex; align-items: center; min-height: 2.5rem; padding: .5rem .875rem; font-size: var(--t-small); border: 1px solid var(--borde); cursor: pointer; }
+.tipo input:checked + span { color: var(--sobre-fosforo); background: var(--fosforo); border-color: var(--fosforo); font-weight: 700; }
+.tipo input:focus-visible + span { outline: 2px solid var(--fosforo); outline-offset: 2px; }
+.opciones { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: .625rem; }
+.opcion { display: flex; gap: .75rem; align-items: flex-start; padding: .75rem .875rem; border: 1px solid var(--linea); background: var(--fondo); cursor: pointer; }
+.opcion:has(input:checked) { border-color: var(--fosforo); box-shadow: inset 0 0 0 1px var(--fosforo); }
+.opcion input { margin-top: .2rem; width: 1.125rem; height: 1.125rem; accent-color: var(--fosforo); flex: none; }
+.opcion b { display: block; font-size: var(--t-small); }
+.opcion small { display: block; margin-top: .125rem; font-size: var(--t-caption); line-height: 1.45; color: var(--tinta-suave); }
+.acepto { display: flex; gap: .75rem; align-items: flex-start; font-size: var(--t-small); color: var(--tinta-suave); }
+.acepto input { margin-top: .2rem; width: 1.125rem; height: 1.125rem; accent-color: var(--fosforo); flex: none; }
+.enviar { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; }
+.estado { margin: 0; font-size: var(--t-small); color: var(--tinta-suave); }
+.estado[data-tono="error"] { color: var(--alerta); font-weight: 600; }
+.con-error input, .con-error select, .con-error textarea, .campo-grupo.con-error .opciones, .acepto.con-error { outline: 2px solid var(--alerta); outline-offset: 2px; }
+.gracias { margin-top: 2rem; max-width: 52rem; padding: clamp(1.5rem, 4vw, 2.5rem); border: 1px solid var(--fosforo); background: var(--panel); }
+.gracias .px { width: 2.5rem; height: 2.5rem; color: var(--fosforo); margin-bottom: .75rem; }
+.gracias h3 { font-size: 1.5rem; }
+.gracias p { margin: .5rem 0 0; color: var(--tinta-suave); }
+@media (prefers-reduced-motion: no-preference) {
+  .gracias:not([hidden]) { animation: aparece .4s steps(4, end); }
+  @keyframes aparece { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+}
+@media (max-width: 40rem) { .boton-sponsor { padding: .3rem .55rem; font-size: .6875rem; } }
+`;
+
 const MODO_INICIAL = `try{var m=localStorage.getItem("gobserva-modo");if(m==="dia"||m==="noche")document.documentElement.dataset.modo=m}catch(e){}`;
+
+/** El pie de todas las páginas. `base`: «» en la portada (sus secciones son anclas), la raíz en las demás. */
+function pie(base) {
+  return `<footer class="pie">
+  <div class="marco">
+    <div>
+      <a class="marca" href="${RAIZ}/" aria-label="Gobserva, inicio">${logo("logo-pie")}</a>
+      <p class="pie-eslogan">${ESLOGAN}</p>
+      <p>Tecnología cívica desde Lima, Perú.</p>
+      <p>© 2026 Gobserva</p>
+    </div>
+    <nav aria-labelledby="pie-productos">
+      <h2 id="pie-productos">Productos</h2>
+      <ul>
+        ${PRODUCTOS.map(([, , nombre, , enlace]) => `<li><a href="${enlace}">${nombre}</a></li>`).join("\n        ")}
+      </ul>
+    </nav>
+    <nav aria-labelledby="pie-cuentas">
+      <h2 id="pie-cuentas">Cuentas claras</h2>
+      <ul>
+        <li><a href="${VIGIA}/fuentes">De dónde salen los datos</a></li>
+        <li><a href="${VIGIA}/glosario">Glosario</a></li>
+        <li><a href="${VIGIA}/privacidad">Privacidad</a></li>
+        <li><a href="${VIGIA}/app/cuanto-cuesta">Cuánto cuesta Vigía</a></li>
+        <li><a href="https://github.com/Gobserva-Cloud/vigia-peru">Código abierto</a></li>
+      </ul>
+    </nav>
+    <nav aria-labelledby="pie-gobserva">
+      <h2 id="pie-gobserva">Gobserva</h2>
+      <ul>
+        ${SECCIONES.map(([id, nombre]) => `<li><a href="${base}#${id}">${nombre}</a></li>`).join("\n        ")}
+        <li><a href="/sponsors">Sé sponsor</a></li>
+        <li><a href="/marca/gobserva-logo.svg" download>Descarga el logo</a></li>
+      </ul>
+    </nav>
+  </div>
+</footer>`;
+}
 
 function portada(datos) {
   // Los datos para portada.js: un bloque JSON que no se ejecuta (la CSP sólo deja correr los scripts propios). Sin «<»
@@ -932,7 +1074,7 @@ function portada(datos) {
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&family=Doto:wght@800&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
 <script type="application/ld+json">${JSON.stringify(ORGANIZACION)}</script>
-<style>${CSS}</style>
+<style>${CSS}${CSS_SPONSORS}</style>
 </head>
 <body>
 <a class="saltar" href="#contenido">Saltar al contenido</a>
@@ -945,6 +1087,7 @@ function portada(datos) {
       </ol>
     </nav>
     <div class="cabecera-acciones">
+      <a class="boton-sponsor" href="/sponsors">Sé sponsor</a>
       ${BOTON_MODO}
     </div>
   </div>
@@ -994,6 +1137,16 @@ function portada(datos) {
     </ul>
   </section>
 
+  <section class="marco seccion" id="apoya" aria-labelledby="t-apoya">
+    <div class="banda-sponsor">
+      <div>
+        <h2 id="t-apoya">Gobserva es gratis porque alguien lo sostiene</h2>
+        <p class="intro">Empresas, organizaciones y personas que creen que lo público debe estar a la vista de todos. Ningún patrocinio cambia lo que publicamos.</p>
+      </div>
+      <a class="boton" href="/sponsors">Quiero ser sponsor ${CHEURON}</a>
+    </div>
+  </section>
+
   <section class="marco seccion seccion-chica" aria-labelledby="t-viene">
     <h2 id="t-viene">Lo que viene</h2>
     <ul class="proximos">
@@ -1002,39 +1155,7 @@ function portada(datos) {
   </section>
 </main>
 
-<footer class="pie">
-  <div class="marco">
-    <div>
-      <a class="marca" href="${RAIZ}/" aria-label="Gobserva, inicio">${logo("logo-pie")}</a>
-      <p class="pie-eslogan">${ESLOGAN}</p>
-      <p>Tecnología cívica desde Lima, Perú.</p>
-      <p>© 2026 Gobserva</p>
-    </div>
-    <nav aria-labelledby="pie-productos">
-      <h2 id="pie-productos">Productos</h2>
-      <ul>
-        ${PRODUCTOS.map(([, , nombre, , enlace]) => `<li><a href="${enlace}">${nombre}</a></li>`).join("\n        ")}
-      </ul>
-    </nav>
-    <nav aria-labelledby="pie-cuentas">
-      <h2 id="pie-cuentas">Cuentas claras</h2>
-      <ul>
-        <li><a href="${VIGIA}/fuentes">De dónde salen los datos</a></li>
-        <li><a href="${VIGIA}/glosario">Glosario</a></li>
-        <li><a href="${VIGIA}/privacidad">Privacidad</a></li>
-        <li><a href="${VIGIA}/app/cuanto-cuesta">Cuánto cuesta Vigía</a></li>
-        <li><a href="https://github.com/Gobserva-Cloud/vigia-peru">Código abierto</a></li>
-      </ul>
-    </nav>
-    <nav aria-labelledby="pie-gobserva">
-      <h2 id="pie-gobserva">Gobserva</h2>
-      <ul>
-        ${SECCIONES.map(([id, nombre]) => `<li><a href="#${id}">${nombre}</a></li>`).join("\n        ")}
-        <li><a href="/marca/gobserva-logo.svg" download>Descarga el logo</a></li>
-      </ul>
-    </nav>
-  </div>
-</footer>
+${pie("")}
 ${json}
 <script src="/interfaz.js?v=${VERSION_JS}" defer></script>
 <script src="/mapa-peru.js?v=${VERSION_JS}" defer></script>
@@ -1042,6 +1163,160 @@ ${json}
 <script src="/animaciones.js?v=${VERSION_JS}" defer></script>
 </body>
 </html>`;
+}
+
+/**
+ * La página de sponsors: por qué apoyar, de qué formas, qué recibe quien patrocina y el formulario. El formulario lo
+ * maneja publico/sponsors.js (Turnstile y el envío a /sponsors/enviar, que este Worker reenvía a la API). Sin JavaScript
+ * no se puede enviar: se ofrece el correo.
+ */
+function paginaSponsors(env) {
+  const titulo = "Sé sponsor de Gobserva";
+  const descripcion = "Gobserva es tecnología cívica gratuita y de código público. Patrocínala con dinero, créditos de nube, datos o difusión: deja tus datos y te escribimos.";
+  const clave = escapar(env?.TURNSTILE_SITE_KEY ?? "");
+  const casillas = APOYOS.map(([k, nombre, texto]) => `<label class="opcion"><input type="checkbox" name="apoyo" value="${k}"><span><b>${nombre}</b><small>${texto}</small></span></label>`).join("\n          ");
+  return `<!doctype html>
+<html lang="es-PE" data-modo="noche">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>${MODO_INICIAL}</script>
+<title>${titulo} | Gobserva</title>
+<meta name="description" content="${descripcion}">
+<link rel="canonical" href="${RAIZ}/sponsors">
+<meta name="robots" content="index, follow">
+<meta name="color-scheme" content="dark light">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Gobserva">
+<meta property="og:locale" content="es_PE">
+<meta property="og:url" content="${RAIZ}/sponsors">
+<meta property="og:title" content="${titulo}">
+<meta property="og:description" content="${descripcion}">
+<meta property="og:image" content="${RAIZ}/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#030B07">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&family=Doto:wght@800&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<style>${CSS}${CSS_SPONSORS}</style>
+</head>
+<body>
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+<header class="cabecera">
+  <div class="marco cabecera-fila">
+    <a class="marca" href="${RAIZ}/" aria-label="Gobserva, inicio">${logo("logo-cabecera")}</a>
+    <nav class="indice" aria-label="Secciones">
+      <ol>
+        ${SECCIONES.map(([id, nombre]) => `<li><a href="${RAIZ}/#${id}">${nombre}</a></li>`).join("\n        ")}
+      </ol>
+    </nav>
+    <div class="cabecera-acciones">
+      <a class="boton-sponsor" href="#formulario" aria-current="page">Sé sponsor</a>
+      ${BOTON_MODO}
+    </div>
+  </div>
+</header>
+<main id="contenido">
+  <section class="portada sponsors-portada" aria-labelledby="titulo">
+    <div class="marco">
+      <p class="migas"><a href="${RAIZ}/">Gobserva</a> <span aria-hidden="true">/</span> Sponsors</p>
+      <h1 id="titulo">Lo de todos, <em>a la vista de todos</em>. Ayúdanos a sostenerlo.</h1>
+      <p class="entrada">Gobserva lee cada día lo que publican ${enLetras(FUENTES.length)} instituciones del Estado y lo entrega gratis, con la fuente al lado y el código público. Lo sostienen empresas, organizaciones y personas que creen en eso.</p>
+      <p class="sponsors-acciones"><a class="boton" href="#formulario">Quiero ser sponsor ${CHEURON}</a> <a class="enlace" href="${VIGIA}/app/cuanto-cuesta">Cuánto cuesta mantener Vigía</a></p>
+      <figure class="sostienes">
+        <div class="sostienes-calle" aria-hidden="true">
+          ${PRODUCTOS.map(([gente], k) => `<span class="puerta"${productoDe(PRODUCTOS[k][4])}>${personaje(gente, 3, gente === "auto" ? "px-vehiculo" : gente === "arbol" ? "px-arbol" : "", 700 * k)}</span>`).join("")}
+        </div>
+        <figcaption>Lo que sostienes: ${PRODUCTOS.map(([, , nombre]) => nombre.replace("Gobserva ", "")).join(", ").replace(/, ([^,]+)$/, " y $1")}.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="marco seccion" id="formulario" aria-labelledby="t-formulario">
+    <h2 id="t-formulario">Conversemos</h2>
+    <p class="intro">Déjanos tus datos y cuéntanos cómo te gustaría apoyar: con dinero, nube, datos, difusión o tiempo. Te escribimos en los próximos días hábiles.</p>
+    <div class="sponsors-rejilla">
+    <aside class="recibe" aria-labelledby="t-recibe">
+      <h3 id="t-recibe">Lo que recibe un sponsor</h3>
+      <ul>
+        ${SPONSOR_RECIBE.map(([i, t, x]) => `<li>${pixel(i)}<div><b>${t}</b><p>${x}</p></div></li>`).join("\n        ")}
+      </ul>
+    </aside>
+    <div class="sponsors-forma">
+    <form class="formulario" id="form-sponsor" novalidate data-sitekey="${clave}">
+      <fieldset class="campo-grupo">
+        <legend>¿Quién eres? <abbr title="obligatorio">*</abbr></legend>
+        <div class="tipos">
+          ${TIPOS_SPONSOR.map(([k, nombre], i) => `<label class="tipo"><input type="radio" name="tipo" value="${k}"${i === 0 ? " checked" : ""}><span>${nombre}</span></label>`).join("\n          ")}
+        </div>
+      </fieldset>
+      <div class="campos">
+        <label class="campo"><span>Nombre y apellido <abbr title="obligatorio">*</abbr></span><input name="nombre" autocomplete="name" required maxlength="120"></label>
+        <label class="campo"><span>Empresa u organización</span><input name="organizacion" autocomplete="organization" maxlength="160"></label>
+        <label class="campo"><span>Cargo</span><input name="cargo" autocomplete="organization-title" maxlength="120"></label>
+        <label class="campo"><span>Correo <abbr title="obligatorio">*</abbr></span><input name="email" type="email" autocomplete="email" inputmode="email" required maxlength="254"></label>
+        <label class="campo"><span>Teléfono o WhatsApp</span><input name="telefono" type="tel" autocomplete="tel" inputmode="tel" maxlength="20" placeholder="+51 999 999 999"></label>
+        <label class="campo"><span>País o ciudad</span><input name="pais" autocomplete="address-level2" maxlength="80"></label>
+      </div>
+      <fieldset class="campo-grupo" data-campo="apoyo">
+        <legend>¿Cómo te gustaría apoyar? <abbr title="obligatorio">*</abbr> <small>Marca una o varias.</small></legend>
+        <div class="opciones">
+          ${casillas}
+        </div>
+      </fieldset>
+      <div class="campos">
+        <label class="campo"><span>Monto que imaginas</span><select name="monto">${MONTOS.map((m) => `<option>${m}</option>`).join("")}</select></label>
+      </div>
+      <label class="campo"><span>Tu mensaje</span><textarea name="mensaje" rows="4" maxlength="2000" placeholder="Qué te gustaría apoyar, una sección, una región, un plazo…"></textarea></label>
+      <label class="acepto"><input type="checkbox" name="acepta" required><span>Acepto que Gobserva use estos datos sólo para responderme sobre el patrocinio (Ley 29733). <a class="enlace" href="${VIGIA}/privacidad">Cómo cuidamos tus datos</a></span></label>
+      <div class="cf-turnstile" data-sitekey="${clave}" data-theme="auto" data-language="es" data-action="sponsors"></div>
+      <div class="enviar">
+        <button class="boton" type="submit">Enviar ${CHEURON}</button>
+        <p class="estado" id="estado" role="status" aria-live="polite"></p>
+      </div>
+      <noscript><p class="estado">Para enviar el formulario hace falta JavaScript. Escríbenos a <a class="enlace" href="mailto:hello@gobserva.cloud">hello@gobserva.cloud</a>.</p></noscript>
+    </form>
+    <div class="gracias" id="gracias" hidden tabindex="-1">
+      ${pixel("escudo")}
+      <h3>¡Gracias! Recibimos tus datos.</h3>
+      <p id="gracias-texto">Te escribimos en los próximos días hábiles. Si es urgente: <a class="enlace" href="mailto:hello@gobserva.cloud">hello@gobserva.cloud</a>.</p>
+    </div>
+    </div>
+    </div>
+  </section>
+</main>
+${pie(`${RAIZ}/`)}
+<script src="/interfaz.js?v=${VERSION_JS}" defer></script>
+<script src="/sponsors.js?v=${VERSION_SPONSORS}" defer></script>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+</body>
+</html>`;
+}
+
+/** El formulario de /sponsors, a la API (POST /gobserva/sponsors) con la IP de la persona y su token de Turnstile. */
+async function enviarSponsor(request, env) {
+  const json = (cuerpo, status) => new Response(JSON.stringify(cuerpo), { status, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" } });
+  if (request.method !== "POST") return json({ error: "metodo" }, 405);
+  const cuerpo = await request.text();
+  if (cuerpo.length > 16000) return json({ error: "muy_largo" }, 413);
+  try {
+    const r = await fetch(`${env.VIGIA_API_URL}/v1/gobserva/sponsors`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "cf-turnstile-response": request.headers.get("cf-turnstile-response") ?? "",
+        "x-vigia-ip": request.headers.get("cf-connecting-ip") ?? "",
+      },
+      body: cuerpo,
+      signal: AbortSignal.timeout(20000),
+    });
+    return new Response(await r.text(), { status: r.status, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" } });
+  } catch {
+    return json({ error: "no_enviado", detail: "No pudimos enviar tu pedido. Escríbenos a hello@gobserva.cloud." }, 502);
+  }
 }
 
 // Los rastreadores de entrenamiento de IA, fuera (la misma lista que el robots.txt de Vigía); los buscadores, bienvenidos.
@@ -1078,6 +1353,7 @@ Sitemap: ${RAIZ}/sitemap.xml
 const SITEMAP = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
 <url><loc>${RAIZ}/</loc><lastmod>${ACTUALIZADA}</lastmod><image:image><image:loc>${RAIZ}/og.png</image:loc></image:image></url>
+<url><loc>${RAIZ}/sponsors</loc><lastmod>2026-12-02</lastmod></url>
 </urlset>
 `;
 
@@ -1094,6 +1370,21 @@ const csp = (hashModo) =>
 
 // El hash de MODO_INICIAL se calcula una vez, al primer pedido: si alguien cambia el script, la CSP lo sigue sola.
 let CABECERAS = null;
+// La de /sponsors suma el widget de Turnstile (su script y su marco) y el envío a este mismo dominio.
+const cspSponsors = (hashModo) =>
+  `default-src 'none'; script-src 'self' 'sha256-${hashModo}' https://challenges.cloudflare.com https://static.cloudflareinsights.com; ` +
+  "frame-src https://challenges.cloudflare.com; connect-src 'self' https://cloudflareinsights.com; " +
+  "style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; " +
+  `img-src 'self' data: ${VIGIA}; base-uri 'none'; form-action 'self'; frame-ancestors 'none'`;
+let CABECERAS_SPONSORS = null;
+async function cabecerasSponsors() {
+  if (!CABECERAS_SPONSORS) {
+    const d = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(MODO_INICIAL)));
+    CABECERAS_SPONSORS = { ...SEGURIDAD, "Content-Security-Policy": cspSponsors(btoa(String.fromCharCode(...d))) };
+  }
+  return CABECERAS_SPONSORS;
+}
+
 async function cabeceras() {
   if (!CABECERAS) {
     const d = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(MODO_INICIAL)));
@@ -1120,6 +1411,15 @@ export default {
         return texto(ROBOTS, "text/plain; charset=utf-8");
       case "/sitemap.xml":
         return texto(SITEMAP, "application/xml; charset=utf-8");
+      case "/sponsors":
+        return new Response(paginaSponsors(env), { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=600", ...(await cabecerasSponsors()) } });
+      case "/sponsors/enviar":
+        return enviarSponsor(request, env);
+      case "/sponsor":
+      case "/patrocinio":
+      case "/patrocinios":
+      case "/patrocinadores":
+        return Response.redirect(`${RAIZ}/sponsors`, 301);
       case `/${CLAVE_INDEXNOW}.txt`:
         return texto(CLAVE_INDEXNOW, "text/plain; charset=utf-8");
       default:

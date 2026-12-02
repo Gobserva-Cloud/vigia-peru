@@ -10,7 +10,11 @@
   "assets": { "directory": "./publico" },
   // De dónde saca la portada las cifras de cada región (worker.js, datosRegiones): la API de Vigía, que atiende a este
   // Worker porque su zona (gobserva.cloud) está en WORKERS_PROPIOS.
-  "vars": { "VIGIA_API_URL": "https://vigia-api.vigiaperu.workers.dev" },
+  "vars": {
+    "VIGIA_API_URL": "https://vigia-api.vigiaperu.workers.dev",
+    // La clave pública del widget de Turnstile del formulario de /sponsors (la misma de la web: cubre gobserva.cloud).
+    "TURNSTILE_SITE_KEY": "0x4AAAAAAFKxZwS7WAAuBVdT"
+  },
   "routes": [
     { "pattern": "gobserva.cloud", "custom_domain": true },
     { "pattern": "www.gobserva.cloud", "custom_domain": true }

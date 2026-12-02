@@ -6,7 +6,8 @@ import { pool } from "../lib/db.js";
 import { exigirCaptcha, limiteEscritura } from "../lib/antibots.js";
 import { SIN_CACHE, cachePublico } from "../lib/http.js";
 import { mpPublicKey } from "../lib/mercadopago.js";
-import { correoAbierto } from "../lib/correo.js";
+import { RESPONDER_A, armarCorreo, correoAbierto, enviarCorreo, llegaCorreo } from "../lib/correo.js";
+import { registrar } from "../lib/registro.js";
 import { LIMITES_ABIERTO, LIMITES_GRATIS, cobrosEnPausa, cupoFundadorLibre, esProductoPago, leerConfig, planesDe } from "../lib/gobservaPlanes.js";
 import { pausarPorToken } from "../lib/gobservaAlertas.js";
 import { getPagosConfig } from "./contribuciones.js";
@@ -140,4 +141,119 @@ gobservaRouter.post("/alertas/pausar", limiteEscritura, async (c) => {
   c.header("Cache-Control", SIN_CACHE);
   const r = await pausarPorToken(c.req.query("t") ?? "");
   return r ? c.json({ ok: true, ...r }) : c.json({ error: "no_encontrado", detail: "Ese enlace ya no sirve. Entra a tu cuenta para ver tus alertas." }, 404);
+});
+
+// ─── POST /gobserva/sponsors ─────────────────────────────────────────────────────────────────────────────────────────
+/**
+ * Quien quiere patrocinar Gobserva (la página gobserva.cloud/sponsors, 2026-12-02; el usuario: «una sección de
+ * formulario, que deje datos de contacto… le enviamos correo»). La portada de gobserva.cloud reenvía el formulario con la
+ * IP de la persona (x-vigia-ip, sólo de un Worker propio) y su token de Turnstile.
+ *
+ * Avisa al equipo en hello@gobserva.cloud con todos los datos y, si el correo ya llega a cualquiera, le confirma a la
+ * persona. Además lo guarda en `gobserva_sponsors` (migración 447) cuando la tabla existe: sin ella, el correo al equipo es
+ * el registro, y si ese correo falla se responde error para que la persona vuelva a intentar o escriba directo.
+ */
+const APOYOS = ["dinero", "nube", "datos", "difusion", "voluntariado", "otro"] as const;
+const TEXTO_APOYO: Record<(typeof APOYOS)[number], string> = {
+  dinero: "Aporte económico",
+  nube: "Créditos de nube o servicios",
+  datos: "Datos o acceso a fuentes",
+  difusion: "Difusión o alianza",
+  voluntariado: "Tiempo o conocimiento",
+  otro: "Otra forma",
+};
+const TIPOS_SPONSOR = { empresa: "Empresa", persona: "Persona", organizacion: "Organización o fundación", medio: "Medio de comunicación", academia: "Universidad o centro de estudios" } as const;
+
+const Sponsor = z.object({
+  tipo: z.enum(["empresa", "persona", "organizacion", "medio", "academia"]),
+  nombre: z.string().trim().min(2).max(120),
+  organizacion: opcional(160),
+  cargo: opcional(120),
+  email: z.string().trim().toLowerCase().max(254).email(),
+  telefono: z
+    .string()
+    .trim()
+    .optional()
+    .transform((v) => (v ? v.replace(/[\s-]/g, "") : undefined))
+    .refine((v) => v === undefined || /^\+?\d{7,15}$/.test(v), { message: "telefono" }),
+  pais: opcional(80),
+  apoyo: z.array(z.enum(APOYOS)).min(1).max(APOYOS.length),
+  monto: opcional(60),
+  mensaje: z.string().trim().max(2000).optional().transform((v) => (v ? v : undefined)),
+  origen: opcional(200),
+  acepta: z.literal(true, { errorMap: () => ({ message: "acepta" }) }),
+});
+
+gobservaRouter.post("/sponsors", limiteEscritura, exigirCaptcha, async (c) => {
+  c.header("Cache-Control", SIN_CACHE);
+  const p = Sponsor.safeParse(await c.req.json().catch(() => null));
+  if (!p.success) {
+    const campos = [...new Set(p.error.issues.map((i) => String(i.path[0] ?? i.message)))];
+    return c.json({ error: "invalid_body", campos }, 400);
+  }
+  const s = p.data;
+  const apoyo = s.apoyo.map((a) => TEXTO_APOYO[a]);
+  const detalle: [string, string][] = [
+    ["Quién", `${s.nombre}${s.cargo ? `, ${s.cargo}` : ""}`],
+    ["Tipo", TIPOS_SPONSOR[s.tipo]],
+    ...(s.organizacion ? [["Organización", s.organizacion] as [string, string]] : []),
+    ["Correo", s.email],
+    ...(s.telefono ? [["Teléfono", s.telefono] as [string, string]] : []),
+    ...(s.pais ? [["Lugar", s.pais] as [string, string]] : []),
+    ["Cómo quiere apoyar", apoyo.join(", ")],
+    ...(s.monto ? [["Monto que imagina", s.monto] as [string, string]] : []),
+  ];
+
+  // 1. Guardar, si la tabla ya está (migración 447). Sin ella sigue: el correo al equipo es el registro.
+  let guardado = false;
+  try {
+    await pool.query(
+      `INSERT INTO gobserva_sponsors (tipo, nombre, organizacion, cargo, email, telefono, pais, apoyo, monto, mensaje, origen)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)`,
+      [s.tipo, s.nombre, s.organizacion ?? null, s.cargo ?? null, s.email, s.telefono ?? null, s.pais ?? null, s.apoyo, s.monto ?? null, s.mensaje ?? null, s.origen ?? null],
+    );
+    guardado = true;
+  } catch (e) {
+    if ((e as { code?: string }).code !== "42P01") registrar("WARNING", `[sponsors] no se guardó: ${(e as Error).message}`);
+  }
+
+  // 2. El aviso al equipo (llega siempre: es a @gobserva.cloud).
+  const aviso = armarCorreo({
+    producto: "sponsors",
+    titular: `Nuevo interesado en patrocinar: ${s.organizacion ?? s.nombre}`,
+    bajada: "Dejó sus datos en gobserva.cloud/sponsors. Respóndele a su correo.",
+    detalle,
+    parrafos: s.mensaje ? [`Su mensaje: ${s.mensaje}`] : [],
+    pie: [guardado ? "También quedó guardado en la tabla gobserva_sponsors." : "Este correo es el único registro: la tabla gobserva_sponsors todavía no existe."],
+  });
+  try {
+    await enviarCorreo({ para: RESPONDER_A, asunto: `Sponsor: ${s.organizacion ?? s.nombre} (${TIPOS_SPONSOR[s.tipo]})`, ...aviso });
+  } catch (e) {
+    registrar("WARNING", `[sponsors] no salió el aviso al equipo: ${(e as Error).message}`);
+    if (!guardado) return c.json({ error: "no_enviado", detail: `No pudimos registrar tu pedido. Escríbenos a ${RESPONDER_A}.` }, 503);
+  }
+
+  // 3. La confirmación a la persona, sólo si el correo ya llega a cualquiera.
+  let confirmado = false;
+  if (await llegaCorreo(s.email)) {
+    const gracias = armarCorreo({
+      producto: "sponsors",
+      titular: `Gracias, ${s.nombre.split(" ")[0]}`,
+      bajada: "Recibimos tu interés en patrocinar Gobserva.",
+      parrafos: [
+        "Te escribiremos en los próximos días hábiles para conversar cómo quieres apoyar y qué haríamos juntos.",
+        "Gobserva es tecnología cívica, gratuita y con el código público: tu apoyo mantiene los datos del Estado a la vista de todos. Ningún patrocinio cambia lo que publicamos.",
+      ],
+      detalle,
+      boton: { texto: "Ver Gobserva", enlace: "https://gobserva.cloud" },
+      pie: [`Si no fuiste tú, ignora este correo. Para cualquier cosa: ${RESPONDER_A}.`],
+    });
+    try {
+      await enviarCorreo({ para: s.email, asunto: "Recibimos tu interés en patrocinar Gobserva", ...gracias });
+      confirmado = true;
+    } catch (e) {
+      registrar("WARNING", `[sponsors] no salió la confirmación: ${(e as Error).message}`);
+    }
+  }
+  return c.json({ ok: true, confirmado }, 201);
 });
