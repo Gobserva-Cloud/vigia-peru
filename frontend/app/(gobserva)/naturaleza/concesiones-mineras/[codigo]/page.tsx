@@ -12,7 +12,7 @@ export async function generateMetadata(props: { params: Promise<{ codigo: string
   const { codigo } = await props.params;
   return {
     title: `Concesión minera ${codigo}`,
-    description: `La concesión minera ${codigo} del catastro del INGEMMET: su estado, sus hectáreas, desde cuándo existe, con qué se cruza y el lugar año por año desde el satélite. Sin nombres de personas.`,
+    description: `La concesión minera ${codigo} del catastro del INGEMMET: su estado, sus hectáreas, desde cuándo existe, con qué se cruza y el lugar año por año desde el satélite. Las personas, con un apellido tapado.`,
     alternates: { canonical: urlCanonica("naturaleza", `/concesiones-mineras/${codigo}`) },
   };
 }

@@ -95,7 +95,7 @@ export default async function Comparar(
       { clave: "areas", texto: "Áreas protegidas", unidad: "áreas", icono: "areas" },
       { clave: "hectareasProtegidas", texto: "Superficie de sus áreas protegidas (hasta)", unidad: "ha", icono: "areas" },
       { clave: "sanciones", texto: "Sanciones ambientales (OSINFOR y OEFA)", unidad: "sanciones", icono: "quien" },
-      { clave: "reinfo", texto: "Mineros en formalización (REINFO)", unidad: "inscritos", icono: "mineria" },
+      { clave: "reinfo", texto: "Inscripciones en el REINFO", unidad: "inscripciones", icono: "mineria" },
       { clave: "especies", texto: "Especies con ficha vistas en la región", unidad: "especies", icono: "flora" },
       { clave: "comunidades", texto: "Comunidades nativas y campesinas", unidad: "comunidades", icono: "lugar" },
       { clave: "convenios", texto: "Convenios de conservación vigentes", unidad: "convenios", icono: "areas" },
@@ -115,7 +115,7 @@ export default async function Comparar(
           clave: d.ubigeo,
           nombre: d.nombre,
           detalle: d.region,
-          valores: { alertas: d.alertas, ultima: d.ultima, puesto: d.puestoPais, focos: q.focos.n, sitios: q.mineria.sitios, zonaMinera: q.mineria.zona?.ha ?? null, especies: q.especies.length },
+          valores: { alertas: d.alertas, ultima: d.ultima, puesto: d.puestoPais, focos: q.focos.n, sitios: q.mineria.sitios, zonaMinera: q.mineria.cerca.ha, especies: q.especies.length },
         };
       });
     medidas = [
@@ -123,7 +123,7 @@ export default async function Comparar(
       { clave: "ultima", texto: "Alertas en la última entrega", unidad: "alertas", icono: "alerta" },
       { clave: "focos", texto: "Focos de calor a 25 km, en 7 días", unidad: "focos", icono: "incendios" },
       { clave: "sitios", texto: "Sitios de minería ilegal a 25 km", unidad: "sitios", icono: "mineria" },
-      { clave: "zonaMinera", texto: "Minería vista por el satélite en su zona", unidad: "ha", icono: "mineria" },
+      { clave: "zonaMinera", texto: "Minería en la Amazonía a unos 25 km (satélite)", unidad: "ha", icono: "mineria" },
       { clave: "especies", texto: "Especies con ficha vistas cerca", unidad: "especies", icono: "flora" },
     ];
     fuentes = "Geobosques (MINAM), NASA FIRMS, SERNANP, Amazon Mining Watch e iNaturalist. Lo de alrededor se mide a 25 km del centro del distrito.";

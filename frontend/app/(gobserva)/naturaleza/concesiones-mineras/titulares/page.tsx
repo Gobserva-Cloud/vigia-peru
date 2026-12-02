@@ -88,7 +88,7 @@ export default async function TitularesMineros(props: { searchParams?: Promise<{
             <IconoPixel nombre="alerta" tamano={13} className="text-granate" /> Cómo se lee
           </p>
           <p>Una empresa va con su nombre. Una persona natural, con el apellido paterno, el materno tapado («•••») y sus nombres, como en Vigía.</p>
-          <p>Una familia son dos a nueve personas con los mismos dos apellidos: casi siempre hermanos, a veces coincidencia. Se agrupan por los dos apellidos, pero sólo se muestra el paterno.</p>
+          <p>Una familia son dos a nueve personas con los mismos dos apellidos: pueden ser parientes o una coincidencia. Se agrupan por los dos apellidos, pero sólo se muestra el paterno.</p>
           <p>Tener concesiones es legal: es un derecho a explorar o explotar, no una mina en operación.</p>
         </div>
       }

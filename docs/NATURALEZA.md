@@ -283,3 +283,27 @@ El usuario: «busquemos datasets, imágenes… de animales, flora, fauna» y, al
 | Focos de 2025 | El archivo de la NASA pesa la mitad que el de 2024: falta confirmar que esté completo. |
 | Derrames, calidad de agua, decomisos | Sin dato abierto o desactualizado. |
 | Revisión legal de las leyes | Sin revisar por un abogado. |
+
+## Auditoría de los datos de minería (2026-12-02)
+
+Pedido: «¿no hay datos inventados o falsos, sobre todo en minería?». Resultado: **ningún dato inventado** (sin semillas,
+sin `Math.random`; cada JSON tiene su script; el total del REINFO y el conteo del catastro coinciden con la fuente en
+vivo). Sí había **lecturas falsas de datos reales**, corregidas:
+
+- **Regiones fuera de la Amazonía** salían «sin minería» (Amazon Mining Watch sólo mide la Amazonía). Ahora la ficha da
+  toda la minería del departamento con MapBiomas (`mineriaPaisHa`, el puesto va por esa cifra) y, aparte, la de la
+  Amazonía.
+- **«Ni el SERNANP ni el satélite registran minería a 25 km»** se decía mirando sólo los 6 mayores focos. Ahora
+  `lib/naturaleza/mineria-grilla.ts` suma la grilla de 0,15° (`mineriaCerca`, aproximado) y el texto dice qué mide.
+- **REINFO: 22,599 son inscripciones**, no mineros (unos 15,600 RUC distintos: 8,122 personas y 7,478 empresas).
+- **Sitios del SERNANP**: 20 activos dentro de áreas (no 22) y cada sitio en el departamento donde cae
+  (`lib/naturaleza/geo-departamentos.ts`), no en todos los que toca su área.
+- **Ranking de titulares**: fuera quienes no tienen ninguna concesión titulada ni en trámite (el MTC salía primero con
+  1,317 derechos de otro estado). La ficha ya no llama «titulada» a lo que no lo es.
+- **Rótulos**: la cifra del satélite es «legal e ilegal»; «casi siempre hermanos» y «sin nombres» quitados donde no eran
+  ciertos; «S/ 10,000 o más»; 3 700 pedidos por año (no 4 000); OEFA «fiscalización ambiental, hasta abril de 2024»;
+  sin porcentaje de candidatos hasta recalcular el total por elección (hoy mezcla elecciones).
+
+Pendiente: recalcular el total de candidatos por elección en `mineria_financia.py` (hace falta la copia de ONPE), las
+~15 entidades que la heurística de `titulares_mineros.py` toma por personas, y que «Concesiones alrededor» no se cuente a
+sí misma.

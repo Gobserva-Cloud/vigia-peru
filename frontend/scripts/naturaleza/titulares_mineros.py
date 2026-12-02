@@ -330,7 +330,7 @@ def procesar(filas: list[dict]) -> None:
         "consultado": hoy(),
         "fuente": {"nombre": "INGEMMET, catastro minero (GEOCATMIN)", "url": "https://geocatmin.ingemmet.gob.pe/geocatmin/"},
         "nota": ("Una empresa va con su nombre; una persona natural, con el apellido paterno, el materno tapado y sus nombres, como "
-                 "en Vigía. Una familia son dos o más personas con los mismos dos apellidos (casi siempre hermanos): se agrupan "
+                 "en Vigía. Una familia son dos o más personas con los mismos dos apellidos (parientes o coincidencia): se agrupan "
                  "por los dos, pero sólo se muestra el paterno. Dos personas distintas pueden llamarse igual. Tener concesiones "
                  "es legal: es un derecho a explorar o explotar, no una mina en operación."),
         "totales": {"titulares": len(tit), "empresas": sum(1 for r in tit.values() if r["tipo"] == "e"), "personas": sum(1 for r in tit.values() if r["tipo"] == "p"),

@@ -36,7 +36,7 @@ export default async function QuienResponde() {
     { ruta: "/normas", titulo: "Normas y metas", cifra: `${numero(normas.normas.length)} normas recientes`, texto: "Lo que el país prometió ante el mundo y las normas ambientales que publica El Peruano.", icono: "normas", procedencia: "normas" },
     { ruta: "/normas?ver=votos", titulo: "Congreso", cifra: `${numero(nVotaciones)} votaciones de ${numero(votaciones.leyes.length)} leyes`, texto: "Cómo votó cada bancada las leyes forestal y mineras, voto por voto, según el acta.", icono: "normas", procedencia: "votaciones" },
     ...(mineria.financia
-      ? [{ ruta: "/aportes", titulo: "Aportes políticos", cifra: `${numero(mineria.financia.aportantes)} aportantes del REINFO`, texto: "Cuántos mineros en formalización figuran como aportantes de partidos, sólo en totales.", icono: "mineria" as const, procedencia: "aportes" as const }]
+      ? [{ ruta: "/aportes", titulo: "Aportes políticos", cifra: `${numero(mineria.financia.aportantes)} aportantes del REINFO`, texto: "Qué inscritos del REINFO figuran como aportantes de partidos, con las personas de apellido tapado.", icono: "mineria" as const, procedencia: "aportes" as const }]
       : []),
   ];
 

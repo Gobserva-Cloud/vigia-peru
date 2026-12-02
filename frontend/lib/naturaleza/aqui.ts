@@ -6,56 +6,18 @@
  */
 import "server-only";
 import poligonosJson from "@/data/naturaleza/anp_poligonos.json";
-import mapaJson from "@/data/naturaleza/regiones_mapa.json";
-import siluetaJson from "@/data/naturaleza/silueta.json";
 import { alertas } from "./datos";
 import { especiesPorId, lugaresDe } from "./especies";
 import { enCaja, enForma, type Forma } from "./geo";
+import { departamentoEn, km } from "./geo-departamentos";
+import { mineriaCerca } from "./mineria-grilla";
 import { mineria } from "./mineria";
 import { regiones } from "./regiones";
 import { anp, incendios } from "./resumen";
 
-const silueta = siluetaJson as unknown as { oeste: number; norte: number; escala: number };
-const mapa = mapaJson as unknown as { regiones: Record<string, { camino: string; caja: [number, number, number, number] }> };
 const RADIO_KM = 25;
-
-/** Los polígonos de cada departamento, de su camino SVG de vuelta a longitud y latitud. */
-let poligonos: { ubigeo: string; caja: [number, number, number, number]; anillos: [number, number][][] }[] | null = null;
-function departamentos() {
-  if (poligonos) return poligonos;
-  poligonos = Object.entries(mapa.regiones).map(([ubigeo, r]) => ({
-    ubigeo,
-    caja: r.caja,
-    anillos: r.camino
-      .split("M")
-      .filter(Boolean)
-      .map((parte) =>
-        parte
-          .replace(/Z/g, "")
-          .split("L")
-          .map((p) => p.trim().split(/\s+/).map(Number))
-          .filter((p) => p.length === 2 && p.every(Number.isFinite))
-          .map(([x, y]): [number, number] => [x / silueta.escala + silueta.oeste, silueta.norte - y / silueta.escala]),
-      ),
-  }));
-  return poligonos;
-}
-
-function dentro(lon: number, lat: number, anillo: [number, number][]): boolean {
-  let d = false;
-  for (let i = 0, j = anillo.length - 1; i < anillo.length; j = i++) {
-    const [xi, yi] = anillo[i];
-    const [xj, yj] = anillo[j];
-    if (yi > lat !== yj > lat && lon < ((xj - xi) * (lat - yi)) / (yj - yi) + xi) d = !d;
-  }
-  return d;
-}
-
-/** Kilómetros entre dos puntos (lo bastante exacto a esta escala). */
-export function km(lon1: number, lat1: number, lon2: number, lat2: number): number {
-  const kx = 111.32 * Math.cos(((lat1 + lat2) / 2) * (Math.PI / 180));
-  return Math.hypot((lon2 - lon1) * kx, (lat2 - lat1) * 110.57);
-}
+// La distancia la usan también derechos.ts y otros.
+export { km };
 
 const limites = (poligonosJson as unknown as { areas: Record<string, Forma> }).areas;
 /** El área protegida que contiene el punto: el rectángulo descarta rápido y el límite (simplificado a unos 220 m) decide. La más chica, si hay varias. */
@@ -75,14 +37,23 @@ export interface Aqui {
   area: { codigo: string; nombre: string; categoria: string; hectareas: number; perdidaHa: number | null; perdidaAnio: number | null; sitiosMineria: number } | null;
   areaCercana: { codigo: string; nombre: string; km: number; hacia: string } | null;
   focos: { n: number; masCercanoKm: number | null; ultimo: string | null };
-  mineria: { sitios: number; activos: number; masCercano: { lugar: string | null; tipo: string; estado: string; km: number } | null; zona: { provincia: string; ha: number; km: number } | null };
+  mineria: {
+    sitios: number;
+    activos: number;
+    masCercano: { lugar: string | null; tipo: string; estado: string; km: number } | null;
+    /** Uno de los seis mayores focos mineros de la Amazonía (Amazon Mining Watch) a 40 km o menos: sus hectáreas son las de su cuadro de 0,25°, no las de la provincia. */
+    zona: { provincia: string; ha: number; km: number } | null;
+    /** La minería que el satélite ve a unos 25 km (la grilla de Amazon Mining Watch; sólo la Amazonía). */
+    cerca: { ha: number; km: number | null };
+  };
   especies: { id: number; nombre: string; cientifico: string; estado: string | null; amenazada: boolean; foto: string; n: number }[];
   /** Lo anterior en una frase. */
   frase: string;
 }
 
 export function aqui(lon: number, lat: number): Aqui {
-  const dep = departamentos().find((d) => enCaja(lon, lat, d.caja) && d.anillos.some((a) => dentro(lon, lat, a))) ?? null;
+  const depUbigeo = departamentoEn(lon, lat);
+  const dep = depUbigeo ? { ubigeo: depUbigeo } : null;
   const r = dep ? regiones().find((x) => x.ubigeo === dep.ubigeo) ?? null : null;
 
   // El distrito con alertas donde cae: entre los que lo tienen en su caja, el de centro más cercano.
@@ -131,6 +102,7 @@ export function aqui(lon: number, lat: number): Aqui {
       activos: sitios.filter((x) => /activ/i.test(x.s.estado)).length,
       masCercano: sitios[0] ? { lugar: sitios[0].s.lugar, tipo: sitios[0].s.tipo, estado: sitios[0].s.estado, km: Math.round(sitios[0].d * 10) / 10 } : null,
       zona: zona ? { provincia: zona.z.provincia ?? zona.z.departamento ?? "la Amazonía", ha: zona.z.ha, km: Math.round(zona.d) } : null,
+      cerca: mineriaCerca(lon, lat, RADIO_KM),
     },
     especies: vistas.slice(0, 6),
     frase: partes.join(" "),

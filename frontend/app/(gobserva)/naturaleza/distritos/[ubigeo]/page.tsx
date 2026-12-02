@@ -78,13 +78,11 @@ export default async function FichaDistrito(props: { params: Promise<{ ubigeo: s
     },
     {
       icono: "mineria",
-      titulo: q.mineria.sitios ? `${numero(q.mineria.sitios)} ${q.mineria.sitios === 1 ? "sitio" : "sitios"} de minería ilegal cerca` : q.mineria.zona ? "Zona minera cerca" : "Sin minería registrada cerca",
+      titulo: q.mineria.sitios ? `${numero(q.mineria.sitios)} ${q.mineria.sitios === 1 ? "sitio" : "sitios"} de minería ilegal cerca` : q.mineria.cerca.ha ? "Minería cerca" : "Sin minería registrada cerca",
       texto: q.mineria.sitios
-        ? `Registrados por el SERNANP a 25 km; ${numero(q.mineria.activos)} ${q.mineria.activos === 1 ? "activo" : "activos"}.${q.mineria.zona ? ` El satélite ve ${hectareas(q.mineria.zona.ha)} de minería en ${q.mineria.zona.provincia}.` : ""}`
-        : q.mineria.zona
-          ? `El satélite ve ${hectareas(q.mineria.zona.ha)} de minería en ${q.mineria.zona.provincia}, a unos ${numero(q.mineria.zona.km)} km.`
-          : "Ni el SERNANP ni el satélite registran minería a 25 km del centro.",
-      href: q.mineria.sitios || q.mineria.zona ? "/mineria-ilegal?desde=distritos" : undefined,
+        ? `Registrados por el SERNANP a 25 km; ${numero(q.mineria.activos)} ${q.mineria.activos === 1 ? "activo" : "activos"}.${q.mineria.cerca.ha ? ` El satélite ve unas ${hectareas(q.mineria.cerca.ha)} de minería a unos 25 km.` : ""}`
+        : q.mineria.cerca.ha ? `El satélite ve unas ${hectareas(q.mineria.cerca.ha)} de minería a unos 25 km a la redonda (Amazon Mining Watch).` : "El SERNANP no registra sitios a 25 km, y Amazon Mining Watch, que mide la Amazonía, no ve minería cerca.",
+      href: q.mineria.sitios || q.mineria.cerca.ha ? "/mineria-ilegal?desde=distritos" : undefined,
     },
   ];
 

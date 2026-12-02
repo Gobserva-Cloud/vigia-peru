@@ -38,7 +38,7 @@ MINIMO = 1  # desde que cada persona sale con un apellido tapado, los grupos se 
 TAPA = "•••"  # la misma marca que usa Vigía (backend/api/src/lib/privacidad.ts)
 PARTICULAS = {"DE", "DEL", "LA", "LAS", "LOS", "SAN", "SANTA", "Y", "VDA", "VDA."}
 TIPOS = {"F": "En dinero", "E": "En especie"}
-RANGOS = [(0, 500, "Hasta S/ 500"), (500, 2000, "De S/ 500 a 2,000"), (2000, 10000, "De S/ 2,000 a 10,000"), (10000, float("inf"), "Más de S/ 10,000")]
+RANGOS = [(0, 500, "Hasta S/ 500"), (500, 2000, "De S/ 500 a 2,000"), (2000, 10000, "De S/ 2,000 a 10,000"), (10000, float("inf"), "S/ 10,000 o más")]
 
 
 def organizacion_limpia(t: str | None) -> str:

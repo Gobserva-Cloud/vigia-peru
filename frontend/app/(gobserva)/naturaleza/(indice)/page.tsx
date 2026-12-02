@@ -92,7 +92,7 @@ export default async function PortadaNaturaleza() {
       encuadre: "center 40%",
     },
     { ruta: "/deforestacion", titulo: "Deforestación", icono: "deforestacion", cifra: `${numero(a.alertas)} alertas en ${a.anio}`, texto: "Lo que ven los satélites cada semana, por región y distrito.", foto: f.deforestacion },
-    { ruta: "/mineria-ilegal", titulo: "Minería ilegal", icono: "mineria", cifra: hectareas(mineria.amw.ha), texto: "De minería de oro en la Amazonía, y cómo avanza año a año.", foto: f.mineria },
+    { ruta: "/mineria-ilegal", titulo: "Minería ilegal", icono: "mineria", cifra: hectareas(mineria.amw.ha), texto: "De minería de oro en la Amazonía, legal e ilegal (el satélite no las distingue), y cómo avanza año a año.", foto: f.mineria },
     { ruta: "/incendios", titulo: "Incendios forestales", icono: "incendios", cifra: `${numero(incendios.total_7d)} focos en 7 días`, texto: `${numero(incendios.dentro_de_anp_7d)} de ellos dentro de áreas protegidas.`, foto: f.incendios },
     {
       ruta: "/areas-protegidas",

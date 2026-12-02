@@ -150,6 +150,8 @@ export default function AppMineria({ datos, base }: { datos: DatosMineria; base:
   const maxDep = Math.max(1, ...datos.departamentos.map((d) => d.ha));
   const sitiosDeArea = useMemo(() => (area ? datos.sitios.filter((s) => s.area === area) : []), [area, datos.sitios]);
   const activos = datos.sitios.filter((s) => s.estado === "Activo").length;
+  // Bajo «sitios en áreas protegidas» van los activos DENTRO de las áreas (20 de los 22; auditoría del 2026-12-02).
+  const activosDentro = datos.sitios.filter((s) => s.area && s.estado === "Activo").length;
   const dentro = datos.sitios.filter((s) => s.area).length;
 
   // El índice de teselas que existen (no se piden las vacías).
@@ -554,7 +556,7 @@ export default function AppMineria({ datos, base }: { datos: DatosMineria; base:
         </div>
       </Bloque>
       <Aviso titulo="Estar inscrito no es tener permiso para minar en cualquier lugar.">
-        Aparte, {formato.format(datos.reinfo.total)} mineros están inscritos en el proceso de formalización (REINFO, INGEMMET)
+        Aparte, el proceso de formalización (REINFO, INGEMMET) tiene {formato.format(datos.reinfo.total)} inscripciones vigentes
         {datos.reinfo.actualizado ? ` al ${fechaCorta(datos.reinfo.actualizado)}` : ""}.
       </Aviso>
       {datos.financia ? (
@@ -620,7 +622,7 @@ export default function AppMineria({ datos, base }: { datos: DatosMineria; base:
         <b className="font-semibold text-ink">No es por sí sola una falta:</b> la concesión puede ser anterior a la creación del área, y la categoría del área decide qué se permite. Cuenta si al menos la cuarta parte de la concesión, o 100 hectáreas, cae adentro.
       </p>
       <p className="mt-3 rounded-xl bg-paperSoft p-3 text-micro leading-relaxed text-inkSoft">
-        <b className="font-semibold text-ink">Ojo:</b> una concesión que toca varias regiones se cuenta en cada una y sus hectáreas se reparten en partes iguales, así que la cifra por región es aproximada. Aquí no hay nombres de titulares.
+        <b className="font-semibold text-ink">Ojo:</b> una concesión que toca varias regiones se cuenta en cada una y sus hectáreas se reparten en partes iguales, así que la cifra por región es aproximada. Las personas titulares salen con un apellido tapado; las empresas, con su nombre.
       </p>
       <div className="mt-2 flex flex-wrap gap-x-4">
         <a href={rutaEn(base, "/datos/concesiones-mineras-por-distrito")} className="inline-flex min-h-9 items-center gap-1.5 text-micro font-semibold text-granate hover:underline">
@@ -752,9 +754,9 @@ export default function AppMineria({ datos, base }: { datos: DatosMineria; base:
       titulo="Minería ilegal"
       bajada="El oro que se come la Amazonía, visto por el satélite."
       cifras={[
-        { valor: ha(datos.anios[datos.anios.length - 1].ha_acumuladas), etiqueta: "de minería en la Amazonía", tono: "oro" },
-        { valor: formato.format(dentro), etiqueta: "sitios ilegales en áreas protegidas" },
-        { valor: formato.format(activos), etiqueta: "de ellos, activos", tono: "fuego" },
+        { valor: ha(datos.anios[datos.anios.length - 1].ha_acumuladas), etiqueta: "de minería en la Amazonía, legal e ilegal", tono: "oro" },
+        { valor: formato.format(dentro), etiqueta: "sitios de minería ilegal en áreas protegidas" },
+        { valor: formato.format(activosDentro), etiqueta: "de ellos, activos", tono: "fuego" },
       ]}
       activa={pestana}
       alCambiar={setPestana}

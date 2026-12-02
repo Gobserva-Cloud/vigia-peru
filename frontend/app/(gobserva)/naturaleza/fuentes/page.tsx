@@ -124,7 +124,7 @@ export default async function FuentesNaturaleza(props: { searchParams?: Promise<
         {
           nombre: mineria.reinfo.fuente.nombre,
           url: mineria.reinfo.fuente.url,
-          que: "Cuántos mineros están inscritos en el proceso de formalización, por departamento. Sólo los conteos: no mostramos nombres.",
+          que: "Cuántas inscripciones vigentes hay en el proceso de formalización, por departamento (una persona o empresa puede tener varias). Nunca mostramos un DNI; las personas, con un apellido tapado.",
           fecha: mineria.reinfo.actualizado ? `Actualizado el ${fecha(mineria.reinfo.actualizado)}.` : `Consultado el ${fecha(mineria.consultado)}.`,
           licencia: "Servicio abierto del Estado: lo citamos y enlazamos.",
         },

@@ -14,7 +14,7 @@ import { mineria, nombreLugar } from "@/lib/naturaleza/mineria";
 
 export const metadata: Metadata = {
   title: "Minería y política: aportes y candidaturas de inscritos en el REINFO",
-  description: "Cuántos mineros en formalización aportaron a partidos o fueron candidatos, a qué organizaciones, desde qué regiones, en qué elecciones y con cuánto dinero, según lo declarado a la ONPE. Sólo totales, sin nombres.",
+  description: "Cuántos mineros en formalización aportaron a partidos o fueron candidatos, a qué organizaciones, desde qué regiones, en qué elecciones y con cuánto dinero, según lo declarado a la ONPE. Las personas, con un apellido tapado y sin DNI.",
   alternates: { canonical: urlCanonica("naturaleza", "/aportes") },
 };
 
@@ -202,7 +202,7 @@ export default async function Aportes(
         <div className="space-y-4">
           <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
             <Cifra base={base} procedencia="aportes" icono="quien" tono="oro" valor={numero(f.aportantes)} etiqueta={`de ${numero(f.inscritos_personas)} personas del REINFO figuran como aportantes: ${pct(f.aportantes, f.inscritos_personas)}`} />
-            <Cifra base={base} procedencia="aportes" icono="normas" tono="acento" valor={numero(c.total)} etiqueta={`fueron candidatas, de ${numero(c.de)} candidatos en total: ${pct(c.total, c.de)}`} />
+            <Cifra base={base} procedencia="aportes" icono="normas" tono="acento" valor={numero(c.total)} etiqueta="fueron candidatas en las elecciones revisadas" />
             <Cifra base={base} procedencia="aportes" icono="mineria" valor={soles.format(f.monto)} etiqueta={`de ${soles.format(ctx.monto)} declarados a la ONPE: ${pct(f.monto, ctx.monto)}`} />
             <Cifra base={base} procedencia="aportes" icono="areas" valor={numero(f.empresas.length)} etiqueta={`de ${numero(f.inscritos_empresas)} empresas inscritas en el REINFO figuran como aportantes`} />
           </div>
@@ -362,7 +362,7 @@ export default async function Aportes(
                 </div>
               ))}
             </div>
-            <TablaDatos titulo="Aportes de personas del REINFO por año" columnas={["Año", "Aportantes", "Aportes", "Soles"]} filas={[...anios.map((a) => [a.anio, a.aportantes, a.aportes, Math.round(a.monto)]), ["Otros años", "1 o 2 por año", f.otros_anios.aportes, Math.round(f.otros_anios.monto)]]} />
+            <TablaDatos titulo="Aportes de personas del REINFO por año" columnas={["Año", "Aportantes", "Aportes", "Soles"]} filas={[...anios.map((a) => [a.anio, a.aportantes, a.aportes, Math.round(a.monto)]), ["Otros años", "Sin desglose", f.otros_anios.aportes, Math.round(f.otros_anios.monto)]]} />
             <p className="mt-2 text-micro leading-relaxed text-mute">2018 y 2022 fueron años de elecciones regionales y municipales. Una persona que aportó en dos años cuenta en los dos.</p>
           </Caja>
           <Caja icono="normas" titulo="Por elección o informe" meta="En qué proceso se declaró cada aporte. El «informe anual» es lo que el partido reporta fuera de campaña.">
@@ -435,7 +435,7 @@ export default async function Aportes(
               </ul>
               <TablaDatos titulo="Candidatos inscritos en el REINFO, por elección" columnas={["Elección", "Candidatos"]} filas={c.por_proceso.map((p) => [proceso(p.proceso), p.candidatos])} />
               <p className="mt-2 text-micro leading-relaxed text-mute">
-                Son {numero(c.total)} de {numero(c.de)} candidatos que declararon sus ingresos de campaña a la ONPE: el {pct(c.total, c.de)}. Postular estando en el REINFO es legal.
+                Son {numero(c.total)} candidaturas de personas del REINFO en las elecciones revisadas. Postular estando en el REINFO es legal.
               </p>
               <PieProcedencia clave="aportes" base={base} valor={`${numero(c.total)} candidatos inscritos en el REINFO`} className="mt-1" />
             </Caja>
@@ -493,7 +493,7 @@ export default async function Aportes(
                 Se tomaron los inscritos del REINFO: {numero(f.inscritos_personas)} personas y {numero(f.inscritos_empresas)} empresas.
               </li>
               <li>
-                Se cruzaron con los {numero(ctx.aportes)} aportes y los {numero(c.de)} candidatos declarados a la ONPE en: {f.procesos.map(proceso).join(", ")}.
+                Se cruzaron con los {numero(ctx.aportes)} aportes y con los candidatos declarados a la ONPE en: {f.procesos.map(proceso).join(", ")}.
               </li>
               <li>Un mismo aporte declarado en la campaña y en el informe anual se contó una vez.</li>
               <li>De cada persona se publica el nombre con un apellido tapado, nunca su documento. Los datos son del {f.consultado}.</li>

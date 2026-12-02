@@ -178,7 +178,7 @@ export function DetalleTitular({ id, base, departamentos }: { id: number; base: 
           <p className="mt-1 text-meta leading-relaxed text-inkSoft">
             {(
               [
-                ["oefa", "por el OEFA (contaminación)"],
+                ["oefa", "por el OEFA (fiscalización ambiental, datos hasta abril de 2024)"],
                 ["osinfor", "por el OSINFOR (bosques)"],
                 ["serfor", "en el registro del SERFOR"],
               ] as const

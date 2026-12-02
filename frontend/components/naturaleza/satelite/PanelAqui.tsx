@@ -25,7 +25,7 @@ export interface DatosAqui {
   area: { codigo: string; nombre: string; categoria: string; hectareas: number; perdidaHa: number | null; perdidaAnio: number | null; sitiosMineria: number } | null;
   areaCercana: { codigo: string; nombre: string; km: number; hacia: string } | null;
   focos: { n: number; masCercanoKm: number | null; ultimo: string | null };
-  mineria: { sitios: number; activos: number; masCercano: { lugar: string | null; tipo: string; estado: string; km: number } | null; zona: { provincia: string; ha: number; km: number } | null };
+  mineria: { sitios: number; activos: number; masCercano: { lugar: string | null; tipo: string; estado: string; km: number } | null; zona: { provincia: string; ha: number; km: number } | null; cerca?: { ha: number; km: number | null } };
   especies: { id: number; nombre: string; cientifico: string; estado: string | null; amenazada: boolean; foto: string; n: number }[];
   frase: string;
   /** El lote de hidrocarburos y la concesión forestal que contienen el punto, y la comunidad indígena más cercana. */
@@ -355,7 +355,7 @@ export function PanelAqui({
               <ul className="mt-1.5 space-y-1.5 text-meta leading-relaxed text-inkSoft">
                 {d.mineria.zona ? (
                   <li>
-                    A {n(d.mineria.zona.km)} km está una de las mayores zonas mineras del país, en {d.mineria.zona.provincia}: <strong className="font-semibold text-ink">{ha(d.mineria.zona.ha)}</strong> vistas por el satélite.
+                    A {n(d.mineria.zona.km)} km está uno de los mayores focos mineros de la Amazonía, en la provincia de {d.mineria.zona.provincia}: <strong className="font-semibold text-ink">{ha(d.mineria.zona.ha)}</strong> vistas por el satélite en un cuadro de unos 27 km de lado.
                   </li>
                 ) : null}
                 {d.mineria.masCercano ? (

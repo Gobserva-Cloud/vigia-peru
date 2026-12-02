@@ -7,6 +7,8 @@
  * el nombre sin tildes ni mayúsculas. El Callao va aparte de Lima.
  */
 import "server-only";
+import mineriaHistoriaJson from "@/data/naturaleza/mineria_historia.json";
+import { departamentoEn } from "./geo-departamentos";
 import { alertas } from "./datos";
 import { mineria } from "./mineria";
 import { anp, incendios, sanciones } from "./resumen";
@@ -25,7 +27,10 @@ export interface Region {
   alertas: number;
   alertasUltima: number;
   distritos: { ubigeo: string; nombre: string; provincia: string | null; alertas: number }[];
+  /** Minería en la Amazonía (Amazon Mining Watch, desde 2018): fuera de la Amazonía es 0 porque no la mide. */
   mineriaHa: number;
+  /** Toda la minería del departamento, formal e ilegal (MapBiomas, el último año). */
+  mineriaPaisHa: number;
   focos7d: number;
   areas: { codigo: string; nombre: string; categoria: string; hectareas: number; perdidaHa: number; mineria: number }[];
   hectareasProtegidas: number;
@@ -34,9 +39,13 @@ export interface Region {
   sancionesOsinfor: number;
   sancionesOefa: number;
   reinfo: number;
-  /** El puesto entre los 25 (1 = el que más), o null si no tiene de eso. */
+  /** El puesto entre los 25 (1 = el que más), o null si no tiene de eso. «mineria», por toda la minería (MapBiomas). */
   puesto: { alertas: number | null; mineria: number | null; focos: number | null; reinfo: number | null };
 }
+
+const mineriaHistoria = mineriaHistoriaJson as unknown as { anios: number[]; departamentos: { ubigeo: string; ha: number[] }[] };
+/** El año de la última cifra de MapBiomas. */
+export const anioMineriaPais = mineriaHistoria.anios[mineriaHistoria.anios.length - 1];
 
 let memoria: Region[] | null = null;
 
@@ -59,6 +68,15 @@ export function regiones(): Region[] {
   const reinfo = porUbigeo(mineria.reinfo.por_departamento, (d) => ubigeoDe(d.nombre), (d) => d.n);
   const sitiosPorArea = new Map<string, number>();
   for (const s of anp.mineria_ilegal) if (s.area) sitiosPorArea.set(s.area, (sitiosPorArea.get(s.area) ?? 0) + 1);
+  // Cada sitio en el departamento donde está (2026-12-02: antes un sitio de un área que cruza tres departamentos sumaba en los tres).
+  const sitiosPorDep = new Map<string, number>();
+  for (const s of anp.mineria_ilegal) {
+    const u = s.area ? departamentoEn(s.lon, s.lat) : null;
+    if (u) sitiosPorDep.set(u, (sitiosPorDep.get(u) ?? 0) + 1);
+  }
+  // Toda la minería que ve el satélite, formal e ilegal y en todo el país (MapBiomas, el último año). Amazon Mining Watch
+  // sólo mide la Amazonía: con él, Arequipa o Ica salían «sin minería» (auditoría del 2026-12-02).
+  const minasPais = new Map(mineriaHistoria.departamentos.map((d) => [d.ubigeo, d.ha[d.ha.length - 1] ?? 0]));
 
   const lista: Region[] = Object.entries(DEPARTAMENTOS).map(([ubigeo, nombre]) => {
     const suyas = anp.areas.filter((a) => a.departamentos.some((d) => ubigeoDe(d) === ubigeo));
@@ -72,6 +90,7 @@ export function regiones(): Region[] {
         .slice(0, 5)
         .map((d) => ({ ubigeo: d.ubigeo, nombre: d.distrito, provincia: d.provincia, alertas: d.alertas })),
       mineriaHa: minas.get(ubigeo) ?? 0,
+      mineriaPaisHa: minasPais.get(ubigeo) ?? 0,
       focos7d: focos.get(ubigeo) ?? 0,
       areas: suyas
         .map((a) => ({ codigo: a.codigo, nombre: a.nombre, categoria: a.categoria, hectareas: a.hectareas, perdidaHa: a.deforestacion?.ha ?? 0, mineria: sitiosPorArea.get(a.codigo) ?? 0 }))
@@ -79,7 +98,7 @@ export function regiones(): Region[] {
       // Un área que cruza varios departamentos cuenta entera en cada uno: es un «hasta», y la ficha lo dice.
       hectareasProtegidas: suyas.reduce((t, a) => t + a.hectareas, 0),
       bosquePerdidoEnAreasHa: suyas.reduce((t, a) => t + (a.deforestacion?.ha ?? 0), 0),
-      sitiosMineriaIlegal: suyas.reduce((t, a) => t + (sitiosPorArea.get(a.codigo) ?? 0), 0),
+      sitiosMineriaIlegal: sitiosPorDep.get(ubigeo) ?? 0,
       sancionesOsinfor: osinfor.get(ubigeo) ?? 0,
       sancionesOefa: oefa.get(ubigeo) ?? 0,
       reinfo: reinfo.get(ubigeo) ?? 0,
@@ -93,7 +112,7 @@ export function regiones(): Region[] {
       .forEach((r, i) => (r.puesto[clave] = i + 1));
   };
   puestos("alertas", (r) => r.alertas);
-  puestos("mineria", (r) => r.mineriaHa);
+  puestos("mineria", (r) => r.mineriaPaisHa);
   puestos("focos", (r) => r.focos7d);
   puestos("reinfo", (r) => r.reinfo);
   memoria = lista;

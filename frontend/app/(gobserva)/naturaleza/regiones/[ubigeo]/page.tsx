@@ -25,7 +25,7 @@ import { MiniaturasEspecies } from "@/components/naturaleza/fichas/Especie";
 import { AntesAhoraLugar } from "@/components/naturaleza/satelite/AntesAhoraLugar";
 import { distritos } from "@/lib/naturaleza/distritos";
 import { especiesDeRegion } from "@/lib/naturaleza/especies";
-import { DEPARTAMENTOS, region, regiones } from "@/lib/naturaleza/regiones";
+import { DEPARTAMENTOS, anioMineriaPais, region, regiones } from "@/lib/naturaleza/regiones";
 
 export const revalidate = 3600;
 
@@ -39,7 +39,7 @@ export async function generateMetadata(props: { params: Promise<{ ubigeo: string
   if (!r) return { title: "Región" };
   return {
     title: `${r.nombre}: bosque, minería, fuego y áreas protegidas`,
-    description: `${r.nombre} en datos: ${numero(r.alertas)} alertas de pérdida de bosque en ${alertas.anio.anio}, ${hectareas(r.mineriaHa)} de minería, ${numero(r.focos7d)} focos de calor esta semana y ${numero(r.areas.length)} áreas protegidas.`,
+    description: `${r.nombre} en datos: ${numero(r.alertas)} alertas de pérdida de bosque en ${alertas.anio.anio}, ${hectareas(r.mineriaPaisHa)} de minería vista por el satélite, ${numero(r.focos7d)} focos de calor esta semana y ${numero(r.areas.length)} áreas protegidas.`,
     alternates: { canonical: urlCanonica("naturaleza", `/regiones/${r.ubigeo}`), types: { "application/atom+xml": urlCanonica("naturaleza", `/regiones/${r.ubigeo}/hoy.xml`) } },
   };
 }
@@ -64,7 +64,7 @@ export default async function FichaRegion(props: { params: Promise<{ ubigeo: str
   const maxDis = Math.max(1, ...r.distritos.map((d) => d.alertas));
   const conPerdida = r.areas.filter((a) => a.perdidaHa > 0).length;
   const caja = (mapaJson as unknown as { regiones: Record<string, { caja: [number, number, number, number] }> }).regiones[r.ubigeo]?.caja;
-  const sinNada = !r.alertas && !r.mineriaHa && !r.focos7d;
+  const sinNada = !r.alertas && !r.mineriaHa && !r.mineriaPaisHa && !r.focos7d;
   const vida = especiesDeRegion(r.ubigeo);
   // Para la imagen de satélite: su distrito con más alertas.
   const peor = distritos().find((d) => d.ubigeoRegion === r.ubigeo) ?? null;
@@ -75,7 +75,7 @@ export default async function FichaRegion(props: { params: Promise<{ ubigeo: str
   const puertas: { ruta: string; texto: string; cifra: string; icono: NombreIconoPixel }[] = [
     { ruta: `/deforestacion?departamento=${r.ubigeo}&desde=regiones`, texto: "Sus alertas en el mapa, distrito por distrito", cifra: `${numero(r.alertas)} alertas`, icono: "deforestacion" },
     { ruta: `/satelite?desde=regiones${caja ? `&c=${((caja[0] + caja[2]) / 2).toFixed(3)},${((caja[1] + caja[3]) / 2).toFixed(3)},7` : ""}`, texto: "Su territorio desde el satélite, de 1985 a hoy", cifra: "40 años de imágenes", icono: "satelite" },
-    { ruta: `/regiones/comparar?a=${r.ubigeo}&b=${otra}`, texto: "Comparar con otra región", cifra: "12 medidas, lado a lado", icono: "explorar" },
+    { ruta: `/regiones/comparar?a=${r.ubigeo}&b=${otra}`, texto: "Comparar con otra región", cifra: "Las mismas medidas, lado a lado", icono: "explorar" },
     { ruta: `/quien-incumple?desde=regiones`, texto: "Las empresas sancionadas", cifra: `${numero(r.sancionesOsinfor + r.sancionesOefa)} sanciones`, icono: "quien" },
   ];
 
@@ -96,7 +96,7 @@ export default async function FichaRegion(props: { params: Promise<{ ubigeo: str
           <p className="mt-2 max-w-[68ch] text-destacado leading-relaxed text-inkSoft">
             {sinNada
               ? `Aquí no hay alertas de pérdida de bosque amazónico ni minería vista por el satélite. Tiene ${numero(r.areas.length)} áreas protegidas.`
-              : `En ${alertas.anio.anio} el satélite marcó ${numero(r.alertas)} alertas de pérdida de bosque en ${r.nombre}${r.mineriaHa ? `, donde además ve ${hectareas(r.mineriaHa)} de minería` : ""}. Tiene ${numero(r.areas.length)} áreas protegidas${conPerdida ? `, y ${numero(conPerdida)} perdieron bosque adentro este año` : ""}.`}
+              : `En ${alertas.anio.anio} el satélite marcó ${numero(r.alertas)} alertas de pérdida de bosque en ${r.nombre}${r.mineriaHa ? `, donde además ve ${hectareas(r.mineriaHa)} de minería en su Amazonía` : r.mineriaPaisHa ? `, donde además ve ${hectareas(r.mineriaPaisHa)} de minería (MapBiomas, ${anioMineriaPais})` : ""}. Tiene ${numero(r.areas.length)} áreas protegidas${conPerdida ? `, y ${numero(conPerdida)} perdieron bosque adentro este año` : ""}.`}
           </p>
           <div className="mt-4 flex flex-wrap gap-2">
             <Link href={rutaEn(base, `/regiones/${anterior.ubigeo}`)} className="nat-boton inline-flex min-h-11 items-center gap-2 rounded-xl border border-line px-3 text-meta font-semibold text-ink hover:bg-paperSoft">
@@ -120,7 +120,7 @@ export default async function FichaRegion(props: { params: Promise<{ ubigeo: str
 
       <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Cifra base={base} procedencia="alertas" icono="deforestacion" tono={r.alertas ? "perdida" : "neutro"} valor={numero(r.alertas)} etiqueta={`alertas de bosque en ${alertas.anio.anio}`} nota={r.alertas ? `${puesto(r.puesto.alertas)}; ${numero(r.alertasUltima)} en la última entrega` : "Sin bosque amazónico monitoreado"} />
-        <Cifra base={base} procedencia="mineria-satelite" icono="mineria" tono={r.mineriaHa ? "oro" : "neutro"} valor={r.mineriaHa ? hectareas(r.mineriaHa) : "Sin registro"} etiqueta="de minería vista por el satélite" nota={cat ? `${puesto(r.puesto.mineria)}. Además, ${numero(cat.tituladas)} concesiones mineras tituladas (INGEMMET)` : puesto(r.puesto.mineria)} />
+        <Cifra base={base} procedencia="mineria-satelite" icono="mineria" tono={r.mineriaHa ? "oro" : "neutro"} valor={hectareas(r.mineriaHa)} etiqueta="de minería en la Amazonía, vista por el satélite" nota={`${r.mineriaPaisHa ? `En todo ${r.nombre}, ${hectareas(r.mineriaPaisHa)} en ${anioMineriaPais} (MapBiomas)${r.puesto.mineria ? `, ${puesto(r.puesto.mineria)}` : ""}. ` : ""}${cat ? `${numero(cat.tituladas)} concesiones mineras tituladas (INGEMMET).` : ""}`} />
         <Cifra base={base} procedencia="focos" icono="incendios" tono={r.focos7d ? "fuego" : "neutro"} valor={numero(r.focos7d)} etiqueta="focos de calor en 7 días" nota={puesto(r.puesto.focos)} />
         <Cifra base={base} procedencia="areas" icono="areas" tono="acento" valor={numero(r.areas.length)} etiqueta="áreas protegidas" nota={r.areas.length ? `Hasta ${hectareas(r.hectareasProtegidas)}` : undefined} />
       </div>
@@ -251,9 +251,10 @@ export default async function FichaRegion(props: { params: Promise<{ ubigeo: str
           <Caja icono="mineria" tono="oro" titulo="Minería" meta="Lo que ve el satélite y lo que está en trámite.">
             <dl className="grid gap-2.5 text-meta">
               {[
-                ["Minería vista por el satélite", r.mineriaHa ? hectareas(r.mineriaHa) : "Sin registro"],
-                ["Sitios ilegales en sus áreas protegidas", numero(r.sitiosMineriaIlegal)],
-                ["Mineros inscritos para formalizarse (REINFO)", r.reinfo ? `${numero(r.reinfo)}${r.puesto.reinfo ? `, ${r.puesto.reinfo}.º del país` : ""}` : "Sin registro"],
+                [`Toda la minería, formal e ilegal (MapBiomas, ${anioMineriaPais})`, r.mineriaPaisHa ? hectareas(r.mineriaPaisHa) : "Sin registro"],
+                ["Minería en la Amazonía (Amazon Mining Watch)", hectareas(r.mineriaHa)],
+                ["Sitios de minería ilegal en sus áreas protegidas (SERNANP)", numero(r.sitiosMineriaIlegal)],
+                ["Inscripciones vigentes en el REINFO", r.reinfo ? `${numero(r.reinfo)}${r.puesto.reinfo ? `, ${r.puesto.reinfo}.º del país` : ""}` : "Sin registro"],
               ].map(([k2, v]) => (
                 <div key={k2} className="flex items-start justify-between gap-3">
                   <dt className="text-inkSoft">{k2}</dt>
@@ -261,7 +262,7 @@ export default async function FichaRegion(props: { params: Promise<{ ubigeo: str
                 </div>
               ))}
             </dl>
-            {r.mineriaHa ? (
+            {r.mineriaHa || r.mineriaPaisHa ? (
               <Link href={rutaEn(base, `/mineria-ilegal?desde=regiones`)} className="mt-3 inline-flex min-h-11 items-center gap-1.5 text-dato font-semibold text-granate hover:underline">
                 Ver la minería en el mapa <IconoPixel nombre="flecha" tamano={11} />
               </Link>

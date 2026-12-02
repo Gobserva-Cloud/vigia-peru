@@ -49,7 +49,7 @@ export function alrededorDe(
     distrito?: { ubigeo: string; nombre: string } | null;
     areaCercana?: { codigo: string; nombre: string; km: number; hacia: string } | null;
     focos: { n: number; masCercanoKm?: number | null };
-    mineria: { sitios: number; zona?: { ha: number; provincia: string } | null };
+    mineria: { sitios: number; cerca: { ha: number } };
   },
   desde: string,
   ha: (n: number) => string,
@@ -60,6 +60,6 @@ export function alrededorDe(
       ? { icono: "areas", titulo: q.areaCercana.nombre, texto: q.areaCercana.km < 1 ? "Área protegida en este mismo lugar." : `El área protegida más cercana, a unos ${n(q.areaCercana.km)} km hacia el ${q.areaCercana.hacia}.`, href: `/areas-protegidas/${q.areaCercana.codigo}?desde=${desde}` }
       : { icono: "areas", titulo: "Sin área protegida cerca", texto: "El SERNANP no registra ninguna alrededor." },
     { icono: "incendios", titulo: q.focos.n ? `${n(q.focos.n)} focos de calor a 25 km` : "Sin focos de calor a 25 km", texto: q.focos.n ? `En los últimos 7 días; el más cercano, a ${q.focos.masCercanoKm?.toLocaleString("es-PE")} km del centro.` : "El satélite no vio fuego cerca en los últimos 7 días.", href: q.focos.n ? `/incendios?desde=${desde}` : undefined },
-    { icono: "mineria", titulo: q.mineria.sitios ? `${n(q.mineria.sitios)} sitios de minería ilegal a 25 km` : q.mineria.zona ? "Zona minera cerca" : "Sin minería registrada cerca", texto: q.mineria.zona ? `El satélite ve ${ha(q.mineria.zona.ha)} de minería en ${q.mineria.zona.provincia}.` : "Ni el SERNANP ni el satélite registran minería a 25 km.", href: q.mineria.sitios || q.mineria.zona ? `/mineria-ilegal?desde=${desde}` : undefined },
+    { icono: "mineria", titulo: q.mineria.sitios ? `${n(q.mineria.sitios)} sitios de minería ilegal a 25 km` : q.mineria.cerca.ha ? "Minería cerca" : "Sin minería registrada cerca", texto: q.mineria.cerca.ha ? `El satélite ve unas ${ha(q.mineria.cerca.ha)} de minería a unos 25 km a la redonda (Amazon Mining Watch).` : "El SERNANP no registra sitios a 25 km, y Amazon Mining Watch, que mide la Amazonía, no ve minería cerca.", href: q.mineria.sitios || q.mineria.cerca.ha ? `/mineria-ilegal?desde=${desde}` : undefined },
   ];
 }

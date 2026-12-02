@@ -214,7 +214,7 @@ export function BuscarMineria({ mb, base }: { mb: MapaBase | null; base: string 
               ) : que === "personas" ? (
                 "Las personas, con el apellido materno tapado. De más a menos."
               ) : que === "familias" ? (
-                "Dos a nueve personas con los mismos dos apellidos (casi siempre hermanos). De más a menos."
+                "Dos a nueve personas con los mismos dos apellidos (parientes o coincidencia). De más a menos."
               ) : (
                 "De más a menos. Toca una y el mapa dibuja todas sus concesiones."
               )}

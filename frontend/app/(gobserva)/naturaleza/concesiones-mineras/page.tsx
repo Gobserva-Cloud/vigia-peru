@@ -18,11 +18,11 @@ import { lugarDe } from "@/lib/naturaleza/ubigeos";
 import { cn } from "@/lib/utils";
 import titularesJson from "@/data/naturaleza/mineria_titulares.json";
 
-const titulares = titularesJson as unknown as { totales: { titulares: number; empresas: number; personas: number; familias: number; personas_en_familias: number }; empresas: { id: number; nombre: string; n: number }[]; personas: { id: number; nombre: string; n: number }[]; familias: { id: number; rotulo: string; personas: number; n: number }[] };
+const titulares = titularesJson as unknown as { totales: { titulares: number; empresas: number; personas: number; familias: number; personas_en_familias: number }; empresas: { id: number; nombre: string; n: number; tituladas: number; en_tramite: number }[]; personas: { id: number; nombre: string; n: number }[]; familias: { id: number; rotulo: string; personas: number; n: number }[] };
 
 export const metadata: Metadata = {
   title: "Concesiones mineras",
-  description: "Las concesiones mineras del Perú según el catastro del INGEMMET: los distritos con más, cuándo llegaron los pedidos y cada concesión con su ficha. Sin nombres de titulares.",
+  description: "Las concesiones mineras del Perú según el catastro del INGEMMET: los distritos con más, cuándo llegaron los pedidos y cada concesión con su ficha. Las empresas, con su nombre; las personas, con un apellido tapado.",
   alternates: { canonical: urlCanonica("naturaleza", "/concesiones-mineras") },
 };
 
@@ -99,7 +99,7 @@ export default async function ConcesionesMineras(props: { searchParams?: Promise
       }
       pie={
         <>
-          Catastro del INGEMMET, consultado el {fechaCorta(catastro.consultado)}. Sin nombres de titulares ni de concesiones.
+          Catastro del INGEMMET, consultado el {fechaCorta(catastro.consultado)}. Las personas titulares salen con un apellido tapado.
         </>
       }
     >
@@ -181,7 +181,9 @@ export default async function ConcesionesMineras(props: { searchParams?: Promise
           <div className="mt-4 grid gap-4 lg:grid-cols-3">
             {(
               [
-                ["Empresas y entidades", titulares.empresas.slice(0, 5).map((x) => ({ id: x.id, nombre: x.nombre, n: x.n, href: `/concesiones-mineras/titulares?t=${x.id}` }))],
+                // Sólo quien tiene alguna concesión titulada o en trámite: las 1,317 del Ministerio de Transportes figuran con otro estado
+                // en el catastro (ni tituladas, ni en trámite, ni extinguidas) y lo ponían primero (auditoría del 2026-12-02).
+                ["Empresas y entidades", titulares.empresas.filter((x) => x.tituladas + x.en_tramite > 0).slice(0, 5).map((x) => ({ id: x.id, nombre: x.nombre, n: x.n, href: `/concesiones-mineras/titulares?t=${x.id}` }))],
                 ["Personas (apellido materno tapado)", titulares.personas.slice(0, 5).map((x) => ({ id: x.id, nombre: x.nombre, n: x.n, href: `/concesiones-mineras/titulares?ver=personas&t=${x.id}` }))],
                 ["Familias", titulares.familias.slice(0, 5).map((x) => ({ id: x.id, nombre: `${x.rotulo} (${x.personas} personas)`, n: x.n, href: `/concesiones-mineras/titulares?f=${x.id}` }))],
               ] as const
@@ -202,7 +204,7 @@ export default async function ConcesionesMineras(props: { searchParams?: Promise
               </div>
             ))}
           </div>
-          <p className="mt-3 text-micro leading-relaxed text-mute">El número es cuántas concesiones tiene en el catastro (tituladas, en trámite y extinguidas). Tener concesiones es legal.</p>
+          <p className="mt-3 text-micro leading-relaxed text-mute">El número es cuántas concesiones tiene en el catastro (tituladas, en trámite y extinguidas); sólo entran quienes tienen alguna titulada o en trámite. Tener concesiones es legal.</p>
         </section>
         ) : null}
 
