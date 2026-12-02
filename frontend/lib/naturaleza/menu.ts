@@ -42,6 +42,7 @@ export const GRUPOS_MENU: GrupoMenu[] = [
       { ruta: "/deforestacion/hectareas", etiqueta: "Bosque en hectáreas", icono: "deforestacion", texto: "Lo perdido cada año, de 2001 a 2024" },
       { ruta: "/mineria-ilegal", etiqueta: "Minería", icono: "mineria", texto: "El mapa de la minería, año por año" },
       { ruta: "/concesiones-mineras", etiqueta: "Concesiones mineras", icono: "mineria", texto: "Cada derecho minero con su ficha, distrito por distrito" },
+      { ruta: "/reinfo", etiqueta: "REINFO", icono: "mineria", texto: "Los mineros en formalización, sus prórrogas y quién las votó" },
       { ruta: "/incendios", etiqueta: "Fuego", icono: "incendios", texto: "Los focos de calor de los últimos días" },
       { ruta: "/petroleo", etiqueta: "Petróleo y gas", icono: "mineria", texto: "Los lotes, el oleoducto y los territorios que cruzan" },
       { ruta: "/concesiones-forestales", etiqueta: "Concesiones forestales", icono: "deforestacion", texto: "El bosque público dado en concesión, por tipo" },

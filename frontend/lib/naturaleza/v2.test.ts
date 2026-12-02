@@ -135,6 +135,31 @@ test("privacidad: ningún campo de persona natural, DNI ni RUC 10 en los datos",
     const d = JSON.parse(readFileSync(forestales, "utf-8")) as { titulares: [number, string, string][] };
     for (const r of d.titulares) if (r[2] === "p") assert.match(r[1], / ••• |•••$/, `concesiones_titulares.json ${r[0]}: una persona sin el apellido materno tapado`);
   }
+  // El REINFO (reinfo.py): en public/ sólo nombres tapados de personas y RUC 20 de empresas; ningún RUC 10.
+  const reinfo = join(RAIZ, "public", "naturaleza", "reinfo");
+  if (existsSync(reinfo)) {
+    const tapado = (nombre: string, donde: string) => assert.match(nombre, / ••• |•••$/, `${donde}: una persona sin el apellido materno tapado`);
+    for (const sub of ["derecho", "buscar"]) {
+      const dir = join(reinfo, sub);
+      if (!existsSync(dir)) continue;
+      for (const f of readdirSync(dir).filter((x) => x.endsWith(".json"))) {
+        const texto = readFileSync(join(dir, f), "utf-8");
+        assert.doesNotMatch(texto, /(?<!\d)10\d{9}(?!\d)/, `reinfo/${sub}/${f}: algo con forma de RUC 10`);
+        const d = JSON.parse(texto) as unknown;
+        if (sub === "derecho")
+          for (const [k, r] of Object.entries(d as Record<string, { inscritos: [string, string, string, string | null, number][] }>))
+            for (const x of r.inscritos) {
+              if (x[1] === "p") tapado(x[0], `reinfo/derecho/${f} ${k}`);
+              if (x[1] === "p") assert.equal(x[3], null, `reinfo/derecho/${f} ${k}: una persona con RUC`);
+            }
+        if (sub === "buscar")
+          for (const x of d as [string, string, string | null][]) {
+            if (x[1] === "p") tapado(x[0], `reinfo/buscar/${f}`);
+            if (x[1] === "p") assert.equal(x[2], null, `reinfo/buscar/${f}: una persona con RUC`);
+          }
+      }
+    }
+  }
   // El detalle de las sanciones del OEFA, que va aparte en public/ (sanciones.py): la misma revisión.
   const oefa = join(RAIZ, "public", "naturaleza", "sanciones-oefa");
   if (existsSync(oefa))

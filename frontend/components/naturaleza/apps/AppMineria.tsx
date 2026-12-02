@@ -64,7 +64,9 @@ const fechaCorta = (iso: string) => {
 
 export default function AppMineria({ datos, base }: { datos: DatosMineria; base: string }) {
   const div = useRef<HTMLDivElement>(null);
-  const mb = useMapaBase(div, { encuadre: [[-13.6, -71.6], [-12.2, -68.9]], maxZoom: 16 });
+  // El encuadre inicial, en la llanura minera de Madre de Dios: más al oeste entraban los Andes, casi siempre con nubes en la
+  // imagen del día (2026-12-02, el usuario: «tienen nubes todas»).
+  const mb = useMapaBase(div, { encuadre: [[-13.25, -70.75], [-12.45, -69.3]], maxZoom: 16 });
   const primero = datos.anios[0].anio;
   const ultimo = datos.anios[datos.anios.length - 1].anio;
   const [anio, setAnio] = useState(ultimo);
@@ -557,7 +559,11 @@ export default function AppMineria({ datos, base }: { datos: DatosMineria; base:
       </Bloque>
       <Aviso titulo="Estar inscrito no es tener permiso para minar en cualquier lugar.">
         Aparte, el proceso de formalización (REINFO, INGEMMET) tiene {formato.format(datos.reinfo.total)} inscripciones vigentes
-        {datos.reinfo.actualizado ? ` al ${fechaCorta(datos.reinfo.actualizado)}` : ""}.
+        {datos.reinfo.actualizado ? ` al ${fechaCorta(datos.reinfo.actualizado)}` : ""}: míralas en{" "}
+        <a href={rutaEn(base, "/reinfo?desde=mineria")} className="font-semibold text-granate underline-offset-2 hover:underline">
+          la sección del REINFO
+        </a>
+        .
       </Aviso>
       {datos.financia ? (
         <a href={rutaEn(base, "/aportes?desde=mineria")} className="nat-boton group flex min-h-14 items-center gap-3 rounded-xl border border-line bg-paper px-3.5 py-2.5 hover:border-granate/50">

@@ -37,6 +37,7 @@ const SECCIONES: [string, string, string][] = [
   ["Satélite", "Cualquier lugar del Perú, de 1985 a hoy", "/satelite"],
   ["Deforestación", "Alertas de pérdida de bosque en el mapa", "/deforestacion"],
   ["Minería ilegal", "El mapa de la minería, año por año", "/mineria-ilegal"],
+  ["REINFO", "Los mineros en formalización: dónde trabajan, sus prórrogas y cómo votó el Congreso", "/reinfo"],
   ["Áreas protegidas", "El mapa de las áreas y lo que pasa adentro", "/areas-protegidas"],
   ["Incendios", "Los focos de calor de los últimos días", "/incendios"],
   ["Petróleo y gas", "Los lotes con contrato, el oleoducto y con qué se cruzan", "/petroleo"],

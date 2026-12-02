@@ -307,3 +307,31 @@ vivo). Sí había **lecturas falsas de datos reales**, corregidas:
 Pendiente: recalcular el total de candidatos por elección en `mineria_financia.py` (hace falta la copia de ONPE), las
 ~15 entidades que la heurística de `titulares_mineros.py` toma por personas, y que «Concesiones alrededor» no se cuente a
 sí misma.
+
+## La sección REINFO (2026-12-02)
+
+Pedido: «crea una SECCIÓN ESPECIAL llamada REINFO… pintar en el mapa cuáles concesiones son pedidas por usuarios de
+REINFO… qué políticos aprobaron esas leyes, lista de votantes, documentos, prórrogas, historia… vincular con hermanos de
+políticos».
+
+- **Datos:** `scripts/naturaleza/reinfo.py` lee la capa pública del REINFO en GEOCATMIN: 22,599 inscripciones vigentes,
+  con su punto y el código del derecho minero (`ID_UNIDAD`). Escribe `data/naturaleza/reinfo.json` (resumen) y
+  `public/naturaleza/reinfo/` (puntos, quién trabaja cada derecho en 64 partes y el buscador por letra). Las personas,
+  con apellido tapado y número ordinal; las empresas, con nombre y RUC 20; nunca un RUC 10 (lo revisa `v2.test.ts`).
+- **App** (`/reinfo`, `AppReinfo.tsx`):
+  - Un punto por inscripción y, desde el zoom 12, la forma de las concesiones donde trabaja algún inscrito
+    (`consultarFormas` del catastro).
+  - Una cuenta regresiva al 31-12-2026 y un buscador.
+  - La historia (`lib/naturaleza/reinfo-historia.ts`): 18 normas con la fecha de El Peruano y su enlace oficial,
+    verificadas una por una. El predictamen a 2028 va marcado «hoy», porque no es ley.
+  - Las votaciones de las leyes 31388, 32213 y 32537 por bancada y por congresista, de las actas.
+  - La política: aportes y candidaturas, de `mineria_financia.py`.
+  - Las empresas, con enlace a Vigía.
+- **Familiares de funcionarios** (`scripts/naturaleza/reinfo_familiares.py`): cruza el documento de cada persona del
+  REINFO con los parientes que los funcionarios declararon en su DJI (`dji_vinculos` de Vigía, PROD en sólo lectura por
+  `tunel_rds.py`). Al 2026-12-02 había 215 vínculos en 100 entidades, entre 102,554 DJI leídas. Se nombra sólo a
+  autoridades y directivos (26), con su cargo y entidad; del resto van totales. **El pariente nunca se nombra**, y un
+  apellido igual NO cuenta como vínculo. No apareció ningún congresista ni alcalde, pero aún faltan DJI por leer
+  (ver la memoria de la captura de DJI).
+- **Pendiente:** las inscripciones suspendidas. Sólo están en el formulario del MINEM (`pad.minem.gob.pe/REINFO_WEB`,
+  sin captcha; su publicación la manda el D.S. 009-2021-EM). Hay que leerlas con calma, página por página.
