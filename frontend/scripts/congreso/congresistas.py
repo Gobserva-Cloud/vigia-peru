@@ -159,6 +159,20 @@ def main() -> None:
             print("  foto", k, "de", len(crudo["2026"]), flush=True)
             destino.write_text(json.dumps(crudo, ensure_ascii=False), encoding="utf-8")
         time.sleep(PAUSA)
+    # La votación obtenida y la condición de cada senador y diputado, de su página pública («Votación obtenida 4,040»).
+    for k, x in enumerate(crudo["2026"]):
+        if "votos" in x:
+            continue
+        r = pedir("GET", x["link"])
+        t = texto(re.sub(r"<script.*?</script>|<style.*?</style>", "", r.text, flags=re.S)) if r.status_code == 200 else ""
+        m = re.search(r"Votaci[oó]n obtenida\s+([\d.,]+)", t)
+        x["votos"] = int(re.sub(r"\D", "", m.group(1))) if m else None
+        m = re.search(r"Condici[oó]n\s+(.+?)\s+Votaci[oó]n obtenida", t)
+        x["condicion"] = m.group(1).strip() if m else None
+        if k % 25 == 0:
+            print("  página", k, "de", len(crudo["2026"]), x["nombre"], x["votos"], x["condicion"], flush=True)
+            destino.write_text(json.dumps(crudo, ensure_ascii=False), encoding="utf-8")
+        time.sleep(PAUSA)
     crudo["consultado"] = dt.date.today().isoformat()
     destino.write_text(json.dumps(crudo, ensure_ascii=False), encoding="utf-8")
     print("listo", flush=True)

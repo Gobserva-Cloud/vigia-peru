@@ -6,7 +6,7 @@ import { LineaHitos, type Hito } from "@/components/charts/LineaHitos";
 import { DeDiezEnDiez } from "@/components/congreso/DeDiezEnDiez";
 import { FotoOficial } from "@/components/congreso/TarjetaCongresista";
 import { BanderasFicha, CabeceraPestana, DatosClave, EncabezadoPagina, EnlaceFuente, FuenteDato, Migas, Nota, Pagina, Pestanas, type BanderaFicha } from "@/components/patrones";
-import { DIA_ELECCION, VOTO, aniosDe, chipPeriodo, enlacesAntiguos, getFichaCongreso, getIndiceCongreso, porDistrito, rutaCongresista, type FichaCongreso } from "@/lib/congreso";
+import { DIA_ELECCION, VOTO, aniosDe, chipPeriodo, enlacesAntiguos, getFichaCongreso, getIndiceCongreso, porDistrito, rutaCongresista, votoPleno, type FichaCongreso } from "@/lib/congreso";
 import { fechaConAnio, numero, plural, solesCompacto } from "@/lib/formato";
 import { SENAL_POLITICO, type SenalPolitico } from "@/lib/politicos";
 import { canonica } from "@/lib/seo";
@@ -125,8 +125,12 @@ export default async function FichaCongresoPage(props: { params: Promise<{ id: s
                 { etiqueta: "Bancada", valor: p.bancada },
                 { etiqueta: "Distrito electoral", valor: p.distrito },
                 { etiqueta: "Votos preferenciales", valor: p.votos ? numero(p.votos) : null, mono: true },
-                { etiqueta: "Desde", valor: p.inicio ? fechaConAnio(p.inicio) : null },
-                { etiqueta: "Hasta", valor: p.termino ? fechaConAnio(p.termino) : null },
+                ...(p.inicio || p.termino
+                  ? [
+                      { etiqueta: "Desde", valor: p.inicio ? fechaConAnio(p.inicio) : null },
+                      { etiqueta: "Hasta", valor: p.termino ? fechaConAnio(p.termino) : null },
+                    ]
+                  : [{ etiqueta: "Periodo de funciones", valor: aniosDe(p.clave) }]),
               ]}
             />
             <p className="flex flex-wrap gap-x-4 gap-y-1 text-meta">
@@ -224,11 +228,86 @@ export default async function FichaCongresoPage(props: { params: Promise<{ id: s
     </div>
   );
 
+  const pleno = f.pleno;
+  const asistio = pleno ? pleno.sesiones.filter((x) => x.estado === "PRE").length : 0;
+  const falto = pleno ? pleno.sesiones.filter((x) => x.estado === "AUS").length : 0;
+  const licencia = pleno ? pleno.sesiones.filter((x) => /^L/.test(x.estado)).length : 0;
   const votaciones = (
     <div className="space-y-3">
       <CabeceraPestana>
-        Su voto en las leyes forestales y mineras que Vigía leyó de las actas del Pleno. El Congreso no publica los votos como datos abiertos: se leen acta por acta.
+        {pleno
+          ? `Su asistencia y sus votos en el Pleno ${pleno.camara === "senado" ? "del Senado" : "de la Cámara de Diputados"}, leídos de las actas que publica su cámara.`
+          : "Su voto en las leyes forestales y mineras que Vigía leyó de las actas del Pleno. El Congreso no publica los votos como datos abiertos: se leen acta por acta."}
       </CabeceraPestana>
+      {pleno ? (
+        <>
+          <section className={BLOQUE}>
+            <h3 className="font-display text-bloque font-bold text-ink">Asistencia al Pleno</h3>
+            <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+              {[
+                ["Sesiones leídas", pleno.sesiones.length],
+                ["Presente", asistio],
+                ["Ausente", falto],
+                ["Con licencia", licencia],
+              ].map(([k, v]) => (
+                <div key={k as string} className="rounded-xl border border-line bg-paperSoft px-3 py-2">
+                  <dt className="text-micro text-inkSoft">{k}</dt>
+                  <dd className="font-display text-cifra font-bold tabular-nums text-ink">{numero(v as number)}</dd>
+                </div>
+              ))}
+            </dl>
+            {pleno.sesiones.length ? (
+              <div aria-hidden className="flex h-2.5 overflow-hidden rounded-full bg-paperDeep">
+                <span className="bg-granate" style={{ width: `${(asistio / pleno.sesiones.length) * 100}%` }} />
+                <span className="bg-amber" style={{ width: `${(licencia / pleno.sesiones.length) * 100}%` }} />
+              </div>
+            ) : null}
+            <p className="text-micro text-inkSoft">
+              La primera llamada de asistencia de cada sesión.
+              {pleno.pendientes === 1
+                ? " Otra sesión de su cámara sólo tiene el acta firmada escaneada: se suma cuando se lea."
+                : pleno.pendientes
+                  ? ` Otras ${numero(pleno.pendientes)} sesiones de su cámara sólo tienen el acta firmada escaneada: se suman cuando se lean.`
+                  : ""}
+            </p>
+          </section>
+          {pleno.votos.length ? (
+            <section className={BLOQUE}>
+              <h3 className="font-display text-bloque font-bold text-ink">{plural(pleno.votos.length, "votación nominal", "votaciones nominales")}</h3>
+              <DeDiezEnDiez etiqueta="Sus votos en el Pleno">
+                {pleno.votos.map((v, i) => {
+                  const t = votoPleno(v.voto);
+                  return (
+                    <li key={`${v.fecha}-${i}`} className="grid gap-1.5 border-b border-line/70 pb-2.5 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:gap-4">
+                      <span className="min-w-0">
+                        <span className="line-clamp-4 text-meta leading-snug text-ink">{v.asunto ?? "Votación sin asunto en el acta"}</span>
+                        <span className="mt-0.5 flex flex-wrap gap-x-3 text-micro text-inkSoft">
+                          <span className="font-mono tabular-nums">{fechaConAnio(v.fecha)}</span>
+                          {v.resultado.si != null ? (
+                            <span>
+                              Resultado: {numero(v.resultado.si)} a favor, {numero(v.resultado.no ?? 0)} en contra, {plural(v.resultado.abst ?? 0, "abstención", "abstenciones")}
+                            </span>
+                          ) : null}
+                          {!v.cuadra ? <span>nuestra lectura no coincide del todo con el total del acta</span> : null}
+                          <EnlaceFuente href={v.acta}>Acta</EnlaceFuente>
+                        </span>
+                      </span>
+                      <span
+                        className={cn(
+                          "justify-self-start rounded-full border px-3 py-1 text-meta font-bold sm:justify-self-end",
+                          t.tono === "si" ? "border-granate/40 bg-granate/10 text-granate" : t.tono === "no" ? "border-ink bg-ink text-paper" : "border-line text-inkSoft",
+                        )}
+                      >
+                        {t.texto}
+                      </span>
+                    </li>
+                  );
+                })}
+              </DeDiezEnDiez>
+            </section>
+          ) : null}
+        </>
+      ) : null}
       {f.votaciones.length ? (
         <div className={BLOQUE}>
           <ol className="divide-y divide-line">
@@ -264,12 +343,12 @@ export default async function FichaCongresoPage(props: { params: Promise<{ id: s
             .
           </p>
         </div>
-      ) : (
+      ) : pleno ? null : (
         <Nota>
           {f.periodos.some((p) => p.clave === "2021-2026")
             ? "No figura en las actas leídas de esas leyes (pudo estar ausente o con licencia)."
             : f.periodos.some((p) => p.clave.startsWith("2026"))
-              ? "El periodo 2026-2031 recién empieza: sus votos se suman cuando se lean las actas del Pleno."
+              ? "No encontramos su nombre en las actas con texto de su cámara. Las actas firmadas son escaneos y se suman cuando se lean."
               : "Sus periodos son anteriores a 2021. El Congreso no publica esos votos como datos abiertos; están en las actas del Pleno de cada sesión, en el sistema antiguo, y la pestaña Proyectos enlaza su web oficial de cada periodo."}
         </Nota>
       )}
@@ -560,7 +639,7 @@ export default async function FichaCongresoPage(props: { params: Promise<{ id: s
           { clave: "linea", etiqueta: "Línea de tiempo", icono: <CalendarRange size={15} aria-hidden />, conteo: hitos.length || null, contenido: lineaTiempo },
           { clave: "periodos", etiqueta: "Periodos", icono: <Landmark size={15} aria-hidden />, conteo: f.periodos.length, contenido: periodos },
           { clave: "proyectos", etiqueta: "Proyectos", icono: <FileText size={15} aria-hidden />, conteo: totalAutor || null, contenido: proyectos },
-          { clave: "votos", etiqueta: "Votos", icono: <Vote size={15} aria-hidden />, conteo: f.votaciones.length || null, contenido: votaciones },
+          { clave: "votos", etiqueta: "Votos", icono: <Vote size={15} aria-hidden />, conteo: f.votaciones.length + (f.pleno?.votos.length ?? 0) || null, contenido: votaciones },
           ...(visitas ? [{ clave: "visitas", etiqueta: "Visitas", icono: <DoorOpen size={15} aria-hidden />, conteo: f.visitas?.total ?? null, contenido: visitas }] : []),
           { clave: "dinero", etiqueta: "Empresas y dinero", icono: <Briefcase size={15} aria-hidden />, conteo: (f.empresas?.length ?? 0) + (f.ordenes?.length ?? 0) || null, contenido: dinero },
           { clave: "vinculos", etiqueta: "Candidaturas y cruces", icono: <Flag size={15} aria-hidden />, conteo: senales.length || null, contenido: vinculos },

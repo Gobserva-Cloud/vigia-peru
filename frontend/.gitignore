@@ -16,3 +16,5 @@ e2e/visual/salida/
 
 # Congreso: los crudos de los portales (se rearman con scripts/congreso/congresistas.py y proyectos.py)
 /data/congreso/crudo_*.json
+/data/congreso/actas/
+/data/congreso/votos_2026.json

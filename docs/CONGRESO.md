@@ -12,10 +12,11 @@ Gobserva; el tercero lee la base de PROD en sólo lectura.
 | --- | --- | --- |
 | `frontend/scripts/congreso/congresistas.py` | Portal del Congreso (`www3.congreso.gob.pe/pleno/congresistas`, periodos 2000-2001 a 2021-2026: la lista y la ficha de cada uno) y la API de WordPress del Senado y de Diputados (2026-2031) | `frontend/data/congreso/crudo_congresistas.json` |
 | `frontend/scripts/congreso/proyectos.py` | API del portal de proyectos de ley (`api.congreso.gob.pe/spley-portal-service`): todos los proyectos de 2021-2026 y 2026-2031 y, por cada autor, los que firmó como autor, coautor o adherente | `frontend/data/congreso/crudo_proyectos.json` |
+| `frontend/scripts/congreso/votos_2026.py` | Las actas «Asistencia y votación» del Pleno del Senado y de Diputados 2026-2031, en la biblioteca de medios de cada web (WordPress). Sólo las que traen texto (las PROVISIONAL y algunas firmadas); las escaneadas quedan pendientes de OCR. La marca del voto es un carácter Wingdings 2 bajo la columna SI, NO o ABST.; el reporte del sistema electrónico trae «GRUPO APELLIDOS, NOMBRES VOTO». Cada votación se compara con su resultado oficial («cuadra») | `frontend/data/congreso/votos_2026.json` (y los PDF en `data/congreso/actas/`) |
 | `frontend/scripts/congreso/fichas.py` | Los dos anteriores, los votos nominales de `data/naturaleza/votaciones.json` y la base (JNE, partido_politico, funcionario_resumen, visitas_entidades) | `frontend/public/congreso/indice.json` y `frontend/public/congreso/fichas/NN.json` (64 partes) |
 
-Para actualizar: correr los tres, `npm test` (la guardia `lib/congreso.test.ts`) y subir. Los crudos
-(`data/congreso/crudo_*.json`, unos 9 MB) no van al repositorio: los rearman los dos primeros scripts.
+Para actualizar: correr los cuatro (congresistas, proyectos, votos_2026 y fichas), `npm test` (la guardia `lib/congreso.test.ts`) y subir. Los crudos
+(`data/congreso/crudo_*.json`, unos 9 MB), las actas en PDF y `votos_2026.json` no van al repositorio: los rearman los scripts.
 
 ## Reglas
 
@@ -33,5 +34,6 @@ Para actualizar: correr los tres, `npm test` (la guardia `lib/congreso.test.ts`)
 
 ## Pendiente
 
-- Votos nominales de más leyes (las actas del Pleno son PDF; las definitivas de 2026 son escaneos y piden OCR).
+- Votos de 2021-2026 más allá de las cuatro leyes forestales y mineras (actas en PDF) y las actas 2026 que sólo están escaneadas (OCR).
+- Las actas que una cámara sube de la otra o de sesiones conjuntas se descartan por el tamaño de sus listas.
 - Fotos oficiales de 2026-2031 (la web de cada cámara las tiene como `featured_media`).

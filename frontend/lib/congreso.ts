@@ -116,6 +116,14 @@ export interface FichaCongreso {
   visitas: { total: number; desde: string | null; hasta: string | null; anios: { anio: number; n: number }[]; organizaciones: { nombre: string; n: number }[] } | null;
   proyectos: { periodo: string; autor: number; coautor: number; adherente: number; leyes: number; estados: [string, number][]; lista: ProyectoLey[] }[];
   votaciones: { ley: string; titulo: string; publicada: string | null; fecha: string; etapa: string | null; voto: string; acta: string | null; urlLey: string | null }[];
+  /** Su asistencia y sus votos en el Pleno 2026-2031, de las actas con texto de su cámara (votos_2026.py). */
+  pleno?: {
+    camara: "senado" | "diputados";
+    sesiones: { fecha: string; estado: string; acta: string }[];
+    votos: { fecha: string; asunto: string | null; voto: string; resultado: { si?: number; no?: number; abst?: number }; cuadra: boolean; acta: string }[];
+    /** Sesiones de su cámara que sólo tienen el acta firmada escaneada (pendiente de OCR). */
+    pendientes: number;
+  } | null;
   /** Sus empresas en el RNP (sólo RUC 20): socio, representante o directivo. */
   empresas?: { ruc: string; nombre: string | null; rol: string; desde: string | null; vendido: number; entidades: number; inhabilitada: boolean; sunat: string | null }[];
   /** Sus aportes de campaña (ONPE). */
@@ -178,6 +186,19 @@ export function chipPeriodo(clave: string): string {
 
 /** El texto del voto como lo dice el acta. */
 export const VOTO: Record<string, string> = { si: "A favor", no: "En contra", abstencion: "Abstención", otro: "Otro registro" };
+
+/** El voto en el Pleno 2026-2031 como lo anota el acta (SI, NO, ABST., AUS, LP…), dicho en palabras. */
+export function votoPleno(v: string): { texto: string; tono: "si" | "no" | "neutro" } {
+  if (v === "SI") return { texto: "A favor", tono: "si" };
+  if (v === "NO") return { texto: "En contra", tono: "no" };
+  if (v === "ABST.") return { texto: "Abstención", tono: "neutro" };
+  if (v === "AUS") return { texto: "Ausente", tono: "neutro" };
+  if (v === "SIN RESP.") return { texto: "Sin respuesta", tono: "neutro" };
+  if (v === "PRESIDE") return { texto: "Presidía la sesión", tono: "neutro" };
+  if (v === "SUS") return { texto: "Suspendido", tono: "neutro" };
+  if (/^L/.test(v)) return { texto: "Con licencia", tono: "neutro" };
+  return { texto: v, tono: "neutro" };
+}
 
 /** El día de cada elección del JNE cargada en Vigía. */
 export const DIA_ELECCION: Record<number, string> = {

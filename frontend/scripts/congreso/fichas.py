@@ -213,6 +213,10 @@ def main() -> None:
             if c == cam and coincide(x["tokens"], set(n.split()), x["ap"], x["primero"]):
                 x["web"] = w["link"]
                 x["foto"] = w.get("foto")
+                if w.get("votos"):
+                    x["votos"] = w["votos"]
+                if w.get("condicion"):
+                    x["condicion"] = titulo(w["condicion"])
                 campo = {"grupo_parlamentario": "bancada", "partido_politico": "partido", "distrito_electoral": "distrito"}
                 for cl in w.get("clases") or []:
                     m = re.match(r"^(grupo_parlamentario|partido_politico|distrito_electoral)-(.+)$", str(cl))
@@ -423,6 +427,56 @@ def main() -> None:
             firmas = d["firmas"].get(str(a["id"])) or {}
             hallados[0].setdefault("proyectos", []).append({"clave": clave, "periodo": periodo, "firmas": firmas})
 
+    # 5b. La asistencia y los votos del Pleno 2026-2031 (votos_2026.py): por apellidos (y el primer nombre, si el acta lo
+    # trae), sólo si el empate es único dentro de su cámara.
+    pleno_crudo = DATOS / "votos_2026.json"
+    actas = json.loads(pleno_crudo.read_text(encoding="utf-8"))["actas"] if pleno_crudo.exists() else []
+    camara_de = {"senado": "2026-2031-senado", "diputados": "2026-2031-diputados"}
+    cache_pleno: dict[tuple, dict | None] = {}
+
+    def persona_del_pleno(camara: str, nombre: str) -> dict | None:
+        clave = (camara, nombre)
+        if clave in cache_pleno:
+            return cache_pleno[clave]
+        ap, _, no = nombre.partition(",")
+        ap_t = fichas_tokens(ap)
+        no_t = fichas_tokens(no)
+        del_camara = [q for q in personas if any(x["periodo"] == camara_de[camara] for x in q["pasos"])]
+
+        def tiene(q, w):  # la palabra, o su comienzo si el acta la cortó
+            return w in q["tokens"] or (len(w) >= 3 and any(t.startswith(w) for t in q["tokens"]))
+
+        hallados = [q for q in del_camara if ap_t and all(tiene(q, w) for w in ap_t) and (not no_t or tiene(q, no_t[0]))]
+        cache_pleno[clave] = hallados[0] if len(hallados) == 1 else None
+        return cache_pleno[clave]
+
+    pendientes = {c: sum(1 for a in actas if a["camara"] == c and a["pendiente"]) for c in camara_de}
+    # El puente: la asistencia trae grupo, apellidos y nombre; con ella se reconoce a quien en una votación sólo sale con
+    # su grupo y sus apellidos (dos diputados pueden compartir apellidos, no grupo y apellidos).
+    puente: dict[tuple, dict] = {}
+    for a in actas:
+        for x in a["asistencia"]:
+            q = persona_del_pleno(a["camara"], x["nombre"])
+            if q is not None:
+                puente[(a["camara"], x["grupo"], " ".join(fichas_tokens(x["nombre"].partition(",")[0])))] = q
+    for a in actas:
+        if a["pendiente"]:
+            continue
+        for x in a["asistencia"]:
+            q = persona_del_pleno(a["camara"], x["nombre"])
+            if q is not None:
+                pl = q.setdefault("pleno", {"camara": a["camara"], "sesiones": [], "votos": []})
+                if not any(z["fecha"] == a["fecha"] for z in pl["sesiones"]):
+                    pl["sesiones"].append({"fecha": a["fecha"], "estado": x["estado"], "acta": a["url"]})
+        for n, v in enumerate(a["votaciones"]):
+            for x in v["votos"]:
+                q = puente.get((a["camara"], x["grupo"], " ".join(fichas_tokens(x["apellidos"].partition(",")[0])))) or persona_del_pleno(a["camara"], x["apellidos"])
+                if q is not None and x.get("voto"):
+                    pl = q.setdefault("pleno", {"camara": a["camara"], "sesiones": [], "votos": []})
+                    pl["votos"].append({"fecha": a["fecha"], "asunto": v["asunto"], "voto": x["voto"], "resultado": v["resultado"],
+                                        "cuadra": v.get("cuadra", False), "acta": a["url"], "orden": n})
+    print("con datos del Pleno 2026:", sum(1 for q in personas if q.get("pleno")), "actas leídas:", sum(1 for a in actas if not a["pendiente"]), flush=True)
+
     # 6. Votos nominales de las leyes forestales y mineras (2021-2026).
     del_2021 = [p for p in personas if any(x["periodo"] == "2021-2026" for x in p["pasos"])]
     for ley in votaciones["leyes"]:
@@ -486,6 +540,9 @@ def main() -> None:
             "id": pid, "nombre": nombre, "nombres": p["nombres"], "apellidos": p["apellidos"], "foto": p["foto"], "periodos": periodos,
             "candidaturas": cands, "cruces": cruces, "empate": p.get("empate"), "rastro": p.get("rastro"), "visitas": visitas,
             "proyectos": proys, "votaciones": sorted(p.get("votaciones", []), key=lambda z: z["fecha"]),
+            "pleno": ({**p["pleno"], "sesiones": sorted(p["pleno"]["sesiones"], key=lambda z: z["fecha"]),
+                       "votos": sorted(p["pleno"]["votos"], key=lambda z: (z["fecha"], z["orden"]), reverse=True),
+                       "pendientes": pendientes.get(p["pleno"]["camara"], 0)} if p.get("pleno") else None),
             "empresas": sorted(empresas.get(p.get("doc"), []), key=lambda z: -z["vendido"])[:40] if p.get("doc") else [],
             "aportes": sorted(aportes.get(p.get("doc"), []), key=lambda z: z["fecha"] or "", reverse=True)[:60] if p.get("doc") else [],
             "ordenes": sorted(ordenes.get(p.get("doc"), []), key=lambda z: -z["monto"])[:40] if p.get("doc") else [],
