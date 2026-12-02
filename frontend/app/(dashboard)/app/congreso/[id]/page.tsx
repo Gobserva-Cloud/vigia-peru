@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CalendarRange, DoorOpen, ExternalLink, FileText, Flag, Landmark, Library, Vote } from "lucide-react";
+import { Briefcase, CalendarRange, DoorOpen, ExternalLink, FileText, Flag, Landmark, Library, Vote } from "lucide-react";
 import { LineaHitos, type Hito } from "@/components/charts/LineaHitos";
 import { DeDiezEnDiez } from "@/components/congreso/DeDiezEnDiez";
 import { FotoOficial } from "@/components/congreso/TarjetaCongresista";
 import { BanderasFicha, CabeceraPestana, DatosClave, EncabezadoPagina, EnlaceFuente, FuenteDato, Migas, Nota, Pagina, Pestanas, type BanderaFicha } from "@/components/patrones";
-import { DIA_ELECCION, VOTO, aniosDe, chipPeriodo, getFichaCongreso, getIndiceCongreso, porDistrito, rutaCongresista, type FichaCongreso } from "@/lib/congreso";
+import { DIA_ELECCION, VOTO, aniosDe, chipPeriodo, enlacesAntiguos, getFichaCongreso, getIndiceCongreso, porDistrito, rutaCongresista, type FichaCongreso } from "@/lib/congreso";
 import { fechaConAnio, numero, plural, solesCompacto } from "@/lib/formato";
 import { SENAL_POLITICO, type SenalPolitico } from "@/lib/politicos";
 import { canonica } from "@/lib/seo";
@@ -87,6 +87,9 @@ export default async function FichaCongresoPage(props: { params: Promise<{ id: s
   const totalAutor = f.proyectos.reduce((a, p) => a + p.autor, 0);
   const totalLeyes = f.proyectos.reduce((a, p) => a + p.leyes, 0);
   const votos = f.periodos.find((p) => p.votos)?.votos;
+  const antiguos = f.periodos.filter((p) => p.clave < "2021");
+  const desde2021 = f.periodos.some((p) => p.clave >= "2021");
+  const desde2020 = f.periodos.some((p) => p.clave >= "2016");
   const consultado = indice?.consultado ?? null;
 
   const lineaTiempo = (
@@ -138,7 +141,7 @@ export default async function FichaCongresoPage(props: { params: Promise<{ id: s
 
   const proyectos = (
     <div className="space-y-4">
-      <CabeceraPestana>Los proyectos de ley que firmó desde 2021, del portal de proyectos del Congreso.</CabeceraPestana>
+      <CabeceraPestana>{desde2021 ? "Los proyectos de ley que firmó desde 2021, del portal de proyectos del Congreso." : "Sus proyectos y sus leyes, en la web oficial del Congreso de cada periodo."}</CabeceraPestana>
       {f.proyectos.length ? (
         f.proyectos.map((pr) => (
           <section key={pr.periodo} className={BLOQUE}>
@@ -190,13 +193,34 @@ export default async function FichaCongresoPage(props: { params: Promise<{ id: s
             )}
           </section>
         ))
-      ) : (
-        <Nota>
-          {f.periodos.some((p) => p.clave >= "2021")
-            ? "No encontramos su nombre entre los autores del portal de proyectos."
-            : "Sus periodos son anteriores a 2021: esos proyectos están en el sistema antiguo del Congreso, que no permite lectura automática."}
-        </Nota>
-      )}
+      ) : f.periodos.some((p) => p.clave >= "2021") ? (
+        <Nota>No encontramos su nombre entre los autores del portal de proyectos.</Nota>
+      ) : null}
+      {antiguos.length ? (
+        <section className={BLOQUE}>
+          <h3 className="font-display text-bloque font-bold text-ink">Antes de 2021</h3>
+          <p className="text-meta leading-relaxed text-inkSoft">
+            Los proyectos, las leyes y los votos de esos periodos están en el sistema antiguo del Congreso, que no permite leerlos de forma automática: Vigía no
+            los copia. Su web oficial de cada periodo los lista.
+          </p>
+          <ul className="grid gap-2 sm:grid-cols-2">
+            {antiguos.map((p) => {
+              const e = enlacesAntiguos(p.clave, p.web);
+              return (
+                <li key={`${p.clave}-${p.inicio ?? ""}`} className="rounded-xl border border-line px-3 py-2.5">
+                  <p className="text-dato font-semibold text-ink">{p.nombre}</p>
+                  <p className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-meta">
+                    {e.proyectos ? <EnlaceFuente href={e.proyectos}>Sus proyectos de ley</EnlaceFuente> : null}
+                    {e.leyes ? <EnlaceFuente href={e.leyes}>Sus leyes</EnlaceFuente> : null}
+                    {!e.proyectos && p.web ? <EnlaceFuente href={p.web}>Su web de ese periodo</EnlaceFuente> : null}
+                    {p.oficial ? <EnlaceFuente href={p.oficial}>Ficha oficial</EnlaceFuente> : null}
+                  </p>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      ) : null}
     </div>
   );
 
@@ -244,7 +268,98 @@ export default async function FichaCongresoPage(props: { params: Promise<{ id: s
         <Nota>
           {f.periodos.some((p) => p.clave === "2021-2026")
             ? "No figura en las actas leídas de esas leyes (pudo estar ausente o con licencia)."
-            : "Por ahora sólo leímos votos del periodo 2021-2026."}
+            : f.periodos.some((p) => p.clave.startsWith("2026"))
+              ? "El periodo 2026-2031 recién empieza: sus votos se suman cuando se lean las actas del Pleno."
+              : "Sus periodos son anteriores a 2021. El Congreso no publica esos votos como datos abiertos; están en las actas del Pleno de cada sesión, en el sistema antiguo, y la pestaña Proyectos enlaza su web oficial de cada periodo."}
+        </Nota>
+      )}
+    </div>
+  );
+
+  const empresas = f.empresas ?? [];
+  const aportes = f.aportes ?? [];
+  const ordenes = f.ordenes ?? [];
+  const dinero = (
+    <div className="space-y-4">
+      <CabeceraPestana>Sus empresas en el RNP, las órdenes que recibió del Estado como persona y sus aportes de campaña.</CabeceraPestana>
+      {empresas.length ? (
+        <section className={BLOQUE}>
+          <h3 className="font-display text-bloque font-bold text-ink">{plural(empresas.length, "empresa suya", "empresas suyas")} en el RNP</h3>
+          <p className="text-meta text-inkSoft">Figura como socio, representante o directivo. Lo vendido es todo lo que la empresa ganó u obtuvo del Estado, en cualquier entidad y año.</p>
+          <DeDiezEnDiez etiqueta="Sus empresas">
+            {empresas.map((x) => (
+              <li key={x.ruc} className="rounded-xl border border-line px-3 py-2.5">
+                <p className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                  <Link href={`/empresa/${x.ruc}`} prefetch={false} className={cn(ENLACE, "min-w-0 text-dato")}>
+                    {x.nombre ?? `RUC ${x.ruc}`}
+                  </Link>
+                  <span className="font-mono text-meta tabular-nums text-ink">{x.vendido ? solesCompacto(x.vendido) : "No le vendió al Estado"}</span>
+                </p>
+                <p className="mt-0.5 flex flex-wrap gap-x-3 text-micro text-inkSoft">
+                  <span className="font-mono">RUC {x.ruc}</span>
+                  {x.rol ? <span>{x.rol}</span> : null}
+                  {x.desde ? <span>desde {fechaConAnio(x.desde)}</span> : null}
+                  {x.entidades ? <span>{plural(x.entidades, "entidad le compró", "entidades le compraron")}</span> : null}
+                  {x.inhabilitada ? <span className="font-semibold text-rust">Inhabilitada para contratar</span> : null}
+                  {x.sunat && !/^activo$/i.test(x.sunat) ? <span>SUNAT: {x.sunat.toLowerCase()}</span> : null}
+                </p>
+              </li>
+            ))}
+          </DeDiezEnDiez>
+        </section>
+      ) : null}
+      {ordenes.length ? (
+        <section className={BLOQUE}>
+          <h3 className="font-display text-bloque font-bold text-ink">Órdenes que recibió como persona</h3>
+          <p className="text-meta text-inkSoft">Órdenes de servicio o de compra del Estado a su nombre (OECE, desde 2018), por entidad.</p>
+          <DeDiezEnDiez etiqueta="Órdenes por entidad">
+            {ordenes.map((x) => (
+              <li key={x.entidadRuc} className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 border-b border-line/70 pb-2 text-meta">
+                <Link href={`/entidad/${x.entidadRuc}`} prefetch={false} className={cn(ENLACE, "min-w-0")}>
+                  {x.entidad}
+                </Link>
+                <span className="font-mono tabular-nums text-ink">
+                  {solesCompacto(x.monto)} <span className="text-inkSoft">en {plural(x.ordenes, "orden", "órdenes")}</span>
+                </span>
+                {x.primera ? (
+                  <span className="basis-full text-micro text-inkSoft">
+                    {x.primera === x.ultima || !x.ultima ? fechaConAnio(x.primera) : `${fechaConAnio(x.primera)} a ${fechaConAnio(x.ultima)}`}
+                  </span>
+                ) : null}
+              </li>
+            ))}
+          </DeDiezEnDiez>
+        </section>
+      ) : null}
+      {aportes.length ? (
+        <section className={BLOQUE}>
+          <h3 className="font-display text-bloque font-bold text-ink">Sus aportes de campaña</h3>
+          <p className="text-meta text-inkSoft">Lo que la ONPE registra que aportó a partidos y campañas.</p>
+          <DeDiezEnDiez etiqueta="Sus aportes">
+            {aportes.map((x, i) => (
+              <li key={`${x.fecha ?? x.anio}-${x.partido}-${i}`} className="grid grid-cols-[6.5rem_minmax(0,1fr)_auto] items-baseline gap-3 border-b border-line/70 pb-2 text-meta">
+                <span className="font-mono tabular-nums text-inkSoft">{x.fecha ? fechaConAnio(x.fecha) : (x.anio ?? "")}</span>
+                <span className="min-w-0 text-ink">
+                  {x.partido}
+                  {x.tipo ? <span className="text-inkSoft">, {x.tipo.toLowerCase()}</span> : null}
+                </span>
+                <span className="font-mono tabular-nums text-ink">{solesCompacto(x.monto)}</span>
+              </li>
+            ))}
+          </DeDiezEnDiez>
+        </section>
+      ) : null}
+      {!empresas.length && !ordenes.length && !aportes.length ? (
+        <Nota>
+          {f.empate
+            ? "No encontramos empresas suyas en el RNP, órdenes a su nombre ni aportes en la ONPE."
+            : "Para buscar sus empresas, órdenes y aportes hace falta empatarlo con el JNE, y no lo logramos: no figura en las candidaturas cargadas en Vigía (desde 2014) con su nombre completo. No lo empatamos a la fuerza."}
+        </Nota>
+      ) : (
+        <Nota>
+          {f.empate === "nombre"
+            ? "Se empató por su nombre completo, idéntico y único en el JNE, y desde ahí por su documento (que no mostramos). Compruébalo en la fuente antes de citarlo."
+            : "Se empató por su documento en el JNE, que no mostramos."}
         </Nota>
       )}
     </div>
@@ -422,8 +537,12 @@ export default async function FichaCongresoPage(props: { params: Promise<{ id: s
         {[
           { icono: <CalendarRange size={16} aria-hidden />, v: numero(f.periodos.length), e: f.periodos.length === 1 ? "periodo" : "periodos" },
           { icono: <Vote size={16} aria-hidden />, v: votos ? numero(votos) : "Sin dato", e: "votos preferenciales (último)" },
-          { icono: <FileText size={16} aria-hidden />, v: numero(totalAutor), e: totalLeyes ? `proyectos como autor, ${totalLeyes} llegaron a ley` : "proyectos como autor (desde 2021)" },
-          { icono: <DoorOpen size={16} aria-hidden />, v: numero(f.visitas?.total ?? 0), e: "visitas a su despacho (desde 2020)" },
+          desde2021
+            ? { icono: <FileText size={16} aria-hidden />, v: numero(totalAutor), e: totalLeyes ? `proyectos como autor, ${totalLeyes} llegaron a ley` : "proyectos como autor (desde 2021)" }
+            : { icono: <Briefcase size={16} aria-hidden />, v: numero(f.empresas?.length ?? 0), e: f.empate ? "empresas suyas en el RNP" : "empresas: sin empate con el JNE" },
+          desde2020
+            ? { icono: <DoorOpen size={16} aria-hidden />, v: numero(f.visitas?.total ?? 0), e: "visitas a su despacho (desde 2020)" }
+            : { icono: <Landmark size={16} aria-hidden />, v: chipPeriodo(f.periodos[0].clave), e: "su último periodo; los proyectos y votos de antes de 2021 están en la web del Congreso" },
         ].map((x) => (
           <div key={x.e} className="rounded-2xl border border-line bg-paper p-3 sm:p-4">
             <span className="flex items-center gap-1.5 text-mute">{x.icono}</span>
@@ -443,6 +562,7 @@ export default async function FichaCongresoPage(props: { params: Promise<{ id: s
           { clave: "proyectos", etiqueta: "Proyectos", icono: <FileText size={15} aria-hidden />, conteo: totalAutor || null, contenido: proyectos },
           { clave: "votos", etiqueta: "Votos", icono: <Vote size={15} aria-hidden />, conteo: f.votaciones.length || null, contenido: votaciones },
           ...(visitas ? [{ clave: "visitas", etiqueta: "Visitas", icono: <DoorOpen size={15} aria-hidden />, conteo: f.visitas?.total ?? null, contenido: visitas }] : []),
+          { clave: "dinero", etiqueta: "Empresas y dinero", icono: <Briefcase size={15} aria-hidden />, conteo: (f.empresas?.length ?? 0) + (f.ordenes?.length ?? 0) || null, contenido: dinero },
           { clave: "vinculos", etiqueta: "Candidaturas y cruces", icono: <Flag size={15} aria-hidden />, conteo: senales.length || null, contenido: vinculos },
           { clave: "fuentes", etiqueta: "Fuentes", icono: <Library size={15} aria-hidden />, contenido: fuentes },
         ]}

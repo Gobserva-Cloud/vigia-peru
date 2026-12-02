@@ -134,6 +134,23 @@ def distrito_de(d: str | None) -> str:
     return texto
 
 
+ROL_RNP = {"ORGANO ADMINISTRACION": "órgano de administración", "REPRESENTANTE LEGAL": "representante legal",
+           "SOCIO ACCIONISTA TITULAR": "socio o accionista", "SOCIO ACCIONISTA": "socio o accionista"}
+
+
+def roles(t: str | None) -> str:
+    """«Organo_administracion, Representante_legal» del RNP → «órgano de administración, representante legal»."""
+    salida = []
+    for r in (t or "").split(","):
+        k = norm(r.replace("_", " "))
+        if k:
+            v = ROL_RNP.get(k, k.lower())
+            if v not in salida:
+                salida.append(v)
+    texto = ", ".join(salida)
+    return texto[:1].upper() + texto[1:]
+
+
 def estado_corto(e: str | None) -> str:
     """El estado de un proyecto como se dice: «Publicada en el Diario Oficial El Peruano» → «Ley publicada»."""
     t = norm(e)
@@ -298,6 +315,35 @@ def main() -> None:
         for r in cur.fetchall():
             senales[r[0]].append(r[1:])
 
+        # Sus empresas (RNP, sólo RUC 20: socio, representante o directivo), lo mismo que la ficha de un político en un
+        # partido (backend/api/src/routes/partidosPoliticos.ts): cuánto le vendieron al Estado y si están inhabilitadas.
+        docs = [p["doc"] for p in con_doc]
+        cur.execute("""SELECT r.numero_documento, r.ruc_empresa::text, er.nombre, string_agg(DISTINCT r.tipo_rol, ', ' ORDER BY r.tipo_rol),
+                              to_char(min(r.fecha_inicio_vigencia), 'YYYY-MM-DD'),
+                              (COALESCE(er.adj_monto, 0) + COALESCE(er.ord_monto, 0))::float, er.entidades, er.inhabilitada, er.estado_sunat
+                         FROM rnp_conformacion_juridica r LEFT JOIN empresa_resumen er ON er.ruc = r.ruc_empresa::text
+                        WHERE r.numero_documento = ANY(%s) AND (r.tipo_documento LIKE 'DOC. NACIONAL%%' OR r.tipo_documento = 'REG. UNICO DE CONTRIBUYENTES')
+                          AND r.ruc_empresa::text ~ '^20[0-9]{9}$'
+                        GROUP BY r.numero_documento, r.ruc_empresa, er.nombre, er.adj_monto, er.ord_monto, er.entidades, er.inhabilitada, er.estado_sunat""", (docs,))
+        empresas = defaultdict(list)
+        for doc, ruc, nombre, rol, desde, vendido, entidades, inhab, sunat in cur.fetchall():
+            empresas[doc].append({"ruc": ruc, "nombre": nombre, "rol": roles(rol), "desde": desde, "vendido": vendido or 0, "entidades": entidades or 0,
+                                  "inhabilitada": bool(inhab), "sunat": titulo(sunat) or None})
+        # Sus aportes de campaña (ONPE), cada uno una vez.
+        cur.execute("""SELECT a.numero_documento, a.partido, a."año", to_char(a.fecha_aporte, 'YYYY-MM-DD'), a.monto::float, a.tipo_aporte
+                         FROM onpe_aporte_unico a WHERE a.numero_documento = ANY(%s)""", (docs,))
+        aportes = defaultdict(list)
+        for doc, partido, anio, fecha_a, monto, tipo in cur.fetchall():
+            aportes[doc].append({"partido": titulo(partido), "anio": int(anio) if anio else None, "fecha": fecha_a, "monto": monto or 0, "tipo": titulo(tipo) or None})
+        # Las órdenes de servicio que recibió como persona natural (por entidad). Su RUC 10 sólo sirve para leer: nunca sale.
+        cur.execute("""SELECT d.doc, pe.entidad_ruc, pe.entidad, pe.ordenes, pe.monto::float, to_char(pe.primera, 'YYYY-MM-DD'), to_char(pe.ultima, 'YYYY-MM-DD')
+                         FROM unnest(%s::text[]) AS d(doc)
+                         JOIN persona_entidad pe ON pe.ruc BETWEEN '10' || d.doc || '0' AND '10' || d.doc || '9'""", (docs,))
+        ordenes = defaultdict(list)
+        for doc, eruc, entidad, n_ord, monto, primera, ultima in cur.fetchall():
+            ordenes[doc].append({"entidadRuc": eruc, "entidad": titulo(entidad), "ordenes": n_ord or 0, "monto": monto or 0, "primera": primera, "ultima": ultima})
+        print("con empresas:", len(empresas), "con aportes:", len(aportes), "con órdenes:", len(ordenes), flush=True)
+
         # Declaraciones juradas: el nombre completo exacto, «APELLIDOS NOMBRES».
         candidatos = {norm(f"{p['apellidos']} {p['nombres']}"): p for p in personas}
         cur.execute("""SELECT codigo, nombre_norm, declaraciones, entidades, cargo, entidad, to_char(ultima, 'YYYY-MM-DD')
@@ -440,6 +486,9 @@ def main() -> None:
             "id": pid, "nombre": nombre, "nombres": p["nombres"], "apellidos": p["apellidos"], "foto": p["foto"], "periodos": periodos,
             "candidaturas": cands, "cruces": cruces, "empate": p.get("empate"), "rastro": p.get("rastro"), "visitas": visitas,
             "proyectos": proys, "votaciones": sorted(p.get("votaciones", []), key=lambda z: z["fecha"]),
+            "empresas": sorted(empresas.get(p.get("doc"), []), key=lambda z: -z["vendido"])[:40] if p.get("doc") else [],
+            "aportes": sorted(aportes.get(p.get("doc"), []), key=lambda z: z["fecha"] or "", reverse=True)[:60] if p.get("doc") else [],
+            "ordenes": sorted(ordenes.get(p.get("doc"), []), key=lambda z: -z["monto"])[:40] if p.get("doc") else [],
         }
         fichas[parte(pid)][pid] = ficha
         ultimo = periodos[0]
@@ -447,6 +496,7 @@ def main() -> None:
             "id": pid, "nombre": nombre, "apellidos": p["apellidos"], "foto": p["foto"],
             "p": [{k: q.get(k) for k in ("clave", "partido", "bancada", "distrito", "votos") if q.get(k) is not None} for q in periodos],
             "sev": max([z["sev"] for z in cruces], default=0), "senales": sorted({s for z in cruces for s in z["senales"]}),
+            "empresas": len(empresas.get(p.get("doc"), [])) if p.get("doc") else 0,
             "proyectos": sum(z["autor"] for z in proys), "leyes": sum(z["leyes"] for z in proys),
             "visitas": visitas["total"] if visitas else 0, "dj": bool(p.get("rastro")),
             "orden": norm(p["apellidos"]) + " " + norm(p["nombres"]), "ultimo": ultimo["clave"],

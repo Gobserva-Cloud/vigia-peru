@@ -42,6 +42,8 @@ export interface PersonaIndice {
   proyectos: number;
   leyes: number;
   visitas: number;
+  /** Cuántas empresas suyas hay en el RNP (sólo si se empató con el JNE por documento o nombre). */
+  empresas?: number;
   dj: boolean;
   orden: string;
   ultimo: string;
@@ -114,6 +116,25 @@ export interface FichaCongreso {
   visitas: { total: number; desde: string | null; hasta: string | null; anios: { anio: number; n: number }[]; organizaciones: { nombre: string; n: number }[] } | null;
   proyectos: { periodo: string; autor: number; coautor: number; adherente: number; leyes: number; estados: [string, number][]; lista: ProyectoLey[] }[];
   votaciones: { ley: string; titulo: string; publicada: string | null; fecha: string; etapa: string | null; voto: string; acta: string | null; urlLey: string | null }[];
+  /** Sus empresas en el RNP (sólo RUC 20): socio, representante o directivo. */
+  empresas?: { ruc: string; nombre: string | null; rol: string; desde: string | null; vendido: number; entidades: number; inhabilitada: boolean; sunat: string | null }[];
+  /** Sus aportes de campaña (ONPE). */
+  aportes?: { partido: string; anio: number | null; fecha: string | null; monto: number; tipo: string | null }[];
+  /** Las órdenes de servicio que recibió como persona natural, por entidad. */
+  ordenes?: { entidadRuc: string; entidad: string; ordenes: number; monto: number; primera: string | null; ultima: string | null }[];
+}
+
+/**
+ * Dónde ver los proyectos y las leyes de un periodo anterior a 2021: la web de cada congresista en www3 (su robots.txt
+ * lo permite) enlaza las listas del sistema antiguo (www2), que no se puede leer automáticamente. Sólo se enlaza.
+ */
+export function enlacesAntiguos(clave: string, web: string | undefined): { proyectos: string | null; leyes: string | null } {
+  if (!web) return { proyectos: null, leyes: null };
+  const b = web.replace(/^http:/, "https:").replace(/\/?$/, "/");
+  if (clave === "2016-2021") return { proyectos: `${b}ProyectosLey/`, leyes: `${b}leyes/` };
+  if (clave === "2011-2016") return { proyectos: `${b}laborlegislativa/proyectos-ley/`, leyes: `${b}laborlegislativa/leyes/` };
+  if (clave === "2006-2011") return { proyectos: `${b}proyectosley/`, leyes: `${b}leyesaprobadas/` };
+  return { proyectos: null, leyes: null };
 }
 
 /** Un JSON de `public/`: del disco en Node; en Cloudflare Workers (sin disco), de los assets. */

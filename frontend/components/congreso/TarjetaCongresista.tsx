@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { DoorOpen, FileText, Flag, ScrollText } from "lucide-react";
+import { Briefcase, DoorOpen, FileText, Flag, ScrollText } from "lucide-react";
 import { chipPeriodo, porDistrito, rutaCongresista, type PersonaIndice } from "@/lib/congreso";
 import { numero, plural } from "@/lib/formato";
 import { SEVERIDAD } from "@/lib/severidad";
@@ -75,6 +75,12 @@ export function TarjetaCongresista({ p, periodo }: { p: PersonaIndice; periodo?:
             <span className="inline-flex items-center gap-1 rounded-full border border-line px-2 py-0.5 text-micro text-inkSoft">
               <FileText size={12} aria-hidden />
               {plural(p.proyectos, "proyecto", "proyectos")}
+            </span>
+          ) : null}
+          {p.empresas ? (
+            <span className="inline-flex items-center gap-1 rounded-full border border-line px-2 py-0.5 text-micro text-inkSoft">
+              <Briefcase size={12} aria-hidden />
+              {plural(p.empresas, "empresa", "empresas")}
             </span>
           ) : null}
           {p.visitas ? (
