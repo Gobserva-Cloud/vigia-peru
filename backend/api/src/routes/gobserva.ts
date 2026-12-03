@@ -68,11 +68,11 @@ const Suscripcion = z.object({
   plan: z.enum(PLANES).default("gratis"),
   // Los filtros que eligió (palabras, regiones, tipos, sueldo mínimo…): texto corto, sin estructura fija.
   intereses: z
-    .record(z.union([z.string().max(300), z.number(), z.boolean(), z.array(z.string().max(120)).max(30)]))
+    .record(z.string(), z.union([z.string().max(300), z.number(), z.boolean(), z.array(z.string().max(120)).max(30)]))
     .optional()
     .refine((v) => v === undefined || JSON.stringify(v).length <= 3000, { message: "intereses" }),
   origen: opcional(200),
-  acepta: z.literal(true, { errorMap: () => ({ message: "acepta" }) }),
+  acepta: z.literal(true, { error: "acepta" }),
 });
 
 gobservaRouter.post("/suscripciones", limiteEscritura, exigirCaptcha, async (c) => {
@@ -181,7 +181,7 @@ const Sponsor = z.object({
   monto: opcional(60),
   mensaje: z.string().trim().max(2000).optional().transform((v) => (v ? v : undefined)),
   origen: opcional(200),
-  acepta: z.literal(true, { errorMap: () => ({ message: "acepta" }) }),
+  acepta: z.literal(true, { error: "acepta" }),
 });
 
 gobservaRouter.post("/sponsors", limiteEscritura, exigirCaptcha, async (c) => {

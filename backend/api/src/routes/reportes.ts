@@ -172,7 +172,7 @@ reportesRouter.post("/", limiteEscritura, exigirCaptcha, async (c) => {
   const body = await c.req.json().catch(() => null);
   const parsed = CreateReporte.safeParse(body);
   if (!parsed.success) {
-    return c.json({ error: "invalid_body", detail: parsed.error.errors }, 400);
+    return c.json({ error: "invalid_body", detail: parsed.error.issues }, 400);
   }
   const d = parsed.data;
   // ubicacion_geo: solo seteamos si tenemos lat+lon. Para denuncias a entidades

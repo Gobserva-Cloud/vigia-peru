@@ -554,7 +554,7 @@ const AlertaBody = z.object({
   producto: Producto,
   nombre: z.string().trim().min(1).max(80),
   // Hasta 600: las carreras de una alerta de «Mi perfil» de Empleo van con sus variantes («arquitectura;arquitecto|…»).
-  filtros: z.record(z.union([z.string().max(600), z.number(), z.boolean()])).refine((f) => Object.keys(f).length <= 15),
+  filtros: z.record(z.string(), z.union([z.string().max(600), z.number(), z.boolean()])).refine((f) => Object.keys(f).length <= 15),
   frecuencia: z.enum(["diaria", "semanal"]).default("semanal"),
 });
 const AlertaCambio = z.object({
@@ -970,7 +970,7 @@ const GuardadoBody = z.object({
   tipo: z.enum(["plaza", "oportunidad", "proyecto", "empresa", "entidad", "menor"]),
   ref: z.string().trim().min(1).max(80),
   titulo: z.string().trim().max(300).optional(),
-  datos: z.record(z.union([z.string().max(300), z.number(), z.boolean(), z.null()])).refine((d) => JSON.stringify(d).length <= 1800).optional(),
+  datos: z.record(z.string(), z.union([z.string().max(300), z.number(), z.boolean(), z.null()])).refine((d) => JSON.stringify(d).length <= 1800).optional(),
   estado: z.enum(["guardada", "postule", "entrevista", "descartada", "preparando", "presentada", "ganada", "perdida"]).optional(),
   nota: z.string().max(1000).optional(),
   recordar: z.boolean().optional(),

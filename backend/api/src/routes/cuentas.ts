@@ -146,7 +146,7 @@ const PutBody = z.object({
   nombrePublico: z.string().trim().max(80).nullable().optional(),
   visible: z.boolean().optional(),
   correo: z.string().trim().email().nullable().optional().or(z.literal("").transform(() => null)),
-  notificaciones: z.record(z.boolean()).optional(),
+  notificaciones: z.record(z.string(), z.boolean()).optional(),
   logoUrl: z.string().max(300).regex(LOGO_PROPIO).nullable().optional(),
   tipo: z.enum(["empresa", "persona", "organizacion"]).optional(),
   ...CamposPerfil,

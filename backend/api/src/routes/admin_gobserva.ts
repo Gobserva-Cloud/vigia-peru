@@ -203,7 +203,8 @@ const ConfigBody = z.object({
     correo: z.string().trim().email().max(254),
   }),
   medios: z.object({ tarjeta: z.boolean(), yape: z.boolean(), plin: z.boolean(), transferencia: z.boolean() }),
-  planes: z.record(
+  // partialRecord: con zod 4, un record de claves enum exige las tres; antes (zod 3) podía venir sólo alguna.
+  planes: z.partialRecord(
     z.enum(["empleo", "licitaciones", "obras"]),
     z.record(z.string().regex(/^[a-z]{3,15}$/), z.object({
       precio: Precio.optional(),

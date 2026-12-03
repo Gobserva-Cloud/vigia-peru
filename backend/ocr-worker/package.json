@@ -9,6 +9,9 @@
     "@cloudflare/containers": "0.3.7"
   },
   "devDependencies": {
-    "wrangler": "4.151.0"
+    "wrangler": "4.170.0"
+  },
+  "overrides": {
+    "ws": "^8.23.1"
   }
 }
