@@ -14,16 +14,16 @@
     "fflate": "^0.8.3",
     "pg": "^8.23.0",
     "pg-copy-streams": "^7.0.0",
-    "unpdf": "^2.1.0",
+    "unpdf": "^2.2.3",
     "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
   },
   "devDependencies": {
-    "@cloudflare/workers-types": "^5.20260926.1",
-    "@types/node": "^22.18.0",
+    "@cloudflare/workers-types": "^5.20261202.1",
+    "@types/node": "^22.20.7",
     "@types/pg": "^8.23.1",
     "@types/pg-copy-streams": "^1.2.5",
     "typescript": "^5.9.3",
-    "wrangler": "4.170.0"
+    "wrangler": "4.171.0"
   },
   "overrides": {
     "@puppeteer/browsers": "3.3.1",
