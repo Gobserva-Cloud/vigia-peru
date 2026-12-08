@@ -3,7 +3,7 @@ google-adk==1.28.1      # pin: cada deploy resolvía otra versión. 1.28.1 (2026
 google-genai==1.64.0    # pin: el mínimo que pide google-adk 1.28.1 (ThinkingConfig.thinking_level, thought signatures)
 litellm>=1.50          # solo si USAR_WORKERS_AI=1 (agents/_shared/models.py: resolver_modelo)
 google-cloud-storage>=2.18
-google-cloud-documentai>=2.20
+google-cloud-documentai>=3.16.0
 pg8000==1.31.*
 requests==2.33.*
 pymupdf>=1.24,<2
